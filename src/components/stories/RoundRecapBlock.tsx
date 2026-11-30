@@ -61,11 +61,11 @@ export function RoundRecapBlock({
         <span style={{position: 'relative', zIndex: 1, color: '#e0e5e8', fontSize: 12, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.03em'}}>{neutral ? 'VS' : 'AT'}</span>
         {side(home, homeRecord, true)}
       </div>
-      <div className={styles.meta} style={{justifyContent: 'space-between', textAlign: 'left', gap: 10, minHeight: 0, padding: '12px 10px', fontSize: 12}}>
+      <div className={styles.meta} style={{flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 5, minHeight: 0, padding: '10px 12px', fontSize: 12}}>
         <div style={{minWidth: 0, lineHeight: 1.35}}>
           <span>{date}</span><span aria-hidden="true"> · </span><span>{course}</span>
         </div>
-        {/^[a-z0-9-]+$/.test(slug) ? <Link href={'/matches/' + slug} style={{color: '#f6c849', fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0}}>Matchday →</Link> : null}
+        {/^[a-z0-9-]+$/.test(slug) ? <Link href={'/matches/' + slug} style={{color: '#f6c849', fontSize: 13, fontWeight: 800, lineHeight: 1.35, padding: '3px 8px', whiteSpace: 'nowrap'}}>Matchday →</Link> : null}
       </div>
     </section>;
   }
