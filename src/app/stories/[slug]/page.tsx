@@ -56,6 +56,12 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   const asset = story.heroAssetId ? await getCachedMediaAssetById(story.heroAssetId) : null;
   const heroAlt = asset?.altText || story.title;
   const isRecap = story.category === 'Round Recap' || story.body.some(isRoundRecapBlock);
+  // Preview cards already link to Matchday. Keep other editorial links intact.
+  const inlineMatchdayLinks = new Set(story.body.flatMap(paragraph => {
+    const parts = paragraph.trim().split('|').map(part => part.trim());
+    const slug = parts[7];
+    return parts[0] === ':::preview' && slug && /^[a-z0-9-]+$/.test(slug) ? ['/matches/' + slug] : [];
+  }));
   const directory = isRecap ? await getPublicDirectoryData().catch(() => null) : null;
   const recapTeams = Object.fromEntries(
     (directory?.teams ?? []).flatMap((team) => {
@@ -84,7 +90,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
         <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
         <div className={isRecap ? 'article-copy round-recap-article' : 'article-copy'}>
           {renderStoryBody(story.body, isRecap, recapTeams)}
-          {story.links?.map((link) => (
+          {story.links?.filter(link => !inlineMatchdayLinks.has(link.url)).map((link) => (
             <Link className="button" href={link.url} key={`${link.label}-${link.url}`}>{link.label}</Link>
           ))}
         </div>
