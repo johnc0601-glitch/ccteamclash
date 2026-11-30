@@ -132,6 +132,20 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
   for (let i = 0; i < body.length; i++) {
     const paragraph = body[i];
     const key = i + '-' + paragraph.slice(0, 40);
+    // Give editorial leads a clear hierarchy without adding another card.
+    const afterMatchup = i > 0 && body[i - 1].trim().startsWith(':::preview|');
+    if (preview && afterMatchup && paragraph.trim().startsWith('## ')) {
+      nodes.push(<div key={key} style={{margin: '20px 0 13px'}}>
+        <span style={{display: 'block', fontSize: 10, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: '#575b5a', marginBottom: 5}}>The storyline</span>
+        <h2 style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', fontSize: 'clamp(23px, 4vw, 32px)', lineHeight: 1.1, margin: 0}}>{renderInline(paragraph.trim().slice(3))}</h2>
+      </div>);
+      continue;
+    }
+    const isMatchLead = i >= 2 && body[i - 2].trim().startsWith(':::preview|') && body[i - 1].trim().startsWith('## ');
+    if (preview && (i === 0 || isMatchLead) && /^\*\*[^*]+\*\*$/.test(paragraph.trim())) {
+      nodes.push(<p key={key} style={{borderLeft: '3px solid #303634', paddingLeft: 12, margin: '0 0 16px', fontFamily: 'var(--cc-font-body)', fontSize: 'clamp(18px, 3.4vw, 21px)', fontWeight: 750, lineHeight: 1.4, color: '#252727'}}>{paragraph.trim().slice(2, -2)}</p>);
+      continue;
+    }
     const matchdayHref = summaryLinks.get(i);
     if (matchdayHref) {
       nodes.push(<Link key={key + '-matchday'} href={matchdayHref} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 15px', margin: '14px 0 22px', background: '#121920', borderRadius: 9, color: '#f6c849', lineHeight: 1.3}}>
