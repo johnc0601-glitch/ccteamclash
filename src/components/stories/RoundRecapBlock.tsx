@@ -25,9 +25,11 @@ function cleanParts(paragraph: string): string[] {
 export function RoundRecapBlock({
   paragraph,
   teams = {},
+  hidePreviewLink = false,
 }: {
   paragraph: string;
   teams?: Record<string, RecapTeam>;
+  hidePreviewLink?: boolean;
 }) {
   if (!paragraph.startsWith(':::')) return null;
   const [tag, ...parts] = cleanParts(paragraph.slice(3));
@@ -65,7 +67,7 @@ export function RoundRecapBlock({
         <div style={{minWidth: 0, lineHeight: 1.35}}>
           <span>{date}</span><span aria-hidden="true"> · </span><span>{course}</span>
         </div>
-        {/^[a-z0-9-]+$/.test(slug) ? <Link href={'/matches/' + slug} style={{color: '#f6c849', fontSize: 13, fontWeight: 800, lineHeight: 1.35, padding: '3px 8px', whiteSpace: 'nowrap'}}>Matchday Details →</Link> : null}
+        {!hidePreviewLink && /^[a-z0-9-]+$/.test(slug) ? <Link href={'/matches/' + slug} style={{color: '#f6c849', fontSize: 13, fontWeight: 800, lineHeight: 1.35, padding: '3px 8px', whiteSpace: 'nowrap'}}>Matchday Details →</Link> : null}
       </div>
     </section>;
   }
