@@ -6,6 +6,7 @@ import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {StoryComments} from '@/components/stories/StoryComments';
 import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundRecapBlock';
 import type {RecapTeam} from '@/components/stories/RecapMatchdayHeader';
+import challengeStyles from '@/app/clash-challenge/ClashChallenge.module.css';
 import {getMediaAssetById} from '@/services/media/MediaLibraryService';
 import {getStoryBySlug} from '@/services/stories/StoryService';
 import {getPublicDirectoryData} from '@/services/public/PublicDirectoryDataService';
@@ -116,6 +117,24 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
   for (let i = 0; i < body.length; i++) {
     const paragraph = body[i];
     const key = i + '-' + paragraph.slice(0, 40);
+    const challengeLink = body[i + 2]?.trim().match(/^\[([^\]]+)\]\(https:\/\/ccteamclash\.com\/clash-challenge\)$/);
+    if (preview && paragraph.trim().toLowerCase() === '## think you know the clash?' && body[i + 1] && challengeLink) {
+      nodes.push(
+        <section key={key} aria-label="Clash Challenge" style={{
+          margin: '26px 0 20px', borderRadius: 16, border: '1px solid #ffffff2e',
+          padding: '24px 18px', textAlign: 'center', color: '#f2f5f9',
+          background: 'radial-gradient(ellipse at 15% 0%, #17334b 0%, transparent 48%), linear-gradient(155deg, #101d30 0%, #091421 100%)',
+        }}>
+          <div className={challengeStyles.heroIcon} aria-hidden="true">🏆</div>
+          <span style={{display: 'block', margin: '7px 0 4px', fontSize: 12, fontWeight: 850, letterSpacing: '.1em', textTransform: 'uppercase', color: '#ffe0a5'}}>Clash Challenge</span>
+          <h2 style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontSize: 'clamp(22px, 5vw, 30px)', fontStyle: 'italic', lineHeight: 1.12, margin: '6px 0 9px', color: '#f5f8fc'}}>Think you know the Clash?</h2>
+          <p style={{fontSize: 16, lineHeight: 1.5, color: '#b7c8dc', maxWidth: 490, margin: '0 auto 16px'}}>{renderInline(body[i + 1])}</p>
+          <Link className={challengeStyles.saveButton} href="/clash-challenge" style={{display: 'inline-block'}}>{challengeLink[1]}</Link>
+        </section>
+      );
+      i += 2;
+      continue;
+    }
     const teamHeading = preview && paragraph.trim().match(/^###\s+Players to watch\s+—\s+(.+)$/i);
     if (teamHeading) {
       const players: {name: string; ci: string; description: string}[] = [];
