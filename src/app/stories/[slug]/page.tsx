@@ -113,10 +113,35 @@ export default async function Page({params, searchParams}: StoryPageProps) {
 function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>) {
   const preview = body.some(paragraph => paragraph.trim().startsWith(':::preview|'));
   const nodes: ReactNode[] = [];
+  const relocatedHeaders = new Set<number>();
+  const summaryLinks = new Map<number, string>();
+  for (let start = 0; start < body.length; start++) {
+    const parts = body[start].trim().split('|').map(part => part.trim());
+    if (parts[0] !== ':::preview' || !/^[a-z0-9-]+$/.test(parts[7] || '')) continue;
+    for (let end = start + 1; end < body.length; end++) {
+      const item = body[end].trim();
+      if (item.startsWith(':::preview|')) break;
+      if (/^###\s+Players to watch\s+—\s+.+$/i.test(item)) {
+        relocatedHeaders.add(start);
+        summaryLinks.set(end, '/matches/' + parts[7]);
+        break;
+      }
+    }
+  }
   const playerPattern = /^\*\*(.+?)\s+—\s+CI\s+(\d+)\*\*\s*\n([\s\S]+)$/;
   for (let i = 0; i < body.length; i++) {
     const paragraph = body[i];
     const key = i + '-' + paragraph.slice(0, 40);
+    const matchdayHref = summaryLinks.get(i);
+    if (matchdayHref) {
+      nodes.push(<Link key={key + '-matchday'} href={matchdayHref} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 15px', margin: '14px 0 22px', background: '#121920', borderRadius: 9, color: '#f6c849', lineHeight: 1.3}}>
+        <span style={{minWidth: 0}}>
+          <strong style={{display: 'block', fontSize: 15, fontWeight: 850}}>Explore the Matchup</strong>
+          <span style={{display: 'block', fontSize: 12, color: '#cfd6da', marginTop: 3}}>Team stats, course info &amp; more</span>
+        </span>
+        <span aria-hidden="true" style={{fontWeight: 900, fontSize: 19}}>→</span>
+      </Link>);
+    }
     const challengeLink = body[i + 2]?.trim().match(/^\[([^\]]+)\]\(https:\/\/ccteamclash\.com\/clash-challenge\)$/);
     if (preview && paragraph.trim().toLowerCase() === '## think you know the clash?' && body[i + 1] && challengeLink) {
       nodes.push(
@@ -180,7 +205,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       continue;
     }
     nodes.push(recap && isRoundRecapBlock(paragraph)
-      ? <RoundRecapBlock key={key} paragraph={paragraph} teams={teams} />
+      ? <RoundRecapBlock key={key} paragraph={paragraph} teams={teams} hidePreviewLink={relocatedHeaders.has(i)} />
       : <StoryBodyBlock key={key} paragraph={paragraph} recap={recap} preview={preview} />);
   }
   return nodes;
