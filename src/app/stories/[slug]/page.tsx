@@ -177,17 +177,14 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
               <span style={{display: 'block', fontFamily: 'var(--cc-font-body)', fontStyle: 'normal', fontSize: 11, fontWeight: 800, letterSpacing: '.09em', marginBottom: 5}}>Players to watch</span>
               {teamHeading[1]}
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {players.map(player => (
-                <article key={player.name} style={{background: '#dad7cf', color: '#252727', borderRadius: 9, padding: '14px 15px', minWidth: 0}}>
-                  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottom: '1px solid rgba(0,0,0,.12)', paddingBottom: 10, marginBottom: 9}}>
-                    <h4 style={{fontFamily: 'var(--cc-font-display)', fontSize: 'clamp(19px, 2.8vw, 24px)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', lineHeight: 1.1, margin: 0, overflowWrap: 'anywhere'}}>{player.name}</h4>
-                    <div style={{flexShrink: 0, textAlign: 'right', lineHeight: 1}}>
-                      <span style={{display: 'block', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', marginBottom: 4}}>CI</span>
-                      <strong style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontSize: 30, fontVariantNumeric: 'tabular-nums'}}>{player.ci}</strong>
-                    </div>
+                <article key={player.name} style={{background: '#e8e5dc', color: '#252727', borderRadius: 6, padding: '10px 12px', minWidth: 0}}>
+                  <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 4}}>
+                    <h4 style={{fontFamily: 'var(--cc-font-body)', fontSize: 16, fontWeight: 750, lineHeight: 1.3, margin: 0, overflowWrap: 'anywhere'}}>{player.name}</h4>
+                    <span style={{flexShrink: 0, fontSize: 12, fontWeight: 600, color: '#575b5a', fontVariantNumeric: 'tabular-nums'}}>CI {player.ci}</span>
                   </div>
-                  <p style={{fontFamily: 'var(--cc-font-body)', fontSize: 16, lineHeight: 1.5, margin: 0}}>{renderInline(player.description)}</p>
+                  <p style={{fontFamily: 'var(--cc-font-body)', fontSize: 14, lineHeight: 1.5, margin: 0}}>{renderInline(player.description)}</p>
                 </article>
               ))}
             </div>
