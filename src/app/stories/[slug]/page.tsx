@@ -122,7 +122,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       }
       if (players.length) {
         nodes.push(
-          <section key={key} aria-label={'Players to watch — ' + teamHeading[1]} style={{margin: '25px 0 28px'}}>
+          <section key={key} aria-label={'Players to watch — ' + teamHeading[1]} style={{margin: '20px 0 24px'}}>
             <h3 style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', fontSize: 'clamp(20px, 3vw, 26px)', lineHeight: 1.1, textTransform: 'uppercase', margin: '0 0 10px'}}>
               <span style={{display: 'block', fontFamily: 'var(--cc-font-body)', fontStyle: 'normal', fontSize: 11, fontWeight: 800, letterSpacing: '.09em', marginBottom: 5}}>Players to watch</span>
               {teamHeading[1]}
@@ -169,7 +169,7 @@ function StoryBodyBlock({paragraph, recap = false, preview = false}: {paragraph:
     return <h3 className="article-subheading article-subheading-small">{renderInline(trimmed.slice(4))}</h3>;
   }
   if (trimmed.startsWith('## ')) {
-    return <h2 className="article-subheading" style={preview ? {fontFamily: "var(--cc-font-display)", fontStyle: "italic", fontWeight: 900, textTransform: "uppercase"} : undefined}>{renderInline(trimmed.slice(3))}</h2>;
+    return <h2 className="article-subheading" style={preview ? {fontFamily: "var(--cc-font-display)", fontStyle: "italic", fontWeight: 900, textTransform: "uppercase", fontSize: "clamp(20px, 3.3vw, 28px)", lineHeight: 1.12, margin: "20px 0 12px"} : undefined}>{renderInline(trimmed.slice(3))}</h2>;
   }
 
   const lines = trimmed.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -181,7 +181,7 @@ function StoryBodyBlock({paragraph, recap = false, preview = false}: {paragraph:
   }
 
   return (
-    <p className={recap && trimmed.startsWith("**The takeaway:**") ? "article-paragraph round-recap-takeaway" : "article-paragraph"}>
+    <p className={recap && trimmed.startsWith("**The takeaway:**") ? "article-paragraph round-recap-takeaway" : "article-paragraph"} style={preview ? {fontSize: 16, lineHeight: 1.5, margin: "0 0 13px"} : undefined}>
       {lines.map((line, index) => (
         <span className="article-line" key={index}>{renderInline(line)}</span>
       ))}
