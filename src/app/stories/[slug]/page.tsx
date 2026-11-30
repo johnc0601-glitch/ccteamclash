@@ -1,10 +1,11 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
-import {cache} from 'react';
+import {cache, type ReactNode} from 'react';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {StoryComments} from '@/components/stories/StoryComments';
 import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundRecapBlock';
+import type {RecapTeam} from '@/components/stories/RecapMatchdayHeader';
 import {getMediaAssetById} from '@/services/media/MediaLibraryService';
 import {getStoryBySlug} from '@/services/stories/StoryService';
 import {getPublicDirectoryData} from '@/services/public/PublicDirectoryDataService';
@@ -82,15 +83,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
         <h1>{story.title}</h1>
         <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
         <div className={isRecap ? 'article-copy round-recap-article' : 'article-copy'}>
-          {story.body.map((paragraph, index) => (
-            isRecap && isRoundRecapBlock(paragraph)
-              ? <RoundRecapBlock key={`${index}-${paragraph.slice(0, 40)}`} paragraph={paragraph} teams={recapTeams} />
-              : <StoryBodyBlock
-                  key={`${index}-${paragraph.slice(0, 40)}`}
-                  paragraph={paragraph}
-                  recap={isRecap}
-                />
-          ))}
+          {renderStoryBody(story.body, isRecap, recapTeams)}
           {story.links?.map((link) => (
             <Link className="button" href={link.url} key={`${link.label}-${link.url}`}>{link.label}</Link>
           ))}
@@ -108,7 +101,67 @@ export default async function Page({params, searchParams}: StoryPageProps) {
 }
 
 
-function StoryBodyBlock({paragraph, recap = false}: {paragraph: string; recap?: boolean}) {
+/** Keep the editable story paragraphs as the source of truth. Only preview
+ * stories group player paragraphs into cards; other article layouts are unchanged. */
+function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>) {
+  const preview = body.some(paragraph => paragraph.trim().startsWith(':::preview|'));
+  const nodes: ReactNode[] = [];
+  const playerPattern = /^\*\*(.+?)\s+—\s+CI\s+(\d+)\*\*\s*\n([\s\S]+)$/;
+  for (let i = 0; i < body.length; i++) {
+    const paragraph = body[i];
+    const key = i + '-' + paragraph.slice(0, 40);
+    const teamHeading = preview && paragraph.trim().match(/^###\s+Players to watch\s+—\s+(.+)$/i);
+    if (teamHeading) {
+      const players: {name: string; ci: string; description: string}[] = [];
+      let next = i + 1;
+      while (next < body.length) {
+        const player = body[next].trim().match(playerPattern);
+        if (!player) break;
+        players.push({name: player[1], ci: player[2], description: player[3]});
+        next++;
+      }
+      if (players.length) {
+        nodes.push(
+          <section key={key} aria-label={'Players to watch — ' + teamHeading[1]} style={{margin: '25px 0 28px'}}>
+            <h3 style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', fontSize: 'clamp(20px, 3vw, 26px)', lineHeight: 1.1, textTransform: 'uppercase', margin: '0 0 10px'}}>
+              <span style={{display: 'block', fontFamily: 'var(--cc-font-body)', fontStyle: 'normal', fontSize: 11, fontWeight: 800, letterSpacing: '.09em', marginBottom: 5}}>Players to watch</span>
+              {teamHeading[1]}
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {players.map(player => (
+                <article key={player.name} style={{background: '#dad7cf', color: '#252727', borderRadius: 9, padding: '14px 15px', minWidth: 0}}>
+                  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottom: '1px solid rgba(0,0,0,.12)', paddingBottom: 10, marginBottom: 9}}>
+                    <h4 style={{fontFamily: 'var(--cc-font-display)', fontSize: 'clamp(19px, 2.8vw, 24px)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', lineHeight: 1.1, margin: 0, overflowWrap: 'anywhere'}}>{player.name}</h4>
+                    <div style={{flexShrink: 0, textAlign: 'right', lineHeight: 1}}>
+                      <span style={{display: 'block', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', marginBottom: 4}}>CI</span>
+                      <strong style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontSize: 30, fontVariantNumeric: 'tabular-nums'}}>{player.ci}</strong>
+                    </div>
+                  </div>
+                  <p style={{fontFamily: 'var(--cc-font-body)', fontSize: 16, lineHeight: 1.5, margin: 0}}>{renderInline(player.description)}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+        i = next - 1;
+        continue;
+      }
+    }
+    if (preview && paragraph.trim().startsWith('**What to watch:**')) {
+      nodes.push(<aside key={key} style={{background: '#dad7cf', color: '#252727', borderRadius: 9, padding: '14px 16px', margin: '20px 0 30px', fontSize: 16, lineHeight: 1.5}}>
+        <strong style={{display: 'block', fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', marginBottom: 5}}>What to watch</strong>
+        {renderInline(paragraph.trim().slice('**What to watch:**'.length).trim())}
+      </aside>);
+      continue;
+    }
+    nodes.push(recap && isRoundRecapBlock(paragraph)
+      ? <RoundRecapBlock key={key} paragraph={paragraph} teams={teams} />
+      : <StoryBodyBlock key={key} paragraph={paragraph} recap={recap} preview={preview} />);
+  }
+  return nodes;
+}
+
+function StoryBodyBlock({paragraph, recap = false, preview = false}: {paragraph: string; recap?: boolean; preview?: boolean}) {
   const trimmed = paragraph.trim();
   if (!trimmed) return null;
 
@@ -116,7 +169,7 @@ function StoryBodyBlock({paragraph, recap = false}: {paragraph: string; recap?: 
     return <h3 className="article-subheading article-subheading-small">{renderInline(trimmed.slice(4))}</h3>;
   }
   if (trimmed.startsWith('## ')) {
-    return <h2 className="article-subheading">{renderInline(trimmed.slice(3))}</h2>;
+    return <h2 className="article-subheading" style={preview ? {fontFamily: "var(--cc-font-display)", fontStyle: "italic", fontWeight: 900, textTransform: "uppercase"} : undefined}>{renderInline(trimmed.slice(3))}</h2>;
   }
 
   const lines = trimmed.split('\n').map((line) => line.trim()).filter(Boolean);
