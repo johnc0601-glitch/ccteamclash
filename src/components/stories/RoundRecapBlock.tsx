@@ -41,25 +41,32 @@ export function RoundRecapBlock({
       return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : '#687782';
     };
     const colors = {'--match-away': color(away), '--match-home': color(home)} as CSSProperties;
-    const side = (name: string, label: string) => {
+    const neutral = /neutral site/i.test(course);
+    const side = (name: string, record: string, homeSide: boolean) => {
       const logo = team(name)?.logo;
-      return <div className={styles.team} data-side={label === 'Home' ? 'home' : 'away'}>
-        {logo && (logo.startsWith('/') || /^https:\/\//.test(logo)) ? <img className={styles.logo} src={logo} alt={name + ' logo'} loading="lazy" /> : <span className={styles.logoFallback} aria-hidden="true">{name.split(/\s+/).map(part => part[0]).slice(0, 3).join('')}</span>}
-        <strong>{name}</strong><span>{label}</span>
+      const logoStyle = {width: 'clamp(34px, 9.5vw, 62px)', height: 'clamp(34px, 9.5vw, 62px)', flexShrink: 0};
+      return <div style={{position: 'relative', zIndex: 1, display: 'flex', flexDirection: homeSide ? 'row-reverse' : 'row', alignItems: 'center', gap: 7, minWidth: 0, textAlign: homeSide ? 'right' : 'left'}}>
+        {logo && (logo.startsWith('/') || /^https:\/\//.test(logo))
+          ? <img className={styles.logo} style={logoStyle} src={logo} alt="" loading="lazy" />
+          : <span className={styles.logoFallback} style={logoStyle} aria-hidden="true">{name.split(/\s+/).map(part => part[0]).slice(0, 3).join('')}</span>}
+        <div style={{minWidth: 0}}>
+          <strong style={{display: 'block', fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', fontSize: 'clamp(12px, 3.2vw, 20px)', lineHeight: 1.12, color: '#fff', overflowWrap: 'break-word'}}>{name}</strong>
+          <span style={{display: 'block', marginTop: 4, fontSize: 12, fontWeight: 800, color: '#e0e5e8', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums'}} aria-label={'Season record ' + record}>{record}</span>
+        </div>
       </div>;
     };
-    return <section className={styles.recapHeader} style={colors} aria-label={away + ' versus ' + home + ', Round 3 preview'}>
-      <div className={styles.teams}>
-        {side(away, 'Away')}
-        <div className={styles.scoreboard}>
-          <span className={styles.final}>Round preview</span>
-          <div style={{fontWeight: 900, fontSize: 'clamp(15px, 3vw, 24px)', color: '#fff', whiteSpace: 'nowrap'}}>{awayRecord} · {homeRecord}</div>
-          <span style={{fontSize: 10, color: '#cfd6da'}}>Season records</span>
-          {/^[a-z0-9-]+$/.test(slug) ? <Link href={'/matches/' + slug} style={{color: '#f6c849', fontSize: 11, fontWeight: 800}}>Matchday →</Link> : null}
-        </div>
-        {side(home, 'Home')}
+    return <section className={styles.recapHeader} style={{...colors, margin: '24px 0 12px', borderRadius: 10, boxShadow: 'none'}} aria-label={away + ' versus ' + home + ', match preview'}>
+      <div className={styles.teams} style={{gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', minHeight: 0, padding: '14px 10px', gap: 6}}>
+        {side(away, awayRecord, false)}
+        <span style={{position: 'relative', zIndex: 1, color: '#e0e5e8', fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.03em'}}>{neutral ? 'VS' : 'AT'}</span>
+        {side(home, homeRecord, true)}
       </div>
-      <div className={styles.meta}><span>{date}</span><span className={styles.separator} aria-hidden="true">·</span><span>{course}</span></div>
+      <div className={styles.meta} style={{justifyContent: 'space-between', textAlign: 'left', gap: 10, minHeight: 0, padding: '8px 10px'}}>
+        <div style={{minWidth: 0, lineHeight: 1.35}}>
+          <span>{date}</span><span aria-hidden="true"> · </span><span>{course}</span>
+        </div>
+        {/^[a-z0-9-]+$/.test(slug) ? <Link href={'/matches/' + slug} style={{color: '#f6c849', fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0}}>Matchday →</Link> : null}
+      </div>
     </section>;
   }
 
