@@ -57,56 +57,87 @@
 /* Keep the game accessible without displacing the editorial headline. */
 .challengeCompact {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   width: 100%;
   max-width: 460px;
   margin-top: 22px;
-  padding: 12px 14px;
-  border: 1px solid rgba(252, 194, 0, .25);
+  padding: 6px 12px;
+  border: 1px solid rgba(252, 194, 0, .55);
   border-radius: 6px;
   color: #d7e0dd;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: border-color .15s, background-color .15s;
+}
+
+.challengeCompact:hover,
+.challengeCompact:focus-visible {
+  border-color: #fcc200;
+  background-color: rgba(252, 194, 0, .07);
+}
+
+.challengeCompact:focus-visible {
+  outline: 2px solid #fcc200;
+  outline-offset: 3px;
+}
+
+.challengeCompactIcon {
+  width: 28px;
+  height: 28px;
+  color: #fcc200;
+  flex-shrink: 0;
 }
 
 .challengeCompactCopy {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: 1px;
 }
 
 .challengeCompactCopy strong {
   color: #fcc200;
   font-size: 14px;
-  line-height: 1.2;
+  line-height: 1.15;
+  text-transform: uppercase;
 }
 
 .challengeCompactCopy span {
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.25;
+  color: #f5f2ea;
 }
 
 .challengeCompactLink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 9px 12px;
+  padding: 7px 11px;
   border-radius: 4px;
   background: #fcc200;
   color: #101820;
   font-size: 12px;
   font-weight: 900;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-.challengeCompactLink:hover,
-.challengeCompactLink:focus-visible {
+.challengeCompact:hover .challengeCompactLink,
+.challengeCompact:focus-visible .challengeCompactLink {
   background: #ffdc50;
 }
 
 @media (max-width: 540px) {
-  .challengeCompact { gap: 9px; padding: 10px 12px; }
-  .challengeCompactLink { padding: 9px 10px; }
+  .challengeCompact { gap: 8px; padding: 6px 10px; }
+  .challengeCompactLink { padding: 7px 9px; }
+}
+
+@media (max-width: 360px) {
+  .challengeCompact { gap: 6px; padding-inline: 8px; }
+  .challengeCompactIcon { width: 23px; height: 23px; }
+  .challengeCompactCopy strong { font-size: 12px; }
+  .challengeCompactCopy span { font-size: 11px; }
 }
 
 @media (max-width: 900px) {
