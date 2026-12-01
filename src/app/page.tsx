@@ -69,13 +69,16 @@ export default async function Home() {
               {storyData.lead ? 'Read the story' : 'View the schedule'} <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <div className={styles.challengeCompact}>
-            <div className={styles.challengeCompactCopy}>
+          <Link href="/clash-challenge" aria-label="Play Clash Challenge — Do you know the Clash?" className={styles.challengeCompact}>
+            <svg className={styles.challengeCompactIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4ZM17 6h4v3a4 4 0 0 1-4 4M7 6H3v3a4 4 0 0 0 4 4" />
+            </svg>
+            <span className={styles.challengeCompactCopy}>
               <strong>Clash Challenge</strong>
-              <span>Beat the projection. Pick your team.</span>
-            </div>
-            <Link href="/clash-challenge" aria-label="Play Clash Challenge" className={styles.challengeCompactLink}>Play →</Link>
-          </div>
+              <span>Do you know the Clash?</span>
+            </span>
+            <span className={styles.challengeCompactLink} aria-hidden="true">PLAY →</span>
+          </Link>
         </div>
       </section>
 
