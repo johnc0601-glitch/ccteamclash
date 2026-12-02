@@ -73,7 +73,10 @@ describe('StatsPageModel historical gender classification', () => {
     );
 
     assert.equal(statsRow.gender, 'Women');
-    assert.equal(statsRow.matchesPlayed, 2);
+    // The archived record contains two singles results and one doubles result.
+    assert.equal(statsRow.matchesPlayed, 3);
+    assert.equal(statsRow.singlesWins + statsRow.singlesLosses + statsRow.singlesTies, 2);
+    assert.equal(statsRow.doublesWins + statsRow.doublesLosses + statsRow.doublesTies, 1);
     assert.equal(qualifiesStatsRow(statsRow), true);
   });
 
