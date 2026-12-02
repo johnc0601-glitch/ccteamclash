@@ -7,6 +7,7 @@ import {Suspense, type CSSProperties} from 'react';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
+import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
 import {FinalMatchdayV2} from '@/components/matches/FinalMatchdayV2';
 import {MatchPredictionCard} from '@/components/matches/MatchPredictionCard';
@@ -267,6 +268,15 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : {canUnlockRoster: false};
 
   const round = await scheduleService.getRound(match.roundId);
+  const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
+  const approvedCaptainTeam = actor?.profileStatus === 'Approved' && (actor.profileRole === 'Captain' || actor.profileRole === 'Commissioner') && actor.captainTeamId && teamIds.includes(actor.captainTeamId) ? actor.captainTeamId : undefined;
+  const canManageAppRoster = Boolean(approvedCaptainTeam && !publishedResult && ((!locked && availabilityOpen) || (actor?.profileRole === 'Captain' && openUnlockTeamIds.has(approvedCaptainTeam))));
+  const lockedRostersReady = officialSnapshot?.status === 'complete';
+  const printHref = approvedCaptainTeam && lockedControls.rosterExport?.ok && lockedRostersReady
+    ? '/captain/scouting?' + new URLSearchParams({team: approvedCaptainTeam === match.homeTeamId ? match.awayTeamId : match.homeTeamId, print:'1', locked:'1', match:matchId}).toString()
+    : undefined;
+  const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined;
+
   const attendanceTotals = availability
     ? summarizeAttendance(availability)
     : officialSnapshot?.status === 'complete'
@@ -283,18 +293,31 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
       <SiteHeader />
       <main className={styles.page} style={pageBackground}>
         {match.status === 'Scheduled' && !publishedResult ? <MatchdayRefresh date={match.date} followClashLine={Boolean(challengeWindow && Date.parse(challengeWindow.closesAt) > now.getTime())} /> : null}
-        <MatchHero
+        {appSurface ? <PwaMatchdayHub
+          matchday={matchday}
+          match={match}
+          result={publishedResult}
+          prediction={canViewPrediction ? matchPrediction : undefined}
+          attendance={personalAttendance}
+          hasManagedRoster={managedRosters.length > 0}
+          locked={locked}
+          lockedRostersReady={lockedRostersReady}
+          canManageRoster={canManageAppRoster}
+          printHref={printHref}
+          liveScoringHref={liveScoringHref}
+          roundLabel={round ? `Round ${round.number}` : undefined}
+        /> : <MatchHero
           matchday={matchday}
           roundLabel={round ? `Round ${round.number}` : undefined}
-          liveScoringHref={match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined}
-        />
+          liveScoringHref={liveScoringHref}
+        />}
         <div className={`shell ${styles.content}`}>
           <MatchdayInfoStrip matchday={matchday} attendance={attendanceTotals} />
-          {showResultsFirst ? <section aria-label="Match results">
+          {showResultsFirst ? <section id="app-results" aria-label="Match results">
             {publishedResult ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={contests} /> : <h2>Awaiting official results</h2>}
             {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a> : null}
           </section> : null}
-          <MatchdaySection title="Match preview" collapsed={showResultsFirst}><Suspense fallback={null}>
+          <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}><Suspense fallback={null}>
             <MatchPreview matchId={matchId} matchday={matchday} />
           </Suspense></MatchdaySection>
 
@@ -323,19 +346,19 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
 
           {personalAttendance ? (
-            <PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} />
+            <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
           ) : null}
 
           {managedRosters.length ? (
-            <CaptainRosterPanel
+            <div id="app-captain-roster"><CaptainRosterPanel
               rosters={managedRosters}
               teamNames={{[matchday.awayTeam.id]: matchday.awayTeam.name, [matchday.homeTeam.id]: matchday.homeTeam.name}}
               notice={readParam(query.captainNotice)}
               error={readParam(query.captainError)}
-            />
+            /></div>
           ) : null}
 
-          <MatchdaySection title="Official roster" collapsed={showResultsFirst}><MatchRosterBoard
+          <MatchdaySection id="app-match-rosters" title="Official roster" collapsed={showResultsFirst}><MatchRosterBoard
             matchday={matchday}
             official={officialSnapshot}
             rosterUnavailable={rosterUnavailable}
@@ -364,9 +387,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
           {lockedControls.rosterExport?.ok ? <OfficialRosterExportPanel exportData={lockedControls.rosterExport.data} /> : null}
 
-          <MatchdaySection title="Course" collapsed={showResultsFirst}><MatchCourseInfo course={matchday.courseDetails} /></MatchdaySection>
+          <MatchdaySection id="app-course" title="Course" collapsed={showResultsFirst}><MatchCourseInfo course={matchday.courseDetails} /></MatchdaySection>
 
-          <MatchdaySection title="Match feed & photos" collapsed={showResultsFirst}><Suspense fallback={null}>
+          <MatchdaySection id="app-match-feed" title="Match feed & photos" collapsed={showResultsFirst}><Suspense fallback={null}>
             <MatchFeed
               matchId={matchId}
               matchDate={match.date}
