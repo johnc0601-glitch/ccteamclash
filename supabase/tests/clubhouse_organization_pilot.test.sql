@@ -80,5 +80,31 @@ do $test$ begin
  begin perform public.mutate_clubhouse_organization(current_setting('test.clubhouse_season'),'dark-knights','vote',jsonb_build_object('id',current_setting('test.poll'),'choice',1));raise exception 'Closed vote accepted';exception when invalid_parameter_value then null;end;
 end $test$;
 reset role;
+-- Named ballots expose names only after voting or closing; deadline also closes a poll.
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000012',true);
+select set_config('test.named_poll',public.mutate_clubhouse_organization(current_setting('test.clubhouse_season'),'dark-knights','poll',jsonb_build_object('question','Named test','options',jsonb_build_array('One','Two'),'anonymous',false,'closeDate',((now() at time zone 'America/New_York')::date+1)::text))::text,true);
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000011',true);
+do $test$ declare p jsonb; sid text:=current_setting('test.clubhouse_season');begin
+ select value into p from jsonb_array_elements(public.get_clubhouse_organization(sid,'dark-knights')->'polls') where value->>'id'=current_setting('test.named_poll');
+ if p->>'resultsVisible'<>'false' or p#>'{options,0,voters}'<>'null'::jsonb then raise exception 'Results leaked before voting';end if;
+ perform public.mutate_clubhouse_organization(sid,'dark-knights','vote',jsonb_build_object('id',current_setting('test.named_poll'),'choice',1));
+ select value into p from jsonb_array_elements(public.get_clubhouse_organization(sid,'dark-knights')->'polls') where value->>'id'=current_setting('test.named_poll');
+ if p#>>'{options,0,voters,0}'<>'Synthetic Voter' then raise exception 'Named ballot not visible after voting: %',p;end if;
+end $test$;
+reset role;
+update private.launch_clubhouse_polls set created_at=now()-interval '2 days',closes_at=now()-interval '1 day' where id=current_setting('test.named_poll')::uuid;
+set local role authenticated;
+do $test$ declare p jsonb; sid text:=current_setting('test.clubhouse_season');begin
+ select value into p from jsonb_array_elements(public.get_clubhouse_organization(sid,'dark-knights')->'polls') where value->>'id'=current_setting('test.named_poll');
+ if p->>'closed'<>'true' then raise exception 'Deadline did not close poll';end if;
+ begin perform public.mutate_clubhouse_organization(sid,'dark-knights','vote',jsonb_build_object('id',current_setting('test.named_poll'),'choice',2));raise exception 'Expired vote accepted';exception when invalid_parameter_value then null;end;
+end $test$;
+reset role;
+delete from private.launch_preparation_pilot_teams where team_id='dark-knights';
+set local role authenticated;
+do $test$ begin
+ if public.get_clubhouse_organization(current_setting('test.clubhouse_season'),'dark-knights') is not null then raise exception 'Revoked pilot still visible';end if;
+end $test$;
+reset role;
 select 'ok 1 - clubhouse pilot default denial, captain actions, vote replacement, anonymity, opponent denial and close' as tap;
 rollback;
