@@ -200,7 +200,7 @@ export class MatchRosterService {
       playerName: context.actor.playerName,
       teamId: context.actor.teamId,
       status: attendance?.status ?? 'Unconfirmed',
-      attendanceOpen: isMatchAttendanceOpen(context.match, this.now()),
+      attendanceOpen: isPlayerAttendanceOpen(context.match, this.now()),
     };
   }
 
@@ -263,7 +263,7 @@ export class MatchRosterService {
     if (!context) {
       return {ok: false, message: 'Your approved player profile is not eligible for this match.'};
     }
-    if (!isMatchAttendanceOpen(context.match, this.now())) {
+    if (!isPlayerAttendanceOpen(context.match, this.now())) {
       return {ok: false, message: 'Attendance is closed for this match.'};
     }
 
@@ -413,10 +413,11 @@ export class MatchRosterService {
     matchId: string,
     teamId: string,
   ): Promise<{actor: AttendanceActor; match: AttendanceMatch; rosters: OfficialMatchRoster[]} | undefined> {
-    const [actor, match, rosters] = await Promise.all([
+    const [actor, match, rosters, complete] = await Promise.all([
       this.repository.getAttendanceActor(userId),
       this.repository.getAttendanceMatch(matchId),
       this.repository.getOfficialMatchRosters(matchId),
+      this.repository.hasCompleteSnapshot(matchId),
     ]);
     if (
       !actor
@@ -427,7 +428,8 @@ export class MatchRosterService {
       || !isMatchRosterLocked(match, this.now())
     ) return undefined;
     const teamIds = [match.awayTeamId, match.homeTeamId].filter((id): id is string => Boolean(id));
-    if (!teamIds.includes(teamId)) return undefined;
+    if (!complete || teamIds.length !== 2 || new Set(teamIds).size !== 2 || !teamIds.includes(teamId)
+      || rosters.length !== 2 || !teamIds.every(id => rosters.some(roster => roster.teamId === id && roster.teamNameSnapshot.trim()))) return undefined;
     return {actor, match, rosters};
   }
 }
@@ -455,6 +457,6 @@ function isAttendanceStatus(status: string): status is MatchAttendanceStatus {
 function toExportTeam(roster: OfficialMatchRoster): OfficialRosterExportTeam {
   return {
     name: roster.teamNameSnapshot,
-    playerNames: roster.players.map((player) => player.playerNameSnapshot),
+    playerNames: roster.players.map((player) => player.playerNameSnapshot).sort((a,b) => a.localeCompare(b, 'en-US', {sensitivity:'base'}) || a.localeCompare(b, 'en-US')),
   };
 }

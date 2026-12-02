@@ -163,6 +163,18 @@ test('returns Unconfirmed when the player has no stored attendance row', async (
   assert.equal(personal?.playerId, 'player-own');
 });
 
+test('personal attendance is open before Friday and closes at noon while captain management remains open', async () => {
+  const repository = new FakeMatchRosterRepository();
+  const monday = new MatchRosterService(repository, () => new Date('2026-08-03T16:00:00Z'));
+  assert.equal((await monday.getPersonalAttendance('user-own', match.id))?.attendanceOpen, true);
+  assert.equal((await monday.setOwnAttendance('user-own', match.id, 'Playing')).ok, true);
+  const noon = new MatchRosterService(repository, () => new Date('2026-08-07T16:00:00Z'));
+  assert.equal((await noon.getPersonalAttendance('user-own', match.id))?.attendanceOpen, false);
+  assert.equal((await noon.setOwnAttendance('user-own', match.id, 'NotPlaying')).ok, false);
+  repository.actor = {...actor, profileRole: 'Captain', captainTeamId:'team-home'};
+  assert.equal((await noon.setTeamAttendance('captain-user', match.id, 'player-own', 'NotPlaying')).ok, true);
+});
+
 test('does not return a personal card model for another team player', async () => {
   const repository = new FakeMatchRosterRepository();
   repository.actor = {...actor, teamId: 'team-unrelated'};
