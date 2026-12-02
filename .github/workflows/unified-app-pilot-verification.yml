@@ -1,0 +1,37 @@
+name: Unified app pilot verification
+
+on:
+  push:
+    branches:
+      - integration/unified-app-2026-12-02
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Roster and preparation unit tests
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/domain/match-roster/*.test.ts
+      - name: Matchday regression tests
+        run: npm run test:matchday
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Website compilation
+        run: npm run build -- --experimental-build-mode compile
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: App compilation
+        run: npm run build -- --experimental-build-mode compile
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_APP_SURFACE: 'true'
