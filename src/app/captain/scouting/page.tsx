@@ -66,10 +66,14 @@ async function ScoutingContent({params}: {params: Params}) {
       const rosterRepo = new SupabaseMatchRosterRepository(db);
       const [match,scheduledMatch] = await Promise.all([rosterRepo.getAttendanceMatch(matchId),schedule.getMatch(matchId)]);
       const unavailable = <div className={styles.printSheet}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available before printing.</p></div>;
-      if (!match || !scheduledMatch || !isMatchRosterLocked(match) || !own || ![match.homeTeamId,match.awayTeamId].includes(own.id)) return unavailable;
+      if (!match || !scheduledMatch || !isMatchRosterLocked(match)) return unavailable;
+      const ownParticipates=Boolean(own&&[match.homeTeamId,match.awayTeamId].includes(own.id));
+      if(profile.role!=='Commissioner'&&!ownParticipates)return unavailable;
+      // A commissioner without an assigned participating team sees home on the left.
+      const leftTeamId=ownParticipates&&own?own.id:match.homeTeamId;
       const rosters = await rosterRepo.getOfficialMatchRosters(matchId);
-      const ownRoster = rosters.find(r=>r.teamId===own.id);
-      const opposingId = match.homeTeamId===own.id ? match.awayTeamId : match.homeTeamId;
+      const ownRoster = rosters.find(r=>r.teamId===leftTeamId);
+      const opposingId = match.homeTeamId===leftTeamId ? match.awayTeamId : match.homeTeamId;
       const opposingRoster = rosters.find(r=>r.teamId===opposingId);
       if (rosters.length!==2 || !ownRoster || !opposingRoster || !ownRoster.teamNameSnapshot.trim() || !opposingRoster.teamNameSnapshot.trim()) return unavailable;
       const {data: ratings,error: ratingError} = await (db as any).from('clash_match_rating_snapshots').select('team_id,player_id,clash_index_before').eq('match_id',matchId);
