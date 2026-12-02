@@ -2,7 +2,7 @@ import {NextResponse} from 'next/server';
 import type {HeaderAccessState} from '@/components/HeaderAccessProvider';
 import {createClient} from '@/lib/supabase/server';
 import {readOrganization,organizationEnabled} from '@/services/clubhouse/OrganizationStore';
-import {organizationTasks} from '@/services/home/HomeTeamActions';
+import {organizationTasks,unansweredPolls} from '@/services/home/HomeTeamActions';
 
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store, max-age=0','Vary':'Cookie'};
@@ -112,7 +112,7 @@ export async function GET() {
           const organization=await readOrganization(supabase,season.id,membership.team_id).catch(()=>null);
           const tasks=organizationTasks(organization,readState?.last_read_at??null);
           clubhouseHasUnread=clubhouseHasUnread||(!readError&&tasks.some(t=>t.kind==='announcement'));
-          if(organization?.canVote)unansweredTeamPolls=organization.polls.filter(p=>!p.closed&&p.myChoice===null&&Date.parse(p.closesAt)>Date.now()).length;
+          unansweredTeamPolls=unansweredPolls(organization).length;
         }
       }
     }

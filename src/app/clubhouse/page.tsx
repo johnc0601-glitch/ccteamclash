@@ -132,6 +132,7 @@ export default async function ClubhousePage({searchParams}: Props) {
           seasonId={context.seasonId}
           teamId={context.teamId}
           readThrough={readThrough}
+          pollRevision={organization?.polls.map(p=>p.id+':'+p.closed+':'+(p.myChoice??'')).join('|')}
         />
       ) : null}
       <section className={styles.page} style={brandStyle}>

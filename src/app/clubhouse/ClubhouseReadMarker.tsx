@@ -8,9 +8,10 @@ type Props = {
   seasonId: string;
   teamId: string;
   readThrough: string;
+  pollRevision?:string;
 };
 
-export function ClubhouseReadMarker({profileId, seasonId, teamId, readThrough}: Props) {
+export function ClubhouseReadMarker({profileId, seasonId, teamId, readThrough,pollRevision}: Props) {
   useEffect(() => {
     const supabase = createClient();
     const db = supabase as any;
@@ -30,6 +31,10 @@ export function ClubhouseReadMarker({profileId, seasonId, teamId, readThrough}: 
       cancelled = true;
     };
   }, [profileId, readThrough, seasonId, teamId]);
+
+  useEffect(()=>{
+    if(pollRevision!==undefined)window.dispatchEvent(new Event('clubhouse-read'));
+  },[pollRevision]);
 
   return null;
 }

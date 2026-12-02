@@ -77,6 +77,9 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
     void refresh();
     const {data:listener}=supabase.auth.onAuthStateChange((event,session)=>{
       const nextId=session?.user?.id??null;
+      // Server-side sign-in may hydrate before the browser session is ready.
+      // Only an explicit sign-out is definitive; initial null still checks the server.
+      if(event==='INITIAL_SESSION'&&!nextId){void refresh();return;}
       if(event==='SIGNED_OUT'||nextId!==userId){clear();userId=nextId;}
       if(nextId)window.setTimeout(()=>{void refresh();},0);
     });

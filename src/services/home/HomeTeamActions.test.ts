@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {preparationTasks,organizationTasks,type PreparationTaskInput} from './HomeTeamActions';
+import {preparationTasks,organizationTasks,unansweredPolls,type PreparationTaskInput} from './HomeTeamActions';
 import type {OrganizationData} from '@/services/clubhouse/OrganizationStore';
 const input:PreparationTaskInput={matchId:'m/1',response:{status:'Unconfirmed',singlesAvailable:false,doublesAvailable:false,category:'',item:''},attendanceOpen:true,potluckOpen:true,isHome:true,deadline:'2026-12-04T17:00:00Z'};
 test('attendance takes priority, closed attendance is not prompted, and No clears tasks',()=>{
@@ -29,7 +29,13 @@ test('only unread announcements and unvoted, unexpired polls appear; no ballot d
  assert.deepEqual(a.map(x=>x.kind),['announcement','poll']);
  assert.equal(a[1].href,'/clubhouse#poll-open');
  assert.equal(a[0].detail,'New update');
+ assert.equal(a[0].href,'/clubhouse#announcement-a');
+ assert.equal(unansweredPolls(org,now).length,1);
  assert.ok(!JSON.stringify(a).includes('Private body'));
  assert.deepEqual(organizationTasks(org,'2026-12-02T12:00:00Z',now).map(x=>x.kind),['poll']);
  assert.deepEqual(organizationTasks({...org,canVote:false},'2026-12-02T12:00:00Z',now),[]);
+});
+
+test('invalid deadlines fall back to the Friday noon instruction',()=>{
+ assert.match(preparationTasks({...input,deadline:'unknown'})[0].detail,/Friday noon/);
 });
