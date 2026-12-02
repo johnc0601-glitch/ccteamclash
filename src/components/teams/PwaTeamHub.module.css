@@ -103,3 +103,12 @@
     margin-bottom: 22px;
   }
 }
+
+:global(html[data-app-surface='true']) .hub{display:grid;gap:14px;margin-bottom:22px}
+.nextMatch,.actions a,.announcement{background:#161c20;border-color:#343d43;color:#f3f3f3;box-shadow:none}
+.nextCopy h2,.actions b,.announcement>strong,.availability strong,.counts b{color:#f3f3f3}
+.nextCopy p,.actions span,.announcement>p,.availability span{color:#aeb7bd}
+.nextCopy>span,.announcement>span,.announcement>b{color:var(--cc-gold)}
+.availability{background:#222a30;border-color:#3b464e}
+.secondaryLink{display:grid;place-items:center;min-height:44px;color:#eee;border:1px solid #444;border-radius:8px;font-size:12px;font-weight:800}
+.actions a{min-height:65px}
