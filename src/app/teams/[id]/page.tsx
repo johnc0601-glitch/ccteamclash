@@ -21,6 +21,7 @@ import {buildPublicTeamRoster} from '@/services/public/PublicRosterService';
 import type {RecordSummary} from '@/services/statistics';
 import {createSlug} from '@/shared/utils';
 import {createClient} from '@/lib/supabase/server';
+import {getPreparationContext} from '@/services/matches/MatchdayPreparationStore';
 import styles from './TeamDetail.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -109,6 +110,11 @@ export default async function TeamPage({params}: TeamPageProps) {
     team.homeCourse && sameCourse(team.homeCourse, course.name));
   const displayedHomeCourseName = homeCourses[0]?.name ?? team.homeCourse;
   const courseDirections = new Map(courses.map((course) => [createSlug(course.name), course.mapUrl]));
+  const preparation = process.env.NEXT_PUBLIC_APP_SURFACE==='true' && nextMatch
+    ? await getPreparationContext(nextMatch.id).catch(()=>null)
+    : null;
+  const preparationHref = preparation && nextMatch && preparation.access.teamId===team.id
+    ? '/matches/'+encodeURIComponent(nextMatch.id)+'/preparation' : null;
 
   return (
     <>
@@ -162,6 +168,7 @@ export default async function TeamPage({params}: TeamPageProps) {
               <h2>Matchdays</h2>
             </header>
             {nextMatch ? <NextMatchCard event={nextMatch} courseDirections={courseDirections} /> : null}
+            {preparationHref ? <div className={styles.nextMatch}><div><span>Team preparation</span><h3>{preparation?.access.isHome?'Attendance & potluck':'Attendance & round availability'}</h3></div><Link href={preparationHref}>Update response</Link></div> : null}
             <TeamSchedule events={teamEvents} courseDirections={courseDirections} />
           </section>
 
