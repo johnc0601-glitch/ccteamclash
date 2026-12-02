@@ -109,3 +109,13 @@
 .printTable .notComingDivider th{border-top:3px solid #111;border-bottom:1px solid #777;background:#e6e6e6;text-align:left;font-size:10px;letter-spacing:.06em;padding-top:6px;padding-bottom:5px}
 .printTable .notComingSection td{text-align:left;font-size:10px;font-weight:400;padding:3px 8px;background:#fafafa}
 @media print{.printTable .notComingDivider th{border-top:2pt solid #000;font-size:8pt;break-after:avoid}.printTable .notComingSection td{font-size:8pt;padding:2pt 5pt}.notComingDivider{break-after:avoid}}
+
+/* Locked rosters use a fourteen-column reference worksheet. */
+.lockedPrintTable{font-size:10px}
+.lockedPrintTable th,.lockedPrintTable td{padding:3px 2px;text-align:center}
+.lockedPrintTable th:nth-child(3),.lockedPrintTable th:nth-child(10),.lockedPrintTable td.printName{text-align:left}
+.lockedPrintTable thead tr:first-child th+th,.lockedPrintTable thead tr:last-child th:nth-child(8),.lockedPrintTable tbody:not(.notComingSection) td:nth-child(8){border-left:2px solid #555}
+.lockedPrintTable .notComingSection td{padding:3px 2px;text-align:center}
+.lockedPrintTable .notComingSection td.printName{text-align:left}
+@media screen and (max-width:700px){.printPage:has(.lockedPrintTable) .printSheet{min-width:720px}}
+@media print{.lockedPrintTable{font-size:8pt}.lockedPrintTable th,.lockedPrintTable td,.lockedPrintTable .notComingSection td{padding:2pt 1.4pt;font-size:8pt}.lockedPrintTable .printCheck{width:8pt;height:8pt}}
