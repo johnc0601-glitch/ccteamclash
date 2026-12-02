@@ -8,7 +8,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',yea
 export function OrganizationPanel({data}:{data:OrganizationData}){
  return <section id="team-updates" className={styles.section} aria-label="Team updates">
   <div className={styles.heading}><span>Private team space</span><h2>Team updates</h2></div>
-  <h3>Announcements</h3>
+  <h3 id="team-announcements">Announcements</h3>
   {data.announcements.map(a=><article id={'announcement-'+a.id} className={styles.card} key={a.id}>
    <div className={styles.meta}>{a.pinned?<b>Pinned announcement</b>:<b>Announcement</b>}<small>{formatDate(a.createdAt)}</small></div>
    <h4>{a.title}</h4><p className={styles.body}>{a.body}</p><small>{a.author}</small>
@@ -23,7 +23,7 @@ export function OrganizationPanel({data}:{data:OrganizationData}){
     <button type="submit">Publish pinned announcement</button>
    </form>
   </details>:null}
-  <h3>Team polls</h3>
+  <h3 id="team-polls">Team polls</h3>
   {data.polls.map(p=><PollCard key={p.id} poll={p} canVote={data.canVote} canManage={data.canManage}/>)}
   {!data.polls.length?<p className={styles.empty}>No team polls yet.</p>:null}
   {data.canManage?<details className={styles.composer}><summary>Create a poll</summary>

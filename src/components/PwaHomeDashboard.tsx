@@ -6,6 +6,7 @@ import {type CSSProperties, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
 import type {HomeTeamActions} from '@/services/home/HomeTeamActions';
 import styles from './PwaHomeDashboard.module.css';
+import {HomeActionsPanel} from './HomeActionsPanel';
 
 export type PwaHomeMatch = {
   id: string;
@@ -170,6 +171,8 @@ export function PwaHomeDashboard({
           <Link href="/schedule">Open schedule</Link>
         </article>
       )}
+
+      <HomeActionsPanel />
 
       <Link className={styles.challenge} href="/clash-challenge" aria-label="Play Clash Challenge — Do you know the Clash?">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4ZM17 6h4v3a4 4 0 0 1-4 4M7 6H3v3a4 4 0 0 0 4 4"/></svg>
