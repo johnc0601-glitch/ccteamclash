@@ -16,11 +16,11 @@ export function PushPermissionCard({activeDeviceCount}: {activeDeviceCount: numb
 
     void Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Service worker unavailable')),8000))])
       .then((registration) => registration.pushManager.getSubscription())
-      .then((subscription) => {
+      .then(() => {
         if (Notification.permission === 'denied') {
           setState('denied');
         } else {
-          setState(subscription ? 'subscribed' : 'ready');
+          setState('ready');
         }
       })
       .catch(() => setState('error'));
@@ -47,7 +47,7 @@ export function PushPermissionCard({activeDeviceCount}: {activeDeviceCount: numb
         return;
       }
 
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Service worker unavailable')),8000))]);
       let subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
@@ -80,7 +80,7 @@ export function PushPermissionCard({activeDeviceCount}: {activeDeviceCount: numb
     setState('working');
     setMessage('');
     try {
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Service worker unavailable')),8000))]);
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {
         const removal=await fetch('/api/push/subscriptions', {
@@ -109,7 +109,7 @@ export function PushPermissionCard({activeDeviceCount}: {activeDeviceCount: numb
           {state === 'unsupported' ? 'This browser does not support Web Push.' : null}
           {state === 'not-configured' ? 'Push delivery is not configured in this preview yet.' : null}
           {state === 'denied' ? 'Notifications are blocked in this browser’s settings.' : null}
-          {state === 'ready' ? 'Enable useful Team Clash alerts on this device.' : null}
+          {state === 'ready' ? 'Enable or reconnect Team Clash alerts on this device.' : null}
           {state === 'subscribed' ? 'This device is subscribed to Team Clash alerts.' : null}
           {state === 'working' ? 'Updating notification settings…' : null}
           {state === 'error' ? 'There was a problem with notification setup.' : null}

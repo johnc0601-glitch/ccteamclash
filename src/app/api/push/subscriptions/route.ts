@@ -1,15 +1,11 @@
 import {NextRequest, NextResponse} from 'next/server';
-import {createAdminClient} from '@/lib/supabase/admin';
-import {createClient} from '@/lib/supabase/server';
-import {preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
-import {getOwnClubhouseContext} from '@/lib/clubhouse';
-import {isPreparationPilotTeam} from '@/domain/match-roster/PreparationPilot';
+import {getNotificationPilotAccount} from '@/services/notifications/NotificationPilot';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   if(request.headers.get('origin')!==request.nextUrl.origin)return NextResponse.json({error:'Forbidden'},{status:403});
-  const account = await requireApprovedProfile();
+  const account = await getNotificationPilotAccount();
   if (!account) return NextResponse.json({error: 'Unauthorized'}, {status: 401});
 
   const body = await request.json().catch(() => null) as {
@@ -20,24 +16,14 @@ export async function POST(request: NextRequest) {
   const endpoint = asString(body?.endpoint, 4096);
   const p256dh = asString(body?.keys?.p256dh, 1024);
   const authSecret = asString(body?.keys?.auth, 1024);
-  if (!endpoint || !p256dh || !authSecret || !isPushEndpoint(endpoint)) {
+  if (!endpoint || !validKey(p256dh,65,true) || !validKey(authSecret,16) || !isPushEndpoint(endpoint)) {
     return NextResponse.json({error: 'Invalid subscription'}, {status: 400});
   }
 
-  const admin = createAdminClient() as any;
-  const {data: existing,error: existingError} = await admin
-    .from('launch_push_subscriptions')
-    .select('profile_id,p256dh,auth_secret')
-    .eq('endpoint', endpoint)
-    .maybeSingle();
-
-  if(existingError)return NextResponse.json({error:'Subscription unavailable'},{status:503});
-  if(existing && existing.profile_id !== account.profileId){
-    return NextResponse.json({error: 'Subscription endpoint conflict'}, {status: 409});
-  }
-
+  // User-scoped RLS makes endpoint conflicts atomic, including concurrent requests.
+  const db=account.db as any;
   const now = new Date().toISOString();
-  const {error} = await admin
+  const {error} = await db
     .from('launch_push_subscriptions')
     .upsert({
       profile_id: account.profileId,
@@ -51,7 +37,8 @@ export async function POST(request: NextRequest) {
     }, {onConflict: 'endpoint'});
 
   if (error) {
-    console.error('Push subscription could not be stored.', {profileId: account.profileId, error: error.message});
+    if(error.code==='42501'||error.code==='23505')return NextResponse.json({error:'Subscription endpoint conflict'},{status:409});
+    console.error('Push subscription could not be stored.', {code:error.code});
     return NextResponse.json({error: 'Subscription could not be stored'}, {status: 500});
   }
 
@@ -60,44 +47,26 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   if(request.headers.get('origin')!==request.nextUrl.origin)return NextResponse.json({error:'Forbidden'},{status:403});
-  const account = await requireApprovedProfile();
+  const account = await getNotificationPilotAccount();
   if (!account) return NextResponse.json({error: 'Unauthorized'}, {status: 401});
 
   const body = await request.json().catch(() => null) as {endpoint?: unknown} | null;
   const endpoint = asString(body?.endpoint, 4096);
   if (!endpoint) return NextResponse.json({error: 'Invalid subscription'}, {status: 400});
 
-  const admin = createAdminClient() as any;
-  const {error} = await admin
+  const db=account.db as any;
+  const {error} = await db
     .from('launch_push_subscriptions')
     .delete()
     .eq('profile_id', account.profileId)
     .eq('endpoint', endpoint);
 
   if (error) {
-    console.error('Push subscription could not be removed.', {profileId: account.profileId, error: error.message});
+    console.error('Push subscription could not be removed.', {code:error.code});
     return NextResponse.json({error: 'Subscription could not be removed'}, {status: 500});
   }
 
   return NextResponse.json({ok: true});
-}
-
-async function requireApprovedProfile() {
-  if(!preparationEnabled()||process.env.MATCHDAY_PUSH_PILOT!=='true')return null;
-  const supabase = await createClient();
-  const {data: {user}} = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const {data: profile} = await supabase
-    .from('launch_profiles')
-    .select('id,status')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (!profile || profile.status !== 'Approved') return null;
-  const context=await getOwnClubhouseContext(supabase);
-  if(!context||!isPreparationPilotTeam(context.teamId,process.env.MATCHDAY_PREPARATION_PILOT_TEAMS))return null;
-  return {profileId: profile.id};
 }
 
 function asString(value: unknown, maxLength: number) {
@@ -113,4 +82,10 @@ function isPushEndpoint(value: string) {
   } catch {
     return false;
   }
+}
+
+function validKey(value:string,bytes:number,uncompressed=false){
+  if(!/^[A-Za-z0-9_-]+$/.test(value))return false;
+  const decoded=Buffer.from(value,'base64url');
+  return decoded.length===bytes&&decoded.toString('base64url')===value&&(!uncompressed||decoded[0]===4);
 }
