@@ -22,6 +22,7 @@ export function PwaTeamHub({
   canManage,
   attendance,
   announcement,
+  preparationHref,
 }: {
   team: Team;
   nextMatch?: TeamScheduleEvent;
@@ -31,6 +32,7 @@ export function PwaTeamHub({
   isOwnTeam: boolean;
   canManage: boolean;
   attendance: Attendance;
+  preparationHref?: string;
   announcement?: {id: string; title: string; body: string} | null;
 }) {
   const brandStyle = {
@@ -79,13 +81,14 @@ export function PwaTeamHub({
               </div>
             </div>
           ) : null}
-          <Link className={styles.matchLink} href={nextMatch.href}>Open Matchday</Link>
+          {preparationHref ? <Link className={styles.matchLink} href={preparationHref}>{nextMatch.isHome ? 'Attendance & potluck' : 'Update availability'}</Link> : null}
+          <Link className={preparationHref ? styles.secondaryLink : styles.matchLink} href={nextMatch.href}>Open Matchday</Link>
         </article>
       ) : null}
 
       {isOwnTeam && announcement ? (
         <Link className={styles.announcement} href={`/clubhouse#post-${announcement.id}`}>
-          <span>Captain announcement</span>
+          <span>Pinned team announcement</span>
           <strong>{announcement.title || 'Team update'}</strong>
           <p>{announcement.body}</p>
           <b>Open Clubhouse →</b>
@@ -94,7 +97,7 @@ export function PwaTeamHub({
 
       <nav className={styles.actions} aria-label="Team shortcuts">
         {isOwnTeam ? <Link href="/clubhouse"><b>Clubhouse</b><span>Team discussion</span></Link> : null}
-        {isOwnTeam && nextMatch ? <Link href={nextMatch.href}><b>Availability</b><span>Yes / No</span></Link> : null}
+        {isOwnTeam && nextMatch ? <Link href={preparationHref ?? nextMatch.href}><b>Availability</b><span>Yes / No · round selection</span></Link> : null}
         <Link href="#roster"><b>Roster</b><span>{rosterCount} players</span></Link>
         <Link href="#schedule"><b>Schedule</b><span>Season matches</span></Link>
         <Link href="/stats"><b>Players</b><span>Clash Index & stats</span></Link>
