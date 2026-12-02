@@ -1,68 +1,55 @@
 import Link from 'next/link';
 import styles from './PwaMeHub.module.css';
 
-export function PwaMeHub({
-  displayName,
-  email,
-  role,
-  teamName,
-  teamId,
-  clashIndex,
-  pdgaRating,
-  captainTeamId,
-}: {
-  displayName: string;
-  email: string;
-  role: 'Player' | 'Captain' | 'Commissioner';
-  teamName: string;
-  teamId: string | null;
-  clashIndex: number | null | undefined;
-  pdgaRating: number | null | undefined;
-  captainTeamId: string | null;
-}) {
-  const canCaptainManage = role === 'Captain' || Boolean(captainTeamId);
+type RecordSummary={wins:number;losses:number;ties:number};
+type PlayerStats={
+  seasonsPlayed:number;careerMatchesPlayed:number;careerRecord:RecordSummary;
+  singlesRecord:RecordSummary;doublesRecord:RecordSummary;
+  currentMatchesPlayed:number;currentRecord:RecordSummary;
+};
+const record=(r:RecordSummary)=>[r.wins,r.losses,r.ties].join('–');
 
-  return (
-    <section className={styles.hub} data-pwa-surface="me" aria-label="Team Clash app profile">
-      <header className={styles.identity}>
-        <div>
-          <span>Me</span>
-          <h1>{displayName}</h1>
-          <p>{teamName} · {role}</p>
-        </div>
-        <div className={styles.ratings}>
-          <div><span>CI</span><strong>{clashIndex ?? '—'}</strong></div>
-          <div><span>PDGA</span><strong>{pdgaRating ?? '—'}</strong></div>
-        </div>
-      </header>
-
-      <nav className={styles.primary} aria-label="Profile shortcuts">
-        {teamId ? <Link href={`/teams/${teamId}`}><b>My Team</b><span>{teamName}</span></Link> : null}
-        <Link href="/matchday"><b>Matchday</b><span>Your next Clash</span></Link>
-        {canCaptainManage ? <Link href="/captain"><b>Captain tools</b><span>Roster & team controls</span></Link> : null}
-        {role === 'Commissioner' ? <Link href="/office"><b>Commissioner Office</b><span>League administration</span></Link> : null}
-      </nav>
-
-      <section className={styles.settings} aria-label="Account and preference shortcuts">
-        <header>
-          <span>Settings</span>
-          <strong>Account & preferences</strong>
-        </header>
-        <nav>
-          <Link href="/account/notifications">
-            <span><b>Notifications</b><small>Matchday and Clubhouse alerts</small></span>
-            <i aria-hidden="true">›</i>
-          </Link>
-          <Link href="/account/mutes">
-            <span><b>Muted members</b><small>Social-content preferences</small></span>
-            <i aria-hidden="true">›</i>
-          </Link>
-          <Link href="/account?manage=1">
-            <span><b>Account settings</b><small>{email}</small></span>
-            <i aria-hidden="true">›</i>
-          </Link>
-        </nav>
-      </section>
+export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdgaRating,captainTeamId,stats,playerId,signOutAction}:{
+  displayName:string;email:string;role:'Player'|'Captain'|'Commissioner';
+  teamName:string;teamId:string|null;clashIndex:number|null|undefined;
+  pdgaRating:number|null|undefined;captainTeamId:string|null;
+  stats:PlayerStats|null;playerId:string|null;signOutAction:()=>Promise<void>;
+}){
+  return <section className={styles.hub} data-pwa-surface="me" aria-label="Your Team Clash profile">
+    <header className={styles.identity}>
+      <div><span>My player profile</span><h1>{displayName}</h1><p>{teamName} · {role}</p></div>
+      <div className={styles.ratings}>
+        <div><span>CI</span><strong>{clashIndex??'—'}</strong></div>
+        <div><span>PDGA</span><strong>{pdgaRating??'—'}</strong></div>
+      </div>
+    </header>
+    <nav className={styles.primary} aria-label="Profile shortcuts">
+      {teamId?<Link href={'/teams/'+encodeURIComponent(teamId)}><b>My Team</b><span>{teamName}</span></Link>:null}
+      <Link href="/matchday"><b>Matchday</b><span>Your next Clash</span></Link>
+      {role==='Captain'&&captainTeamId?<Link href="/captain"><b>Captain tools</b><span>Roster & team controls</span></Link>:null}
+      {role==='Commissioner'?<Link href="/office"><b>Commissioner Office</b><span>League administration</span></Link>:null}
+    </nav>
+    <section className={styles.stats} aria-label="Player statistics">
+      <header><span>This season</span><h2>Season record</h2></header>
+      {stats?<div className={styles.statGrid}>
+        <div><span>W–L–T</span><strong>{record(stats.currentRecord)}</strong></div>
+        <div><span>Matches</span><strong>{stats.currentMatchesPlayed}</strong></div>
+      </div>:<p>Season statistics are not available.</p>}
+      <header><span>League history</span><h2>Career record</h2></header>
+      {stats?<div className={styles.statGrid}>
+        <div><span>Singles W–L–T</span><strong>{record(stats.singlesRecord)}</strong></div>
+        <div><span>Doubles W–L–T</span><strong>{record(stats.doublesRecord)}</strong></div>
+        <div><span>Matches</span><strong>{stats.careerMatchesPlayed}</strong></div>
+        <div><span>Seasons</span><strong>{stats.seasonsPlayed}</strong></div>
+      </div>:<p>Career statistics are not available.</p>}
+      {playerId?<Link href={'/players?search='+encodeURIComponent(displayName)}>View full player history</Link>:null}
     </section>
-  );
+    <section className={styles.settings} aria-label="Account and preference shortcuts">
+      <header><span>Settings</span><strong>Account & preferences</strong></header>
+      <nav>
+        <Link href="/account?manage=1"><span><b>Account settings</b><small>{email}</small></span><i aria-hidden="true">›</i></Link>
+      </nav>
+      <form action={signOutAction}><button className={styles.signOut} type="submit">Sign out</button></form>
+    </section>
+  </section>;
 }
