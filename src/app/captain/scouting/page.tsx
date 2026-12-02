@@ -64,16 +64,16 @@ async function ScoutingContent({params}: {params: Params}) {
     if (printable && param(params,'locked') === '1') {
       const matchId = param(params,'match');
       const rosterRepo = new SupabaseMatchRosterRepository(db);
-      const match = await rosterRepo.getAttendanceMatch(matchId);
+      const [match,scheduledMatch] = await Promise.all([rosterRepo.getAttendanceMatch(matchId),schedule.getMatch(matchId)]);
       const unavailable = <div className={styles.printSheet}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available before printing.</p></div>;
-      if (!match || !isMatchRosterLocked(match) || !own || ![match.homeTeamId,match.awayTeamId].includes(own.id)) return unavailable;
+      if (!match || !scheduledMatch || !isMatchRosterLocked(match) || !own || ![match.homeTeamId,match.awayTeamId].includes(own.id)) return unavailable;
       const rosters = await rosterRepo.getOfficialMatchRosters(matchId);
       const ownRoster = rosters.find(r=>r.teamId===own.id);
       const opposingId = match.homeTeamId===own.id ? match.awayTeamId : match.homeTeamId;
       const opposingRoster = rosters.find(r=>r.teamId===opposingId);
       if (rosters.length!==2 || !ownRoster || !opposingRoster || !ownRoster.teamNameSnapshot.trim() || !opposingRoster.teamNameSnapshot.trim()) return unavailable;
       const {data: ratings,error: ratingError} = await (db as any).from('clash_match_rating_snapshots').select('team_id,player_id,clash_index_before').eq('match_id',matchId);
-      const frozen = new Map<string,number>((ratingError ? [] : ratings??[]).map((row:any)=>[row.team_id+':'+row.player_id,Number(row.clash_index_before)]));
+      const frozen = new Map<string,number>((ratingError ? [] : ratings??[]).filter((row:any)=>row.clash_index_before!=null&&Number.isFinite(Number(row.clash_index_before))).map((row:any)=>[row.team_id+':'+row.player_id,Number(row.clash_index_before)]));
       const rating = (teamId:string,playerId:string) => frozen.get(teamId+':'+playerId);
       const sorted = (r:typeof ownRoster) => [...r.players].sort((a,b)=>(rating(r.teamId,b.playerId)??-Infinity)-(rating(r.teamId,a.playerId)??-Infinity)||a.playerNameSnapshot.localeCompare(b.playerNameSnapshot));
       const left = sorted(ownRoster), right = sorted(opposingRoster);
@@ -88,7 +88,7 @@ async function ScoutingContent({params}: {params: Params}) {
       const allIds = [...new Set([...lockedPlayerIds,...absentIds])];
       const [playerResult, statsSnapshot] = await Promise.all([
         repository.getPlayers().catch(()=>null),
-        services.statistics.getPlayerSeasonStatisticsSnapshot(allIds,season.id).catch(()=>null),
+        services.statistics.getPlayerSeasonStatisticsSnapshot(allIds,scheduledMatch.seasonId).catch(()=>null),
       ]);
       const playerById = new Map((playerResult??[]).map(p=>[p.id,p]));
       const playerStats = new Map((statsSnapshot?.statistics??[]).map(p=>[p.playerId,p]));
@@ -98,7 +98,7 @@ async function ScoutingContent({params}: {params: Params}) {
       const statCells = (teamId:string,id:string) => {
         const player = playerById.get(id);
         const saved = rating(teamId,id);
-        const current = player?.clashIndex;
+        const current = scheduledMatch.seasonId===active?.id?player?.clashIndex:null;
         const hasSaved = saved!=null && Number.isFinite(saved);
         const ci = hasSaved ? saved : current;
         const st = playerStats.get(id);
