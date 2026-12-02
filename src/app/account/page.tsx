@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
 import {ThemeToggle} from '@/components/ThemeToggle';
+import {PwaMeHub} from '@/components/account/PwaMeHub';
+import {getOwnClubhouseContext} from '@/lib/clubhouse';
 import {createServerPublicPlayerService} from '@/core/createServerPublicPlayerService';
 import {ensureLaunchSignupProfile} from '@/domain/launch/LaunchAccountSetup';
 import {SupabaseLaunchRepository} from '@/domain/launch/SupabaseLaunchRepository';
@@ -247,6 +249,18 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   }
 
   const registrationIncomplete = Boolean(profile && registrationSeason && !application);
+  const showAppProfile=process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&readAccountParam(params.manage)!=='1'&&profile?.status==='Approved'&&!registrationIncomplete;
+  if(showAppProfile&&profile){
+    const context=await getOwnClubhouseContext(supabase).catch(()=>null);
+    const teamId=context?.teamId??null;
+    return <AccountPageLayout description="Your Team Clash ratings, records and preferences." title="Me" eyebrow="Team Clash app" notice={notice} error={error}>
+      <PwaMeHub displayName={linkedPlayer?.name??profile.displayName} email={user.email??''} role={profile.role}
+        teamName={context?.teamName??playerStats?.teamName??'Unassigned'} teamId={teamId}
+        clashIndex={linkedPlayer?.clashIndex} pdgaRating={linkedPlayer?.pdgaRating} captainTeamId={profile.captainTeamId}
+        playerId={linkedPlayer?.id??null} stats={playerStats} signOutAction={signOut}/>
+    </AccountPageLayout>;
+  }
+
 
   return (
     <AccountPageLayout
