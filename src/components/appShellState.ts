@@ -36,7 +36,7 @@ export function getAppShellTabs(pathname: string, activeTeamId: string | null): 
       href: '/league',
       active: pathname === '/league'
         || isOtherTeamRoute
-        || ['/standings', '/stats', '/players', '/schedule', '/stories', '/courses', '/history', '/playoffs']
+        || ['/standings', '/stats', '/players', '/schedule', '/stories', '/courses', '/history', '/playoffs', '/clash-challenge']
           .some((route) => pathname === route || pathname.startsWith(`${route}/`)),
       icon: 'league',
     },
