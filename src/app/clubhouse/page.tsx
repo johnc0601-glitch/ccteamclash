@@ -49,7 +49,7 @@ export default async function ClubhousePage({searchParams}: Props) {
     '--clubhouse-secondary': context.teamSecondaryColor,
   } as CSSProperties;
 
-  const [{data: matches}, {data: rosterRows}, {data: posts}] = await Promise.all([
+  const [{data: matches}, {data: rosterRows}, {data: posts,error:postsError}] = await Promise.all([
     db.from('launch_schedule_matches')
       .select('id,home_team_id,away_team_id,course_id,date,time,status,public_slug')
       .eq('season_id', context.seasonId)
@@ -126,7 +126,7 @@ export default async function ClubhousePage({searchParams}: Props) {
   return (
     <main>
       <SiteHeader />
-      {!context.isCommissionerReview && (!organizationActive||organization) && !commentResult.error ? (
+      {!context.isCommissionerReview && (!organizationActive||organization) && !commentResult.error && !postsError ? (
         <ClubhouseReadMarker
           profileId={context.profileId}
           seasonId={context.seasonId}

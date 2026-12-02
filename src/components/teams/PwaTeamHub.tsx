@@ -22,6 +22,7 @@ export function PwaTeamHub({
   canManage,
   attendance,
   announcement,
+  pollAction,
   preparationHref,
 }: {
   team: Team;
@@ -33,7 +34,8 @@ export function PwaTeamHub({
   canManage: boolean;
   attendance: Attendance;
   preparationHref?: string;
-  announcement?: {id: string; title: string; body: string} | null;
+  announcement?: {id: string; title: string; body: string; href:string} | null;
+  pollAction?: {title:string;detail:string;href:string}|null;
 }) {
   const brandStyle = {
     '--team-primary': team.primaryColor || '#c89b2b',
@@ -87,13 +89,15 @@ export function PwaTeamHub({
       ) : null}
 
       {isOwnTeam && announcement ? (
-        <Link className={styles.announcement} href={`/clubhouse#post-${announcement.id}`}>
+        <Link className={styles.announcement} href={announcement.href}>
           <span>Pinned team announcement</span>
           <strong>{announcement.title || 'Team update'}</strong>
           <p>{announcement.body}</p>
           <b>Open Clubhouse →</b>
         </Link>
       ) : null}
+
+      {isOwnTeam&&pollAction?<Link className={styles.announcement} href={pollAction.href}><span>Team poll</span><strong>{pollAction.title}</strong><p>{pollAction.detail}</p><b>Vote in Clubhouse →</b></Link>:null}
 
       <nav className={styles.actions} aria-label="Team shortcuts">
         {isOwnTeam ? <Link href="/clubhouse"><b>Clubhouse</b><span>Team discussion</span></Link> : null}

@@ -23,6 +23,8 @@ import {createSlug} from '@/shared/utils';
 import {createClient} from '@/lib/supabase/server';
 import {PwaTeamHub} from '@/components/teams/PwaTeamHub';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
+import {readOrganization} from '@/services/clubhouse/OrganizationStore';
+import {organizationTasks} from '@/services/home/HomeTeamActions';
 import {getPreparationContext,loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
 import styles from './TeamDetail.module.css';
 
@@ -123,13 +125,17 @@ export default async function TeamPage({params}: TeamPageProps) {
     const db=await createClient();
     const context=await getOwnClubhouseContext(db);
     if(!context||context.teamId!==team.id)return null;
-    const [announcementResult,summary,ownResponse]=await Promise.all([
+    const [announcementResult,summary,ownResponse,organization]=await Promise.all([
       (db as any).from('launch_clubhouse_posts').select('id,title,body').eq('season_id',context.seasonId).eq('team_id',team.id).not('pinned_at','is',null).order('pinned_at',{ascending:false}).limit(1).maybeSingle(),
       nextMatch?loadMatchAttendanceSummary(db,nextMatch.id).catch(()=>null):null,
       nextMatch?(db as any).from('launch_match_attendance').select('status').eq('match_id',nextMatch.id).eq('team_id',team.id).eq('player_id',context.playerId).maybeSingle():null,
+      readOrganization(db,context.seasonId,team.id).catch(()=>null),
     ]);
     const counts=summary?.teams.find(t=>t.teamId===team.id);
-    return {canManage:context.isCaptain||context.isCommissioner,announcement:announcementResult.error?null:announcementResult.data,attendance:counts&&!ownResponse?.error?{yes:counts.yes,no:counts.no,unknown:counts.unknown,own:ownResponse?.data?.status??null}:null};
+    const pinned=organization?.announcements.find(a=>a.pinned);
+    const announcement=pinned?{id:pinned.id,title:pinned.title,body:pinned.body,href:'/clubhouse#announcement-'+encodeURIComponent(pinned.id)}:announcementResult.error||!announcementResult.data?null:{...announcementResult.data,href:'/clubhouse#post-'+encodeURIComponent(announcementResult.data.id)};
+    const pollAction=organizationTasks(organization,null).find(a=>a.kind==='poll')??null;
+    return {canManage:context.isCaptain||context.isCommissioner,announcement,pollAction,attendance:counts&&!ownResponse?.error?{yes:counts.yes,no:counts.no,unknown:counts.unknown,own:ownResponse?.data?.status??null}:null};
   })().catch(()=>null):null;
 
   return (
@@ -141,7 +147,7 @@ export default async function TeamPage({params}: TeamPageProps) {
           {appSurface ? <PwaTeamHub team={team} nextMatch={nextMatch??undefined} rosterCount={rosterCount}
             record={currentStatistics?formatRecord(currentStatistics.record):'0-0'} pointsPercentage={currentStatistics?.pointsPercentage??0}
             isOwnTeam={Boolean(privateHub)} canManage={Boolean(privateHub?.canManage)} attendance={privateHub?.attendance??null}
-            announcement={privateHub?.announcement??null} preparationHref={preparationHref??undefined}/> : <ClientTeamBanner initialTeam={team} />}
+            announcement={privateHub?.announcement??null} pollAction={privateHub?.pollAction??null} preparationHref={preparationHref??undefined}/> : <ClientTeamBanner initialTeam={team} />}
 
           {seasonTitles.length ? (
             <section className={styles.championBanner} aria-label="Season championships">

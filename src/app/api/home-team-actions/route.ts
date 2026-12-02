@@ -37,7 +37,7 @@ export async function GET(){
     const [countsResult,ownResult,prepResult]=await Promise.allSettled([
       loadMatchAttendanceSummary(db,match.id),
       (db as any).from('launch_match_attendance').select('status').eq('match_id',match.id).eq('team_id',context.teamId).eq('player_id',context.playerId).maybeSingle(),
-      preparationEnabled()&&Boolean(match.scheduledDate)?getPreparationContext(match.id):Promise.resolve(null),
+      preparationEnabled()&&Boolean(match.scheduledDate)&&match.lifecycle!=='Postponed'?getPreparationContext(match.id):Promise.resolve(null),
     ]);
     const counts=countsResult.status==='fulfilled'?countsResult.value?.teams.find(t=>t.teamId===context.teamId):null;
     const own=ownResult.status==='fulfilled'&&!ownResult.value.error?ownResult.value:null;
@@ -46,10 +46,10 @@ export async function GET(){
     if(prep?.access&&prep.raw.personal&&prep.access.teamId===context.teamId&&prep.access.playerId===context.playerId){
       const deadline=match.scheduledDate?getPlayerAttendanceLockAt(match.scheduledDate)?.toISOString()??null:null;
       responseTasks=preparationTasks({matchId:match.id,response:prep.raw.personal,attendanceOpen:prep.access.attendanceOpen,potluckOpen:prep.access.potluckOpen,isHome:prep.access.isHome,deadline});
-    }else if(preparationEnabled()&&match.scheduledDate){
+    }else if(preparationEnabled()&&match.scheduledDate&&match.lifecycle!=='Postponed'){
       complete=false;
     }
-    if(countsResult.status==='rejected'||ownResult.status==='rejected'||!own||prepResult.status==='rejected')complete=false;
+    if(countsResult.status==='rejected'||ownResult.status==='rejected'||!own||!counts||prepResult.status==='rejected')complete=false;
   }
   // Only return the authenticated member's own state and public fixture details.
   const data:HomeTeamActions={teamId:context.teamId,seasonId:context.seasonId,playerId:context.playerId,
