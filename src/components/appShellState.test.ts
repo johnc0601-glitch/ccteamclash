@@ -35,3 +35,17 @@ test('anonymous team directory remains the Team entry point', () => {
   const team = getAppShellTabs('/teams', null).find((tab) => tab.label === 'Team');
   assert.equal(team?.href, '/teams');
 });
+
+test('preparation, print and notification destinations keep their parent tabs',()=>{
+  assert.deepEqual(active('/matches/test/preparation','dark-knights'),['Matchday']);
+  assert.deepEqual(active('/captain/scouting','dark-knights'),['Team']);
+  assert.deepEqual(active('/account/notifications/','dark-knights'),['Me']);
+});
+test('guest viewing an individual team is browsing the league',()=>{
+  assert.deepEqual(active('/teams/ninjas',null),['League']);
+});
+test('every app tab is unique and has a destination',()=>{
+  const tabs=getAppShellTabs('/','dark-knights');
+  assert.deepEqual(tabs.map(t=>t.label),['Home','Team','Matchday','League','Me']);
+  assert.equal(new Set(tabs.map(t=>t.href)).size,5);
+});

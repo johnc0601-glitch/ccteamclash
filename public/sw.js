@@ -1,4 +1,4 @@
-const TEAM_CLASH_SW_VERSION = 'team-clash-pwa-v2';
+const TEAM_CLASH_SW_VERSION = 'team-clash-pwa-v3';
 const OFFLINE_CACHE = TEAM_CLASH_SW_VERSION + '-offline';
 const OFFLINE_URL = '/offline';
 
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate') return;
+  if (event.request.mode !== 'navigate' || event.request.method !== 'GET') return;
 
   event.respondWith(
     fetch(event.request).catch(async () => {
@@ -44,15 +44,16 @@ self.addEventListener('push', (event) => {
     payload = {title: 'Team Clash', body: event.data.text()};
   }
 
-  const title = payload.title || 'Team Clash';
-  const url = typeof payload.url === 'string' && payload.url.startsWith('/') ? payload.url : '/';
+  payload = payload && typeof payload === 'object' ? payload : {};
+  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'Team Clash';
+  const url = safeNotificationUrl(payload.url);
 
   event.waitUntil(
     self.registration.showNotification(title, {
-      body: payload.body || '',
+      body: typeof payload.body === 'string' ? payload.body : '',
       icon: '/pwa/team-clash-app-icon.svg',
       badge: '/pwa/team-clash-app-icon.svg',
-      tag: payload.tag || TEAM_CLASH_SW_VERSION,
+      tag: typeof payload.tag === 'string' && payload.tag ? payload.tag : undefined,
       data: {url},
     }),
   );
@@ -60,17 +61,24 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification?.data?.url || '/';
+  const targetUrl = safeNotificationUrl(event.notification?.data?.url);
 
   event.waitUntil(
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((clients) => {
       for (const client of clients) {
-        if ('focus' in client) {
-          client.navigate?.(targetUrl);
-          return client.focus();
+        if ('focus' in client && new URL(client.url).origin === self.location.origin) {
+          return Promise.resolve(client.navigate?.(targetUrl)).then(navigated => (navigated || client).focus()).catch(() => self.clients.openWindow(targetUrl));
         }
       }
       return self.clients.openWindow(targetUrl);
     }),
   );
 });
+
+function safeNotificationUrl(value) {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/';
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search + url.hash : '/';
+  } catch { return '/'; }
+}

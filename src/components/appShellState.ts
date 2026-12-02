@@ -8,11 +8,11 @@ export type AppShellTab = {
 };
 
 export function getAppShellTabs(pathname: string, activeTeamId: string | null): AppShellTab[] {
+  pathname=pathname.replace(/\/+$/,'')||'/';
   const teamHref = activeTeamId ? `/teams/${encodeURIComponent(activeTeamId)}` : '/teams';
   const isOwnTeamRoute = Boolean(activeTeamId && pathname === teamHref);
   const isOtherTeamRoute = Boolean(
-    activeTeamId
-      && (pathname === '/teams' || (pathname.startsWith('/teams/') && !isOwnTeamRoute)),
+    (activeTeamId && pathname === '/teams') || (pathname.startsWith('/teams/') && !isOwnTeamRoute),
   );
 
   return [
@@ -20,15 +20,15 @@ export function getAppShellTabs(pathname: string, activeTeamId: string | null): 
     {
       label: 'Team',
       href: teamHref,
-      active: pathname === '/clubhouse'
-        || pathname.startsWith('/captain')
+      active: (pathname === '/clubhouse'||pathname.startsWith('/clubhouse/'))
+        || (pathname === '/captain'||pathname.startsWith('/captain/'))
         || (activeTeamId ? isOwnTeamRoute : pathname === '/teams'),
       icon: 'team',
     },
     {
       label: 'Matchday',
       href: '/matchday',
-      active: pathname === '/matchday' || pathname.startsWith('/matches/'),
+      active: pathname === '/matchday' || pathname.startsWith('/matchday/') || pathname.startsWith('/matches/'),
       icon: 'matchday',
     },
     {

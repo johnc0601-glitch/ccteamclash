@@ -1,6 +1,7 @@
 'use client';
 
 import {useState} from 'react';
+import {useFormStatus} from 'react-dom';
 import {POTLUCK_CATEGORIES, changePreparationAttendance, validatePreparation, type PreparationResponse, type PotluckCategory} from '@/domain/match-roster/MatchdayPreparation';
 import styles from './MatchdayPreparationForm.module.css';
 
@@ -12,13 +13,22 @@ export function MatchdayPreparationForm({matchId,isHome,initial,attendanceOpen,p
   potluckOpen:boolean;
   saveAction:(formData:FormData)=>void|Promise<void>;
 }) {
+  return <form action={saveAction} className={styles.form}>
+    <PreparationFields matchId={matchId} isHome={isHome} initial={initial} attendanceOpen={attendanceOpen} potluckOpen={potluckOpen}/>
+  </form>;
+}
+
+function PreparationFields({matchId,isHome,initial,attendanceOpen,potluckOpen}:{
+  matchId:string;isHome:boolean;initial:PreparationResponse;attendanceOpen:boolean;potluckOpen:boolean;
+}) {
+  const {pending}=useFormStatus();
   const [response,setResponse] = useState(initial);
   const playing = response.status === 'Playing';
   const editMenu = isHome && potluckOpen && playing;
   const editRounds = attendanceOpen && playing;
   const lockedMenuOnly = !attendanceOpen && editMenu;
   const validation = lockedMenuOnly ? validatePreparation({...response,singlesAvailable:true,doublesAvailable:true},true) : validatePreparation(response,isHome);
-  return <form action={saveAction} className={styles.form}>
+  return <>
     <input type="hidden" name="matchId" value={matchId}/>
     <input type="hidden" name="status" value={response.status}/>
     <input type="hidden" name="menuOnly" value={String(lockedMenuOnly)}/>
@@ -28,23 +38,24 @@ export function MatchdayPreparationForm({matchId,isHome,initial,attendanceOpen,p
     <input type="hidden" name="item" value={response.item}/>
     <h3>Are you playing?</h3>
     <div className={styles.attendance}>
-      {(['Playing','NotPlaying'] as const).map(status=><button key={status} type="button" aria-pressed={response.status===status} disabled={!attendanceOpen} data-status={status} onClick={()=>setResponse(r=>changePreparationAttendance(r,status))}>{status==='Playing'?'Yes':'No'}</button>)}
+      {(['Playing','NotPlaying'] as const).map(status=><button key={status} type="button" aria-pressed={response.status===status} disabled={!attendanceOpen||pending} data-status={status} onClick={()=>setResponse(r=>changePreparationAttendance(r,status))}>{status==='Playing'?'Yes':'No'}</button>)}
     </div>
-    <fieldset disabled={!editRounds}>
+    <fieldset disabled={!editRounds||pending}>
       <legend>Round availability</legend>
       <label><input type="checkbox" checked={response.singlesAvailable} disabled={response.singlesAvailable&&!response.doublesAvailable} onChange={e=>setResponse(r=>({...r,singlesAvailable:e.target.checked}))}/> Singles</label>
       <label><input type="checkbox" checked={response.doublesAvailable} disabled={response.doublesAvailable&&!response.singlesAvailable} onChange={e=>setResponse(r=>({...r,doublesAvailable:e.target.checked}))}/> Doubles</label>
-      <small>Select one or both rounds.</small>
+      <small>{playing?'Select one or both rounds. At least one round must remain selected.':'Select Yes to choose your rounds.'}</small>
     </fieldset>
-    {isHome ? <fieldset disabled={!editMenu}>
+    {isHome ? <fieldset disabled={!editMenu||pending}>
       <legend>Matchday potluck</legend>
-      <small>Choose a contribution, including None.</small>
+      <small>{playing?'Choose a contribution, including None.':'Select Yes to choose a contribution.'}</small>
       <div className={styles.categories}>
-        {POTLUCK_CATEGORIES.map(category=><label key={category.value}><input type="radio" name="categoryChoice" checked={response.category===category.value} onChange={()=>setResponse(r=>({...r,category:category.value as PotluckCategory,item:''}))}/>{category.label}</label>)}
+        {POTLUCK_CATEGORIES.map(category=><label key={category.value}><input type="radio" name="categoryChoice" value={category.value} checked={response.category===category.value} onChange={()=>setResponse(r=>({...r,category:category.value as PotluckCategory,item:''}))}/>{category.label}</label>)}
       </div>
       {response.category && response.category!=='none' ? <label className={styles.item}>What are you bringing? <input maxLength={120} value={response.item} onChange={e=>setResponse(r=>({...r,item:e.target.value}))} placeholder="Enter item" required={editMenu}/></label> : null}
     </fieldset> : null}
-    {!attendanceOpen ? <small>Player attendance and round responses closed Friday at noon.</small> : null}
-    <button className={styles.save} type="submit" disabled={(!attendanceOpen&&!editMenu)||Boolean(validation)}>{lockedMenuOnly?'Update potluck contribution':'Save Matchday response'}</button>
-  </form>;
+    {!attendanceOpen ? <small>Player attendance and round responses closed Friday at noon Eastern. {editMenu?'You can still update your potluck contribution.':''}</small> : null}
+    {(attendanceOpen||editMenu)&&validation?<p className={styles.hint} role="status">{validation}</p>:null}
+    <button className={styles.save} type="submit" disabled={pending||(!attendanceOpen&&!editMenu)||Boolean(validation)} aria-busy={pending}>{pending?'Saving…':lockedMenuOnly?'Update potluck contribution':'Save Matchday response'}</button>
+  </>;
 }

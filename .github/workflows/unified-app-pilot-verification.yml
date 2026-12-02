@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Roster and preparation unit tests
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/domain/match-roster/*.test.ts
+      - name: Mobile app navigation tests
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/components/appShellState.test.ts
       - name: Matchday regression tests
         run: npm run test:matchday
       - name: TypeScript
