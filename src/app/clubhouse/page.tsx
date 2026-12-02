@@ -5,6 +5,8 @@ import {redirect} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {createClient} from '@/lib/supabase/server';
 import {getClubhouseContext} from '@/lib/clubhouse';
+import {PwaClubhouseHeader} from '@/components/clubhouse/PwaClubhouseHeader';
+import {getPreparationContext,loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
 import {
   addClubhouseComment,
   createClubhousePost,
@@ -65,8 +67,8 @@ export default async function ClubhousePage({searchParams}: Props) {
   ]);
 
   const teamMatchRows = (matches ?? []) as any[];
-  const today = new Date().toISOString().slice(0, 10);
-  const nextMatch = teamMatchRows.find((match) => match.date && match.date >= today && match.status !== 'Completed') ?? null;
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const nextMatch = teamMatchRows.find((match) => match.date && match.date >= today && ['Scheduled','Postponed','Rain Delay'].includes(match.status)) ?? null;
   const teamIds = [...new Set(teamMatchRows.flatMap((match) => [match.home_team_id, match.away_team_id]).filter(Boolean))];
   const courseIds = [...new Set(teamMatchRows.map((match) => match.course_id).filter(Boolean))];
   const playerIds = (rosterRows ?? []).map((row: any) => row.player_id);
@@ -98,6 +100,16 @@ export default async function ClubhousePage({searchParams}: Props) {
   const notGoing = playerIds.filter((id: string) => attendance.get(id) === 'NotPlaying');
   const undecided = playerIds.filter((id: string) => !attendance.has(id));
   const ownStatus = attendance.get(context.playerId) ?? 'Unconfirmed';
+  const appSurface=process.env.NEXT_PUBLIC_APP_SURFACE==='true';
+  const preparation=appSurface&&nextMatch&&!context.isCommissionerReview
+    ? await getPreparationContext(nextMatch.id).catch(()=>null):null;
+  const preparationHref=preparation?.access?.teamId===context.teamId&&nextMatch?'/matches/'+encodeURIComponent(nextMatch.id)+'/preparation':null;
+  const counts=nextMatch?await loadMatchAttendanceSummary(supabase,nextMatch.id).catch(()=>null):null;
+  const teamCounts=counts?.teams.find(t=>t.teamId===context.teamId);
+  const showPlayerLists=!counts?.privateAttendance||context.isCaptain||context.isCommissioner;
+  const countsUnavailable=Boolean(attendanceResult.error||(!teamCounts&&counts?.privateAttendance&&!showPlayerLists));
+  const sortedPosts=[...(posts??[])].sort((a:any,b:any)=>Number(Boolean(b.pinned_at))-Number(Boolean(a.pinned_at))||String(b.created_at).localeCompare(String(a.created_at)));
+
   const activityTimes = [
     ...(posts ?? []).map((post: any) => String(post.created_at)),
     ...(commentResult.data ?? []).map((comment: any) => String(comment.created_at)),
@@ -119,14 +131,14 @@ export default async function ClubhousePage({searchParams}: Props) {
       ) : null}
       <section className={styles.page} style={brandStyle}>
         <div className="shell">
-          <header className={styles.hero}>
+          {appSurface ? <PwaClubhouseHeader teamId={context.teamId} teamName={context.teamName} teamLogo={context.teamLogo} seasonName={context.seasonName} matchHref={nextMatch?`/matches/${nextMatch.public_slug||nextMatch.id}`:null} isCaptain={context.isCaptain} isCommissionerReview={context.isCommissionerReview}/> : <header className={styles.hero}>
             <div>
               <span className={styles.kicker}>{context.isCommissionerReview ? 'Commissioner review' : 'Private team space'} · {context.seasonName}</span>
               <h1><span>{context.teamName}</span> Clubhouse</h1>
               <p>{context.isCommissionerReview ? 'Read-only Office view of this team’s Clubhouse.' : 'Your team schedule, match availability, and private discussion in one place.'}</p>
             </div>
             {context.teamLogo ? <div className={styles.logoWrap}><img src={context.teamLogo} alt={`${context.teamName} logo`} width={92} height={92} /></div> : null}
-          </header>
+          </header>}
 
           {context.isCommissionerReview ? (
             <p className={styles.notice}>Commissioner review mode · read only · <Link href="/office/clubhouses">Back to Clubhouses</Link></p>
@@ -149,29 +161,29 @@ export default async function ClubhousePage({searchParams}: Props) {
                 <span className={styles.kicker}>Roster status</span>
                 <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'10px',marginTop:'10px'}}>
                   <div style={{padding:'10px 12px',border:'1px solid rgba(73,185,104,.45)',borderRadius:'7px',background:'rgba(73,185,104,.08)'}}>
-                    <strong className={styles.green} style={{display:'block',fontSize:'24px',lineHeight:1}}>{going.length}</strong>
+                    <strong className={styles.green} style={{display:'block',fontSize:'24px',lineHeight:1}}>{countsUnavailable?'—':teamCounts?.yes??going.length}</strong>
                     <span style={{color:'rgba(255,255,255,.72)',fontSize:'11px',fontWeight:900,textTransform:'uppercase'}}>Going</span>
                   </div>
                   <div style={{padding:'10px 12px',border:'1px solid rgba(217,91,91,.45)',borderRadius:'7px',background:'rgba(217,91,91,.08)'}}>
-                    <strong className={styles.red} style={{display:'block',fontSize:'24px',lineHeight:1}}>{notGoing.length}</strong>
+                    <strong className={styles.red} style={{display:'block',fontSize:'24px',lineHeight:1}}>{countsUnavailable?'—':teamCounts?.no??notGoing.length}</strong>
                     <span style={{color:'rgba(255,255,255,.72)',fontSize:'11px',fontWeight:900,textTransform:'uppercase'}}>Not going</span>
                   </div>
                   <div style={{padding:'10px 12px',border:'1px solid rgba(216,182,52,.45)',borderRadius:'7px',background:'rgba(216,182,52,.08)'}}>
-                    <strong className={styles.yellow} style={{display:'block',fontSize:'24px',lineHeight:1}}>{undecided.length}</strong>
+                    <strong className={styles.yellow} style={{display:'block',fontSize:'24px',lineHeight:1}}>{countsUnavailable?'—':teamCounts?.unknown??undecided.length}</strong>
                     <span style={{color:'rgba(255,255,255,.72)',fontSize:'11px',fontWeight:900,textTransform:'uppercase'}}>Undecided</span>
                   </div>
                 </div>
 
-                <details className={styles.details}>
+                {showPlayerLists&&!attendanceResult.error ? <details className={styles.details}>
                   <summary style={{color:'#fff'}}>View players</summary>
                   <div className={styles.statusLists}>
                     <StatusList label="Going" tone="green" ids={going} players={players} />
                     <StatusList label="Not going" tone="red" ids={notGoing} players={players} />
                     <StatusList label="Undecided" tone="yellow" ids={undecided} players={players} />
                   </div>
-                </details>
+                </details> : null}
 
-                {!context.isCommissionerReview ? (
+                {preparationHref ? <div style={{marginTop:16}}><p>Your status: {ownStatus === 'Playing' ? 'Yes' : ownStatus === 'NotPlaying' ? 'No' : 'Not answered'}</p><Link href={preparationHref}>{nextMatch.home_team_id===context.teamId?'Update attendance & potluck':'Update Matchday response'}</Link></div> : !context.isCommissionerReview ? (
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',flexWrap:'wrap',marginTop:'16px'}}>
                     <span style={{color:'rgba(255,255,255,.62)',fontSize:'11px',fontWeight:900,textTransform:'uppercase',letterSpacing:'.08em'}}>Your status</span>
                     <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
@@ -209,7 +221,7 @@ export default async function ClubhousePage({searchParams}: Props) {
           </details>
 
           {!context.isCommissionerReview ? (
-            <section className={styles.composer}>
+            <section id="clubhouse-composer" className={styles.composer}>
               <div className={styles.composerHeader}>
                 <span className={styles.kicker}>Team discussion</span>
                 <h2>Post to the Clubhouse</h2>
@@ -223,13 +235,13 @@ export default async function ClubhousePage({searchParams}: Props) {
             </section>
           ) : null}
 
-          <section className={styles.feed}>
-            {(posts ?? []).map((post: any) => {
+          <section id="clubhouse-feed" className={styles.feed}>
+            {sortedPosts.map((post: any) => {
               const comments = (commentResult.data ?? []).filter((comment: any) => comment.post_id === post.id);
               const reactions = (reactionResult.data ?? []).filter((reaction: any) => reaction.post_id === post.id);
               const canManage = !context.isCommissionerReview && (context.isCaptain || context.isCommissioner || post.author_profile_id === context.profileId);
               return (
-                <article className={`${styles.post} ${post.pinned_at ? styles.pinned : ''}`} key={post.id}>
+                <article className={`${styles.post} ${post.pinned_at ? styles.pinned : ''}`} key={post.id} id={`post-${post.id}`}>
                   <div className={styles.postTop}>
                     <div><strong>{authors.get(post.author_profile_id) ?? 'Member'}</strong><span>{new Date(post.created_at).toLocaleString()}</span></div>
                     {post.pinned_at ? <b>Pinned</b> : null}
