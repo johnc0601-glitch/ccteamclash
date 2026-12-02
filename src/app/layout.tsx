@@ -1,4 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PwaLifecycle } from "@/components/PwaLifecycle";
+import { AppBottomNav } from "@/components/AppBottomNav";
+import { AppConnectivityBanner } from "@/components/AppConnectivityBanner";
 import { Analytics } from "@vercel/analytics/next";
 import { HeaderAccessProvider } from "@/components/HeaderAccessProvider";
 import { MatchdayIntroProvider } from "@/components/matchday-intro/MatchdayIntroProvider";
@@ -11,8 +14,13 @@ import "./matchday-theme.css";
 import "./responsive-header-fix.css";
 import "./clash-cast-player.css";
 
+const IS_APP_SURFACE = process.env.NEXT_PUBLIC_APP_SURFACE === "true";
+
+export const viewport: Viewport = {width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#090b0c"};
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ccteamclash.com"),
+  metadataBase: new URL(IS_APP_SURFACE ? (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://app.ccteamclash.com") : "https://ccteamclash.com"),
+  ...(IS_APP_SURFACE ? {applicationName: "Team Clash", appleWebApp: {capable: true, title: "Team Clash", statusBarStyle: "black" as const}, icons: {icon: "/pwa/team-clash-app-icon.svg", apple: "/pwa/team-clash-app-icon-192.png"}, robots: {index: false, follow: false}} : {}),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
 };
@@ -21,8 +29,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
+        {IS_APP_SURFACE ? <PwaLifecycle /> : null}
         <HeaderAccessProvider>
           <MatchdayIntroProvider>{children}</MatchdayIntroProvider>
+          {IS_APP_SURFACE ? <><AppConnectivityBanner /><AppBottomNav /></> : null}
         </HeaderAccessProvider>
         <Analytics />
       </body>
