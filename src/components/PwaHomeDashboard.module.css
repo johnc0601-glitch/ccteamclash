@@ -99,3 +99,9 @@
     background: linear-gradient(180deg, #0d1112 0, #111718 290px, #f4f0e6 290px, #f4f0e6 100%);
   }
 }
+
+:global(html[data-app-surface='true']) .dashboard {display:grid;gap:16px;padding:18px 14px 28px;background:linear-gradient(180deg,#0d1112 0,#111718 290px,#f4f0e6 290px,#f4f0e6 100%);max-width:800px;margin:auto;}
+.challenge {display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #d5b34c;border-radius:12px;background:#14191b;color:#fff;text-decoration:none;min-height:52px;}
+.challenge svg {width:28px;height:28px;color:#f0c247;flex-shrink:0;}
+.challenge span {display:grid;gap:3px;flex:1;}
+.challenge strong {font-size:15px;} .challenge small {font-size:11px;color:#d5d9d7;} .challenge b {font-size:11px;color:#f0c247;white-space:nowrap;}
