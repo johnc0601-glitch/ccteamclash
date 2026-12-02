@@ -14,16 +14,18 @@ export function PushPermissionCard({activeDeviceCount}: {activeDeviceCount: numb
       return;
     }
 
-    void Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Service worker unavailable')),8000))])
-      .then((registration) => registration.pushManager.getSubscription())
-      .then(() => {
-        if (Notification.permission === 'denied') {
-          setState('denied');
-        } else {
-          setState('ready');
-        }
-      })
-      .catch(() => setState('error'));
+    let cancelled=false;
+    void (async()=>{
+      if(Notification.permission==='denied')return 'denied' as const;
+      const registration=await Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Service worker unavailable')),8000))]);
+      const subscription=await registration.pushManager.getSubscription();
+      if(!subscription)return 'ready' as const;
+      const response=await fetch('/api/push/subscriptions',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:subscription.endpoint}),cache:'no-store'});
+      if(!response.ok)throw new Error('Subscription status unavailable');
+      const result=await response.json() as {registered?:boolean};
+      return result.registered?'subscribed' as const:'ready' as const;
+    })().then(next=>{if(!cancelled)setState(next);}).catch(()=>{if(!cancelled)setState('error');});
+    return ()=>{cancelled=true;};
   }, []);
 
   async function enablePush() {

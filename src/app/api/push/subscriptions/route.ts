@@ -45,6 +45,20 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ok: true});
 }
 
+// Status is checked without putting the subscription endpoint into a URL or logs.
+export async function PUT(request:NextRequest){
+  if(request.headers.get('origin')!==request.nextUrl.origin)return NextResponse.json({error:'Forbidden'},{status:403});
+  const account=await getNotificationPilotAccount();
+  if(!account)return NextResponse.json({error:'Unauthorized'},{status:401});
+  const body=await request.json().catch(()=>null) as {endpoint?:unknown}|null;
+  const endpoint=asString(body?.endpoint,4096);
+  if(!endpoint||!isPushEndpoint(endpoint))return NextResponse.json({error:'Invalid subscription'},{status:400});
+  const {data,error}=await (account.db as any).from('launch_push_subscriptions')
+    .select('id').eq('profile_id',account.profileId).eq('endpoint',endpoint).eq('enabled',true).maybeSingle();
+  if(error)return NextResponse.json({error:'Subscription unavailable'},{status:503});
+  return NextResponse.json({registered:Boolean(data)},{headers:{'Cache-Control':'no-store'}});
+}
+
 export async function DELETE(request: NextRequest) {
   if(request.headers.get('origin')!==request.nextUrl.origin)return NextResponse.json({error:'Forbidden'},{status:403});
   const account = await getNotificationPilotAccount();
