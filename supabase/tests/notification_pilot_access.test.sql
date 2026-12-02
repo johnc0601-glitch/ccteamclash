@@ -54,32 +54,65 @@ insert into public.launch_match_round_availability(
 insert into public.launch_season_roster_memberships(season_id,team_id,player_id,roster_category,status,added_by)
 select id,'dark-knights','preparation-test-player','Men','Active','preparation-profile-commissioner'
 from public.launch_seasons where active and published and not archived;
+insert into private.launch_notification_pilot_isolation values (true) on conflict do nothing;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
-do $$ begin if public.get_notification_pilot_access() then raise exception 'Empty allowlist accepted'; end if; end $$;
+do $test$ begin
+if public.get_notification_pilot_access() then raise exception 'Empty allowlist accepted'; end if;
+begin
+insert into public.launch_notification_preferences(profile_id) values ('preparation-profile-player');
+raise exception 'Direct nonpilot preference write accepted';
+exception when insufficient_privilege then null; end;
+end $test$;
 reset role;
 insert into private.launch_preparation_pilot_teams values ('dark-knights');
 set local role anon;
-do $$ begin
-  begin perform public.get_notification_pilot_access();raise exception 'Anonymous access accepted';
-  exception when insufficient_privilege then null; end;
-end $$;
+do $test$ begin
+begin perform public.get_notification_pilot_access(); raise exception 'Anonymous access accepted';
+exception when insufficient_privilege then null; end;
+end $test$;
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
-do $$ begin if not public.get_notification_pilot_access() then raise exception 'Pilot player denied'; end if; end $$;
+do $test$ begin
+if not public.get_notification_pilot_access() then raise exception 'Pilot player denied'; end if;
+begin
 insert into public.launch_push_subscriptions(profile_id,endpoint,p256dh,auth_secret,enabled)
-values ('preparation-profile-player','https://fcm.googleapis.com/fcm/send/synthetic-pilot-test','synthetic','synthetic',false);
-select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',true);
-do $$ begin
-  if public.get_notification_pilot_access() then raise exception 'Opposing captain accepted'; end if;
-  if exists(select 1 from public.launch_push_subscriptions where endpoint='https://fcm.googleapis.com/fcm/send/synthetic-pilot-test') then raise exception 'Subscription read leak'; end if;
-  begin
-    insert into public.launch_push_subscriptions(profile_id,endpoint,p256dh,auth_secret,enabled) values ('preparation-profile-opponent','https://fcm.googleapis.com/fcm/send/synthetic-pilot-test','synthetic','synthetic',false)
-    on conflict(endpoint) do update set profile_id=excluded.profile_id;
-    raise exception 'Endpoint takeover allowed';
-  exception when insufficient_privilege or unique_violation then null; end;
-end $$;
+values ('preparation-profile-player','https://fcm.googleapis.com/fcm/send/synthetic-pilot-test','B'||repeat('A',86),repeat('A',22),false);
+raise exception 'Registration accepted while delivery disabled';
+exception when insufficient_privilege then null; end;
+end $test$;
+insert into public.launch_notification_preferences(profile_id) values ('preparation-profile-player');
 reset role;
-select 'ok 1 - notification pilot default denial, team access, private subscription and endpoint ownership' as tap;
+update public.launch_push_config set enabled=true where id='default';
+set local role authenticated;
+do $test$ begin
+begin
+insert into public.launch_push_subscriptions(profile_id,endpoint,p256dh,auth_secret,enabled)
+values ('preparation-profile-player','https://invalid.example/test','B'||repeat('A',86),repeat('A',22),false);
+raise exception 'Unapproved endpoint accepted';
+exception when insufficient_privilege then null; end;
+end $test$;
+insert into public.launch_push_subscriptions(profile_id,endpoint,p256dh,auth_secret,enabled)
+values ('preparation-profile-player','https://fcm.googleapis.com/fcm/send/synthetic-pilot-test','B'||repeat('A',86),repeat('A',22),false);
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',true);
+do $test$ begin
+if public.get_notification_pilot_access() then raise exception 'Opposing captain accepted'; end if;
+if exists(select 1 from public.launch_push_subscriptions where endpoint='https://fcm.googleapis.com/fcm/send/synthetic-pilot-test') then raise exception 'Subscription read leak'; end if;
+begin
+insert into public.launch_notification_preferences(profile_id) values ('preparation-profile-opponent');
+raise exception 'Direct opposing preference write accepted';
+exception when insufficient_privilege then null; end;
+begin
+insert into public.launch_push_subscriptions(profile_id,endpoint,p256dh,auth_secret,enabled)
+values ('preparation-profile-opponent','https://fcm.googleapis.com/fcm/send/synthetic-pilot-test','B'||repeat('A',86),repeat('A',22),false)
+on conflict(endpoint) do update set profile_id=excluded.profile_id;
+raise exception 'Endpoint takeover allowed';
+exception when insufficient_privilege or unique_violation then null; end;
+end $test$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+delete from public.launch_push_subscriptions where endpoint='https://fcm.googleapis.com/fcm/send/synthetic-pilot-test';
+do $test$ begin if exists(select 1 from public.launch_push_subscriptions where endpoint='https://fcm.googleapis.com/fcm/send/synthetic-pilot-test') then raise exception 'Own subscription could not be removed'; end if; end $test$;
+reset role;
+select 'ok 1 - notification pilot isolation, direct-write denial, endpoint validation and ownership' as tap;
 rollback;
