@@ -1,3 +1,5 @@
+import {SupabaseMatchRosterRepository} from '@/domain/match-roster/SupabaseMatchRosterRepository';
+import {isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
 import {PlayerName} from '@/components/players/PlayerName';
 import Link from 'next/link';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -59,6 +61,39 @@ async function ScoutingContent({params}: {params: Params}) {
     const teamLogos = new Map(teamsRaw.map(t=>[t.id,t.logo]));
     const logo = (id:string,className:string) => {const src=teamLogos.get(id);return src?<img src={src} className={className} alt="" />:null;};
     const printable = param(params,'print')==='1';
+    if (printable && param(params,'locked') === '1') {
+      const matchId = param(params,'match');
+      const rosterRepo = new SupabaseMatchRosterRepository(db);
+      const match = await rosterRepo.getAttendanceMatch(matchId);
+      const unavailable = <div className={styles.printSheet}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available before printing.</p></div>;
+      if (!match || !isMatchRosterLocked(match) || !own || ![match.homeTeamId,match.awayTeamId].includes(own.id)) return unavailable;
+      const rosters = await rosterRepo.getOfficialMatchRosters(matchId);
+      const ownRoster = rosters.find(r=>r.teamId===own.id);
+      const opposingId = match.homeTeamId===own.id ? match.awayTeamId : match.homeTeamId;
+      const opposingRoster = rosters.find(r=>r.teamId===opposingId);
+      if (rosters.length!==2 || !ownRoster || !opposingRoster || !ownRoster.teamNameSnapshot.trim() || !opposingRoster.teamNameSnapshot.trim()) return unavailable;
+      const {data: ratings,error: ratingError} = await (db as any).from('clash_match_rating_snapshots').select('team_id,player_id,clash_index_before').eq('match_id',matchId);
+      const frozen = new Map<string,number>((ratingError ? [] : ratings??[]).map((row:any)=>[row.team_id+':'+row.player_id,Number(row.clash_index_before)]));
+      const rating = (teamId:string,playerId:string) => frozen.get(teamId+':'+playerId);
+      const sorted = (r:typeof ownRoster) => [...r.players].sort((a,b)=>(rating(r.teamId,b.playerId)??-Infinity)-(rating(r.teamId,a.playerId)??-Infinity)||a.playerNameSnapshot.localeCompare(b.playerNameSnapshot));
+      const left = sorted(ownRoster), right = sorted(opposingRoster);
+      const cells = (p:typeof left[number]|undefined) => {
+        if (!p) return <><td/><td/><td/><td/></>;
+        const ci = rating(p.teamId,p.playerId);
+        return <><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.playerNameSnapshot}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.playerNameSnapshot}/></td><td className={styles.printName}>{p.playerNameSnapshot}</td><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}</td></>;
+      };
+      return <div className={styles.printSheet}>
+        <div className={styles.printToolbar}><Link href="/captain">← Captain Home</Link><PrintScoutingButton/></div>
+        <header className={styles.printHeading}><div><div className={styles.printKicker}>CC TEAM CLASH · OFFICIAL MATCHDAY</div><h1>Locked roster worksheet</h1><p>{match.date} · Official saved match rosters</p></div></header>
+        <table className={styles.printTable}>
+          <thead><tr>{[ownRoster,opposingRoster].map(r=><th key={r.teamId} colSpan={4}><div className={styles.printTeam}>{logo(r.teamId,styles.printLogo)}<div><strong>{r.teamNameSnapshot}</strong><small>{r.players.length} players</small></div></div></th>)}</tr><tr>{['own','opponent'].flatMap(side=>['S','D','Player','CI'].map(label=><th key={side+label}>{label}</th>))}</tr></thead>
+          <tbody>{Array.from({length:Math.max(left.length,right.length)},(_,i)=><tr key={i}>{cells(left[i])}{cells(right[i])}</tr>)}</tbody>
+        </table>
+        <p className={styles.printLegend}>S / D = singles / doubles assigned · CI = saved match rating, where available · — = unavailable · Rows are not suggested pairings.</p>
+        <div className={styles.printNotes}><strong>Match preparation notes</strong><div/><div/><div/></div>
+        <footer className={styles.printFooter}>CCTeamClash.com · Official locked roster reference</footer>
+      </div>;
+    }
     const tab = !printable && ['players','team','history'].includes(param(params,'tab')) ? param(params,'tab') : 'players';
     const url = (extra: Record<string,string>) => '/captain/scouting?' + new URLSearchParams({team:selected.id,tab,...extra}).toString();
     const controls = <><form method="get" className={styles.controls}>
