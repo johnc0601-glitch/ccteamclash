@@ -1,3 +1,5 @@
+import {SupabaseMatchRosterRepository} from '@/domain/match-roster/SupabaseMatchRosterRepository';
+import {isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
 import {PlayerName} from '@/components/players/PlayerName';
 import Link from 'next/link';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -20,7 +22,7 @@ type ApplicationRow = {id: string; profile_id: string; requested_team_id: string
 type SeasonMembershipRow = {player_id: string; roster_category: string};
 type CaptainSeason = {id: string; name: string; startDate: string; canEditRegistrations: boolean};
 type CaptainRosterPlayer = LaunchPlayer & {rosterCategory: string};
-type CaptainMatchEvent = TeamScheduleEvent & {roundLabel?: string; opponentLogo?: string};
+type CaptainMatchEvent = TeamScheduleEvent & {roundLabel?: string; opponentLogo?: string; lockedRostersReady?: boolean};
 
 export default async function CaptainPage({searchParams}: CaptainPageProps) {
   const params = searchParams ? await searchParams : {};
@@ -64,12 +66,6 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
 
   return (
     <>
-      {process.env.NEXT_PUBLIC_APP_SURFACE === 'true' ? <CaptainAppShortcuts pendingCount={pendingApplications.length} rosterCount={roster.length} /> : null}
-      <nav className={styles.scoutingEntry} aria-label="Team research">
-        <Link className={styles.scoutingAction} href="/captain/scouting">
-          <span>Team Scouting<small>Explore any team</small></span><span aria-hidden="true">›</span>
-        </Link>
-      </nav>
       <section className={styles.matchCards} aria-label="Upcoming matches">
         {upcomingEvents.length ? upcomingEvents.map((event,index) => <article key={event.id} className={styles.nextMatch}>
           <header className={styles.matchCardHeader} data-next={index===0}>
@@ -81,7 +77,8 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
             <div><h2>vs {event.opponent}</h2><p>{shortDate(event)} · {event.time}{event.course?' · '+event.course:''}</p></div>
           </div>
           <nav className={styles.captainActions} aria-label={'Match preparation against '+event.opponent}>
-            <Link className={styles.matchAction} href={event.href + '?manage=roster'}>Manage Roster</Link>
+            <Link className={styles.matchAction} href={event.href + '?manage=roster'}>Manage Matchday Roster</Link>
+            {event.lockedRostersReady ? <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&print=1&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>Print Locked Rosters</Link> : <span className={styles.lockedPrintPending}>Locked roster printout available after both official rosters are saved.</span>}
             <Link className={styles.scoutingAction} href={scoutHref(event)}>Scout Opponent</Link>
           </nav>
           <Link className={styles.worksheetAction} href={scoutHref(event)+'&print=1&match='+encodeURIComponent(event.id)} prefetch={false}>
@@ -90,6 +87,12 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           </Link>
         </article>) : <article className={styles.nextMatch}><p>No upcoming matches are posted yet.</p></article>}
       </section>
+      {process.env.NEXT_PUBLIC_APP_SURFACE === 'true' ? <CaptainAppShortcuts pendingCount={pendingApplications.length} rosterCount={roster.length} /> : null}
+      <nav className={styles.scoutingEntry} aria-label="Team research">
+        <Link className={styles.scoutingAction} href="/captain/scouting">
+          <span>Team Scouting<small>Explore any team</small></span><span aria-hidden="true">›</span>
+        </Link>
+      </nav>
       <details id="team-administration" className={styles.adminDetails} open={process.env.NEXT_PUBLIC_APP_SURFACE === 'true' || showAdmin || pendingApplications.length > 0 ? true : undefined}>
         <summary className={styles.adminSummary}><div>Team Administration<br/><small>{roster.length} players · {pendingApplications.length} pending requests</small></div><span aria-hidden="true">⌄</span></summary>
       <div className={styles.grid}>
@@ -264,8 +267,11 @@ async function getCaptainData(): Promise<{ok: true; team: LaunchTeam; roster: Ca
         }
       } catch { /* Keep the match links available if round metadata cannot load. */ }
     }
+    const rosterRepository = new SupabaseMatchRosterRepository(supabase);
+    const lockedIds = new Set<string>();
+    await Promise.all(upcomingIds.map(async id => { try { const match = await rosterRepository.getAttendanceMatch(id); if (match && isMatchRosterLocked(match) && await rosterRepository.hasCompleteSnapshot(id)) lockedIds.add(id); } catch { /* Keep roster management available. */ } }));
     const logos = new Map(allTeams.map(t=>[t.id,t.logo]));
-    return {ok: true, team, roster, events:teamEvents.map(event=>({...event,roundLabel:roundLabels.get(event.id),opponentLogo:logos.get(event.isHome?event.awayTeamId:event.homeTeamId)})), pendingApplications, season};
+    return {ok: true, team, roster, events:teamEvents.map(event=>({...event,lockedRostersReady:lockedIds.has(event.id),roundLabel:roundLabels.get(event.id),opponentLogo:logos.get(event.isHome?event.awayTeamId:event.homeTeamId)})), pendingApplications, season};
   } catch {return {ok: false, message: 'Captain Home could not load right now.'};}
 }
 
