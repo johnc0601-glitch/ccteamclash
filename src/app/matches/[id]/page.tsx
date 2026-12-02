@@ -24,6 +24,7 @@ import {MatchdayInfoStrip, type MatchdayAttendanceTotals} from '@/components/mat
 import {MatchCourseInfo} from '@/components/matches/MatchCourseInfo';
 import {MatchTeamStats} from '@/components/matches/MatchTeamStats';
 import {PersonalAttendanceCard} from '@/components/matches/PersonalAttendanceCard';
+import {getPreparationContext} from '@/services/matches/MatchdayPreparationStore';
 import {CaptainRosterPanel} from '@/components/matches/CaptainRosterPanel';
 import {CommissionerRosterUnlockPanel} from '@/components/matches/CommissionerRosterUnlockPanel';
 import {OfficialRosterExportPanel} from '@/components/matches/OfficialRosterExportPanel';
@@ -277,6 +278,11 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : undefined;
   const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined;
 
+  const preparationContext = appSurface && userId && !publishedResult
+    ? await getPreparationContext(matchId).catch(()=>null)
+    : null;
+  const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
+
   const attendanceTotals = availability
     ? summarizeAttendance(availability)
     : officialSnapshot?.status === 'complete'
@@ -345,7 +351,13 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : null}
 
 
-          {personalAttendance ? (
+          {preparationHref ? (
+            <section id="app-availability" className={styles.attendanceCard}>
+              <h2>Matchday preparation</h2>
+              <p>{preparationContext?.access.isHome ? 'Confirm your rounds and coordinate the team potluck.' : 'Confirm your attendance and round availability.'}</p>
+              <Link href={preparationHref} className={styles.challengeLink}>Open Matchday response</Link>
+            </section>
+          ) : personalAttendance ? (
             <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
           ) : null}
 
