@@ -16,6 +16,8 @@ import {
   toggleClubhousePin,
 } from './actions';
 import {ClubhouseReadMarker} from './ClubhouseReadMarker';
+import {readOrganization,organizationEnabled} from '@/services/clubhouse/OrganizationStore';
+import {OrganizationPanel} from '@/components/clubhouse/OrganizationPanel';
 import styles from './Clubhouse.module.css';
 
 type Props = {searchParams?: Promise<Record<string, string | string[] | undefined>>};
@@ -101,6 +103,8 @@ export default async function ClubhousePage({searchParams}: Props) {
   const undecided = playerIds.filter((id: string) => !attendance.has(id));
   const ownStatus = attendance.get(context.playerId) ?? 'Unconfirmed';
   const appSurface=process.env.NEXT_PUBLIC_APP_SURFACE==='true';
+  const organizationActive=organizationEnabled(context.teamId);
+  const organization=organizationActive?await readOrganization(supabase,context.seasonId,context.teamId).catch(()=>null):null;
   const preparation=appSurface&&nextMatch&&!context.isCommissionerReview
     ? await getPreparationContext(nextMatch.id).catch(()=>null):null;
   const preparationHref=preparation?.access?.teamId===context.teamId&&nextMatch?'/matches/'+encodeURIComponent(nextMatch.id)+'/preparation':null;
@@ -145,6 +149,8 @@ export default async function ClubhousePage({searchParams}: Props) {
           ) : null}
           {notice ? <p className={styles.notice}>{notice}</p> : null}
           {error ? <p className={styles.error}>{error}</p> : null}
+
+          {organization?<OrganizationPanel data={organization}/>:organizationActive?<p className={styles.notice}>Team updates are currently unavailable.</p>:null}
 
           {nextMatch ? (
             <section className={styles.matchCard} style={{display:'block'}}>
