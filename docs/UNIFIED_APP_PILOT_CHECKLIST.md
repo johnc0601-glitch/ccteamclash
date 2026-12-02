@@ -8,7 +8,7 @@
 - Production Supabase: `iwyssbrekhwkjnlagxzc` (never use for pilot writes).
 - Vercel branch-specific preview variables: `NEXT_PUBLIC_APP_SURFACE=true`, staging URL and matching publishable key, explicit staging and production URL guards. Do not copy service-role credentials, cron secrets or Resend credentials from production.
 - Keep `MATCHDAY_PREPARATION_PILOT=false` and `MATCHDAY_PUSH_PILOT=false` until the appropriate test phase. Keep the database pilot-team allowlist empty until the commissioner selects a team.
-- Preview must be access protected. Do not distribute an unrestricted bypass link. The preview app is labeled PRIVATE PILOT and installs as Team Clash Pilot to distinguish it from the live app.
+- Preview must be access protected. Do not distribute an unrestricted bypass link. The preview app is labeled TEST PREVIEW and installs as Team Clash Test to distinguish it from the live app.
 - For the initial smoke test, use an approved staging account and password sign-in. Do not email players or assume live credentials work in staging. Verify staging auth redirect settings before any email-link or OAuth test.
 - Keep staging notification queue and push dispatch cron jobs disabled and push config disabled. Do not use production VAPID keys or existing live subscriptions.
 
@@ -41,6 +41,7 @@ Staging was updated through Supabase's migration API, which assigned these recor
 | 20261202193000_notification_pilot_isolation.sql | 20261202183631 |
 | 20261202200000_pilot_friday_attendance_reminder.sql | 20261202184500 |
 | 20261202203000_clubhouse_organization_pilot.sql | 20261202223037 |
+| 20261202210000_league_wide_app_release.sql | 20261202224128 |
 
 Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
 
@@ -54,3 +55,5 @@ Before running a future CLI migration push, compare the installed schema and mig
 ## League-wide launch (supersedes single-team pilot)
 
 The commissioner has elected to release to the league directly; no single-team selection is needed. Existing private membership and captain-role checks remain in force. Keep release disabled until explicit approval and both surface builds are ready. A new database singleton in `private.launch_app_release` makes every team in the current active published season eligible, without seeding a team list. Set `TEAM_CLASH_APP_LAUNCH=true` and `TEAM_CLASH_APP_LAUNCH_SUPABASE_URL` to the exact approved database URL on **both** surfaces only at release; website players must be routed to the validated preparation form too. Existing test-only pilot flags remain off. Push remains separate (`TEAM_CLASH_PUSH_LAUNCH=true` only after delivery verification); no notifications are sent as part of this release preparation. Before activation, verify normal website attendance, captain corrections, and both app/website links. Do not activate the database singleton before compatible code is available on both surfaces. Rollback first disables writes and delivery; coordinate switch removal with code rollback because privacy policies depend on the release mode.
+
+The release migration has been installed on staging only. League-wide release, legacy test allowlist and push delivery are all disabled; staging rollback tests for release, preparation, notification access and Friday reminders passed against the installed schema. For the upcoming release, use the league-wide mode rather than selecting a pilot team.

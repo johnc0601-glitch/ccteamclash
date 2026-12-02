@@ -18,7 +18,7 @@ import pilotStyles from "./PilotPreview.module.css";
 const IS_APP_SURFACE = process.env.NEXT_PUBLIC_APP_SURFACE === "true";
 const IS_PREVIEW = process.env.VERCEL_ENV === "preview";
 const IS_PILOT_PREVIEW = IS_APP_SURFACE && IS_PREVIEW;
-const APP_NAME = IS_PILOT_PREVIEW ? "Team Clash Pilot" : "Team Clash";
+const APP_NAME = IS_PILOT_PREVIEW ? "Team Clash Test" : "Team Clash";
 const APP_ORIGIN = IS_PREVIEW && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://app.ccteamclash.com");
 
 export const viewport: Viewport = {width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#090b0c"};
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-app-surface={IS_APP_SURFACE ? "true" : undefined} data-app-preview={IS_APP_SURFACE ? "true" : undefined}>
       <body>
-        {IS_PILOT_PREVIEW ? <aside className={pilotStyles.banner} aria-label="Test environment"><strong>PRIVATE PILOT</strong><span>Staging data · Not official league results</span></aside> : null}
+        {IS_PILOT_PREVIEW ? <aside className={pilotStyles.banner} aria-label="Test environment"><strong>TEST PREVIEW</strong><span>Staging data · Not official league results</span></aside> : null}
         {IS_APP_SURFACE ? <PwaLifecycle /> : null}
         <HeaderAccessProvider>
           <MatchdayIntroProvider>{children}</MatchdayIntroProvider>

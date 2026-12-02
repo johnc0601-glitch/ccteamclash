@@ -4,8 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   const pilot = process.env.VERCEL_ENV === 'preview' && process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
   return {
     id: '/',
-    name: pilot ? 'Team Clash Pilot' : 'Team Clash',
-    short_name: pilot ? 'Clash Pilot' : 'Team Clash',
+    name: pilot ? 'Team Clash Test' : 'Team Clash',
+    short_name: pilot ? 'Clash Test' : 'Team Clash',
     description: 'CCTeamClash league schedules, Matchday, standings, players, teams, and team activity.',
     start_url: '/',
     scope: '/',
