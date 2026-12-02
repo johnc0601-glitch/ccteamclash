@@ -40,5 +40,13 @@ Staging was updated through Supabase's migration API, which assigned these recor
 | 20261202190000_notification_pilot_access.sql | 20261202183427 |
 | 20261202193000_notification_pilot_isolation.sql | 20261202183631 |
 | 20261202200000_pilot_friday_attendance_reminder.sql | 20261202184500 |
+| 20261202203000_clubhouse_organization_pilot.sql | 20261202223037 |
 
 Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
+
+## Clubhouse organization pilot
+
+- Keep `CLUBHOUSE_ORGANIZATION_PILOT` unset or false until explicitly enabling the private pilot. The app surface, isolated database URL, configured team list and database allowlist must all agree. The existing website discussion feed is unchanged.
+- Captain announcements are pinned by default; captains can unpin, repin or archive. A commissioner reviewing another team's Clubhouse is read-only.
+- Polls support 2–6 distinct options, one vote per active team player, vote changes until the Eastern-time deadline (end of the selected date, within 90 days), and captain early closure. Results are hidden until the viewer has voted or voting closes. Named polls show voter names with results; anonymous polls never return other voters' names or raw ballot rows to clients. Small-group totals can still permit inference. No notification delivery has been connected to this feature yet.
+- Run `supabase/tests/clubhouse_organization_pilot.test.sql` against staging in a rollback transaction. It passed against the installed schema with no synthetic records left behind. Verify the captain and player mobile forms and poll result presentation during the pilot.
