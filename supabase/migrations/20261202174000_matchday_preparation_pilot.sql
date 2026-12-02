@@ -2,6 +2,62 @@
 -- adds an explicitly approved team. Never seed this allowlist in production.
 begin;
 
+-- Matchday preparation requires the canonical Friday noon player deadline.
+-- Restore missing helpers in older isolated staging schemas without replacing legacy RLS policies.
+
+create or replace function private.launch_player_attendance_lock_at(match_date date)
+returns timestamptz
+language sql
+immutable
+security invoker
+set search_path = ''
+as $$
+  select (
+    match_date
+    - (((extract(dow from match_date)::integer - 5 + 7) % 7))
+    + time '12:00'
+  ) at time zone 'America/New_York';
+$$;
+
+create or replace function private.is_launch_player_attendance_open_at(
+  match_id text,
+  check_at timestamptz
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.launch_schedule_matches match
+    where match.id = match_id
+      and match.status in ('Scheduled', 'Postponed', 'Rain Delay')
+      and match.date is not null
+      and check_at < private.launch_player_attendance_lock_at(match.date)
+  );
+$$;
+
+create or replace function private.is_launch_player_attendance_open(match_id text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.is_launch_player_attendance_open_at(match_id, now());
+$$;
+
+revoke all on function private.launch_player_attendance_lock_at(date)
+from public, anon, authenticated, service_role;
+revoke all on function private.is_launch_player_attendance_open_at(text, timestamptz)
+from public, anon, authenticated, service_role;
+revoke all on function private.is_launch_player_attendance_open(text)
+from public, anon, authenticated, service_role;
+grant execute on function private.is_launch_player_attendance_open(text) to authenticated;
+
+
 create table private.launch_preparation_pilot_teams (
   team_id text primary key references public.launch_teams(id) on delete cascade
 );
