@@ -117,15 +117,16 @@ export default async function ClubhousePage({searchParams}: Props) {
   const activityTimes = [
     ...(posts ?? []).map((post: any) => String(post.created_at)),
     ...(commentResult.data ?? []).map((comment: any) => String(comment.created_at)),
-  ].filter(Boolean);
+    ...(organization?.announcements??[]).map(a=>a.createdAt),
+  ].filter(value=>Number.isFinite(Date.parse(value)));
   const readThrough = activityTimes.length
-    ? activityTimes.reduce((latest, value) => value > latest ? value : latest)
+    ? activityTimes.reduce((latest, value) => Date.parse(value)>Date.parse(latest) ? value : latest)
     : new Date().toISOString();
 
   return (
     <main>
       <SiteHeader />
-      {!context.isCommissionerReview ? (
+      {!context.isCommissionerReview && (!organizationActive||organization) && !commentResult.error ? (
         <ClubhouseReadMarker
           profileId={context.profileId}
           seasonId={context.seasonId}

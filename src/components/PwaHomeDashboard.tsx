@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {type CSSProperties, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
-import {createClient} from '@/lib/supabase/client';
+import type {HomeTeamActions} from '@/services/home/HomeTeamActions';
 import styles from './PwaHomeDashboard.module.css';
 
 export type PwaHomeMatch = {
@@ -49,13 +49,6 @@ export type PwaHomePulse = {
   text: string;
 };
 
-type AttendanceSummary = {
-  yes: number;
-  no: number;
-  unknown: number;
-  own: string | null;
-};
-
 export function PwaHomeDashboard({
   matches,
   teams,
@@ -70,15 +63,16 @@ export function PwaHomeDashboard({
   pulse: PwaHomePulse[];
 }) {
   const {isSignedIn, activeTeamId, activeSeasonId, playerId, clubhouseHasUnread} = useHeaderAccess();
-  const [attendance, setAttendance] = useState<AttendanceSummary | null>(null);
+  const [teamActions, setTeamActions] = useState<HomeTeamActions | null>(null);
+  const [actionsFailed,setActionsFailed]=useState(false);
   const [pulseIndex, setPulseIndex] = useState(0);
 
   const teamsById = useMemo(() => new Map(teams.map((team) => [team.id, team])), [teams]);
   const ownTeam = activeTeamId ? teamsById.get(activeTeamId) ?? null : null;
-  const ownMatch = activeTeamId
-    ? matches.find((match) => match.homeTeamId === activeTeamId || match.awayTeamId === activeTeamId) ?? null
-    : null;
-  const featuredMatch = ownMatch ?? matches[0] ?? null;
+  const privateData=teamActions&&teamActions.teamId===activeTeamId&&teamActions.seasonId===activeSeasonId&&teamActions.playerId===playerId?teamActions:null;
+  const ownMatch=privateData?.match??null;
+  const attendance=privateData?.attendance??null;
+  const featuredMatch=ownMatch??matches[0]??null;
   const currentPulse = pulse.length ? pulse[pulseIndex % pulse.length] : null;
 
   useEffect(() => {
@@ -88,55 +82,33 @@ export function PwaHomeDashboard({
   }, [pulse.length]);
 
   useEffect(() => {
-    if (!ownMatch || !activeTeamId) {
-      setAttendance(null);
-      return;
-    }
-    setAttendance(null);
-    let cancelled = false;
-    const supabase = createClient();
-    const db = supabase as any;
-    void (async()=>{
-      const summary=await db.rpc('get_match_attendance_counts',{target_match_id:ownMatch.id});
-      if(!summary.error&&summary.data){
-        const counts=summary.data.teams?.find((row:{teamId:string})=>row.teamId===activeTeamId);
-        const own=playerId?await db.from('launch_match_attendance').select('status').eq('match_id',ownMatch.id).eq('team_id',activeTeamId).eq('player_id',playerId).maybeSingle():{data:null,error:null};
-        if(cancelled)return;
-        if(counts&&!own.error)setAttendance({yes:counts.yes,no:counts.no,unknown:counts.unknown,own:own.data?.status??null});
-        return;
+    setTeamActions(null);setActionsFailed(false);
+    if(!isSignedIn||!activeTeamId||!activeSeasonId||!playerId)return;
+    let stopped=false;let controller:AbortController|null=null;
+    const refresh=async()=>{
+      if(stopped||document.visibilityState==='hidden')return;
+      controller?.abort();
+      const request=new AbortController();controller=request;
+      try{
+        const response=await fetch('/api/home-team-actions',{cache:'no-store',signal:request.signal});
+        if(!response.ok)throw new Error('Unavailable');
+        const data=await response.json() as HomeTeamActions|null;
+        if(!stopped&&!request.signal.aborted){setTeamActions(data);setActionsFailed(!data);}
+      }catch{
+        if(!stopped&&!request.signal.aborted){setTeamActions(null);setActionsFailed(true);}
       }
-      if(summary.error&&summary.error.code!=='PGRST202'&&summary.error.code!=='42883')return;
-      await Promise.all([
-      db
-        .from('launch_match_attendance')
-        .select('player_id,status')
-        .eq('match_id', ownMatch.id)
-        .eq('team_id', activeTeamId),
-      activeSeasonId
-        ? db
-          .from('launch_season_roster_memberships')
-          .select('player_id')
-          .eq('season_id', activeSeasonId)
-          .eq('team_id', activeTeamId)
-          .eq('status', 'Active')
-        : Promise.resolve({data: []}),
-    ]).then(([attendanceResult, rosterResult]) => {
-      if (cancelled) return;
-      if (attendanceResult.error || rosterResult.error) { setAttendance(null); return; }
-      const rows = (attendanceResult.data ?? []) as Array<{player_id: string; status: string}>;
-      const rosterCount = (rosterResult.data ?? []).length;
-      const yes = rows.filter((row) => row.status === 'Playing').length;
-      const no = rows.filter((row) => row.status === 'NotPlaying').length;
-      setAttendance({
-        yes,
-        no,
-        unknown: Math.max(0, rosterCount - yes - no),
-        own: playerId ? rows.find((row) => row.player_id === playerId)?.status ?? null : null,
-      });
-    });
-    })().catch(()=>{if(!cancelled)setAttendance(null);});
-    return () => { cancelled = true; };
-  }, [activeSeasonId, activeTeamId, ownMatch?.id, playerId]);
+    };
+    const offline=()=>{controller?.abort();setTeamActions(null);setActionsFailed(true);};
+    void refresh();
+    const timer=window.setInterval(refresh,60000);
+    window.addEventListener('focus',refresh);
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('online',refresh);
+    window.addEventListener('offline',offline);
+    window.addEventListener('clubhouse-read',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return()=>{stopped=true;controller?.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('pageshow',refresh);window.removeEventListener('online',refresh);window.removeEventListener('offline',offline);window.removeEventListener('clubhouse-read',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[isSignedIn,activeSeasonId,activeTeamId,playerId]);
 
   const homeTeam = featuredMatch ? teamsById.get(featuredMatch.homeTeamId) ?? null : null;
   const awayTeam = featuredMatch ? teamsById.get(featuredMatch.awayTeamId) ?? null : null;
@@ -146,11 +118,17 @@ export function PwaHomeDashboard({
     <section className={styles.dashboard} data-pwa-surface="home" aria-label="Team Clash app home">
       <div className={styles.topline}>
         <div>
-          <span className={styles.eyebrow}>{ownMatch ? 'Your next match' : 'Next in Team Clash'}</span>
+          <span className={styles.eyebrow}>{ownMatch ? 'Your next match' : 'Around Team Clash'}</span>
           {ownTeam ? <strong>{ownTeam.name}</strong> : <strong>{isSignedIn ? 'Team Clash' : 'Welcome to Team Clash'}</strong>}
         </div>
         {clubhouseHasUnread && activeTeamId ? <Link className={styles.unread} href="/clubhouse">Clubhouse · New</Link> : null}
       </div>
+
+      {isSignedIn&&activeTeamId&&playerId?<section className={styles.taskCard} aria-label="Your outstanding actions" aria-live="polite">
+        <header><h2>Action needed</h2>{privateData?.actions.length?<b>{privateData.actions.length}</b>:null}</header>
+        {privateData?.actions.length?<div className={styles.taskList}>{privateData.actions.map(action=><Link key={action.id} href={action.href} className={styles.task} data-kind={action.kind}><span><strong>{action.title}</strong><small>{action.detail}</small></span><b aria-hidden="true">›</b></Link>)}</div>:privateData?.complete?<p>You're all caught up.</p>:<p>{actionsFailed?'Team updates could not be loaded.':privateData?'No confirmed outstanding actions.':'Checking your team updates…'}</p>}
+        {privateData&&!privateData.complete&&privateData.actions.length?<p>Some team updates are unavailable.</p>:null}
+      </section>:null}
 
       {featuredMatch ? (
         <article

@@ -24,10 +24,10 @@ export async function getClubhouseContext(supabase: SupabaseClient, requestedTea
 
   const {data: profile} = await db
     .from('launch_profiles')
-    .select('id,player_id,role,status,captain_team_id')
+    .select('id,player_id,role,status,captain_team_id,account_deleted_at')
     .eq('user_id', user.id)
     .maybeSingle();
-  if (!profile || profile.status !== 'Approved') return null;
+  if (!profile || profile.status !== 'Approved' || profile.account_deleted_at) return null;
 
   const {data: season} = await db
     .from('launch_seasons')

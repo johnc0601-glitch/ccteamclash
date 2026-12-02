@@ -9,7 +9,7 @@ export function OrganizationPanel({data}:{data:OrganizationData}){
  return <section id="team-updates" className={styles.section} aria-label="Team updates">
   <div className={styles.heading}><span>Private team space</span><h2>Team updates</h2></div>
   <h3>Announcements</h3>
-  {data.announcements.map(a=><article className={styles.card} key={a.id}>
+  {data.announcements.map(a=><article id={'announcement-'+a.id} className={styles.card} key={a.id}>
    <div className={styles.meta}>{a.pinned?<b>Pinned announcement</b>:<b>Announcement</b>}<small>{formatDate(a.createdAt)}</small></div>
    <h4>{a.title}</h4><p className={styles.body}>{a.body}</p><small>{a.author}</small>
    {data.canManage?<div className={styles.tools}><ItemAction id={a.id} operation={a.pinned?'unpin':'pin'} label={a.pinned?'Unpin':'Pin'}/><ItemAction id={a.id} operation="archive" label="Archive"/></div>:null}
@@ -44,7 +44,7 @@ function ItemAction({id,operation,label}:{id:string;operation:string;label:strin
 }
 function PollCard({poll:p,canVote,canManage}:{poll:OrganizationPoll;canVote:boolean;canManage:boolean}){
  const total=p.options.reduce((n,o)=>n+(o.count??0),0);
- return <article className={styles.card}>
+ return <article id={'poll-'+p.id} className={styles.card}>
   <div className={styles.meta}><b>{p.closed?'Closed':'Open'} · {p.anonymous?'Anonymous':'Named'} poll</b><small>{p.closed?'Voting closed':'Closes '+formatDate(p.closesAt)}</small></div>
   <h4>{p.question}</h4>
   {canVote&&!p.closed?<form action={updateClubhouseOrganization} className={styles.voteForm}>

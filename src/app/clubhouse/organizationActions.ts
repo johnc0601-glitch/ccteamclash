@@ -28,6 +28,8 @@ export async function updateClubhouseOrganization(form:FormData){
     redirect(back+'?error='+encodeURIComponent(message)+'#team-updates');
   }
   revalidatePath(back);
+  revalidatePath('/teams/[id]','page');
+  revalidatePath('/');
   revalidatePath('/office/clubhouses');
   redirect(back+'?notice='+encodeURIComponent(operation==='vote'?'Vote saved.':'Team update saved.')+'#team-updates');
 }

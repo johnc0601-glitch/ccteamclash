@@ -47,6 +47,7 @@ export async function saveMatchdayPreparation(formData:FormData){
   revalidatePath('/matches/[id]','page');
   revalidatePath('/teams/[id]','page');
   revalidatePath('/');
+  revalidatePath('/clubhouse');
   redirect(path+'?saved=1');
 }
 function read(data:FormData,key:string){const value=data.get(key);return typeof value==='string'?value.trim():'';}
