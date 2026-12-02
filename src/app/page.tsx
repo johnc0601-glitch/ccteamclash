@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import {PwaHomeDashboard} from '@/components/PwaHomeDashboard';
+import {createPublicStandingsService} from '@/core/createPublicStandingsService';
+import {getStoryPreview} from '@/services/stories/storyPresentation';
 import Image from 'next/image';
 import styles from './matchday.module.css';
 import type {ReactNode} from 'react';
@@ -24,6 +27,20 @@ export default async function Home() {
     getHomepageClashPulseItems(),
   ]);
   const {storyData, teams: teamLogos, homeEvents, publishedScores, feedPreviews, roundLabel} = homepageData;
+  if (process.env.NEXT_PUBLIC_APP_SURFACE === 'true') {
+    const standingsData = await createPublicStandingsService().getActiveSeasonStandings();
+    const lead = storyData.lead;
+    return <main className="home-page">
+      <SiteHeader />
+      <PwaHomeDashboard
+        matches={homeEvents.map(({id, href, date, time, course, home, away, homeTeamId, awayTeamId}) => ({id, href, date, time, course, home, away, homeTeamId, awayTeamId}))}
+        teams={teamLogos.map(({id, name, shortName, logo, primaryColor, secondaryColor}) => ({id, name, shortName, logo, primaryColor, secondaryColor}))}
+        standings={(standingsData?.entries ?? []).map(({rank, team, wins, losses, gamesPlayed}) => ({rank, teamId: team.id, shortName: team.shortName, wins, losses, gamesPlayed}))}
+        story={lead ? {slug: lead.slug, title: lead.title, preview: getStoryPreview(lead)} : null}
+        pulse={clashPulseItems}
+      />
+    </main>;
+  }
   const today = easternDate();
   const hasUnpublishedMatchToday = homeEvents.some((match) => match.scheduledDate === today && !publishedScores.has(match.id));
 
