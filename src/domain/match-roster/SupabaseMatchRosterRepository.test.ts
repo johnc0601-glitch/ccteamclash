@@ -20,16 +20,16 @@ test('requires a complete ISO-8601 timestamp with an explicit zone', () => {
 
 test('actual repository filtering excludes pre-cutoff and includes exact and post-cutoff locks', () => {
   const matches: AttendanceMatch[] = [
-    candidate('pre-cutoff', '2026-08-07'),
+    candidate('pre-cutoff', '2026-08-01'),
     candidate('exact-cutoff', '2026-08-08'),
-    candidate('post-cutoff', '2026-08-09'),
-    {...candidate('cancelled', '2026-08-09'), status: 'Cancelled'},
-    candidate('future', '2026-08-10'),
+    candidate('post-cutoff', '2026-08-15'),
+    {...candidate('cancelled', '2026-08-15'), status: 'Cancelled'},
+    candidate('future', '2026-08-22'),
   ];
   const filtered = filterSnapshotCandidateMatches(
     matches,
-    new Date('2026-08-08T19:00:00Z'),
-    new Date('2026-08-09T20:00:00Z'),
+    new Date('2026-08-07T19:00:00Z'),
+    new Date('2026-08-14T20:00:00Z'),
   );
   assert.deepEqual(filtered.map((match) => match.id), ['exact-cutoff', 'post-cutoff']);
 });
