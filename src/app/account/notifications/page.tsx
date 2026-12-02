@@ -29,10 +29,10 @@ export default async function NotificationsPage({searchParams}:{searchParams?:Pr
   return <AccountPageLayout title="Notifications" description="Choose the Team Clash alerts you want to receive." notice={readAccountParam(params.notice)} error={readAccountParam(params.error)} narrow>
     <Link href="/account">Back to Me</Link>
     <article className={styles.panel}><h2>Device alerts</h2>
-      {enabled?<PushPermissionCard activeDeviceCount={devices?.count??0}/>:<p>Push alerts are not enabled for this environment or team yet.</p>}
+      {enabled?<PushPermissionCard activeDeviceCount={devices?.count??0}/>:<p>Push alerts are not enabled yet.</p>}
     </article>
     <article className={styles.panel}><h2>Alert preferences</h2>
-      <p className={styles.muted}>Reminder scheduling and delivery are subject to pilot verification.</p>
+      <p className={styles.muted}>Alerts require device permission and enabled delivery.</p>
       {preferences?.error?<p role="alert">Preferences could not be loaded. No settings were changed.</p>:null}
       <form className={styles.form} action={saveNotificationPreferences}>
         {options.map(([key,label,detail])=><label key={key} style={{display:'flex',alignItems:'center',gap:12,textTransform:'none'}}>

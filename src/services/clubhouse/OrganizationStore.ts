@@ -1,8 +1,11 @@
 import 'server-only';
+import {leagueReleaseEnabled} from '@/domain/match-roster/LeagueReleasePolicy';
+
 import {isPreparationPilotTeam} from '@/domain/match-roster/PreparationPilot';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
 export function organizationEnabled(teamId:string){
+  if(process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&leagueReleaseEnabled(process.env))return true;
   const normalize=(value:string|undefined)=>value?.replace(/\/$/,'');
   const connected=normalize(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const pilot=normalize(process.env.MATCHDAY_PREPARATION_PILOT_SUPABASE_URL);

@@ -105,7 +105,7 @@ export default async function ClubhousePage({searchParams}: Props) {
   const appSurface=process.env.NEXT_PUBLIC_APP_SURFACE==='true';
   const organizationActive=organizationEnabled(context.teamId);
   const organization=organizationActive?await readOrganization(supabase,context.seasonId,context.teamId).catch(()=>null):null;
-  const preparation=appSurface&&nextMatch&&!context.isCommissionerReview
+  const preparation=nextMatch&&!context.isCommissionerReview
     ? await getPreparationContext(nextMatch.id).catch(()=>null):null;
   const preparationHref=preparation?.access?.teamId===context.teamId&&nextMatch?'/matches/'+encodeURIComponent(nextMatch.id)+'/preparation':null;
   const counts=nextMatch?await loadMatchAttendanceSummary(supabase,nextMatch.id).catch(()=>null):null;

@@ -280,7 +280,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : undefined;
   const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined;
 
-  const preparationContext = appSurface && userId && !publishedResult
+  const preparationContext = userId && !publishedResult
     ? await getPreparationContext(matchId).catch(()=>null)
     : null;
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;

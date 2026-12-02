@@ -1,4 +1,6 @@
 import 'server-only';
+import {leagueReleaseEnabled} from '@/domain/match-roster/LeagueReleasePolicy';
+
 import {createClient} from '@/lib/supabase/server';
 import {SeasonAwareMatchRosterRepository} from '@/domain/match-roster/SeasonAwareMatchRosterRepository';
 import {getPreparationAccess} from '@/domain/match-roster/PreparationServerPolicy';
@@ -11,6 +13,7 @@ type PreparationRpc={personal:PreparationResponse|null;teamId:string|null;homeTe
 
 // Both the isolated deployment and the database must explicitly enable the pilot.
 export function preparationEnabled(){
+  if(leagueReleaseEnabled(process.env))return true;
   const connected=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'');
   const pilot=process.env.MATCHDAY_PREPARATION_PILOT_SUPABASE_URL?.replace(/\/$/,'');
   const production=process.env.MATCHDAY_PREPARATION_PRODUCTION_SUPABASE_URL?.replace(/\/$/,'');
@@ -32,10 +35,10 @@ export async function getPreparationContext(matchId:string){
   const raw=rpc.data as PreparationRpc|null;
   if(!raw||!match||!actor)return null;
   const teams=process.env.MATCHDAY_PREPARATION_PILOT_TEAMS;
-  const eligible=getPreparationAccess(actor,match,teams);
+  const eligible=getPreparationAccess(actor,match,teams,new Date(),leagueReleaseEnabled(process.env));
   const access=eligible&&raw.personal&&eligible.teamId===raw.teamId
     ? {...eligible,attendanceOpen:raw.attendanceOpen}:null;
-  const menuAllowed=raw.menu!==null&&isPreparationPilotTeam(raw.homeTeamId,teams);
+  const menuAllowed=raw.menu!==null&&(leagueReleaseEnabled(process.env)||isPreparationPilotTeam(raw.homeTeamId,teams));
   if(!access&&!menuAllowed)return null;
   return {user,client,access,match,actor,raw,menuAllowed};
 }

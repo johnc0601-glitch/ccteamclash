@@ -189,4 +189,16 @@ $$;
 create or replace function private.notification_pilot_write_allowed()
 returns boolean language sql stable security definer set search_path=''
 as $$ select (not exists(select 1 from private.launch_notification_pilot_isolation) and not exists(select 1 from private.launch_app_release)) or private.get_notification_pilot_access(); $$;
+create or replace function private.notification_pilot_subscription_allowed(p_endpoint text,p_key text,p_auth text)
+returns boolean language sql stable security definer set search_path=''
+as $$
+select (not exists(select 1 from private.launch_notification_pilot_isolation) and not exists(select 1 from private.launch_app_release))
+or (private.get_notification_pilot_access()
+and exists(select 1 from public.launch_push_config where id='default' and enabled)
+and char_length(p_endpoint)<=4096
+and p_endpoint ~ '^https://(fcm[.]googleapis[.]com|updates[.]push[.]services[.]mozilla[.]com|web[.]push[.]apple[.]com|wns[.]windows[.]com|([a-zA-Z0-9-]+[.])+push[.]apple[.]com|([a-zA-Z0-9-]+[.])+notify[.]windows[.]com)/[^[:space:]]+$'
+and strpos(p_endpoint,chr(92))=0
+and p_key ~ '^B[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$'
+and p_auth ~ '^[A-Za-z0-9_-]{21}[AQgw]$');
+$$;
 commit;

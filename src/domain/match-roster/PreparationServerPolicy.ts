@@ -3,8 +3,8 @@ import {isPlayerAttendanceOpen} from './MatchRosterLock';
 import {isPreparationPilotTeam} from './PreparationPilot';
 import {normalizePreparation,validatePreparation,type PreparationResponse} from './MatchdayPreparation';
 
-export function getPreparationAccess(actor:AttendanceActor|undefined,match:AttendanceMatch|undefined,teams:string|undefined,now=new Date()){
-  if(!actor||!match||actor.profileStatus!=='Approved'||!actor.playerActive||!actor.playerId||!actor.teamId||!isPreparationPilotTeam(actor.teamId,teams)) return null;
+export function getPreparationAccess(actor:AttendanceActor|undefined,match:AttendanceMatch|undefined,teams:string|undefined,now=new Date(),leagueWide=false){
+  if(!actor||!match||actor.profileStatus!=='Approved'||!actor.playerActive||!actor.playerId||!actor.teamId||(!leagueWide&&!isPreparationPilotTeam(actor.teamId,teams))) return null;
   if(actor.teamId!==match.homeTeamId&&actor.teamId!==match.awayTeamId)return null;
   const isHome=actor.teamId===match.homeTeamId;
   const attendanceOpen=isPlayerAttendanceOpen(match,now);

@@ -112,7 +112,7 @@ export default async function TeamPage({params}: TeamPageProps) {
     team.homeCourse && sameCourse(team.homeCourse, course.name));
   const displayedHomeCourseName = homeCourses[0]?.name ?? team.homeCourse;
   const courseDirections = new Map(courses.map((course) => [createSlug(course.name), course.mapUrl]));
-  const preparation = process.env.NEXT_PUBLIC_APP_SURFACE==='true' && nextMatch
+  const preparation = nextMatch
     ? await getPreparationContext(nextMatch.id).catch(()=>null)
     : null;
   const preparationHref = preparation && nextMatch && (preparation.access?.teamId===team.id||(preparation.menuAllowed&&preparation.raw.homeTeamId===team.id))
