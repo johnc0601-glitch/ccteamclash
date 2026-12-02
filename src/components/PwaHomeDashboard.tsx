@@ -92,6 +92,7 @@ export function PwaHomeDashboard({
       setAttendance(null);
       return;
     }
+    setAttendance(null);
     let cancelled = false;
     const supabase = createClient();
     const db = supabase as any;
@@ -111,6 +112,7 @@ export function PwaHomeDashboard({
         : Promise.resolve({data: []}),
     ]).then(([attendanceResult, rosterResult]) => {
       if (cancelled) return;
+      if (attendanceResult.error || rosterResult.error) { setAttendance(null); return; }
       const rows = (attendanceResult.data ?? []) as Array<{player_id: string; status: string}>;
       const rosterCount = (rosterResult.data ?? []).length;
       const yes = rows.filter((row) => row.status === 'Playing').length;
@@ -180,6 +182,10 @@ export function PwaHomeDashboard({
         </article>
       )}
 
+      <Link className={styles.challenge} href="/clash-challenge" aria-label="Play Clash Challenge — Do you know the Clash?">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4ZM17 6h4v3a4 4 0 0 1-4 4M7 6H3v3a4 4 0 0 0 4 4"/></svg>
+        <span><strong>Clash Challenge</strong><small>Do you know the Clash?</small></span><b>PLAY →</b>
+      </Link>
       <div className={styles.grid}>
         <article className={styles.card}>
           <header><span>Clash Pulse</span><Link href="/league">League</Link></header>
