@@ -28,13 +28,13 @@ export default async function PreparationPage({params,searchParams}:{
   const {initial,access,menu}=data;
   return <main className={styles.page}>
     <Link href={'/matches/'+encodeURIComponent(id)}>Back to Matchday</Link>
-    <header><small>{access.isHome?'Home match':'Away match'} · Pilot</small><h1>Matchday preparation</h1></header>
+    <header><small>{access?.isHome||(!access&&menu)?'Home match':'Away match'} · Pilot</small><h1>Matchday preparation</h1></header>
     {query.saved==='1' ? <p role="status" className={styles.notice}>Your response has been saved.</p> : null}
     {query.error ? <p role="alert" className={styles.error}>{query.error}</p> : null}
-    <section className={styles.card}>
+    {menu ? <details open={menu.canManage}><summary>View shared potluck menu</summary><PotluckMenu {...menu} printHref={base+'?print=1'}/></details> : null}
+    {access&&initial?<section className={styles.card}>
       <MatchdayPreparationForm key={id+JSON.stringify(initial)} matchId={id} initial={initial} isHome={access.isHome}
         attendanceOpen={access.attendanceOpen} potluckOpen={access.potluckOpen} saveAction={saveMatchdayPreparation}/>
-    </section>
-    {menu ? <PotluckMenu {...menu} printHref={base+'?print=1'}/> : null}
+    </section>:null}
   </main>;
 }

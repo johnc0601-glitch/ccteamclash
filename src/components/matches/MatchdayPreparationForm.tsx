@@ -21,6 +21,7 @@ export function MatchdayPreparationForm({matchId,isHome,initial,attendanceOpen,p
   return <form action={saveAction} className={styles.form}>
     <input type="hidden" name="matchId" value={matchId}/>
     <input type="hidden" name="status" value={response.status}/>
+    <input type="hidden" name="menuOnly" value={String(lockedMenuOnly)}/>
     <input type="hidden" name="singlesAvailable" value={String(response.singlesAvailable)}/>
     <input type="hidden" name="doublesAvailable" value={String(response.doublesAvailable)}/>
     <input type="hidden" name="category" value={response.category}/>
@@ -31,8 +32,8 @@ export function MatchdayPreparationForm({matchId,isHome,initial,attendanceOpen,p
     </div>
     <fieldset disabled={!editRounds}>
       <legend>Round availability</legend>
-      <label><input type="checkbox" checked={response.singlesAvailable} onChange={e=>setResponse(r=>({...r,singlesAvailable:e.target.checked}))}/> Singles</label>
-      <label><input type="checkbox" checked={response.doublesAvailable} onChange={e=>setResponse(r=>({...r,doublesAvailable:e.target.checked}))}/> Doubles</label>
+      <label><input type="checkbox" checked={response.singlesAvailable} disabled={response.singlesAvailable&&!response.doublesAvailable} onChange={e=>setResponse(r=>({...r,singlesAvailable:e.target.checked}))}/> Singles</label>
+      <label><input type="checkbox" checked={response.doublesAvailable} disabled={response.doublesAvailable&&!response.singlesAvailable} onChange={e=>setResponse(r=>({...r,doublesAvailable:e.target.checked}))}/> Doubles</label>
       <small>Select one or both rounds.</small>
     </fieldset>
     {isHome ? <fieldset disabled={!editMenu}>

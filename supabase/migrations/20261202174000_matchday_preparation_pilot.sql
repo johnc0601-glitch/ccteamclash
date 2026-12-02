@@ -192,7 +192,7 @@ begin
     left join private.launch_match_potluck p on p.match_id=a.match_id and p.player_id=a.player_id and p.team_id=match_row.home_team_id;
   end if;
   if own_response is null and menu_rows is null then return null; end if;
-  return jsonb_build_object('personal',own_response,'isHome',coalesce(actor.is_home,false),
+  return jsonb_build_object('personal',own_response,'teamId',actor.team_id,'homeTeamId',match_row.home_team_id,'isHome',coalesce(actor.is_home,false),
     'attendanceOpen',private.is_launch_player_attendance_open(target_match_id),
     'canManage',can_manage,'menu',menu_rows);
 end;

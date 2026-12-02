@@ -354,7 +354,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           {preparationHref ? (
             <section id="app-availability" className={styles.attendanceCard}>
               <h2>Matchday preparation</h2>
-              <p>{preparationContext?.access.isHome ? 'Confirm your rounds and coordinate the team potluck.' : 'Confirm your attendance and round availability.'}</p>
+              <p>{(preparationContext?.access?.isHome||preparationContext?.menuAllowed) ? 'Confirm your rounds and coordinate the team potluck.' : 'Confirm your attendance and round availability.'}</p>
               <Link href={preparationHref} className={styles.challengeLink}>Open Matchday response</Link>
             </section>
           ) : personalAttendance ? (
