@@ -8,7 +8,11 @@ import type {PotluckContribution} from '@/domain/match-roster/PotluckMenu';
 
 // Explicit opt-in, never enable in the production deployment.
 export function preparationEnabled(){
-  return process.env.MATCHDAY_PREPARATION_PILOT==='true' && process.env.VERCEL_ENV!=='production';
+  const connected=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'');
+  const pilot=process.env.MATCHDAY_PREPARATION_PILOT_SUPABASE_URL?.replace(/\/$/,'');
+  const production=process.env.MATCHDAY_PREPARATION_PRODUCTION_SUPABASE_URL?.replace(/\/$/,'');
+  return process.env.MATCHDAY_PREPARATION_PILOT==='true' && process.env.VERCEL_ENV!=='production'
+    && Boolean(connected&&pilot&&production&&connected===pilot&&pilot!==production);
 }
 
 export async function getPreparationContext(matchId:string){
