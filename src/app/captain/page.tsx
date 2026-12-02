@@ -9,6 +9,7 @@ import {hasSupabaseConfig} from '@/lib/supabase';
 import {createClient} from '@/lib/supabase/server';
 import {returnRosteredPlayerToCommissioner, saveRosterPlayerRegistration, saveTeamAppearance} from './actions';
 import {CaptainApprovalQueue} from './CaptainApprovalQueue';
+import {CaptainAppShortcuts} from "@/components/captain/CaptainAppShortcuts";
 import styles from './Captain.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -63,6 +64,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
 
   return (
     <>
+      {process.env.NEXT_PUBLIC_APP_SURFACE === 'true' ? <CaptainAppShortcuts pendingCount={pendingApplications.length} rosterCount={roster.length} /> : null}
       <nav className={styles.scoutingEntry} aria-label="Team research">
         <Link className={styles.scoutingAction} href="/captain/scouting">
           <span>Team Scouting<small>Explore any team</small></span><span aria-hidden="true">›</span>
@@ -88,7 +90,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           </Link>
         </article>) : <article className={styles.nextMatch}><p>No upcoming matches are posted yet.</p></article>}
       </section>
-      <details className={styles.adminDetails} open={showAdmin || pendingApplications.length > 0 ? true : undefined}>
+      <details id="team-administration" className={styles.adminDetails} open={process.env.NEXT_PUBLIC_APP_SURFACE === 'true' || showAdmin || pendingApplications.length > 0 ? true : undefined}>
         <summary className={styles.adminSummary}><div>Team Administration<br/><small>{roster.length} players · {pendingApplications.length} pending requests</small></div><span aria-hidden="true">⌄</span></summary>
       <div className={styles.grid}>
         <section className={styles.panel} id="season-requests">
@@ -111,7 +113,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           ) : null}
         </section>
 
-        <section className={styles.panel}>
+        <section className={styles.panel} id="team-appearance">
           <header className={styles.panelHeader}>
             <span>Team appearance</span>
             <h2>Brand your team</h2>
@@ -135,7 +137,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           </form>
         </section>
 
-        <section className={styles.panel}>
+        <section className={styles.panel} id="team-roster">
           <header className={styles.panelHeader}><span>Season roster</span><h2>{team.name}</h2><p className={styles.muted}>{rosterCounts.women} women · {rosterCounts.men} men · {rosterCounts.junior} juniors</p><p className={styles.muted}>{season?.canEditRegistrations ? 'Tap Edit registration to update player details or remove a player from your roster.' : 'Registration details are locked, but captains may still remove players. A player removed after the season starts cannot rejoin that season.'}</p></header>
           <div className={styles.list}>{roster.length ? roster.map((player) => (
             <article className={styles.row} key={player.id}>
