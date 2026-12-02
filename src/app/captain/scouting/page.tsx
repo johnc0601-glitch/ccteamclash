@@ -77,6 +77,17 @@ async function ScoutingContent({params}: {params: Params}) {
       const rating = (teamId:string,playerId:string) => frozen.get(teamId+':'+playerId);
       const sorted = (r:typeof ownRoster) => [...r.players].sort((a,b)=>(rating(r.teamId,b.playerId)??-Infinity)-(rating(r.teamId,a.playerId)??-Infinity)||a.playerNameSnapshot.localeCompare(b.playerNameSnapshot));
       const left = sorted(ownRoster), right = sorted(opposingRoster);
+      // Non-attendees are reference information, not part of the official roster snapshot.
+      const {data: absentRows,error: absentError} = await (db as any).from('launch_match_attendance').select('team_id,player_id').eq('match_id',matchId).in('team_id',[ownRoster.teamId,opposingRoster.teamId]).eq('status','NotPlaying');
+      const lockedPlayerIds = new Set(rosters.flatMap(r=>r.players.map(p=>p.playerId)));
+      const absences = ((absentRows??[]) as {team_id:string;player_id:string}[]).filter(p=>!lockedPlayerIds.has(p.player_id));
+      const absentIds = [...new Set(absences.map(p=>p.player_id))];
+      const nameResult = absentIds.length ? await db.from('launch_players').select('id,name').in('id',absentIds) : {data:[],error:null};
+      const absentNames = new Map((nameResult.data??[]).map(p=>[p.id,p.name]));
+      const absenceUnavailable = Boolean(absentError || nameResult.error || absentIds.some(id=>!absentNames.has(id)));
+      const notComing = (teamId:string) => [...new Set(absences.filter(p=>p.team_id===teamId).map(p=>p.player_id))].map(id=>absentNames.get(id)??'').filter(Boolean).sort((a,b)=>a.localeCompare(b));
+      const leftAbsent = notComing(ownRoster.teamId), rightAbsent = notComing(opposingRoster.teamId);
+
       const cells = (p:typeof left[number]|undefined) => {
         if (!p) return <><td/><td/><td/><td/></>;
         const ci = rating(p.teamId,p.playerId);
@@ -88,8 +99,12 @@ async function ScoutingContent({params}: {params: Params}) {
         <table className={styles.printTable}>
           <thead><tr>{[ownRoster,opposingRoster].map(r=><th key={r.teamId} colSpan={4}><div className={styles.printTeam}>{logo(r.teamId,styles.printLogo)}<div><strong>{r.teamNameSnapshot}</strong><small>{r.players.length} players</small></div></div></th>)}</tr><tr>{['own','opponent'].flatMap(side=>['S','D','Player','CI'].map(label=><th key={side+label}>{label}</th>))}</tr></thead>
           <tbody>{Array.from({length:Math.max(left.length,right.length)},(_,i)=><tr key={i}>{cells(left[i])}{cells(right[i])}</tr>)}</tbody>
+          <tbody className={styles.notComingSection}>
+            <tr className={styles.notComingDivider}><th colSpan={4} scope="colgroup">NOT COMING{absenceUnavailable?'': ' · '+leftAbsent.length}</th><th colSpan={4} scope="colgroup">NOT COMING{absenceUnavailable?'':' · '+rightAbsent.length}</th></tr>
+            {Array.from({length:Math.max(leftAbsent.length,rightAbsent.length,1)},(_,i)=><tr key={i}><td colSpan={4}>{leftAbsent[i]??(i===0?(absenceUnavailable?'Attendance unavailable':'None reported'):'')}</td><td colSpan={4}>{rightAbsent[i]??(i===0?(absenceUnavailable?'Attendance unavailable':'None reported'):'')}</td></tr>)}
+          </tbody>
         </table>
-        <p className={styles.printLegend}>S / D = singles / doubles assigned · CI = saved match rating, where available · — = unavailable · Rows are not suggested pairings.</p>
+        <p className={styles.printLegend}>S / D = singles / doubles assigned · CI = saved match rating, where available · — = unavailable · Rows are not suggested pairings. Not Coming reflects recorded attendance at print time, not a locked snapshot.</p>
         <div className={styles.printNotes}><strong>Match preparation notes</strong><div/><div/><div/></div>
         <footer className={styles.printFooter}>CCTeamClash.com · Official locked roster reference</footer>
       </div>;
