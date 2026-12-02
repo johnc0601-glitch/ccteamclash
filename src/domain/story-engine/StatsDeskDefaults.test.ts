@@ -1,4 +1,5 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
 import type {Match} from '@/domain/schedule/Match';
 import {chooseDefaultRound, chooseDefaultStatsScope, type RoundSummary} from './StatsDeskDefaults';
 
@@ -16,15 +17,15 @@ function match(id: string, roundId: string, status: Match['status']): Match {
 describe('StatsDeskDefaults', () => {
   it('opens the latest round with completed match data', () => {
     const matches = [match('m1', 'r1', 'Completed'), match('m2', 'r2', 'Completed'), match('m3', 'r3', 'Scheduled')];
-    expect(chooseDefaultRound(rounds, matches)?.id).toBe('r2');
-    expect(chooseDefaultStatsScope(rounds, matches)).toEqual({kind: 'Round', eventId: 'r2'});
+    assert.equal(chooseDefaultRound(rounds, matches)?.id, 'r2');
+    assert.deepEqual(chooseDefaultStatsScope(rounds, matches), {kind: 'Round', eventId: 'r2'});
   });
 
   it('falls back to the latest round when the season has no completed match yet', () => {
-    expect(chooseDefaultRound(rounds, [match('m3', 'r3', 'Scheduled')])?.id).toBe('r3');
+    assert.equal(chooseDefaultRound(rounds, [match('m3', 'r3', 'Scheduled')])?.id, 'r3');
   });
 
   it('uses all-time only when no rounds exist', () => {
-    expect(chooseDefaultStatsScope([], [])).toEqual({kind: 'AllTime'});
+    assert.deepEqual(chooseDefaultStatsScope([], []), {kind: 'AllTime'});
   });
 });

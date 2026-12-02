@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertPartial} from '@/shared/testing/assertions';
 import {PlayerStatistics} from './PlayerStatistics';
 import type {ChallengeResult} from './StatisticsTypes';
 
@@ -26,12 +28,12 @@ const result: ChallengeResult = {
 describe('PlayerStatistics Matchday history', () => {
   it('automatically exposes every published contest for the player', () => {
     const history = new PlayerStatistics().getMatchHistory('p1', [result]);
-    expect(history).toHaveLength(2);
-    expect(history[0]).toMatchObject({
+    assert.equal((history).length, 2);
+    assertPartial(history[0], {
       challengeId: 'match-1', format: 'Singles', outcome: 'Loss',
       opponentPlayerNames: ['Phil'], playerScore: 5, opponentScore: 0,
     });
-    expect(history[1]).toMatchObject({
+    assertPartial(history[1], {
       challengeId: 'match-1', format: 'Doubles', outcome: 'Win',
       opponentPlayerNames: ['Opponent A', 'Opponent B'], partnerPlayerNames: ['Partner'],
     });
@@ -39,7 +41,7 @@ describe('PlayerStatistics Matchday history', () => {
 
   it('does not need a second player-history write or table', () => {
     const history = new PlayerStatistics().getMatchHistory('p2', [result]);
-    expect(history).toHaveLength(1);
-    expect(history[0].opponentPlayerNames).toEqual(['Jon']);
+    assert.equal((history).length, 1);
+    assert.deepEqual(history[0].opponentPlayerNames, ['Jon']);
   });
 });

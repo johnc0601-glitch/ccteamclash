@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertCloseTo} from '@/shared/testing/assertions';
 import type {RatedResult} from './RatedResult';
 import {buildStatsDeskView} from './StatsDeskView';
 
@@ -14,16 +16,16 @@ const base: RatedResult = {
 describe('buildStatsDeskView', () => {
   it('builds all desk outputs from the same normalized rated results', () => {
     const view = buildStatsDeskView([base], {kind: 'Round', eventId: 'round-1'});
-    expect(view.ratedResultCount).toBe(1);
-    expect(view.categories.find((category) => category.id === 'upsets')?.rows[0].subjectNames).toEqual(['Jon']);
-    expect(view.playerExpectation[0].performanceVsExpected).toBeCloseTo(0.8);
-    expect(view.teamExpectation[0].teamName).toBe('Wild Turkey');
+    assert.equal(view.ratedResultCount, 1);
+    assert.deepEqual(view.categories.find((category) => category.id === 'upsets')?.rows[0].subjectNames, ['Jon']);
+    assertCloseTo(view.playerExpectation[0].performanceVsExpected, 0.8);
+    assert.equal(view.teamExpectation[0].teamName, 'Wild Turkey');
   });
 
   it('applies scope once to rankings and expectation tables', () => {
     const later = {...base, id: 'r2', contestId: 'c2', matchId: 'm2', eventId: 'round-2', subjectNames: ['Phil']};
     const view = buildStatsDeskView([base, later], {kind: 'Round', eventId: 'round-1'});
-    expect(view.ratedResultCount).toBe(1);
-    expect(view.playerExpectation.some((row) => row.subjectName === 'Phil')).toBe(false);
+    assert.equal(view.ratedResultCount, 1);
+    assert.equal(view.playerExpectation.some((row) => row.subjectName === 'Phil'), false);
   });
 });

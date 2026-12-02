@@ -1,4 +1,5 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
 import type {StoryFact} from './StoryRankings';
 import {buildCommissionerStoryDesk, toggleStorySelection} from './CommissionerStoryDesk';
 
@@ -17,21 +18,21 @@ describe('CommissionerStoryDesk', () => {
   it('uses the same ranked categories and respects the selected scope', () => {
     const desk = buildCommissionerStoryDesk(facts, {kind: 'Round', eventId: 'r1'});
     const upsets = desk.categories.find((category) => category.id === 'upsets')!;
-    expect(upsets.allRows.map((row) => row.id)).toEqual(['f1', 'f2']);
+    assert.deepEqual(upsets.allRows.map((row) => row.id), ['f1', 'f2']);
   });
 
   it('keeps selection lightweight and toggles without changing rankings', () => {
     const first = toggleStorySelection([], {factId: 'f1', categoryId: 'upsets'});
     const desk = buildCommissionerStoryDesk(facts, {kind: 'Round', eventId: 'r1'}, first);
-    expect(desk.selected).toEqual([{factId: 'f1', categoryId: 'upsets'}]);
-    expect(desk.categories.find((category) => category.id === 'upsets')!.allRows[0].id).toBe('f1');
-    expect(toggleStorySelection(first, first[0])).toEqual([]);
+    assert.deepEqual(desk.selected, [{factId: 'f1', categoryId: 'upsets'}]);
+    assert.equal(desk.categories.find((category) => category.id === 'upsets')!.allRows[0].id, 'f1');
+    assert.deepEqual(toggleStorySelection(first, first[0]), []);
   });
 
   it('drops stale selections that do not belong to the current scope/category', () => {
     const desk = buildCommissionerStoryDesk(facts, {kind: 'Match', matchId: 'm1'}, [
       {factId: 'f3', categoryId: 'upsets'},
     ]);
-    expect(desk.selected).toEqual([]);
+    assert.deepEqual(desk.selected, []);
   });
 });

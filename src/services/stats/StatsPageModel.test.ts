@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertPartial, assertCloseTo} from '@/shared/testing/assertions';
 import {getHistoricalSeasonArchives} from '@/data/historicalSeed';
 import type {Player} from '@/models/Player';
 import {
@@ -58,9 +60,9 @@ describe('StatsPageModel historical gender classification', () => {
       genderByPlayerId,
     );
 
-    expect(statsRow.gender).toBe('Women');
-    expect(statsRow.matchesPlayed).toBe(4);
-    expect(qualifiesStatsRow(statsRow)).toBe(true);
+    assert.equal(statsRow.gender, 'Women');
+    assert.equal(statsRow.matchesPlayed, 4);
+    assert.equal(qualifiesStatsRow(statsRow), true);
   });
 
   it('classifies Abby Bertone under Women and keeps low-sample players in Show All', () => {
@@ -70,19 +72,19 @@ describe('StatsPageModel historical gender classification', () => {
       genderByPlayerId,
     );
 
-    expect(statsRow.gender).toBe('Women');
-    expect(statsRow.matchesPlayed).toBe(2);
-    expect(qualifiesStatsRow(statsRow)).toBe(true);
+    assert.equal(statsRow.gender, 'Women');
+    assert.equal(statsRow.matchesPlayed, 2);
+    assert.equal(qualifiesStatsRow(statsRow), true);
   });
 
   it('includes a player with one recorded result but excludes zero-result rows', () => {
-    expect(qualifiesStatsRow(row({matchesPlayed: 1}))).toBe(true);
-    expect(qualifiesStatsRow(row({matchesPlayed: 0}))).toBe(false);
+    assert.equal(qualifiesStatsRow(row({matchesPlayed: 1})), true);
+    assert.equal(qualifiesStatsRow(row({matchesPlayed: 0})), false);
   });
 
   it('uses the legacy-name fallback when a historical identity has no canonical gender', () => {
-    expect(resolveHistoricalStatsGender('unknown-currie', 'Currie Istre', new Map())).toBe('Women');
-    expect(resolveHistoricalStatsGender('unknown-player', 'Unknown Player', new Map())).toBe('Open');
+    assert.equal(resolveHistoricalStatsGender('unknown-currie', 'Currie Istre', new Map()), 'Women');
+    assert.equal(resolveHistoricalStatsGender('unknown-player', 'Unknown Player', new Map()), 'Open');
   });
 });
 
@@ -134,7 +136,7 @@ describe('StatsPageModel Overall aggregation', () => {
 
     const [overall] = buildOverallRows(groups, new Map([['p1', 982]]));
 
-    expect(overall).toMatchObject({
+    assertPartial(overall, {
       playerId: 'p1',
       teamName: 'Multiple teams',
       teamNames: ['Alpha', 'Bravo'],
@@ -154,7 +156,7 @@ describe('StatsPageModel Overall aggregation', () => {
       singlesCiGain: 3,
       doublesCiGain: 0,
     });
-    expect(overall.winPercentage).toBeCloseTo((4.5 / 7) * 100, 8);
+    assertCloseTo(overall.winPercentage, (4.5 / 7) * 100, 8);
   });
 
   it('omits partial Overall CI movement when any season is missing CI movement', () => {
@@ -164,9 +166,9 @@ describe('StatsPageModel Overall aggregation', () => {
       {id: 'season-2', label: 'Season 2', rows: [incomplete]},
     ], new Map([['p1', 980]]));
 
-    expect(overall.clashIndex).toBe(980);
-    expect(overall.ciGain).toBeUndefined();
-    expect(overall.singlesCiGain).toBeUndefined();
-    expect(overall.doublesCiGain).toBeUndefined();
+    assert.equal(overall.clashIndex, 980);
+    assert.equal(overall.ciGain, undefined);
+    assert.equal(overall.singlesCiGain, undefined);
+    assert.equal(overall.doublesCiGain, undefined);
   });
 });

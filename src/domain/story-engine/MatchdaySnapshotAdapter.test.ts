@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertPartial} from '@/shared/testing/assertions';
 import type {Course} from '@/domain/course/Course';
 import type {LaunchPlayer} from '@/domain/launch/LaunchData';
 import type {PublicMatchdayTeam} from '@/services/matches/MatchdayService';
@@ -53,27 +55,27 @@ const matchday = {
 describe('buildMatchdayRatingSnapshots', () => {
   it('carries ghost provenance and freezes true home venue from course ownership', () => {
     const rows = buildMatchdayRatingSnapshots(matchday, '2026-08-22T13:00:00Z');
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({
+    assert.equal((rows).length, 2);
+    assertPartial(rows[0], {
       playerId: 'h1', teamName: 'Home Team', clashIndexBefore: 850, ciSourceBefore: 'GhostAverage', side: 'Home', venue: 'Home',
     });
-    expect(rows[1]).toMatchObject({
+    assertPartial(rows[1], {
       playerId: 'a1', teamName: 'Away Team', clashIndexBefore: 930, ciSourceBefore: 'Established', side: 'Away', venue: 'Home',
     });
   });
 
   it('freezes neutral venue when scheduled home team does not own the course', () => {
     const rows = buildMatchdayRatingSnapshots({...matchday, courseDetails: course('another-team')});
-    expect(rows.every((row) => row.venue === 'Neutral')).toBe(true);
+    assert.equal(rows.every((row) => row.venue === 'Neutral'), true);
   });
 
   it('treats a course with no canonical home owner as neutral', () => {
     const rows = buildMatchdayRatingSnapshots({...matchday, courseDetails: course()});
-    expect(rows.every((row) => row.venue === 'Neutral')).toBe(true);
+    assert.equal(rows.every((row) => row.venue === 'Neutral'), true);
   });
 
   it('fails loudly if the all-active-players-have-CI invariant is broken', () => {
     const invalid = {...matchday, homeTeam: team('home', 'Home Team', [player('h2', null)])};
-    expect(() => buildMatchdayRatingSnapshots(invalid)).toThrow('has no Clash Index');
+    assert.throws(() => buildMatchdayRatingSnapshots(invalid), new RegExp('has no Clash Index'));
   });
 });
