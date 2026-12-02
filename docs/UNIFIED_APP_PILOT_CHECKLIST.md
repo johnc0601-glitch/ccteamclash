@@ -8,7 +8,7 @@
 - Production Supabase: `iwyssbrekhwkjnlagxzc` (never use for pilot writes).
 - Vercel branch-specific preview variables: `NEXT_PUBLIC_APP_SURFACE=true`, staging URL and matching publishable key, explicit staging and production URL guards. Do not copy service-role credentials, cron secrets or Resend credentials from production.
 - Keep `MATCHDAY_PREPARATION_PILOT=false` and `MATCHDAY_PUSH_PILOT=false` until the appropriate test phase. Keep the database pilot-team allowlist empty until the commissioner selects a team.
-- Preview must be access protected. Do not distribute an unrestricted bypass link.
+- Preview must be access protected. Do not distribute an unrestricted bypass link. The preview app is labeled PRIVATE PILOT and installs as Team Clash Pilot to distinguish it from the live app.
 - For the initial smoke test, use an approved staging account and password sign-in. Do not email players or assume live credentials work in staging. Verify staging auth redirect settings before any email-link or OAuth test.
 - Keep staging notification queue and push dispatch cron jobs disabled and push config disabled. Do not use production VAPID keys or existing live subscriptions.
 
@@ -25,7 +25,7 @@
 ## Go/no-go
 
 - Record the exact Git commit, Vercel preview ID, staging migration versions, test device/OS and test results.
-- All database regression scripts should pass in rollback transactions; rerun the two surface builds and app navigation/service worker tests.
+- All database regression scripts should pass in rollback transactions; rerun the two credential-free surface compilation checks and app navigation/service worker tests. Full Next.js prerender requires league data: verify the full runtime build on a protected staging-backed Vercel preview of the exact commit. A compile-only CI result does not prove runtime readiness.
 - No public release until the commissioner approves the single-team pilot results.
 - Stop pilot by disabling both environment switches, removing the database allowlist, disabling push config and queue/dispatch jobs, then rebuilding the preview. Do not delete player records to roll back.
 

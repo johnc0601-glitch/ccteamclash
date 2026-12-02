@@ -31,5 +31,7 @@ jobs:
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/components/appShellState.test.ts src/components/appPreviewState.test.ts src/components/matches/PwaMatchdayPhase.test.ts src/services/matches/CaptainRosterNavigation.test.ts
       - name: Type check
         run: npx --no-install tsc --noEmit
-      - name: App build without production credentials
-        run: npm run build
+      # Runtime prerender reads league data; that full build belongs to the
+      # protected staging-backed Vercel preview, not a credential-free runner.
+      - name: Credential-free app compilation
+        run: npm run build -- --experimental-build-mode compile
