@@ -8,6 +8,9 @@ import {hasSupabaseConfig} from '@/lib/supabase/config';
 type HeaderRole = 'commissioner' | 'captain' | null;
 
 export type HeaderAccessState = {
+  activeTeamId?: string | null;
+  activeSeasonId?: string | null;
+  playerId?: string | null;
   isSignedIn: boolean;
   role: HeaderRole;
   canCaptainManage: boolean;
@@ -97,6 +100,9 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
       const {data: castGrant} = await db.from('clash_cast_editors').select('profile_id')
         .eq('profile_id', profile.id).maybeSingle();
       const canManageClashCast = profile.role === 'Commissioner' || Boolean(castGrant);
+      let activeTeamId: string | null = null;
+      let activeSeasonId: string | null = null;
+      const playerId = profile.player_id ?? null;
       let hasClubhouse = false;
       let clubhouseHasUnread = false;
 
@@ -111,6 +117,7 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
           .maybeSingle();
 
         if (season?.id) {
+          activeSeasonId = season.id;
           const {data: membership} = await db
             .from('launch_season_roster_memberships')
             .select('team_id')
@@ -121,6 +128,7 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
             .maybeSingle();
 
           if (membership?.team_id) {
+            activeTeamId = membership.team_id;
             hasClubhouse = true;
 
             const {data: readState} = await db
@@ -152,11 +160,11 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
 
       if (!mounted) return;
       if (profile.role === 'Commissioner') {
-        setAccess({isSignedIn: true, role: 'commissioner', canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread});
+        setAccess({isSignedIn: true, role: 'commissioner', canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread, activeTeamId, activeSeasonId, playerId});
       } else if (profile.role === 'Captain') {
-        setAccess({isSignedIn: true, role: 'captain', canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread});
+        setAccess({isSignedIn: true, role: 'captain', canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread, activeTeamId, activeSeasonId, playerId});
       } else {
-        setAccess({isSignedIn: true, role: null, canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread});
+        setAccess({isSignedIn: true, role: null, canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread, activeTeamId, activeSeasonId, playerId});
       }
     };
 
