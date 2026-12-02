@@ -10,7 +10,7 @@ import styles from './AppBottomNav.module.css';
 export function AppBottomNav() {
   const pathname = usePathname();
   const {activeTeamId, clubhouseHasUnread} = useHeaderAccess();
-  const tabs = getAppShellTabs(pathname, activeTeamId);
+  const tabs = getAppShellTabs(pathname, activeTeamId ?? null);
   const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
 
   useEffect(() => {
