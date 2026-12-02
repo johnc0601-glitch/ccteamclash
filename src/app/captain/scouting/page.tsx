@@ -99,26 +99,27 @@ async function ScoutingContent({params}: {params: Params}) {
         const hasSaved = saved!=null && Number.isFinite(saved);
         const ci = hasSaved ? saved : current;
         const st = playerStats.get(id);
-        return <><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td></>;
+        const delta = statsSnapshot?.ciMovements.get(id)?.ciGain;
+        return <><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null||!Number.isFinite(delta)?'—':delta>0?'+'+delta:delta}</td></>;
       };
       const cells = (p:typeof left[number]|undefined) => {
-        if (!p) return <><td/><td/><td/><td/><td/><td/></>;
+        if (!p) return <><td/><td/><td/><td/><td/><td/><td/></>;
         return <><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.playerNameSnapshot}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.playerNameSnapshot}/></td><td className={styles.printName}>{p.playerNameSnapshot}</td>{statCells(p.teamId,p.playerId)}</>;
       };
-      const absentCells = (p:typeof leftAbsent[number]|undefined,first:boolean) => p ? <><td colSpan={2}/><td className={styles.printName}>{p.name}</td>{statCells(p.teamId,p.id)}</> : <td colSpan={6}>{first?(absenceUnavailable?'Attendance unavailable':'None reported'):''}</td>;
+      const absentCells = (p:typeof leftAbsent[number]|undefined,first:boolean) => p ? <><td colSpan={2}/><td className={styles.printName}>{p.name}</td>{statCells(p.teamId,p.id)}</> : <td colSpan={7}>{first?(absenceUnavailable?'Attendance unavailable':'None reported'):''}</td>;
       return <div className={styles.printSheet}>
         <div className={styles.printToolbar}><Link href="/captain">← Captain Home</Link><PrintScoutingButton/></div>
         <header className={styles.printHeading}><div><div className={styles.printKicker}>CC TEAM CLASH · OFFICIAL MATCHDAY</div><h1>Locked roster worksheet</h1><p>{match.date} · Official saved match rosters</p></div></header>
         <table className={`${styles.printTable} ${styles.lockedPrintTable}`}>
-          <colgroup>{[0,1].flatMap(side=>[3,3,23,6,7.5,7.5].map((w,i)=><col key={side+":"+i} style={{width:w+"%"}}/>))}</colgroup>
-          <thead><tr>{[ownRoster,opposingRoster].map(r=><th key={r.teamId} colSpan={6}><div className={styles.printTeam}>{logo(r.teamId,styles.printLogo)}<div><strong>{r.teamNameSnapshot}</strong><small>{r.players.length} players</small></div></div></th>)}</tr><tr>{['own','opponent'].flatMap(side=>['S','D','Player','CI','Singles','Doubles'].map(label=><th key={side+label}>{label}</th>))}</tr></thead>
+          <colgroup>{[0,1].flatMap(side=>[3,3,20,6,7,7,4].map((w,i)=><col key={side+":"+i} style={{width:w+"%"}}/>))}</colgroup>
+          <thead><tr>{[ownRoster,opposingRoster].map(r=><th key={r.teamId} colSpan={7}><div className={styles.printTeam}>{logo(r.teamId,styles.printLogo)}<div><strong>{r.teamNameSnapshot}</strong><small>{r.players.length} players</small></div></div></th>)}</tr><tr>{['own','opponent'].flatMap(side=>['S','D','Player','CI','Singles','Doubles','Δ CI'].map(label=><th key={side+label}>{label}</th>))}</tr></thead>
           <tbody>{Array.from({length:Math.max(left.length,right.length)},(_,i)=><tr key={i}>{cells(left[i])}{cells(right[i])}</tr>)}</tbody>
           <tbody className={styles.notComingSection}>
-            <tr className={styles.notComingDivider}><th colSpan={6} scope="colgroup">NOT COMING{absenceUnavailable?'': ' · '+leftAbsent.length}</th><th colSpan={6} scope="colgroup">NOT COMING{absenceUnavailable?'':' · '+rightAbsent.length}</th></tr>
+            <tr className={styles.notComingDivider}><th colSpan={7} scope="colgroup">NOT COMING{absenceUnavailable?'': ' · '+leftAbsent.length}</th><th colSpan={7} scope="colgroup">NOT COMING{absenceUnavailable?'':' · '+rightAbsent.length}</th></tr>
             {Array.from({length:Math.max(leftAbsent.length,rightAbsent.length,1)},(_,i)=><tr key={i}>{absentCells(leftAbsent[i],i===0)}{absentCells(rightAbsent[i],i===0)}</tr>)}
           </tbody>
         </table>
-        <p className={styles.printLegend}>S / D = singles / doubles assigned · CI = saved match rating where available · † = current CI (not frozen) · * = provisional CI · Singles/Doubles = season W–L–T at print time · — = unavailable · Rows are not suggested pairings. Not Coming reflects recorded attendance at print time, not a locked snapshot.</p>
+        <p className={styles.printLegend}>S / D = singles / doubles assigned · CI = saved match rating where available · † = current CI (not frozen) · * = provisional CI · Singles/Doubles = season W–L–T at print time · Δ CI = season CI change (+ gain, − loss) · — = unavailable · Rows are not suggested pairings. Not Coming reflects recorded attendance at print time, not a locked snapshot.</p>
         <div className={styles.printNotes}><strong>Match preparation notes</strong><div/><div/><div/></div>
         <footer className={styles.printFooter}>CCTeamClash.com · Official locked roster reference</footer>
       </div>;
