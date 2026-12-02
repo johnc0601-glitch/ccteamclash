@@ -91,3 +91,7 @@
     margin-bottom: 14px;
   }
 }
+
+:global(html[data-app-surface='true']) .header{display:grid;gap:12px;margin-bottom:14px}
+:global(html[data-app-surface='true']) .actions a{background:#182025;color:#eee;border-color:#374149;font-size:11px;min-height:44px}
+:global(html[data-app-surface='true']) .actions a:first-child{color:var(--cc-gold)}
