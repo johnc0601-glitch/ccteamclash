@@ -210,3 +210,6 @@
 :global(html[data-app-surface='true']) .previewExit {
   display: none !important;
 }
+
+/* A printed roster or menu must not contain the app navigation or its spacer. */
+@media print{.nav,.spacer,.previewExit{display:none!important}:global(html[data-app-preview='true']) .nav,:global(html[data-app-preview='true']) .spacer{display:none!important}}

@@ -119,3 +119,9 @@
 .lockedPrintTable .notComingSection td.printName{text-align:left}
 @media screen and (max-width:700px){.printPage:has(.lockedPrintTable) .printSheet{min-width:720px}}
 @media print{.lockedPrintTable{font-size:8pt}.lockedPrintTable th,.lockedPrintTable td,.lockedPrintTable .notComingSection td{padding:2pt 1.4pt;font-size:8pt}.lockedPrintTable .printCheck{width:8pt;height:8pt}}
+
+/* Keep the official worksheet readable without printing app chrome. */
+.printWarning{font-size:10px;font-weight:700;color:#333;border:1px solid #999;padding:5px;margin:5px 0}
+.lockedPrintTable .notComingDivider th+th{border-left:2px solid #555}
+.lockedPrintTable .notComingSection td:nth-child(5){text-align:center}
+@media print{.printPage{overflow:visible!important}.printSheet{break-inside:auto}.printWarning{font-size:8pt;break-inside:avoid}.lockedPrintTable .notComingDivider th+th{border-left:1.5pt solid #000}}
