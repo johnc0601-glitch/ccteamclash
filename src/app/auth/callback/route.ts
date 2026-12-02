@@ -40,6 +40,6 @@ export async function GET(request: Request) {
 }
 
 function getSafeDestination(next: string | null): string {
-  if (!next?.startsWith('/') || next.startsWith('//')) return '/account';
+  if (!next?.startsWith('/') || next.startsWith('//') || next.includes('\\') || /[\r\n\t]/.test(next)) return '/account';
   return next;
 }

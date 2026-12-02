@@ -15,11 +15,13 @@ import "./responsive-header-fix.css";
 import "./clash-cast-player.css";
 
 const IS_APP_SURFACE = process.env.NEXT_PUBLIC_APP_SURFACE === "true";
+const IS_PREVIEW = process.env.VERCEL_ENV === "preview";
+const APP_ORIGIN = IS_PREVIEW && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://app.ccteamclash.com");
 
 export const viewport: Viewport = {width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#090b0c"};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(IS_APP_SURFACE ? (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://app.ccteamclash.com") : "https://ccteamclash.com"),
+  metadataBase: new URL(IS_APP_SURFACE ? APP_ORIGIN : "https://ccteamclash.com"),
   ...(IS_APP_SURFACE ? {applicationName: "Team Clash", appleWebApp: {capable: true, title: "Team Clash", statusBarStyle: "black" as const}, icons: {icon: "/pwa/team-clash-app-icon.svg", apple: "/pwa/team-clash-app-icon-192.png"}, robots: {index: false, follow: false}} : {}),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
@@ -34,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <MatchdayIntroProvider>{children}</MatchdayIntroProvider>
           {IS_APP_SURFACE ? <><AppConnectivityBanner /><AppBottomNav /></> : null}
         </HeaderAccessProvider>
-        <Analytics />
+        {!IS_PREVIEW ? <Analytics /> : null}
       </body>
     </html>
   );
