@@ -28,3 +28,17 @@
 - All database regression scripts should pass in rollback transactions; rerun the two surface builds and app navigation/service worker tests.
 - No public release until the commissioner approves the single-team pilot results.
 - Stop pilot by disabling both environment switches, removing the database allowlist, disabling push config and queue/dispatch jobs, then rebuilding the preview. Do not delete player records to roll back.
+
+## Staging migration ledger
+
+Staging was updated through Supabase's migration API, which assigned these recorded versions. The repository uses the filenames below. This mapping documents already-applied changes; it is **not** an instruction to apply them a second time.
+
+| Repository migration | Staging recorded version |
+| --- | --- |
+| 20261202174000_matchday_preparation_pilot.sql | 20261202181748 |
+| 20261202182000_matchday_preparation_rpc_hardening.sql | 20261202181911 |
+| 20261202190000_notification_pilot_access.sql | 20261202183427 |
+| 20261202193000_notification_pilot_isolation.sql | 20261202183631 |
+| 20261202200000_pilot_friday_attendance_reminder.sql | 20261202184500 |
+
+Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
