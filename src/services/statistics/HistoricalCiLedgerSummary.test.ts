@@ -15,8 +15,7 @@ describe('summarizeHistoricalCiLedger', () => {
       {id: 2, eventOrder: 2},
     ]);
 
-    assert.equal(result.ok, true);
-    if (!result.ok) throw new Error(result.reason);
+    assert.ok(result.ok, result.ok ? undefined : result.reason);
     assert.deepEqual(result.summaries.get('s1:p1'), {
       ciGain: 6,
       singlesCiGain: -1,
@@ -36,8 +35,7 @@ describe('summarizeHistoricalCiLedger', () => {
       {id: 31, eventOrder: 4},
     ]);
 
-    assert.equal(result.ok, true);
-    if (!result.ok) throw new Error(result.reason);
+    assert.ok(result.ok, result.ok ? undefined : result.reason);
     assertPartial(result.summaries.get('s1:p1'), {ciGain: -2, endingCi: 781});
   });
 
