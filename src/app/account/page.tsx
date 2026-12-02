@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
 import {ThemeToggle} from '@/components/ThemeToggle';
+import {buildPersonalPerformance,type PersonalPerformance} from '@/services/playerProfiles/PersonalPerformance';
 import {PwaMeHub} from '@/components/account/PwaMeHub';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
 import {createServerPublicPlayerService} from '@/core/createServerPublicPlayerService';
@@ -221,15 +222,17 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
 
   const linkedPlayer = profile ? players.find((player) => player.id === profile.playerId) : null;
   let playerStats: AccountPlayerStats | null = null;
+  let performance: PersonalPerformance|null=null;
   if (linkedPlayer) {
     try {
       const publicPlayerService = await createServerPublicPlayerService();
       const [playerViews, completeHistory] = await Promise.all([
-        publicPlayerService.getAll(),
+        publicPlayerService.getAll('all',linkedPlayer.id),
         publicPlayerService.getHistory(linkedPlayer.id),
       ]);
       const playerView = playerViews.find((entry) => entry.player.id === linkedPlayer.id);
       if (playerView) {
+        performance=buildPersonalPerformance(playerView,completeHistory);
         const current = playerView.currentStatistics;
         const career = playerView.careerStatistics;
         playerStats = {
@@ -257,7 +260,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
       <PwaMeHub displayName={linkedPlayer?.name??profile.displayName} email={user.email??''} role={profile.role}
         teamName={context?.teamName??playerStats?.teamName??'Unassigned'} teamId={teamId}
         clashIndex={linkedPlayer?.clashIndex} pdgaRating={linkedPlayer?.pdgaRating} captainTeamId={profile.captainTeamId}
-        playerId={linkedPlayer?.id??null} stats={playerStats} signOutAction={signOut}/>
+        playerId={linkedPlayer?.id??null} stats={playerStats} performance={performance} signOutAction={signOut}/>
     </AccountPageLayout>;
   }
 
