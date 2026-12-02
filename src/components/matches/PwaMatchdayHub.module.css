@@ -224,3 +224,6 @@
     padding-inline: 11px;
   }
 }
+
+:global(html[data-app-surface='true']) .hub {display:grid;gap:12px;padding:16px 14px 14px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#111617,#0a0d0e);color:#fff;max-width:900px;margin:auto;}
+.shortcuts{display:flex;flex-wrap:wrap;overflow:visible}.shortcuts a{min-height:44px;font-size:11px}.shortcuts a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
