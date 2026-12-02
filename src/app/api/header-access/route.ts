@@ -47,6 +47,9 @@ export async function GET() {
     profile.role === 'Captain' || profile.role === 'Commissioner'
   ) && Boolean(profile.captain_team_id);
 
+  let activeTeamId: string | null = null;
+  let activeSeasonId: string | null = null;
+  const playerId = profile.player_id ?? null;
   let hasClubhouse = false;
   let clubhouseHasUnread = false;
 
@@ -61,6 +64,7 @@ export async function GET() {
       .maybeSingle();
 
     if (season?.id) {
+      activeSeasonId = season.id;
       const {data: membership} = await supabase
         .from('launch_season_roster_memberships')
         .select('team_id')
@@ -71,6 +75,7 @@ export async function GET() {
         .maybeSingle();
 
       if (membership?.team_id) {
+        activeTeamId = membership.team_id;
         hasClubhouse = true;
         const {data: readState} = await clubhouseDb
           .from('launch_clubhouse_reads')
@@ -107,5 +112,8 @@ export async function GET() {
     canManageClashCast,
     hasClubhouse,
     clubhouseHasUnread,
+    activeTeamId,
+    activeSeasonId,
+    playerId,
   } satisfies HeaderAccessState);
 }
