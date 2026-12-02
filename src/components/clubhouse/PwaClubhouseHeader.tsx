@@ -35,7 +35,7 @@ export function PwaClubhouseHeader({
         <Link href={`/teams/${teamId}`}>Team</Link>
         {matchHref ? <Link href={matchHref}>Matchday</Link> : null}
         {!isCommissionerReview ? <a href="#clubhouse-composer">Post</a> : null}
-        {isCaptain && !isCommissionerReview ? <a href="#clubhouse-moderation">Moderation</a> : null}
+        {isCaptain && !isCommissionerReview ? <a href="#clubhouse-feed">Manage posts</a> : null}
       </nav>
     </section>
   );
