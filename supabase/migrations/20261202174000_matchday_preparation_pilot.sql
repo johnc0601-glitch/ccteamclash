@@ -209,18 +209,18 @@ grant execute on function public.get_matchday_preparation(text) to authenticated
 -- Protect individual attendance for both sides of a pilot match. Outside the
 -- pilot the existing behavior is unchanged. Public totals have a separate RPC.
 create function private.is_preparation_pilot_team(target_team_id text)
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $$
   select exists(select 1 from private.launch_preparation_pilot_teams p where p.team_id=target_team_id);
-$;
+$$;
 revoke all on function private.is_preparation_pilot_team(text) from public,anon,authenticated;
 grant execute on function private.is_preparation_pilot_team(text) to authenticated;
 
 create function private.is_preparation_pilot_match(target_match_id text)
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $$
   select exists(select 1 from public.launch_schedule_matches s
     join private.launch_preparation_pilot_teams p on p.team_id in(s.home_team_id,s.away_team_id)
     where s.id=target_match_id);
-$;
+$$;
 revoke all on function private.is_preparation_pilot_match(text) from public,anon,authenticated;
 grant execute on function private.is_preparation_pilot_match(text) to anon,authenticated;
 
@@ -255,7 +255,7 @@ as restrictive for delete to authenticated using (
 );
 
 create function public.get_match_attendance_counts(target_match_id text)
-returns jsonb language sql stable security definer set search_path='' as $
+returns jsonb language sql stable security definer set search_path='' as $$
   with match_row as (
     select s.id,s.season_id,s.home_team_id,s.away_team_id
     from public.launch_schedule_matches s where s.id=target_match_id and private.is_launch_match_published(s.id)
@@ -285,7 +285,7 @@ returns jsonb language sql stable security definer set search_path='' as $
     'privateAttendance',private.is_preparation_pilot_match(target_match_id),
     'teams',coalesce((select jsonb_agg(jsonb_build_object('teamId',team_id,'yes',yes,'no',no,'unknown',unknown)) from totals),'[]'::jsonb)
   ) else null end;
-$;
+$$;
 revoke all on function public.get_match_attendance_counts(text) from public,anon,authenticated;
 grant execute on function public.get_match_attendance_counts(text) to anon,authenticated;
 
@@ -293,7 +293,7 @@ grant execute on function public.get_match_attendance_counts(text) to anon,authe
 -- participating captains/commissioners can retrieve recorded Not Coming IDs,
 -- only after the official roster lock and both roster manifests exist.
 create function public.get_locked_match_roster_absences(target_match_id text)
-returns jsonb language plpgsql stable security definer set search_path='' as $
+returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare m record;
 begin
   select s.id,s.date,s.home_team_id,s.away_team_id into m
@@ -314,7 +314,7 @@ begin
       and not exists(select 1 from public.launch_match_roster_snapshot_players p
         where p.match_id=a.match_id and p.player_id=a.player_id)),'[]'::jsonb);
 end;
-$;
+$$;
 revoke all on function public.get_locked_match_roster_absences(text) from public,anon,authenticated;
 grant execute on function public.get_locked_match_roster_absences(text) to authenticated;
 

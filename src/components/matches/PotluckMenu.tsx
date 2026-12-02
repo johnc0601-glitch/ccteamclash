@@ -9,7 +9,7 @@ export function PotluckMenu({teamName,matchDate,participants,contributions,canMa
   const menu=buildPotluckMenu(participants,contributions);
   return <section className={styles.menu} data-printable={printable} aria-label="Matchday potluck menu">
     <header><div><small>{teamName} · Home match</small><h2>Matchday potluck</h2><p>{matchDate}</p></div>
-      {printable && canManage ? <PrintPotluckButton/> : canManage && printHref ? <a className={styles.print} href={printHref}>Print menu</a> : null}
+      {printable && canManage ? <PrintPotluckButton/> : canManage && printHref ? <a className={styles.print} href={printHref}>Print Potluck Menu</a> : null}
     </header>
     <div className={styles.metrics}>
       <div><strong>{menu.contributingCount}</strong><span>Contributing</span></div>
