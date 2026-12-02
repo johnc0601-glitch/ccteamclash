@@ -63,7 +63,7 @@ export function PwaHomeDashboard({
   story: PwaHomeStory;
   pulse: PwaHomePulse[];
 }) {
-  const {isSignedIn, activeTeamId, activeSeasonId, playerId, clubhouseHasUnread} = useHeaderAccess();
+  const {isSignedIn, activeTeamId, activeSeasonId, playerId, clubhouseHasUnread,unansweredTeamPolls=0} = useHeaderAccess();
   const [teamActions, setTeamActions] = useState<HomeTeamActions | null>(null);
   const [actionsFailed,setActionsFailed]=useState(false);
   const [pulseIndex, setPulseIndex] = useState(0);
@@ -122,7 +122,7 @@ export function PwaHomeDashboard({
           <span className={styles.eyebrow}>{ownMatch ? 'Your next match' : 'Around Team Clash'}</span>
           {ownTeam ? <strong>{ownTeam.name}</strong> : <strong>{isSignedIn ? 'Team Clash' : 'Welcome to Team Clash'}</strong>}
         </div>
-        {clubhouseHasUnread && activeTeamId ? <Link className={styles.unread} href="/clubhouse">Clubhouse · New</Link> : null}
+        {(clubhouseHasUnread||unansweredTeamPolls>0) && activeTeamId ? <Link className={styles.unread} href="/clubhouse">Clubhouse · {unansweredTeamPolls>0?'Vote':'New'}</Link> : null}
       </div>
 
       {isSignedIn&&activeTeamId&&playerId?<section className={styles.taskCard} aria-label="Your outstanding actions" aria-live="polite">

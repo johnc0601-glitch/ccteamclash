@@ -9,7 +9,8 @@ import styles from './AppBottomNav.module.css';
 
 export function AppBottomNav() {
   const pathname = usePathname();
-  const {activeTeamId, clubhouseHasUnread} = useHeaderAccess();
+  const {activeTeamId, clubhouseHasUnread, unansweredTeamPolls=0} = useHeaderAccess();
+  const teamNeedsAttention=clubhouseHasUnread||unansweredTeamPolls>0;
   const tabs = getAppShellTabs(pathname, activeTeamId ?? null);
   const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
 
@@ -21,12 +22,12 @@ export function AppBottomNav() {
       clearAppBadge?: () => Promise<void>;
     };
 
-    if (clubhouseHasUnread) {
+    if (teamNeedsAttention) {
       void badgeNavigator.setAppBadge?.(1).catch(() => undefined);
     } else {
       void badgeNavigator.clearAppBadge?.().catch(() => undefined);
     }
-  }, [clubhouseHasUnread]);
+  }, [teamNeedsAttention]);
 
   const exitPreviewHref = pathname + '?appPreview=0';
 
@@ -45,7 +46,7 @@ export function AppBottomNav() {
           >
             <span className={styles.iconWrap}>
               <TabIcon name={tab.icon} />
-              {tab.icon === 'team' && clubhouseHasUnread ? <i className={styles.unreadDot} aria-label="New Clubhouse activity" /> : null}
+              {tab.icon === 'team' && teamNeedsAttention ? <i className={styles.unreadDot} aria-label="Team updates need attention" /> : null}
             </span>
             <span>{tab.label}</span>
           </Link>

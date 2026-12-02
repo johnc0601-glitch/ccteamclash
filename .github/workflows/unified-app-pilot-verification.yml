@@ -33,7 +33,7 @@ jobs:
       - name: Personal performance tests
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/playerProfiles/PersonalPerformance.test.ts src/domain/match-roster/LeagueReleasePolicy.test.ts
       - name: Home action tests
-        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/home/HomeTeamActions.test.ts
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/home/HomeTeamActions.test.ts src/components/headerAccessRequestGuard.test.ts
       - name: Home outstanding action tests
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/domain/home/HomeActions.test.ts
       - name: TypeScript
