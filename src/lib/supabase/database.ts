@@ -804,6 +804,7 @@ export type Database = {
       }
       launch_profiles: {
         Row: {
+          account_deleted_at: string | null
           captain_team_id: string | null
           created_at: string
           display_name: string
@@ -815,6 +816,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_deleted_at?: string | null
           captain_team_id?: string | null
           created_at?: string
           display_name?: string
@@ -826,6 +828,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_deleted_at?: string | null
           captain_team_id?: string | null
           created_at?: string
           display_name?: string
