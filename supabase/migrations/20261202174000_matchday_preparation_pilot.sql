@@ -1,0 +1,203 @@
+-- Pilot is deliberately disabled until an isolated database administrator
+-- adds an explicitly approved team. Never seed this allowlist in production.
+begin;
+
+create table private.launch_preparation_pilot_teams (
+  team_id text primary key references public.launch_teams(id) on delete cascade
+);
+alter table private.launch_preparation_pilot_teams enable row level security;
+revoke all on private.launch_preparation_pilot_teams from public, anon, authenticated;
+
+create table private.launch_match_potluck (
+  match_id text not null,
+  player_id text not null,
+  team_id text not null references public.launch_teams(id),
+  category text not null check (category in ('main','side','drink','dessert','supplies','none')),
+  item text not null,
+  updated_by text not null references public.launch_profiles(id),
+  updated_at timestamptz not null default now(),
+  primary key (match_id, player_id),
+  foreign key (match_id, player_id) references public.launch_match_attendance(match_id, player_id) on delete cascade,
+  check ((category = 'none' and item = '') or
+    (category <> 'none' and char_length(btrim(item)) between 1 and 120))
+);
+alter table private.launch_match_potluck enable row level security;
+revoke all on private.launch_match_potluck from public, anon, authenticated;
+create index launch_match_potluck_team_idx on private.launch_match_potluck(match_id,team_id);
+
+create function private.clear_potluck_when_not_playing()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status <> 'Playing' or new.team_id is distinct from old.team_id then
+    delete from private.launch_match_potluck p
+      where p.match_id = new.match_id and p.player_id = new.player_id;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.clear_potluck_when_not_playing() from public, anon, authenticated;
+create trigger clear_potluck_when_not_playing
+after update of status, team_id on public.launch_match_attendance
+for each row execute function private.clear_potluck_when_not_playing();
+
+-- Shared authorization for reading/saving one's response. Identity is always
+-- derived from the authenticated profile and active match-season membership.
+create function private.match_preparation_actor(target_match_id text)
+returns table(profile_id text, player_id text, team_id text, is_home boolean)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.player_id, m.team_id, m.team_id = s.home_team_id
+  from public.launch_profiles p
+  join public.launch_players pl on pl.id = p.player_id and pl.active
+  join public.launch_schedule_matches s on s.id = target_match_id
+  join public.launch_season_roster_memberships m on m.season_id = s.season_id
+    and m.player_id = p.player_id and m.status = 'Active'
+    and m.team_id in (s.home_team_id, s.away_team_id)
+  join private.launch_preparation_pilot_teams pilot on pilot.team_id = m.team_id
+  where p.user_id = auth.uid() and p.status = 'Approved'
+    and p.account_deleted_at is null and p.role in ('Player','Captain','Commissioner')
+    and private.is_launch_match_published(s.id);
+$$;
+revoke all on function private.match_preparation_actor(text) from public, anon, authenticated;
+
+create function public.save_own_matchday_preparation(
+  target_match_id text, p_status text, p_singles boolean, p_doubles boolean,
+  p_category text, p_item text, p_menu_only boolean
+) returns void language plpgsql security definer set search_path = '' as $$
+declare
+  actor record;
+  match_row record;
+  attendance_row record;
+  item_value text := btrim(coalesce(p_item,''));
+begin
+  if auth.uid() is null then raise exception 'Sign in required.' using errcode='42501'; end if;
+  select id, status, date, home_team_id into match_row
+    from public.launch_schedule_matches where id = target_match_id for update;
+  select * into actor from private.match_preparation_actor(target_match_id);
+  if actor.profile_id is null or match_row.id is null or match_row.date is null
+    or match_row.status not in ('Scheduled','Postponed','Rain Delay') then
+    raise exception 'Matchday preparation is not available.' using errcode='42501';
+  end if;
+  select a.status, a.team_id into attendance_row from public.launch_match_attendance a
+    where a.match_id = target_match_id and a.player_id = actor.player_id for update;
+  if attendance_row.team_id is not null and attendance_row.team_id <> actor.team_id then
+    raise exception 'Attendance belongs to another team.' using errcode='42501';
+  end if;
+  if p_menu_only is null or p_status is null or p_status not in ('Playing','NotPlaying') then
+    raise exception 'Choose Yes or No.' using errcode='22023';
+  end if;
+  if p_menu_only then
+    if not actor.is_home or attendance_row.status is distinct from 'Playing' or p_status <> 'Playing' then
+      raise exception 'Potluck editing requires attending the home match.' using errcode='42501';
+    end if;
+  else
+    if not private.is_launch_player_attendance_open_at(target_match_id, clock_timestamp()) then
+      raise exception 'Player responses closed Friday at noon.' using errcode='42501';
+    end if;
+    if p_status = 'Playing' and (p_singles is null or p_doubles is null or not (p_singles or p_doubles)) then
+      raise exception 'Select at least one round.' using errcode='22023';
+    end if;
+  end if;
+  if actor.is_home and p_status = 'Playing' then
+    if p_category is null or p_category not in ('main','side','drink','dessert','supplies','none')
+      or (p_category <> 'none' and char_length(item_value) not between 1 and 120) then
+      raise exception 'Choose a valid contribution or None.' using errcode='22023';
+    end if;
+    if p_category = 'none' then item_value := ''; end if;
+  elsif coalesce(p_category,'') <> '' or item_value <> '' then
+    raise exception 'Potluck is only for attending home players.' using errcode='22023';
+  end if;
+  if not p_menu_only then
+    -- Do not touch unchanged attendance (potluck edits must not reset roster confirmation).
+    if attendance_row.status is distinct from p_status then
+      insert into public.launch_match_attendance(match_id,team_id,player_id,status,updated_by)
+        values(target_match_id,actor.team_id,actor.player_id,p_status,actor.profile_id)
+      on conflict (match_id,player_id) do update set status=excluded.status,
+        updated_by=excluded.updated_by, updated_at=now();
+    end if;
+    if p_status = 'Playing' and p_singles <> p_doubles then
+      insert into public.launch_match_round_availability(match_id,team_id,player_id,singles_available,doubles_available,updated_by)
+        values(target_match_id,actor.team_id,actor.player_id,p_singles,p_doubles,actor.profile_id)
+      on conflict (match_id,player_id) do update set singles_available=excluded.singles_available,
+        doubles_available=excluded.doubles_available,updated_by=excluded.updated_by,updated_at=now();
+    else
+      delete from public.launch_match_round_availability where match_id=target_match_id and player_id=actor.player_id;
+    end if;
+  end if;
+  if actor.is_home and p_status = 'Playing' then
+    insert into private.launch_match_potluck(match_id,player_id,team_id,category,item,updated_by)
+      values(target_match_id,actor.player_id,actor.team_id,p_category,item_value,actor.profile_id)
+    on conflict (match_id,player_id) do update set category=excluded.category,item=excluded.item,
+      updated_by=excluded.updated_by,updated_at=now();
+  else
+    delete from private.launch_match_potluck where match_id=target_match_id and player_id=actor.player_id;
+  end if;
+end;
+$$;
+revoke all on function public.save_own_matchday_preparation(text,text,boolean,boolean,text,text,boolean) from public, anon, authenticated;
+grant execute on function public.save_own_matchday_preparation(text,text,boolean,boolean,text,text,boolean) to authenticated;
+
+-- Read endpoint: no raw table access, no opposing-team details, no names of
+-- noncontributors/unanswered attendees unless the viewer manages the home team.
+create function public.get_matchday_preparation(target_match_id text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  actor record;
+  match_row record;
+  own_response jsonb;
+  menu_rows jsonb;
+  can_manage boolean;
+begin
+  if auth.uid() is null then return null; end if;
+  select s.id,s.date,s.status,s.season_id,s.home_team_id into match_row
+    from public.launch_schedule_matches s where s.id = target_match_id;
+  if match_row.id is null or match_row.date is null or
+     match_row.status not in ('Scheduled','Postponed','Rain Delay') or
+     not private.is_launch_match_published(target_match_id) then return null; end if;
+  select * into actor from private.match_preparation_actor(target_match_id);
+  if actor.profile_id is not null then
+    select jsonb_build_object(
+      'status',coalesce(a.status,'Unconfirmed'),
+      'singlesAvailable',case when a.status='Playing' then coalesce(r.singles_available,true) else false end,
+      'doublesAvailable',case when a.status='Playing' then coalesce(r.doubles_available,true) else false end,
+      'category',coalesce(p.category,''),'item',coalesce(p.item,'')
+    ) into own_response
+    from (select 1) dummy
+    left join public.launch_match_attendance a on a.match_id=target_match_id
+      and a.player_id=actor.player_id and a.team_id=actor.team_id
+    left join public.launch_match_round_availability r on r.match_id=a.match_id and r.player_id=a.player_id and r.team_id=a.team_id
+    left join private.launch_match_potluck p on p.match_id=a.match_id and p.player_id=a.player_id and p.team_id=a.team_id
+      and actor.is_home and a.status='Playing';
+  end if;
+  select exists(select 1 from public.launch_profiles p where p.user_id=auth.uid()
+    and p.status='Approved' and p.account_deleted_at is null and
+    (p.role='Commissioner' or (p.role='Captain' and p.captain_team_id=match_row.home_team_id))) into can_manage;
+  if (coalesce(actor.is_home,false) or can_manage) and exists(
+    select 1 from private.launch_preparation_pilot_teams t where t.team_id=match_row.home_team_id
+  ) then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'playerId',case when can_manage or p.category not in ('none') then a.player_id
+         else 'anonymous-' || row_number_placeholder::text end,
+      'playerName',case when can_manage or p.category not in ('none') then a.player_name else '' end,
+      'category',p.category,'item',coalesce(p.item,'')
+    )),'[]'::jsonb) into menu_rows
+    from (
+      select a.match_id,a.player_id,pl.name as player_name,
+        row_number() over (order by a.player_id) as row_number_placeholder
+      from public.launch_match_attendance a
+      join public.launch_players pl on pl.id=a.player_id and pl.active
+      where a.match_id=target_match_id and a.team_id=match_row.home_team_id and a.status='Playing'
+      and exists(select 1 from public.launch_season_roster_memberships m
+        where m.season_id=match_row.season_id and m.team_id=a.team_id and m.player_id=a.player_id and m.status='Active')
+    ) a
+    left join private.launch_match_potluck p on p.match_id=a.match_id and p.player_id=a.player_id and p.team_id=match_row.home_team_id;
+  end if;
+  if own_response is null and menu_rows is null then return null; end if;
+  return jsonb_build_object('personal',own_response,'isHome',coalesce(actor.is_home,false),
+    'attendanceOpen',private.is_launch_player_attendance_open(target_match_id),
+    'canManage',can_manage,'menu',menu_rows);
+end;
+$$;
+revoke all on function public.get_matchday_preparation(text) from public, anon, authenticated;
+grant execute on function public.get_matchday_preparation(text) to authenticated;
+
+commit;
