@@ -78,7 +78,10 @@ async function ScoutingContent({params}: {params: Params}) {
       const sorted = (r:typeof ownRoster) => [...r.players].sort((a,b)=>(rating(r.teamId,b.playerId)??-Infinity)-(rating(r.teamId,a.playerId)??-Infinity)||a.playerNameSnapshot.localeCompare(b.playerNameSnapshot));
       const left = sorted(ownRoster), right = sorted(opposingRoster);
       // Non-attendees are reference information, not part of the official roster snapshot.
-      const {data: absentRows,error: absentError} = await (db as any).from('launch_match_attendance').select('team_id,player_id').eq('match_id',matchId).in('team_id',[ownRoster.teamId,opposingRoster.teamId]).eq('status','NotPlaying');
+      const absencesResult = await (db as any).rpc('get_locked_match_roster_absences',{target_match_id:matchId});
+      const {data:absentRows,error:absentError}=absencesResult.error&&(absencesResult.error.code==='PGRST202'||absencesResult.error.code==='42883')
+        ? await (db as any).from('launch_match_attendance').select('team_id,player_id').eq('match_id',matchId).in('team_id',[ownRoster.teamId,opposingRoster.teamId]).eq('status','NotPlaying')
+        : absencesResult;
       const lockedPlayerIds = new Set(rosters.flatMap(r=>r.players.map(p=>p.playerId)));
       const absences = ((absentRows??[]) as {team_id:string;player_id:string}[]).filter(p=>!lockedPlayerIds.has(p.player_id));
       const absentIds = [...new Set(absences.map(p=>p.player_id))];

@@ -18,6 +18,8 @@ export function PwaMatchdayHub({
   result,
   prediction,
   attendance,
+  preparationHref,
+  hasPotluckMenu=false,
   hasManagedRoster,
   locked,
   lockedRostersReady,
@@ -31,6 +33,8 @@ export function PwaMatchdayHub({
   result: MatchResult | undefined;
   prediction: PublicMatchPrediction | undefined;
   attendance: PersonalAttendance | undefined;
+  preparationHref?:string;
+  hasPotluckMenu?:boolean;
   hasManagedRoster: boolean;
   locked: boolean;
   lockedRostersReady: boolean;
@@ -123,7 +127,7 @@ export function PwaMatchdayHub({
         {result ? <a className={styles.primaryShortcut} href="#app-results">Results</a> : null}
         {canManageRoster ? <Link className={styles.primaryShortcut} href={hasManagedRoster ? '#app-captain-roster' : '?manage=roster#app-captain-roster'}>Manage roster</Link> : null}
         {printHref && lockedRostersReady ? <Link href={printHref} prefetch={false}>Print locked rosters</Link> : null}
-        {attendance ? <a href="#app-availability">Availability</a> : null}
+        {preparationHref ? <Link className={styles.primaryShortcut} href={preparationHref}>{hasPotluckMenu?'Attendance & potluck':'Matchday preparation'}</Link> : attendance ? <a href="#app-availability">Availability</a> : null}
         <a href="#app-match-rosters">{locked ? 'Locked rosters' : 'Rosters'}</a>
         <a href="#app-preview">Preview</a>
         <a href="#app-course">Course</a>

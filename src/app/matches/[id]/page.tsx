@@ -24,7 +24,7 @@ import {MatchdayInfoStrip, type MatchdayAttendanceTotals} from '@/components/mat
 import {MatchCourseInfo} from '@/components/matches/MatchCourseInfo';
 import {MatchTeamStats} from '@/components/matches/MatchTeamStats';
 import {PersonalAttendanceCard} from '@/components/matches/PersonalAttendanceCard';
-import {getPreparationContext} from '@/services/matches/MatchdayPreparationStore';
+import {getPreparationContext,loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
 import {CaptainRosterPanel} from '@/components/matches/CaptainRosterPanel';
 import {CommissionerRosterUnlockPanel} from '@/components/matches/CommissionerRosterUnlockPanel';
 import {OfficialRosterExportPanel} from '@/components/matches/OfficialRosterExportPanel';
@@ -129,7 +129,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const locked = isMatchRosterLocked(match, now);
   const availabilityOpen = !locked && isMatchAttendanceOpen(match, now);
   const attendanceLockAt = match.date ? getPlayerAttendanceLockAt(match.date) : undefined;
-  const showAvailabilityRoster = Boolean(availabilityOpen && attendanceLockAt && now.getTime() >= attendanceLockAt.getTime());
+  const attendanceSummary=await loadMatchAttendanceSummary(supabase,matchId).catch(()=>({privateAttendance:true,teams:[]}));
+  const privateAttendance=Boolean(attendanceSummary?.privateAttendance);
+  const showAvailabilityRoster = Boolean(!privateAttendance&&availabilityOpen && attendanceLockAt && now.getTime() >= attendanceLockAt.getTime());
   const teamIds = [match.homeTeamId, match.awayTeamId];
   const [rosterPlayerIdsByTeam, teamResults, course] = await Promise.all([
     getSeasonRosterPlayerIdsByTeam(supabase, match.seasonId, teamIds, matchId),
@@ -153,7 +155,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     '--match-home': homeColor,
   };
 
-  const availability = availabilityOpen && !rosterUnavailable ? await getPublicAvailability(supabase, matchId, matchday) : undefined;
+  const availability = availabilityOpen && !rosterUnavailable && !privateAttendance ? await getPublicAvailability(supabase, matchId, matchday) : undefined;
   const availabilityUnavailable = availabilityOpen && availability === null;
 
   let officialSnapshot: OfficialSnapshotState | undefined;
@@ -176,7 +178,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     }
   }
 
-  const lockedAvailability = locked && officialSnapshot?.status === 'complete'
+  const lockedAvailability = !privateAttendance && locked && officialSnapshot?.status === 'complete'
     ? await getLockedAvailability(supabase, matchId, teamIds, officialSnapshot.rosters, effectiveRosterIds)
     : undefined;
 
@@ -283,7 +285,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : null;
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
 
-  const attendanceTotals = availability
+  const attendanceTotals = privateAttendance && attendanceSummary?.teams.length
+    ? attendanceSummary.teams.reduce<MatchdayAttendanceTotals>((totals,row)=>({yes:totals.yes+row.yes,no:totals.no+row.no,unconfirmed:totals.unconfirmed+row.unknown}),{yes:0,no:0,unconfirmed:0})
+    : privateAttendance ? undefined : availability
     ? summarizeAttendance(availability)
     : officialSnapshot?.status === 'complete'
       ? await getLockedAttendanceTotals(
@@ -305,6 +309,8 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           result={publishedResult}
           prediction={canViewPrediction ? matchPrediction : undefined}
           attendance={personalAttendance}
+          preparationHref={preparationHref??undefined}
+          hasPotluckMenu={Boolean(preparationContext?.menuAllowed)}
           hasManagedRoster={managedRosters.length > 0}
           locked={locked}
           lockedRostersReady={lockedRostersReady}

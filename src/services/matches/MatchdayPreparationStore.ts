@@ -54,3 +54,13 @@ export async function readPreparation(matchId:string){
   }
   return {initial:access?raw.personal:null,access,menu};
 }
+
+export type MatchAttendanceSummary={privateAttendance:boolean;teams:Array<{teamId:string;yes:number;no:number;unknown:number}>};
+export async function loadMatchAttendanceSummary(client:Awaited<ReturnType<typeof createClient>>,matchId:string):Promise<MatchAttendanceSummary|null>{
+  const {data,error}=await (client as any).rpc('get_match_attendance_counts',{target_match_id:matchId});
+  if(error){
+    if(error.code==='PGRST202'||error.code==='42883')return null;
+    throw error;
+  }
+  return data as MatchAttendanceSummary|null;
+}

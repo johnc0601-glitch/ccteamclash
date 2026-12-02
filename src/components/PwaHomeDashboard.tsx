@@ -96,7 +96,17 @@ export function PwaHomeDashboard({
     let cancelled = false;
     const supabase = createClient();
     const db = supabase as any;
-    void Promise.all([
+    void (async()=>{
+      const summary=await db.rpc('get_match_attendance_counts',{target_match_id:ownMatch.id});
+      if(!summary.error&&summary.data){
+        const counts=summary.data.teams?.find((row:{teamId:string})=>row.teamId===activeTeamId);
+        const own=playerId?await db.from('launch_match_attendance').select('status').eq('match_id',ownMatch.id).eq('team_id',activeTeamId).eq('player_id',playerId).maybeSingle():{data:null,error:null};
+        if(cancelled)return;
+        if(counts&&!own.error)setAttendance({yes:counts.yes,no:counts.no,unknown:counts.unknown,own:own.data?.status??null});
+        return;
+      }
+      if(summary.error&&summary.error.code!=='PGRST202'&&summary.error.code!=='42883')return;
+      await Promise.all([
       db
         .from('launch_match_attendance')
         .select('player_id,status')
@@ -124,6 +134,7 @@ export function PwaHomeDashboard({
         own: playerId ? rows.find((row) => row.player_id === playerId)?.status ?? null : null,
       });
     });
+    })().catch(()=>{if(!cancelled)setAttendance(null);});
     return () => { cancelled = true; };
   }, [activeSeasonId, activeTeamId, ownMatch?.id, playerId]);
 

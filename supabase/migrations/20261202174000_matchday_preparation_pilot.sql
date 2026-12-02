@@ -174,22 +174,28 @@ begin
   if (coalesce(actor.is_home,false) or can_manage) and exists(
     select 1 from private.launch_preparation_pilot_teams t where t.team_id=match_row.home_team_id
   ) then
-    select coalesce(jsonb_agg(jsonb_build_object(
-      'playerId',case when can_manage or p.category not in ('none') then a.player_id
-         else 'anonymous-' || row_number_placeholder::text end,
-      'playerName',case when can_manage or p.category not in ('none') then a.player_name else '' end,
-      'category',p.category,'item',coalesce(p.item,'')
-    )),'[]'::jsonb) into menu_rows
-    from (
-      select a.match_id,a.player_id,pl.name as player_name,
-        row_number() over (order by a.player_id) as row_number_placeholder
+    with responses as (
+      select a.player_id,pl.name as player_name,p.category,coalesce(p.item,'') as item
       from public.launch_match_attendance a
       join public.launch_players pl on pl.id=a.player_id and pl.active
+      left join private.launch_match_potluck p on p.match_id=a.match_id and p.player_id=a.player_id and p.team_id=a.team_id
       where a.match_id=target_match_id and a.team_id=match_row.home_team_id and a.status='Playing'
       and exists(select 1 from public.launch_season_roster_memberships m
         where m.season_id=match_row.season_id and m.team_id=a.team_id and m.player_id=a.player_id and m.status='Active')
-    ) a
-    left join private.launch_match_potluck p on p.match_id=a.match_id and p.player_id=a.player_id and p.team_id=match_row.home_team_id;
+    ), visible_rows as (
+      select player_id,player_name,category,item from responses
+      where can_manage or category not in ('none')
+      union all
+      select 'anonymous-none-'||n::text,'','none',''
+      from generate_series(1,(select count(*)::integer from responses where category='none')) n
+      where not can_manage
+      union all
+      select 'anonymous-unanswered-'||n::text,'',null,''
+      from generate_series(1,(select count(*)::integer from responses where category is null)) n
+      where not can_manage
+    )
+    select coalesce(jsonb_agg(jsonb_build_object('playerId',player_id,'playerName',player_name,'category',category,'item',item)),'[]'::jsonb)
+    into menu_rows from visible_rows;
   end if;
   if own_response is null and menu_rows is null then return null; end if;
   return jsonb_build_object('personal',own_response,'teamId',actor.team_id,'homeTeamId',match_row.home_team_id,'isHome',coalesce(actor.is_home,false),
@@ -199,5 +205,117 @@ end;
 $$;
 revoke all on function public.get_matchday_preparation(text) from public, anon, authenticated;
 grant execute on function public.get_matchday_preparation(text) to authenticated;
+
+-- Protect individual attendance for both sides of a pilot match. Outside the
+-- pilot the existing behavior is unchanged. Public totals have a separate RPC.
+create function private.is_preparation_pilot_team(target_team_id text)
+returns boolean language sql stable security definer set search_path='' as $
+  select exists(select 1 from private.launch_preparation_pilot_teams p where p.team_id=target_team_id);
+$;
+revoke all on function private.is_preparation_pilot_team(text) from public,anon,authenticated;
+grant execute on function private.is_preparation_pilot_team(text) to authenticated;
+
+create function private.is_preparation_pilot_match(target_match_id text)
+returns boolean language sql stable security definer set search_path='' as $
+  select exists(select 1 from public.launch_schedule_matches s
+    join private.launch_preparation_pilot_teams p on p.team_id in(s.home_team_id,s.away_team_id)
+    where s.id=target_match_id);
+$;
+revoke all on function private.is_preparation_pilot_match(text) from public,anon,authenticated;
+grant execute on function private.is_preparation_pilot_match(text) to anon,authenticated;
+
+create policy "pilot attendance privacy anonymous" on public.launch_match_attendance
+as restrictive for select to anon using (not private.is_preparation_pilot_match(match_id));
+create policy "pilot attendance privacy authenticated" on public.launch_match_attendance
+as restrictive for select to authenticated using (
+  not private.is_preparation_pilot_match(match_id)
+  or private.is_launch_player(player_id)
+  or private.is_launch_captain_for_team(team_id)
+  or private.is_launch_commissioner()
+);
+-- A pilot player's old direct Yes/No endpoint must not bypass round/potluck
+-- validation. Existing captain/commissioner management permissions are unchanged.
+create policy "pilot attendance insert via preparation" on public.launch_match_attendance
+as restrictive for insert to authenticated with check (
+  not private.is_preparation_pilot_team(team_id)
+  or private.is_launch_captain_for_team(team_id) or private.is_launch_commissioner()
+);
+create policy "pilot attendance update via preparation" on public.launch_match_attendance
+as restrictive for update to authenticated using (
+  not private.is_preparation_pilot_team(team_id)
+  or private.is_launch_captain_for_team(team_id) or private.is_launch_commissioner()
+) with check (
+  not private.is_preparation_pilot_team(team_id)
+  or private.is_launch_captain_for_team(team_id) or private.is_launch_commissioner()
+);
+create policy "pilot attendance delete via preparation" on public.launch_match_attendance
+as restrictive for delete to authenticated using (
+  not private.is_preparation_pilot_team(team_id)
+  or private.is_launch_captain_for_team(team_id) or private.is_launch_commissioner()
+);
+
+create function public.get_match_attendance_counts(target_match_id text)
+returns jsonb language sql stable security definer set search_path='' as $
+  with match_row as (
+    select s.id,s.season_id,s.home_team_id,s.away_team_id
+    from public.launch_schedule_matches s where s.id=target_match_id and private.is_launch_match_published(s.id)
+  ), teams as (
+    select home_team_id as team_id from match_row
+    union select away_team_id from match_row
+  ), eligible as (
+    select m.team_id,m.player_id from match_row s
+      join public.launch_season_roster_memberships m on m.season_id=s.season_id
+      join public.launch_players p on p.id=m.player_id and p.active
+      where m.status='Active' and m.team_id in(s.home_team_id,s.away_team_id)
+    union
+    select l.borrowing_team_id,l.player_id from match_row s
+      join public.launch_match_roster_loans l on l.match_id=s.id and l.removed_at is null
+      join public.launch_players p on p.id=l.player_id and p.active
+      where l.borrowing_team_id in(s.home_team_id,s.away_team_id)
+  ), totals as (
+    select t.team_id,
+      count(e.player_id) filter(where a.status='Playing') as yes,
+      count(e.player_id) filter(where a.status='NotPlaying') as no,
+      count(e.player_id) filter(where a.status is null) as unknown
+    from teams t left join eligible e on e.team_id=t.team_id
+    left join public.launch_match_attendance a on a.match_id=target_match_id and a.team_id=e.team_id and a.player_id=e.player_id
+    where t.team_id is not null group by t.team_id
+  )
+  select case when exists(select 1 from match_row) then jsonb_build_object(
+    'privateAttendance',private.is_preparation_pilot_match(target_match_id),
+    'teams',coalesce((select jsonb_agg(jsonb_build_object('teamId',team_id,'yes',yes,'no',no,'unknown',unknown)) from totals),'[]'::jsonb)
+  ) else null end;
+$;
+revoke all on function public.get_match_attendance_counts(text) from public,anon,authenticated;
+grant execute on function public.get_match_attendance_counts(text) to anon,authenticated;
+
+-- Narrow exception for the explicitly approved two-team locked worksheet:
+-- participating captains/commissioners can retrieve recorded Not Coming IDs,
+-- only after the official roster lock and both roster manifests exist.
+create function public.get_locked_match_roster_absences(target_match_id text)
+returns jsonb language plpgsql stable security definer set search_path='' as $
+declare m record;
+begin
+  select s.id,s.date,s.home_team_id,s.away_team_id into m
+    from public.launch_schedule_matches s where s.id=target_match_id;
+  if auth.uid() is null or m.id is null or m.date is null
+    or not private.is_launch_match_published(target_match_id)
+    or now()<private.launch_match_lock_at(m.date)
+    or not exists(select 1 from public.launch_profiles p where p.user_id=auth.uid()
+      and p.status='Approved' and p.account_deleted_at is null and
+      (p.role='Commissioner' or (p.role='Captain' and p.captain_team_id in(m.home_team_id,m.away_team_id))))
+    or (select count(*) from public.launch_match_roster_snapshots r where r.match_id=target_match_id
+      and r.team_id in(m.home_team_id,m.away_team_id))<>2 then
+    raise exception 'Locked roster worksheet is not available.' using errcode='42501';
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('team_id',a.team_id,'player_id',a.player_id))
+    from public.launch_match_attendance a where a.match_id=target_match_id
+      and a.team_id in(m.home_team_id,m.away_team_id) and a.status='NotPlaying'
+      and not exists(select 1 from public.launch_match_roster_snapshot_players p
+        where p.match_id=a.match_id and p.player_id=a.player_id)),'[]'::jsonb);
+end;
+$;
+revoke all on function public.get_locked_match_roster_absences(text) from public,anon,authenticated;
+grant execute on function public.get_locked_match_roster_absences(text) to authenticated;
 
 commit;
