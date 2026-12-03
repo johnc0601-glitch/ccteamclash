@@ -365,3 +365,7 @@
     font-size: 9px;
   }
 }
+
+.snapshot,.primary{min-width:0}.roundCard,.standingsCard,.card{min-width:0}.roundMatch>div{flex-wrap:wrap}.roundMatch strong{white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:13px}.roundMatch small{font-size:12px;overflow-wrap:anywhere}.roundCard>header>div,.standingsCard>header>div{min-width:0;overflow-wrap:anywhere}.roundCard>header a,.standingsCard>header a{flex:none;min-height:44px;display:flex;align-items:center;font-size:11px}.more a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}.roundMatch:focus-visible,.card:focus-visible,.more a:focus-visible,.roundCard>header a:focus-visible,.standingsCard>header a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:-3px}
+@media(max-width:800px){:global(html[data-app-surface='true']) .card span{font-size:12px;line-height:1.4;padding-bottom:12px}:global(html[data-app-surface='true']) .more a{font-size:11px}}
+@media(max-width:340px){:global(html[data-app-surface='true']) .primary{grid-template-columns:1fr}}
