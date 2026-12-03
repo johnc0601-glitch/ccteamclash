@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {createContext, type ReactNode, useContext, useEffect, useState} from 'react';
 import {createClient} from '@/lib/supabase/client';
 import {hasSupabaseConfig} from '@/lib/supabase/config';
-import {createAccessRequestGuard} from './headerAccessRequestGuard';
+import {createAccessRequestGuard,shouldRefreshAccess} from './headerAccessRequestGuard';
 
 type HeaderRole = 'commissioner' | 'captain' | null;
 
@@ -44,13 +44,15 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
     let mounted=true;
     let userId:string|null|undefined;
     let request:AbortController|null=null;
+    let lastSuccess:number|null=null;
     const guard=createAccessRequestGuard();
     const clear=()=>{
-      guard.invalidate();request?.abort();request=null;
+      guard.invalidate();request?.abort();request=null;lastSuccess=null;
       if(mounted)setAccess(EMPTY_ACCESS);
     };
-    const refresh=async()=>{
-      if(!mounted||document.visibilityState==='hidden'||userId===null)return;
+    const refresh=async(force=false)=>{
+      if(!mounted||document.visibilityState==='hidden'||userId===null||!navigator.onLine)return;
+      if(!shouldRefreshAccess({inFlight:Boolean(request),lastSuccess,now:Date.now(),force}))return;
       request?.abort();
       const controller=new AbortController();request=controller;
       const generation=guard.begin();
@@ -58,40 +60,42 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
         const response=await fetch('/api/header-access',{cache:'no-store',signal:controller.signal});
         if(!response.ok)throw new Error('Access unavailable');
         const next=await response.json() as HeaderAccessState;
-        if(mounted&&guard.current(generation)&&!controller.signal.aborted)setAccess(next);
+        if(mounted&&guard.current(generation)&&!controller.signal.aborted){lastSuccess=Date.now();setAccess(next);}
       }catch{
         // Never retain privileged navigation or private identity on a failed
         // authoritative refresh. A subsequent focus or reconnect retries.
-        if(mounted&&guard.current(generation)&&!controller.signal.aborted)setAccess(EMPTY_ACCESS);
-      }
+        if(mounted&&guard.current(generation)&&!controller.signal.aborted){lastSuccess=null;setAccess(EMPTY_ACCESS);}
+      }finally{if(request===controller)request=null;}
     };
-    const handleRead=()=>{void refresh();};
+    const passive=()=>{void refresh();};
+    const handleRead=()=>{void refresh(true);};
     const onOffline=()=>clear();
     window.addEventListener('clubhouse-read',handleRead);
-    window.addEventListener('focus',refresh);
-    window.addEventListener('pageshow',refresh);
-    window.addEventListener('online',refresh);
+    window.addEventListener('focus',passive);
+    window.addEventListener('pageshow',passive);
+    window.addEventListener('online',passive);
     window.addEventListener('offline',onOffline);
-    document.addEventListener('visibilitychange',refresh);
-    const timer=window.setInterval(refresh,60000);
+    document.addEventListener('visibilitychange',passive);
+    const timer=window.setInterval(passive,60000);
     void refresh();
     const {data:listener}=supabase.auth.onAuthStateChange((event,session)=>{
       const nextId=session?.user?.id??null;
       // Server-side sign-in may hydrate before the browser session is ready.
       // Only an explicit sign-out is definitive; initial null still checks the server.
       if(event==='INITIAL_SESSION'&&!nextId){void refresh();return;}
-      if(event==='SIGNED_OUT'||nextId!==userId){clear();userId=nextId;}
-      if(nextId)window.setTimeout(()=>{void refresh();},0);
+      const identityChanged=nextId!==userId;
+      if(event==='SIGNED_OUT'||identityChanged){clear();userId=nextId;}
+      if(nextId)window.setTimeout(()=>{void refresh(identityChanged||event==='USER_UPDATED');},0);
     });
     return ()=>{
       mounted=false;guard.invalidate();request?.abort();
       window.clearInterval(timer);
       window.removeEventListener('clubhouse-read',handleRead);
-      window.removeEventListener('focus',refresh);
-      window.removeEventListener('pageshow',refresh);
-      window.removeEventListener('online',refresh);
+      window.removeEventListener('focus',passive);
+      window.removeEventListener('pageshow',passive);
+      window.removeEventListener('online',passive);
       window.removeEventListener('offline',onOffline);
-      document.removeEventListener('visibilitychange',refresh);
+      document.removeEventListener('visibilitychange',passive);
       listener.subscription.unsubscribe();
     };
   }, []);
