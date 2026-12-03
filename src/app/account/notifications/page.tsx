@@ -11,7 +11,7 @@ const options=[
   ['roster_deadline','Friday attendance reminder','A reminder to answer before Friday noon.'],
   ['matchday_open','Matchday','When your team’s Matchday is current.'],
   ['results_ci','Results & CI','Official results and rating updates.'],
-  ['captain_announcements','Captain announcements','Important team announcements.'],
+  ['captain_announcements','Team announcements & polls','New captain updates and polls for your team.'],
   ['league_stories','League stories','New league stories.'],
 ] as const;
 
@@ -36,7 +36,7 @@ export default async function NotificationsPage({searchParams}:{searchParams?:Pr
       {preferences?.error?<p role="alert">Preferences could not be loaded. No settings were changed.</p>:null}
       <form className={styles.form} action={saveNotificationPreferences}>
         {options.map(([key,label,detail])=><label key={key} style={{display:'flex',alignItems:'center',gap:12,textTransform:'none'}}>
-          <input style={{width:'auto',minHeight:'auto'}} type="checkbox" name={key} defaultChecked={preferences?.data?.[key]??(key!=='league_stories')} disabled={!enabled||!!preferences?.error}/>
+          <input style={{width:'auto',minHeight:'auto'}} type="checkbox" name={key} defaultChecked={preferences?.data?.[key]??(key==='roster_deadline')} disabled={!enabled||!!preferences?.error}/>
           <span><strong>{label}</strong><small style={{display:'block'}}>{detail}</small></span>
         </label>)}
         <button className={styles.primaryButton} disabled={!enabled||!!preferences?.error} type="submit">Save preferences</button>
