@@ -37,7 +37,7 @@ test('persistent singles and doubles contests map into canonical player history 
       {contest_id: 'doubles-1', match_id: 'match-1', player_id: 'away-1', ci_delta: -2},
       {contest_id: 'doubles-1', match_id: 'match-1', player_id: 'away-2', ci_delta: -2},
     ],
-  }));
+  },2));
   const history = await new StatisticsEngine(repository).getPlayerMatchHistory('home-1');
   assert.equal(history.length, 2);
   assert.deepEqual(history.find((row) => row.format === 'Singles'), {
@@ -52,21 +52,22 @@ test('persistent singles and doubles contests map into canonical player history 
 
 type Rows = Record<string, Array<Record<string, unknown>>>;
 
-function fakeClient(rows: Rows): SupabaseClient<Database> {
-  return {
-    from(table: string) {
-      const query = {
-        select() { return query; },
-        eq(column: string, value: unknown) {
-          return Promise.resolve({data: (rows[table] ?? []).filter((row) => row[column] === value), error: null});
-        },
-        in(column: string, values: unknown[]) {
-          return Promise.resolve({data: (rows[table] ?? []).filter((row) => values.includes(row[column])), error: null});
-        },
-      };
-      return query;
-    },
-  } as unknown as SupabaseClient<Database>;
+function fakeClient(rows: Rows,cap=1000): SupabaseClient<Database> {
+ return {from(table:string){
+  let selected=[...(rows[table]??[])];
+  const orders:string[]=[];
+  const query={
+   select(){return query;},
+   eq(column:string,value:unknown){selected=selected.filter(row=>row[column]===value);return query;},
+   in(column:string,values:unknown[]){selected=selected.filter(row=>values.includes(row[column]));return query;},
+   order(column:string){orders.push(column);return query;},
+   range(from:number,to:number){
+    const sorted=selected.sort((a,b)=>{for(const key of orders){const av=a[key],bv=b[key];const c=typeof av==='number'&&typeof bv==='number'?av-bv:String(av).localeCompare(String(bv));if(c)return c;}return 0;});
+    return Promise.resolve({data:sorted.slice(from,Math.min(to+1,from+cap)),error:null});
+   }
+  };
+  return query;
+ }} as unknown as SupabaseClient<Database>;
 }
 
 function contest(id: string, format: string, homeOutcome: string, awayOutcome: string, homeScore: number | null, awayScore: number | null) {
@@ -78,3 +79,24 @@ function player(contestId: string, playerId: string, side: string, slot: number,
   return {contest_id: contestId, player_id: playerId, player_name: playerName, team_id: teamId,
     team_name: teamId, side, slot, created_at: '', updated_at: ''};
 }
+
+// 65 matches exercise URL batching; a tiny server limit forces pagination
+// of every result relation including rating facts and contest participants.
+test('all published results survive server row caps and ID batching',async()=>{
+ const rows:Rows={launch_match_results:[],launch_schedule_matches:[],launch_result_contests:[],launch_result_contest_players:[],clash_contest_rating_facts:[]};
+ for(let i=0;i<65;i++){
+  const id='match-'+String(i).padStart(3,'0'),cid=id+'-singles';
+  rows.launch_match_results.push({match_id:id,home_score:1,away_score:0,status:'Published',published_at:'2026-11-07T20:00Z'});
+  rows.launch_schedule_matches.push({id,season_id:'s',date:'2026-11-07',home_team_id:'home',away_team_id:'away'});
+  rows.launch_result_contests.push({...contest(cid,'Singles','W','L',7,4),match_id:id});
+  rows.launch_result_contest_players.push(player(cid,'home-1','Home',1,'Home One','home'),player(cid,'away-1','Away',1,'Away One','away'));
+  rows.clash_contest_rating_facts.push({contest_id:cid,match_id:id,player_id:'home-1',ci_delta:1});
+ }
+ rows.launch_match_results.push({match_id:'draft',status:'Draft'});
+ const engine=new StatisticsEngine(new SupabaseStatisticsRepository(fakeClient(rows,7)));
+ const snapshot=await engine.getPlayerSeasonStatisticsSnapshot(['home-1','away-1'],'s');
+ assert.equal(snapshot.statistics[0].overallRecord.wins,65);
+ assert.equal(snapshot.statistics[1].overallRecord.losses,65);
+ assert.equal(snapshot.ciMovements.get('home-1')?.ciGain,65);
+ assert.equal(snapshot.ciMovements.get('away-1'),undefined);
+});
