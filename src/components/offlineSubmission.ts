@@ -7,3 +7,13 @@ export function preventOfflineSubmission(event:Pick<Event,'preventDefault'|'stop
  notify();
  return true;
 }
+
+export type ConnectivityNotice={online:boolean;blocked:boolean};
+export function updateConnectivityNotice(state:ConnectivityNotice,event:'online'|'offline'|'blocked'|'dismiss'):ConnectivityNotice{
+ switch(event){
+  case 'online':return {...state,online:true};
+  case 'offline':return {...state,online:false};
+  case 'blocked':return {online:false,blocked:true};
+  case 'dismiss':return {...state,blocked:false};
+ }
+}
