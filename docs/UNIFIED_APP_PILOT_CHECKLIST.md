@@ -46,6 +46,11 @@ Staging was updated through Supabase's migration API, which assigned these recor
 | 20261203014000_published_result_notifications.sql | 20261203013509 |
 | 20261203090000_push_device_delivery_revalidation.sql | 20261203135340 |
 | 20261203140000_captain_rpc_access_hardening.sql | 20261203135944 |
+| 20261203150000_account_and_rating_rpc_hardening.sql | 20261203142922 |
+| 20261203153000_registration_rpc_hardening.sql | 20261203143242 |
+| 20261203160000_commissioner_routing_hardening.sql | 20261203143517 |
+| 20261203163000_restore_safe_player_setup.sql | 20261203145436 |
+| 20261203170000_captain_application_review_hardening.sql | 20261203150756 |
 
 Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
 
@@ -134,3 +139,11 @@ The league-wide release strategy remains unchanged. No single-team pilot, produc
 - Remaining database blocker: the uninstalled Free Agency guard and its blocked regression require resolution before including that migration in a release. Reconcile the staging migration ledger without blind replay. Review the older missing-player-setup note in light of the later replacement already tested on staging.
 - Runtime/device blockers: protected staging-backed full build, real iPhone and Android login/install/navigation, cellular interruption and form save recovery, role/access checks and visual review. A source review or credential-free compile is not a substitute. Record the commit and device/OS used for each result.
 - Push delivery is a separate release gate. Keep it disabled until dispatcher installation, opt-in/out, account switching, actual device delivery, Friday reminder timing and deep links are verified. Matchday opening and league story delivery are not independently verified.
+
+### Staging read-only release gate verification — December 3, 2026
+
+- The staging migration catalog confirms all sixteen entries in the ledger above by name and recorded version. The committed Free Agency access migration is absent. This reconciles the documented names/versions only, not SQL statement checksums or all older migration history; no migration was replayed or history repaired.
+- Direct read-only counts: release singleton rows 0, legacy preparation allowlist teams 0, enabled push configurations 0, notification outbox rows 0, active cron jobs with notification/push names 0. RLS enabled on the release, preparation allowlist, notification isolation, push configuration and outbox tables. No database writes or configuration changes.
+- Security advisors still show 16 authenticated security-definer RPC warnings, one public-schema pg_net extension warning and nine informational no-policy findings. No assumption that an advisor warning is a verified exploit; no claim that the database has passed every security check. Review remaining warnings and preserve intentional deny-by-default policies.
+- Both workflows on `fcd0f7ef702c683e982184ecda23488b65960bfb` passed, including the newly extended preparation and deadline tests. Historical roster display correction `cd315b990f01b9583f1041d3e3eb2db1c87f1996`: unified verification passed; app integration was pending at this checkpoint.
+- Outstanding: blocked Free Agency regression and uninstalled migration, full staging-backed runtime build, actual device smoke tests, and controlled push delivery. The blocked regression was not retried. Production remains untouched.
