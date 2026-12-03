@@ -79,3 +79,7 @@ Matchday and Clubhouse must not display or execute the old direct attendance for
 ### Device-specific sign-out
 
 Sign-out attempts to remove the current browser's push endpoint under the authenticated owner's RLS and revoke the browser subscription locally. Other devices and account-wide alert preferences are not modified. Removal remains available when the release gate is off or a player is no longer rostered. If neither cleanup succeeds, sign-out still proceeds with a visible warning; a provider or dispatcher may have an already-in-flight notification. Account switching never transfers an endpoint owned by another profile. Test sign-out, switch accounts, re-enable alerts, and sign-out on a second device during the controlled device checks.
+
+### Dispatcher pre-delivery revalidation
+
+The previously deployed dispatcher source is now version-controlled in `supabase/functions/team-clash-push-dispatch/index.ts`. The new service-role-only eligibility RPC checks the exact outbox lease, current opt-in, membership/publication state, delivery switch and exact active subscription immediately before each push. It never re-enables a revoked subscription and avoids storing raw provider error text. Claim completion/release is scoped to the exact lease. The SQL regression passed in a staging rollback transaction. The Edge Function is NOT deployed by this commit, so the existing dispatcher remains unchanged until explicit controlled deployment. A provider request already in flight cannot be recalled. No real notifications were sent.
