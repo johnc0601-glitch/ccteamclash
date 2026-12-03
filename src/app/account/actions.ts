@@ -6,6 +6,7 @@ import {revalidatePath} from 'next/cache';
 import {LaunchService} from '@/domain/launch/LaunchService';
 import {SupabaseLaunchRepository} from '@/domain/launch/SupabaseLaunchRepository';
 import {createClient} from '@/lib/supabase/server';
+import {readAllPages} from '@/services/statistics/readAllPages';
 
 const FREE_AGENT_TEAM_VALUE = '__free_agent__';
 
@@ -65,18 +66,18 @@ export async function completePlayerSetup(formData: FormData) {
 
   if (!playedBefore) {
     const launchSupabase = supabase as any;
-    const [{data: profile}, {data: existingPlayers, error: playerLookupError}] = await Promise.all([
-      launchSupabase
-        .from('launch_profiles')
-        .select('display_name')
-        .eq('user_id', user.id)
-        .maybeSingle(),
-      launchSupabase
-        .from('launch_players')
-        .select('id, name'),
-    ]);
-
-    if (playerLookupError) redirect(`/account?error=${encodeURIComponent(playerLookupError.message)}`);
+    let lookup: {profile: {display_name:string}|null;existingPlayers:{id:string;name:string}[]};
+    try {
+      const [profileResult,existingPlayers]=await Promise.all([
+        launchSupabase.from('launch_profiles').select('display_name').eq('user_id',user.id).maybeSingle(),
+        readAllPages<{id:string;name:string}>((from,to)=>launchSupabase.from('launch_players').select('id,name').order('id').range(from,to)),
+      ]);
+      if(profileResult.error||!profileResult.data)throw Error('Profile unavailable');
+      lookup={profile:profileResult.data,existingPlayers};
+    }catch{
+      redirect('/account?error='+encodeURIComponent('Existing player records could not be checked. Please try again before creating a new record.'));
+    }
+    const {profile,existingPlayers}=lookup;
 
     const displayName = typeof profile?.display_name === 'string' ? profile.display_name : '';
     const normalizedDisplayName = normalizePlayerName(displayName);
