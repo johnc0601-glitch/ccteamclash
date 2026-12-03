@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
+import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {ThemeToggle} from '@/components/ThemeToggle';
 import {readTeamComparison} from '@/services/playerProfiles/readTeamComparison';
 import {buildPersonalPerformance,type PersonalPerformance} from '@/services/playerProfiles/PersonalPerformance';
@@ -103,6 +104,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
             <span>New to Team Clash?</span>
             <Link className={styles.secondaryActionLink} href="/account/create">Register</Link>
           </div>
+          <InstallTeamClashCard/>
         </article>
       </AccountPageLayout>
     );

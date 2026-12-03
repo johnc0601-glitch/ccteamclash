@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {TeammateComparison} from './TeammateComparison';
 import type {TeamComparison} from '@/services/playerProfiles/TeamComparison';
 import {PersonalPerformance} from './PersonalPerformance';
@@ -56,6 +57,7 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
         <Link href="/account/notifications"><span><b>Notifications</b><small>Matchday and team alerts</small></span><i aria-hidden="true">›</i></Link>
         <Link href="/account?manage=1"><span><b>Account settings</b><small>{email}</small></span><i aria-hidden="true">›</i></Link>
       </nav>
+      <div style={{padding:'0 14px 12px'}}><InstallTeamClashCard/></div>
       <form action={signOutAction}><button className={styles.signOut} type="submit">Sign out</button></form>
     </section>
   </section>;

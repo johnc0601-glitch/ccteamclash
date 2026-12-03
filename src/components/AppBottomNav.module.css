@@ -213,3 +213,14 @@
 
 /* A printed roster or menu must not contain the app navigation or its spacer. */
 @media print{.nav,.spacer,.previewExit{display:none!important}:global(html[data-app-preview='true']) .nav,:global(html[data-app-preview='true']) .spacer{display:none!important}}
+
+/* Dedicated app: readable tab labels and keyboard focus, including landscape/tablet. */
+:global(html[data-app-surface='true']) .nav{position:fixed;right:0;bottom:0;left:0;z-index:120;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:66px;padding:5px 6px max(5px,env(safe-area-inset-bottom));border-top:1px solid #343a39;background:#090b0c;box-sizing:border-box}
+:global(html[data-app-surface='true']) .nav a{display:grid;place-items:center;align-content:center;min-height:48px;gap:4px;padding:4px 2px;color:#c9cfcc;font-size:11px;text-align:center;font-weight:750}
+:global(html[data-app-surface='true']) .nav a.active{color:var(--cc-gold);font-weight:900}
+:global(html[data-app-surface='true']) .nav a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:-3px;border-radius:6px}
+:global(html[data-app-surface='true']) .nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:global(html[data-app-surface='true']) .iconWrap{position:relative;display:grid;place-items:center;width:31px;height:31px}
+:global(html[data-app-surface='true']) .unreadDot{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:var(--cc-gold);border:2px solid #090b0c}
+:global(html[data-app-surface='true']) .spacer{display:block;height:calc(76px + env(safe-area-inset-bottom))}
+@media print{:global(html[data-app-surface='true']) .nav,:global(html[data-app-surface='true']) .spacer{display:none!important}}

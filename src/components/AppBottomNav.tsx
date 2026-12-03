@@ -42,11 +42,12 @@ export function AppBottomNav() {
             prefetch={false}
             className={tab.active ? styles.active : undefined}
             aria-current={tab.active ? 'page' : undefined}
+            aria-label={tab.icon==='team'&&teamNeedsAttention?tab.label+' — updates need attention':tab.label}
             data-tab={tab.icon}
           >
             <span className={styles.iconWrap}>
               <TabIcon name={tab.icon} />
-              {tab.icon === 'team' && teamNeedsAttention ? <i className={styles.unreadDot} aria-label="Team updates need attention" /> : null}
+              {tab.icon === 'team' && teamNeedsAttention ? <i className={styles.unreadDot} aria-hidden="true" /> : null}
             </span>
             <span>{tab.label}</span>
           </Link>
