@@ -26,16 +26,19 @@ export function InstallTeamClashCard() {
         setMode('prompt');
         return;
       }
-      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
       setMode(ios ? 'ios' : 'manual');
     };
 
     detect();
     window.addEventListener('teamclash-install-ready', detect);
     window.addEventListener('teamclash-installed', detect);
+    const display=window.matchMedia('(display-mode: standalone)');
+    display.addEventListener?.('change',detect);
     return () => {
       window.removeEventListener('teamclash-install-ready', detect);
       window.removeEventListener('teamclash-installed', detect);
+      display.removeEventListener?.('change',detect);
     };
   }, []);
 
@@ -47,13 +50,18 @@ export function InstallTeamClashCard() {
     }
     setWorking(true);
     try {
+      // beforeinstallprompt is single-use, even when dismissed.
+      delete window.__teamClashInstallPrompt;
       await promptEvent.prompt();
       const choice = await promptEvent.userChoice;
-      if (choice.outcome === 'accepted') {
-        delete window.__teamClashInstallPrompt;
-        setMode('installed');
-      }
-    } finally {
+      if(choice.outcome==='accepted'){
+        // appinstalled/display-mode is authoritative, not merely consent.
+        const standalone=window.matchMedia('(display-mode: standalone)').matches;
+        setMode(standalone?'installed':'manual');
+      }else setMode('manual');
+    }catch{
+      setMode('manual');
+    }finally{
       setWorking(false);
     }
   }

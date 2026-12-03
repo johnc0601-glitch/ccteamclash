@@ -37,10 +37,14 @@ export function PwaLifecycle() {
       const params = new URLSearchParams(window.location.search);
       const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true'
         || window.location.hostname === 'app.ccteamclash.com';
+      // Storage can be blocked by browser privacy settings. Installation
+      // and service-worker registration must work without it.
+      let persisted=false;
+      try{persisted=window.localStorage.getItem('team-clash-app-preview')==='1';}catch{}
       const state = resolveAppPreviewState({
         hostname: window.location.hostname,
         queryValue: params.get('appPreview'),
-        persisted: window.localStorage.getItem('team-clash-app-preview') === '1',
+        persisted,
         standalone: isStandaloneDisplay(),
         appSurface,
       });
@@ -51,11 +55,10 @@ export function PwaLifecycle() {
         delete root.dataset.appSurface;
       }
 
-      if (state.persisted) {
-        window.localStorage.setItem('team-clash-app-preview', '1');
-      } else {
-        window.localStorage.removeItem('team-clash-app-preview');
-      }
+      try{
+        if(state.persisted)window.localStorage.setItem('team-clash-app-preview','1');
+        else window.localStorage.removeItem('team-clash-app-preview');
+      }catch{}
 
       if (state.enabled) {
         root.dataset.appPreview = 'true';

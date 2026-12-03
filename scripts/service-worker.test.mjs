@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 
 const source=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
-function worker(){
+function worker(network=async()=>{throw Error('offline');}){
   const listeners=new Map(), notifications=[], opened=[];
   const self={
     location:{origin:'https://pilot.example.test'},
@@ -12,7 +12,7 @@ function worker(){
     registration:{showNotification:async(title,options)=>notifications.push({title,options})},
     clients:{matchAll:async()=>[],openWindow:async url=>opened.push(url)},
   };
-  vm.runInNewContext(source,{self,URL,Response,Promise});
+  vm.runInNewContext(source,{self,URL,Response,Promise,fetch:network});
   async function fire(name,event){
     let work;
     listeners.get(name)({...event,waitUntil:p=>{work=p;}});
@@ -43,4 +43,28 @@ test('malformed push payload safely falls back',async()=>{
   await w.fire('push',{data:{json:()=>null}});
   assert.equal(w.notifications[0].title,'Team Clash');
   assert.equal(w.notifications[0].options.data.url,'/');
+});
+
+test('offline document is available without caches, scripts or a previous successful visit',async()=>{
+ const w=worker();let response;
+ w.listeners.get('fetch')({request:{mode:'navigate',method:'GET',url:'https://pilot.example.test/account'},respondWith:p=>response=p});
+ const page=await response;
+ assert.equal(page.status,503);
+ assert.equal(page.headers.get('Cache-Control'),'no-store');
+ const html=await page.text();
+ assert.match(html,/You're offline/);
+ assert.match(html,/last action may not have reached/);
+ assert.ok(!html.includes('/account'));
+ assert.ok(!html.includes('<script'));
+ assert.ok(!html.includes('_next'));
+});
+test('successful online navigation is returned unchanged and never cached',async()=>{
+ const original=new Response('online private response',{status:200});
+ const w=worker(async()=>original);let response;
+ w.listeners.get('fetch')({request:{mode:'navigate',method:'GET',url:'https://pilot.example.test/clubhouse'},respondWith:p=>response=p});
+ assert.equal(await response,original);
+});
+test('cross-origin navigations are not intercepted',()=>{
+ const w=worker();
+ w.listeners.get('fetch')({request:{mode:'navigate',method:'GET',url:'https://other.example.test/'},respondWith:()=>assert.fail('cross-origin navigation intercepted')});
 });

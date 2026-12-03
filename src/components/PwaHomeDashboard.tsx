@@ -231,10 +231,12 @@ export function PwaHomeDashboard({
 }
 
 function TeamIdentity({team, fallback}: {team: PwaHomeTeam | null; fallback: string}) {
+  const [failedLogo,setFailedLogo]=useState<string|null>(null);
+  const logo=team?.logo;
   return (
     <div className={styles.teamIdentity}>
       <div className={styles.logo}>
-        {team?.logo ? <Image src={team.logo} alt="" width={72} height={72} sizes="72px" /> : <span>{fallback.slice(0, 2).toUpperCase()}</span>}
+        {logo&&failedLogo!==logo ? <Image src={logo} alt="" width={72} height={72} sizes="72px" onError={()=>setFailedLogo(logo)} /> : <span>{(team?.shortName||fallback).slice(0,2).toUpperCase()}</span>}
       </div>
       <strong>{team?.shortName || fallback}</strong>
     </div>

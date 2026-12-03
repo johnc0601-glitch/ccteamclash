@@ -1,37 +1,27 @@
-const TEAM_CLASH_SW_VERSION = 'team-clash-pwa-v3';
-const OFFLINE_CACHE = TEAM_CLASH_SW_VERSION + '-offline';
-const OFFLINE_URL = '/offline';
+// No account pages, API responses, or session-dependent HTML are stored.
+// The self-contained offline document works even if installation had no network.
+const TEAM_CLASH_SW_VERSION = 'team-clash-pwa-v4';
+const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0c"><title>Team Clash — Offline</title><style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#090b0c;color:#fff;font:16px system-ui,sans-serif}main{box-sizing:border-box;width:100%;max-width:440px;padding:24px;text-align:center}header{color:#e6bd51;font-size:12px;letter-spacing:.12em;font-weight:bold}h1{font-size:32px}p{color:#c6ccca;line-height:1.55}a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;background:#e6bd51;color:#111;border-radius:8px;font-weight:bold;text-decoration:none}a:focus-visible{outline:3px solid white;outline-offset:4px}</style></head><body><main><header>TEAM CLASH</header><h1>You're offline</h1><p>Reconnect to view live schedules, scores, availability and private team updates.</p><p>Your last action may not have reached the server. Check its status when you reconnect.</p><a href="/">Try again</a></main></body></html>`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(OFFLINE_CACHE)
-      .then((cache) => cache.add(OFFLINE_URL))
-      .catch(() => undefined)
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key.startsWith('team-clash-pwa-') && key !== OFFLINE_CACHE)
-          .map((key) => caches.delete(key)),
-      ))
-      .then(() => self.clients.claim()),
+      .then(keys=>Promise.all(keys.filter(key=>key.startsWith('team-clash-pwa-')).map(key=>caches.delete(key))))
+      .then(()=>self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate' || event.request.method !== 'GET') return;
-
-  event.respondWith(
-    fetch(event.request).catch(async () => {
-      const cache = await caches.open(OFFLINE_CACHE);
-      return (await cache.match(OFFLINE_URL)) || Response.error();
-    }),
-  );
+  if(event.request.mode!=='navigate'||event.request.method!=='GET')return;
+  if(new URL(event.request.url).origin!==self.location.origin)return;
+  event.respondWith(fetch(event.request).catch(()=>new Response(OFFLINE_HTML,{
+    status:503,
+    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"}
+  })));
 });
 
 self.addEventListener('push', (event) => {
@@ -51,8 +41,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof payload.body === 'string' ? payload.body : '',
-      icon: '/pwa/team-clash-app-icon.svg',
-      badge: '/pwa/team-clash-app-icon.svg',
+      icon: '/pwa/team-clash-app-icon-192.png',
+      badge: '/pwa/team-clash-app-icon-192.png',
       tag: typeof payload.tag === 'string' && payload.tag ? payload.tag : undefined,
       data: {url},
     }),
