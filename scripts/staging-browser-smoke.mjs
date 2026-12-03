@@ -49,7 +49,72 @@ for(const profile of profiles){
    }
    console.log('PASS',profile.name,route);
   }
+  // Guest access is denied independently of optional signed-in QA accounts.
+  for(const path of ['/office','/account/notifications']){
+   const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
+   assert.ok(response?.ok());
+   assert.equal(new URL(page.url()).pathname,'/account');
+   await page.locator('#signinEmail').waitFor();
+   assert.equal(await page.locator('.commissioner-office').count(),0);
+   console.log('PASS',profile.name,'guest denied',path);
+  }
+  await page.goto(base+'/captain',{waitUntil:'domcontentloaded'});
+  await page.getByText('Sign in to open Captain Home.',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('heading',{name:'Pending registrations',exact:true,includeHidden:true}).count(),0);
+  console.log('PASS',profile.name,'guest denied /captain');
   assert.deepEqual(errors,[],profile.name+' uncaught browser errors');
   await context.close();
+ }finally{await browser.close();}
+}
+
+ // Actual service-worker registration and offline response, separate from guest
+ // layout tests. This is browser-level Chromium verification, not OS installation.
+if(app){
+ const browser=await chromium.launch();
+ try{
+  const context=await browser.newContext({...devices['Pixel 7'],serviceWorkers:'allow'});
+  try{
+   await context.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    return url.origin===base||url.origin===expected?route.continue():route.abort();
+   });
+   const page=await context.newPage();
+   await page.goto(base+'/account',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>Boolean(navigator.serviceWorker?.controller),null,{timeout:30000});
+   const manifest=await context.request.get(base+'/manifest.webmanifest');
+   assert.ok(manifest.ok(),'App manifest must be available');
+   const config=await manifest.json();
+   assert.equal(config.display,'standalone');
+   assert.equal(config.start_url,'/');
+   assert.ok(config.icons.some(icon=>icon.sizes==='192x192'));
+   assert.ok(config.icons.some(icon=>icon.sizes==='512x512'));
+   await context.setOffline(true);
+   await page.getByText('Live data may be out of date. Reconnect before submitting changes.',{exact:true}).waitFor();
+   // No real account or action is used; test offline event on a local synthetic
+   // form. Default action is inert even if the application listener is absent.
+   const blocked=await page.evaluate(()=>{
+    const form=document.createElement('form');
+    form.addEventListener('submit',event=>{ /* Observe capture-phase cancellation. */ });
+    document.body.appendChild(form);
+    const event=new Event('submit',{bubbles:true,cancelable:true});
+    form.dispatchEvent(event);
+    form.remove();
+    return event.defaultPrevented;
+   });
+   assert.equal(blocked,true,'Offline submission must be cancelled');
+   await page.getByText('Not submitted. Reconnect before submitting your entries again.',{exact:true}).waitFor();
+   await context.setOffline(false);
+   await page.getByText('Your blocked submission was not sent. Return to your form and submit again.',{exact:true}).waitFor();
+   await page.getByRole('button',{name:'Dismiss reconnection notice'}).click();
+   await context.setOffline(true);
+   const fallback=await page.goto(base+'/account',{waitUntil:'domcontentloaded'});
+   assert.equal(fallback?.status(),503);
+   await page.getByRole('heading',{name:"You're offline",exact:true}).waitFor();
+   assert.equal(await page.locator('#signinEmail').count(),0);
+   await context.setOffline(false);
+   await page.getByRole('link',{name:'Retry this page'}).click();
+   await page.locator('#signinEmail').waitFor();
+   console.log('PASS Android Chromium actual service worker, manifest, offline form block, fallback and reconnect');
+  }finally{await context.close();}
  }finally{await browser.close();}
 }
