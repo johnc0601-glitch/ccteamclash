@@ -42,6 +42,7 @@ Staging was updated through Supabase's migration API, which assigned these recor
 | 20261202200000_pilot_friday_attendance_reminder.sql | 20261202184500 |
 | 20261202203000_clubhouse_organization_pilot.sql | 20261202223037 |
 | 20261202210000_league_wide_app_release.sql | 20261202224128 |
+| 20261202233000_clubhouse_notification_delivery.sql | 20261203013003 |
 
 Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
 
@@ -49,7 +50,7 @@ Before running a future CLI migration push, compare the installed schema and mig
 
 - Keep `CLUBHOUSE_ORGANIZATION_PILOT` unset or false until explicitly enabling the private pilot. The app surface, isolated database URL, configured team list and database allowlist must all agree. The existing website discussion feed is unchanged.
 - Captain announcements are pinned by default; captains can unpin, repin or archive. A commissioner reviewing another team's Clubhouse is read-only.
-- Polls support 2–6 distinct options, one vote per active team player, vote changes until the Eastern-time deadline (end of the selected date, within 90 days), and captain early closure. Results are hidden until the viewer has voted or voting closes. Named polls show voter names with results; anonymous polls never return other voters' names or raw ballot rows to clients. Small-group totals can still permit inference. No notification delivery has been connected to this feature yet.
+- Polls support 2–6 distinct options, one vote per active team player, vote changes until the Eastern-time deadline (end of the selected date, within 90 days), and captain early closure. Results are hidden until the viewer has voted or voting closes. Named polls show voter names with results; anonymous polls never return other voters' names or raw ballot rows to clients. Small-group totals can still permit inference. New captain announcements and polls now queue opt-in team notifications; actual device delivery remains unverified.
 - Run `supabase/tests/clubhouse_organization_pilot.test.sql` against staging in a rollback transaction. It passed against the installed schema with no synthetic records left behind. Verify the captain and player mobile forms and poll result presentation during the pilot.
 
 ## League-wide launch (supersedes single-team pilot)
@@ -57,3 +58,9 @@ Before running a future CLI migration push, compare the installed schema and mig
 The commissioner has elected to release to the league directly; no single-team selection is needed. Existing private membership and captain-role checks remain in force. Keep release disabled until explicit approval and both surface builds are ready. A new database singleton in `private.launch_app_release` makes every team in the current active published season eligible, without seeding a team list. Set `TEAM_CLASH_APP_LAUNCH=true` and `TEAM_CLASH_APP_LAUNCH_SUPABASE_URL` to the exact approved database URL on **both** surfaces only at release; website players must be routed to the validated preparation form too. Existing test-only pilot flags remain off. Push remains separate (`TEAM_CLASH_PUSH_LAUNCH=true` only after delivery verification); no notifications are sent as part of this release preparation. Before activation, verify normal website attendance, captain corrections, and both app/website links. Do not activate the database singleton before compatible code is available on both surfaces. Rollback first disables writes and delivery; coordinate switch removal with code rollback because privacy policies depend on the release mode.
 
 The release migration has been installed on staging only. League-wide release, legacy test allowlist and push delivery are all disabled; staging rollback tests for release, preparation, notification access and Friday reminders passed against the installed schema. For the upcoming release, use the league-wide mode rather than selecting a pilot team.
+
+### Team update notifications
+
+- Announcement and poll insertion queues a generic message for active approved members of the same season/team with an enabled subscription and the existing `captain_announcements` preference explicitly enabled. Authors are excluded; votes and message content are never included in the payload. Poll alerts expire at the earlier of two days and closing.
+- The service-role-only claim endpoint checks global delivery enablement and revalidates queued team alerts against current membership, preference, source status and unanswered polls before handing them to the dispatcher. This does not eliminate changes occurring after a dispatcher has claimed an item.
+- Staging migration installed; `supabase/tests/clubhouse_notification_delivery.test.sql` passed against the installed schema in a rollback transaction. No synthetic data persists. Delivery configuration, release and cron remain disabled. No device notification has been sent or verified. Verify the existing dispatcher consumes the claim RPC and uses these source types before enabling delivery; published result/CI alerts still need integration.
