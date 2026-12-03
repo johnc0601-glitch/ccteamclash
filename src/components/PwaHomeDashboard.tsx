@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {type CSSProperties, type ReactNode, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
+import {shouldRefreshAccess} from '@/components/headerAccessRequestGuard';
 import type {HomeTeamActions} from '@/services/home/HomeTeamActions';
 import styles from './PwaHomeDashboard.module.css';
 
@@ -91,32 +92,33 @@ export function PwaHomeDashboard({
   useEffect(() => {
     setTeamActions(null);setActionsFailed(false);
     if(!isSignedIn||!activeTeamId||!activeSeasonId||!playerId)return;
-    let stopped=false;let controller:AbortController|null=null;
-    const refresh=async()=>{
-      if(stopped||document.visibilityState==='hidden')return;
-      // Focus, pageshow and visibility events often arrive together.
-      // Coalesce overlapping reads instead of starting duplicate DB work.
-      if(controller)return;
+    let stopped=false;let controller:AbortController|null=null;let lastSuccess:number|null=null;
+    const refresh=async(force=false)=>{
+      if(stopped||document.visibilityState==='hidden'||!navigator.onLine)return;
+      if(!shouldRefreshAccess({inFlight:Boolean(controller),lastSuccess,now:Date.now(),force}))return;
+      controller?.abort();
       const request=new AbortController();controller=request;
       try{
         const response=await fetch('/api/home-team-actions',{cache:'no-store',signal:request.signal});
         if(!response.ok)throw new Error('Unavailable');
         const data=await response.json() as HomeTeamActions|null;
-        if(!stopped&&!request.signal.aborted){setTeamActions(data);setActionsFailed(!data);}
+        if(!stopped&&!request.signal.aborted){lastSuccess=Date.now();setTeamActions(data);setActionsFailed(!data);}
       }catch{
-        if(!stopped&&!request.signal.aborted){setTeamActions(null);setActionsFailed(true);}
+        if(!stopped&&!request.signal.aborted){lastSuccess=null;setTeamActions(null);setActionsFailed(true);}
       }finally{if(controller===request)controller=null;}
     };
-    const offline=()=>{controller?.abort();controller=null;setTeamActions(null);setActionsFailed(true);};
+    const passive=()=>{void refresh();};
+    const updated=()=>{void refresh(true);};
+    const offline=()=>{controller?.abort();controller=null;lastSuccess=null;setTeamActions(null);setActionsFailed(true);};
     void refresh();
-    const timer=window.setInterval(refresh,60000);
-    window.addEventListener('focus',refresh);
-    window.addEventListener('pageshow',refresh);
-    window.addEventListener('online',refresh);
+    const timer=window.setInterval(passive,60000);
+    window.addEventListener('focus',passive);
+    window.addEventListener('pageshow',passive);
+    window.addEventListener('online',passive);
     window.addEventListener('offline',offline);
-    window.addEventListener('clubhouse-read',refresh);
-    document.addEventListener('visibilitychange',refresh);
-    return()=>{stopped=true;controller?.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('pageshow',refresh);window.removeEventListener('online',refresh);window.removeEventListener('offline',offline);window.removeEventListener('clubhouse-read',refresh);document.removeEventListener('visibilitychange',refresh);};
+    window.addEventListener('clubhouse-read',updated);
+    document.addEventListener('visibilitychange',passive);
+    return()=>{stopped=true;controller?.abort();window.clearInterval(timer);window.removeEventListener('focus',passive);window.removeEventListener('pageshow',passive);window.removeEventListener('online',passive);window.removeEventListener('offline',offline);window.removeEventListener('clubhouse-read',updated);document.removeEventListener('visibilitychange',passive);};
   },[isSignedIn,activeSeasonId,activeTeamId,playerId]);
 
   const homeTeam = featuredMatch ? teamsById.get(featuredMatch.homeTeamId) ?? null : null;
