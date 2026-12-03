@@ -227,3 +227,15 @@
 
 :global(html[data-app-surface='true']) .hub {display:grid;gap:12px;padding:16px 14px 14px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#111617,#0a0d0e);color:#fff;max-width:900px;margin:auto;}
 .shortcuts{display:flex;flex-wrap:wrap;overflow:visible}.shortcuts a{min-height:44px;font-size:11px}.shortcuts a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
+
+/* App actions are visible without horizontal scrolling, with generous touch targets. */
+.primaryActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.primaryActions > .mainAction,.primaryActions > .directionsAction{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;min-height:48px;min-width:0;text-align:center;border-radius:9px;font-size:13px;font-weight:850;line-height:1.2;text-decoration:none}
+.mainAction{background:var(--cc-gold);color:#111;border:1px solid var(--cc-gold)}
+.directionsAction{background:#202729;color:#fff;border:1px solid #ffffff35}
+.liveAction{grid-column:1/-1;min-width:0}
+.liveAction > a{width:100%;min-height:48px;justify-content:center}
+.primaryActions > :only-child{grid-column:1/-1}
+.primaryActions a:focus-visible,.personal a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:3px}
+.personal a{min-height:44px;font-size:11px}
+@media(max-width:340px){.primaryActions{grid-template-columns:1fr}}
