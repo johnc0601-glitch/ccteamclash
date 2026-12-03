@@ -121,3 +121,6 @@
   .roundMatches > :only-child {grid-column:1/-1;width:100%;}
   .roundMatches:has(> :only-child) {grid-auto-columns:100%;}
 }
+
+.potluckShortcut{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:12px 14px;min-height:52px;border:1px solid #c9a53e;border-radius:10px;background:rgba(201,165,62,.09);color:#fff;text-decoration:none}
+.potluckShortcut svg,.potluckShortcut>b{flex:none;color:var(--cc-gold)}.potluckShortcut span{display:grid;gap:3px;flex:1;min-width:0}.potluckShortcut strong{font-size:14px}.potluckShortcut small{font-size:11px;color:#cbd0cd}.potluckShortcut>b{font-size:22px}.potluckShortcut:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
