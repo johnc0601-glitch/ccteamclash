@@ -58,7 +58,7 @@ async function loadFinalContext(snapshot: FinalMatchdaySnapshot) {
     ? await loadSavedMatchPrediction(process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : client, snapshot.matchId, snapshot.date, snapshot.homeTeam.id, snapshot.awayTeam.id) : undefined;
   const complete = rosters.length === 2 && rosters.some(row => row.teamId === snapshot.homeTeam.id) && rosters.some(row => row.teamId === snapshot.awayTeam.id);
   return <>
-    <MatchdaySection title="Official roster · Locked"><MatchRosterBoard matchday={matchday} official={complete ? {status: 'complete', rosters} : {status: 'unavailable', rosters: []}} /></MatchdaySection>
+    <MatchdaySection title="Official roster · Locked"><MatchRosterBoard matchday={matchday} archived official={complete ? {status: 'complete', rosters} : {status: 'unavailable', rosters: []}} /></MatchdaySection>
     {canViewMatchPrediction('Commissioner', actor) ? <MatchdaySection title="Saved prematch estimates">
       {prediction ? <MatchPredictionCard actor={actor} prediction={prediction} awayTeamName={snapshot.awayTeam.name} homeTeamName={snapshot.homeTeam.name} awayLogo={snapshot.awayTeam.logo} homeLogo={snapshot.homeTeam.logo} /> : <p>No prematch estimate was saved for this match.</p>}
     </MatchdaySection> : null}
