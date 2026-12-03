@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link, {useLinkStatus} from 'next/link';
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
@@ -50,12 +50,18 @@ export function AppBottomNav() {
               {tab.icon === 'team' && teamNeedsAttention ? <i className={styles.unreadDot} aria-hidden="true" /> : null}
             </span>
             <span>{tab.label}</span>
+            <TabPending />
           </Link>
         ))}
       </nav>
       <div className={styles.spacer} aria-hidden="true" />
     </>
   );
+}
+
+function TabPending(){
+  const {pending}=useLinkStatus();
+  return pending?<span className={styles.pending} role="status" aria-label="Loading page"/>:null;
 }
 
 function TabIcon({name}: {name: AppTabIcon}) {
