@@ -73,9 +73,10 @@ export function PwaHomeDashboard({
 
   const teamsById = useMemo(() => new Map(teams.map((team) => [team.id, team])), [teams]);
   const ownTeam = activeTeamId ? teamsById.get(activeTeamId) ?? null : null;
-  const privateData=teamActions&&teamActions.teamId===activeTeamId&&teamActions.seasonId===activeSeasonId&&teamActions.playerId===playerId?teamActions:null;
+  const privateData=isSignedIn&&teamActions&&teamActions.teamId===activeTeamId&&teamActions.seasonId===activeSeasonId&&teamActions.playerId===playerId?teamActions:null;
   const ownMatch=privateData?.match??null;
   const attendance=privateData?.attendance??null;
+  const potluckHref=ownMatch?.homeTeamId===activeTeamId?privateData?.potluckHref:undefined;
   // A league round card is not the signed-in player's next fixture.
   // When the shared round section is supplied, keep this hero personal.
   const featuredMatch=ownMatch??(roundMatches?null:matches[0]??null);
@@ -167,6 +168,10 @@ export function PwaHomeDashboard({
             </div>
           ) : null}
 
+          {potluckHref ? <Link className={styles.potluckShortcut} href={potluckHref} prefetch={false}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M16 3c-2 3-3 6-3 9h5M18 3v18"/></svg>
+            <span><strong>Team potluck</strong><small>View what teammates are bringing</small></span><b aria-hidden="true">›</b>
+          </Link> : null}
           <div className={styles.actions}>
             <Link className={styles.primaryAction} href={featuredMatch.href}>Open Matchday</Link>
             {activeTeamId ? <Link className={styles.secondaryAction} href={`/teams/${activeTeamId}`}>Open team</Link> : null}
