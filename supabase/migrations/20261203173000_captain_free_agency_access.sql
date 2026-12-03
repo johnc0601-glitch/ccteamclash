@@ -75,7 +75,7 @@ begin
 
   return application_record.id;
 end;
-$function$
+$function$;
 revoke all on function private.captain_claim_launch_free_agent(uuid) from public,anon;
 grant execute on function private.captain_claim_launch_free_agent(uuid) to authenticated,service_role;
 create function public.captain_claim_launch_free_agent(target_application_id uuid)
@@ -142,7 +142,7 @@ begin
   order by application.created_at asc,
            coalesce(nullif(linked_player.name, ''), nullif(profile.display_name, ''), nullif(pdga_player.name, ''), 'Free Agent') asc;
 end;
-$function$
+$function$;
 revoke all on function private.captain_list_launch_free_agents() from public,anon;
 grant execute on function private.captain_list_launch_free_agents() to authenticated,service_role;
 create function public.captain_list_launch_free_agents()
