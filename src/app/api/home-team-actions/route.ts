@@ -33,6 +33,7 @@ export async function GET(){
   let complete=scheduleResult.status==='fulfilled'&&(!organizationActive||Boolean(organization&&read));
   let attendance:HomeTeamActions['attendance']=null;
   let responseTasks:HomeTeamActions['actions']=[];
+  let potluckHref: string|undefined;
   if(match){
     const [countsResult,ownResult,prepResult]=await Promise.allSettled([
       loadMatchAttendanceSummary(db,match.id),
@@ -43,6 +44,10 @@ export async function GET(){
     const own=ownResult.status==='fulfilled'&&!ownResult.value.error?ownResult.value:null;
     if(counts&&own)attendance={yes:counts.yes,no:counts.no,unknown:counts.unknown,own:own.data?.status??null};
     const prep=prepResult.status==='fulfilled'?prepResult.value:null;
+    // Show the menu even after a response is saved, but only to the verified hosting team.
+    if(match.homeTeamId===context.teamId && prep?.menuAllowed && prep.raw.homeTeamId===context.teamId && prep.raw.menu!==null){
+      potluckHref='/matches/'+encodeURIComponent(match.id)+'/preparation?menu=1#potluck-menu';
+    }
     if(prep?.access&&prep.raw.personal&&prep.access.teamId===context.teamId&&prep.access.playerId===context.playerId){
       const deadline=match.scheduledDate?getPlayerAttendanceLockAt(match.scheduledDate)?.toISOString()??null:null;
       responseTasks=preparationTasks({matchId:match.id,response:prep.raw.personal,attendanceOpen:prep.access.attendanceOpen,potluckOpen:prep.access.potluckOpen,isHome:prep.access.isHome,deadline});
@@ -54,7 +59,7 @@ export async function GET(){
   // Only return the authenticated member's own state and public fixture details.
   const data:HomeTeamActions={teamId:context.teamId,seasonId:context.seasonId,playerId:context.playerId,
     match:match?{id:match.id,href:match.href,date:match.date,time:match.time,course:match.course,home:match.home,away:match.away,homeTeamId:match.homeTeamId,awayTeamId:match.awayTeamId}:null,
-    attendance,actions:[...responseTasks,...organizationActions],complete:complete&&preparationEnabled()&&organizationActive};
+    attendance,potluckHref,actions:[...responseTasks,...organizationActions],complete:complete&&preparationEnabled()&&organizationActive};
   return NextResponse.json(data,{headers});
  }catch{
   return NextResponse.json({error:'Team actions unavailable'},{headers,status:503});
