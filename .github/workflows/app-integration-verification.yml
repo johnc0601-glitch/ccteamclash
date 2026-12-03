@@ -1,0 +1,38 @@
+name: App integration verification
+on:
+  push:
+    branches:
+      - integration/unified-app-2026-12-02
+      - release/unified-app-2026-12-03
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/integration/unified-app-2026-12-02' || github.ref == 'refs/heads/release/unified-app-2026-12-03' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_APP_SURFACE: 'true'
+      MATCHDAY_PREPARATION_PILOT: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Preparation unit tests
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/domain/match-roster/MatchdayPreparation.test.ts src/domain/match-roster/PotluckMenu.test.ts src/domain/match-roster/PreparationServerPolicy.test.ts
+      - name: App navigation and matchday tests
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/components/appShellState.test.ts src/components/appPreviewState.test.ts src/components/matches/PwaMatchdayPhase.test.ts src/services/matches/CaptainRosterNavigation.test.ts
+      - name: Type check
+        run: npx --no-install tsc --noEmit
+      # Runtime prerender uses the separate staging-backed GitHub smoke workflow.
+      - name: Credential-free app compilation
+        run: npm run build -- --experimental-build-mode compile

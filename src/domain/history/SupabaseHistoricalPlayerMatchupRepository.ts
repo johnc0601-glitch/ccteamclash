@@ -1,3 +1,4 @@
+import {readAllPages} from '@/services/statistics/readAllPages';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {HistoricalPlayerMatchup} from '@/domain/history/HistoricalPlayerMatchup';
 import type {HistoricalPlayerMatchupRepository} from '@/domain/history/HistoricalPlayerMatchupRepository';
@@ -25,21 +26,19 @@ type HistoricalCiFact = {
   ci_delta: number;
 };
 
-const PAGE_SIZE = 1000;
-
 export class SupabaseHistoricalPlayerMatchupRepository implements HistoricalPlayerMatchupRepository {
   constructor(private readonly supabase: Client) {}
 
   async getByPlayerId(playerId: string): Promise<HistoricalPlayerMatchup[]> {
     const canonicalPlayerId = canonicalHistoricalPlayerId(playerId);
-    const {data, error} = await this.supabase
+    const data=await readAllPages((from,to)=>this.supabase
       .from('historical_player_matchups')
       .select('*')
       .in('player_id', historicalPlayerLookupIds(canonicalPlayerId))
       .order('season_id', {ascending: false})
       .order('event_order', {ascending: false})
-      .order('source_row', {ascending: false});
-    if (error) throw error;
+      .order('source_row', {ascending: false})
+      .order('deduplication_key').range(from,to));
     return normalizeAndCompleteHistoricalPlayerMatchups(data.map((row) => toDomain(row as Row)))
       .filter((row) => row.playerId === canonicalPlayerId)
       .sort((first, second) => second.seasonId.localeCompare(first.seasonId)
@@ -49,21 +48,9 @@ export class SupabaseHistoricalPlayerMatchupRepository implements HistoricalPlay
   }
 
   async getBySeasonId(seasonId: string): Promise<HistoricalPlayerMatchup[]> {
-    const allRows: Row[] = [];
-    for (let from = 0; ; from += PAGE_SIZE) {
-      const {data, error} = await this.supabase
-        .from('historical_player_matchups')
-        .select('*')
-        .eq('season_id', seasonId)
-        .order('event_order', {ascending: true})
-        .order('source_row', {ascending: true})
-        .order('deduplication_key', {ascending: true})
-        .range(from, from + PAGE_SIZE - 1);
-      if (error) throw error;
-      const page = data.map((row) => row as Row);
-      allRows.push(...page);
-      if (page.length < PAGE_SIZE) break;
-    }
+    const allRows=await readAllPages((from,to)=>this.supabase
+      .from('historical_player_matchups').select('*').eq('season_id',seasonId)
+      .order('event_order').order('source_row').order('deduplication_key').range(from,to));
 
     return normalizeAndCompleteHistoricalPlayerMatchups(
       allRows.map((row) => toDomain(row)),
@@ -75,15 +62,16 @@ export class SupabaseHistoricalPlayerMatchupRepository implements HistoricalPlay
 
   async getCiDeltasByPlayerId(playerId: string): Promise<Map<string, number>> {
     const ratingClient = this.supabase as unknown as SupabaseClient;
-    const {data, error} = await ratingClient
-      .from('historical_clash_contest_rating_facts')
-      .select('matchup_deduplication_key,ci_delta')
-      .in('player_id', historicalPlayerLookupIds(playerId));
-    if (error) {
-      if (isMissingHistoricalLedger(error)) return new Map();
+    let facts:HistoricalCiFact[];
+    try{
+      facts=await readAllPages<HistoricalCiFact>((from,to)=>ratingClient
+        .from('historical_clash_contest_rating_facts')
+        .select('matchup_deduplication_key,ci_delta')
+        .in('player_id',historicalPlayerLookupIds(playerId)).order('matchup_deduplication_key').range(from,to));
+    }catch(error){
+      if(error&&typeof error==='object'&&isMissingHistoricalLedger(error as {code?:string;message?:string}))return new Map();
       throw error;
     }
-    const facts = (data ?? []) as HistoricalCiFact[];
     return new Map(facts.map((fact) => [fact.matchup_deduplication_key, fact.ci_delta]));
   }
 
@@ -168,5 +156,5 @@ function fromDomain(row: HistoricalPlayerMatchup): Insert {
 function isMissingHistoricalLedger(error: {code?: string; message?: string}): boolean {
   return error.code === '42P01'
     || error.code === 'PGRST205'
-    || Boolean(error.message?.includes('historical_clash_contest_rating_facts'));
+    || Boolean(error.message?.includes('historical_clash_contest_rating_facts') && /does not exist|schema cache/i.test(error.message));
 }

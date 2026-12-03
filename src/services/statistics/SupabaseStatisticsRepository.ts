@@ -1,5 +1,6 @@
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Database} from '@/lib/supabase/database';
+import {readAllPages,readIdBatches} from './readAllPages';
 import type {StatisticsRepository} from '@/services/statistics/StatisticsRepository';
 import type {
   ChallengeResult,
@@ -19,49 +20,34 @@ export class SupabaseStatisticsRepository implements StatisticsRepository {
   constructor(private readonly supabase: Client) {}
 
   async getPublishedChallengeResults(): Promise<ChallengeResult[]> {
-    const {data: results, error: resultError} = await this.supabase
+    const results=await readAllPages((from,to)=>this.supabase
       .from('launch_match_results')
       .select('match_id,home_score,away_score,published_at')
-      .eq('status', 'Published');
-    if (resultError) throw resultError;
+      .eq('status','Published').order('match_id').range(from,to));
     if (!results.length) return [];
 
-    const matchIds = results.map((result) => result.match_id);
+    const matchIds = results.map(result=>result.match_id);
     const ratingClient = this.supabase as unknown as SupabaseClient;
-    const [
-      {data: matches, error: matchError},
-      {data: contests, error: contestError},
-      {data: ratingFactsData, error: ratingFactsError},
-    ] = await Promise.all([
-      this.supabase
+    const [matches,contests,ratingFactsData]=await Promise.all([
+      readIdBatches(matchIds,ids=>readAllPages((from,to)=>this.supabase
         .from('launch_schedule_matches')
         .select('id,season_id,date,home_team_id,away_team_id')
-        .in('id', matchIds),
-      this.supabase
+        .in('id',ids).order('id').range(from,to))),
+      readIdBatches(matchIds,ids=>readAllPages((from,to)=>this.supabase
         .from('launch_result_contests')
         .select('id,match_id,format,home_outcome,away_outcome,home_score,away_score')
-        .in('match_id', matchIds),
-      ratingClient
+        .in('match_id',ids).order('id').range(from,to))),
+      readIdBatches(matchIds,ids=>readAllPages((from,to)=>ratingClient
         .from('clash_contest_rating_facts')
         .select('contest_id,match_id,player_id,ci_delta')
-        .in('match_id', matchIds),
+        .in('match_id',ids).order('contest_id').order('player_id').range(from,to))),
     ]);
-    if (matchError) throw matchError;
-    if (contestError) throw contestError;
-    if (ratingFactsError) throw ratingFactsError;
-    const ratingFacts = (ratingFactsData ?? []) as ClashRatingFact[];
-    const ciDeltaByContestPlayer = new Map(
-      ratingFacts.map((fact) => [`${fact.contest_id}:${fact.player_id}`, fact.ci_delta]),
-    );
-
-    const contestIds = contests.map((contest) => contest.id);
-    const {data: players, error: playerError} = contestIds.length
-      ? await this.supabase
-        .from('launch_result_contest_players')
-        .select('contest_id,player_id,player_name,team_id,side,slot')
-        .in('contest_id', contestIds)
-      : {data: [], error: null};
-    if (playerError) throw playerError;
+    const ratingFacts=ratingFactsData as ClashRatingFact[];
+    const ciDeltaByContestPlayer=new Map(ratingFacts.map(fact=>[`${fact.contest_id}:${fact.player_id}`,fact.ci_delta]));
+    const players=await readIdBatches(contests.map(c=>c.id),ids=>readAllPages((from,to)=>this.supabase
+      .from('launch_result_contest_players')
+      .select('contest_id,player_id,player_name,team_id,side,slot')
+      .in('contest_id',ids).order('contest_id').order('side').order('slot').range(from,to)));
 
     const matchesById = new Map(matches.map((match) => [match.id, match]));
     const contestsByMatchId = new Map<string, typeof contests>();

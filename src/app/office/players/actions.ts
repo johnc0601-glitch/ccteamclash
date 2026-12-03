@@ -125,13 +125,14 @@ export async function commissionerRoutePlayerToCaptain(formData: FormData) {
 }
 
 export async function approveClaim(formData: FormData) {
-  const {commissionerProfileId, service} = await getCommissionerService();
+  const supabase=await createClient();
   const claimId = readFormValue(formData, 'claimId');
   const playerId = readFormValue(formData, 'playerId');
   if (!claimId) redirect(`${PLAYERS_PATH}?error=Claim is required.`);
 
-  const result = await service.approvePlayerClaim(claimId, commissionerProfileId, playerId);
-  if (!result.ok) redirect(`${PLAYERS_PATH}?error=${encodeURIComponent(result.message)}`);
+  const {error}=await supabase.rpc('approve_launch_player_setup_claim' as never,{target_claim_id:claimId,target_player_id:playerId||null} as never);
+  if(error)redirect(`${PLAYERS_PATH}?error=${encodeURIComponent(error.message)}`);
+  revalidatePath('/account');
 
   revalidatePeoplePages();
   redirect(`${PLAYERS_PATH}?notice=Player claim approved.`);

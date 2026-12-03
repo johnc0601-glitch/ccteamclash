@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {decideIntroPlayback, parseIntroQuery} from './introDecision.ts';
+import {decideIntroPlayback, parseIntroQuery} from './introDecision';
 
 test('query overrides take priority over login and session state', () => {
   assert.equal(decideIntroPlayback({

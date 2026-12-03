@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import {PwaHomeDashboard} from '@/components/PwaHomeDashboard';
+import {createPublicStandingsService} from '@/core/createPublicStandingsService';
+import {getStoryPreview} from '@/services/stories/storyPresentation';
 import Image from 'next/image';
 import styles from './matchday.module.css';
 import type {ReactNode} from 'react';
@@ -19,14 +22,31 @@ import {formatStoryDate} from '@/services/stories/storyPresentation';
 export const revalidate = 60;
 
 export default async function Home() {
-  const [homepageData, clashPulseItems] = await Promise.all([
+  const appSurface=process.env.NEXT_PUBLIC_APP_SURFACE==='true';
+  const [homepageData, clashPulseItems, standingsData] = await Promise.all([
     getHomepageData(),
     getHomepageClashPulseItems(),
+    appSurface?createPublicStandingsService().getActiveSeasonStandings():Promise.resolve(null),
   ]);
   const {storyData, teams: teamLogos, homeEvents, publishedScores, feedPreviews, roundLabel} = homepageData;
   const today = easternDate();
   const hasUnpublishedMatchToday = homeEvents.some((match) => match.scheduledDate === today && !publishedScores.has(match.id));
-
+  if (appSurface) {
+    const lead = storyData.lead;
+    return <main className="home-page">
+      <SiteHeader />
+      <HomeScoreAutoRefresh enabled={hasUnpublishedMatchToday} />
+      <PwaHomeDashboard
+        matches={homeEvents.map(({id, href, date, time, course, home, away, homeTeamId, awayTeamId}) => ({id, href, date, time, course, home, away, homeTeamId, awayTeamId}))}
+        teams={teamLogos.map(({id, name, shortName, logo, primaryColor, secondaryColor}) => ({id, name, shortName, logo, primaryColor, secondaryColor}))}
+        standings={(standingsData?.entries ?? []).map(({rank, team, wins, losses, gamesPlayed}) => ({rank, teamId: team.id, shortName: team.shortName, wins, losses, gamesPlayed}))}
+        story={lead ? {slug: lead.slug, title: lead.title, preview: getStoryPreview(lead)} : null}
+        pulse={clashPulseItems}
+        roundLabel={roundLabel}
+        roundMatches={homeEvents.length ? homeEvents.map((match) => <MatchCard key={match.id} match={match} teams={teamLogos} feedPreview={feedPreviews.get(match.id)} today={today} result={publishedScores.get(match.id)} />) : undefined}
+      />
+    </main>;
+  }
   return (
     <main className="home-page">
       <SiteHeader />
@@ -35,12 +55,16 @@ export default async function Home() {
       <section className={styles.banner} aria-labelledby="matchday-heading">
         <div className={styles.poster}>
           {storyData.lead?.image && (storyData.lead.image.startsWith('https://') || storyData.lead.image.startsWith('http://') || storyData.lead.image.startsWith('/')) ? (
-            <div
-              className={styles.posterArtwork}
-              role="img"
-              aria-label={`${storyData.lead.title} matchup artwork`}
-              style={{backgroundImage: `url("${storyData.lead.image}")`}}
-            />
+            <div className={styles.posterArtwork}>
+              <Image
+                src={storyData.lead.image}
+                alt={`${storyData.lead.title} matchup artwork`}
+                fill
+                sizes="(max-width: 900px) 100vw, 60vw"
+                preload
+                unoptimized={!isOptimizableStoryImage(storyData.lead.image)}
+              />
+            </div>
           ) : (
             <Image
               src="/matchday/round-2-fall.png"
@@ -134,4 +158,15 @@ function StoryPhoto({className, image, children}: {className: string; image: str
       {children}
     </div>
   );
+}
+
+// Only use the optimizer for the configured public asset origins. Keep
+// external story artwork compatible with the existing public-image behavior.
+function isOptimizableStoryImage(src:string):boolean{
+ if(src.startsWith('/')&&!src.startsWith('//'))return true;
+ try{
+  const url=new URL(src);
+  if(url.protocol!=='https:')return false;
+  return (url.hostname==='iwyssbrekhwkjnlagxzc.supabase.co'||(process.env.VERCEL_ENV==='preview'&&url.hostname==='smnhoxujttckdvjsrhsz.supabase.co'))&&url.pathname.startsWith('/storage/v1/object/public/')||url.hostname.endsWith('.public.blob.vercel-storage.com');
+ }catch{return false;}
 }

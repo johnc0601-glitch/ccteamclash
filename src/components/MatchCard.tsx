@@ -105,18 +105,19 @@ export function MatchCard({match, teams, today, result}: MatchCardProps) {
 }
 
 function TeamMatchLogo({name, logo}: {name: string; logo?: string}) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
   return (
     <span className="team-shield match-logo-frame">
-      {logo && !imageFailed ? (
+      {logo && failedLogo !== logo ? (
         <Image
           src={logo}
           alt={`${name} logo`}
           width={88}
           height={88}
+          sizes="88px"
           className="match-team-logo"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedLogo(logo)}
         />
       ) : initials(name)}
     </span>

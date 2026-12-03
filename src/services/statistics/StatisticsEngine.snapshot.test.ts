@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertPartial} from '@/shared/testing/assertions';
 import {StatisticsEngine} from './StatisticsEngine';
 import type {StatisticsRepository} from './StatisticsRepository';
 import type {ChallengeResult} from './StatisticsTypes';
@@ -56,18 +58,18 @@ describe('StatisticsEngine player season snapshot', () => {
 
     const snapshot = await engine.getPlayerSeasonStatisticsSnapshot(['p1', 'p2'], 'season-1');
 
-    expect(repository.calls).toBe(1);
-    expect(snapshot.statistics.find((entry) => entry.playerId === 'p1')).toMatchObject({
+    assert.equal(repository.calls, 1);
+    assertPartial(snapshot.statistics.find((entry) => entry.playerId === 'p1'), {
       matchesPlayed: 1,
       overallRecord: {wins: 1, losses: 0, ties: 0},
       pointsEarned: 1,
     });
-    expect(snapshot.ciMovements.get('p1')).toMatchObject({
+    assertPartial(snapshot.ciMovements.get('p1'), {
       ciGain: 7,
       singlesCiGain: 7,
       doublesCiGain: 0,
     });
-    expect(snapshot.ciMovements.get('p2')).toMatchObject({
+    assertPartial(snapshot.ciMovements.get('p2'), {
       ciGain: -7,
       singlesCiGain: -7,
       doublesCiGain: 0,

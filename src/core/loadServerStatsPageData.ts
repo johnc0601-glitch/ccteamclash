@@ -1,3 +1,4 @@
+import {LIVE_LEAGUE_CACHE_SECONDS} from '@/core/liveLeagueCachePolicy';
 import {unstable_cache} from 'next/cache';
 import {createPublicStatsQueryService} from '@/core/createPublicStatsQueryService';
 import {loadServerHistoricalCiGains} from '@/core/loadServerHistoricalCiGains';
@@ -20,7 +21,7 @@ const getCachedStatsPageData = unstable_cache(
   },
   ['public-stats-page-data-v6'],
   {
-    revalidate: 86_400,
+    revalidate: LIVE_LEAGUE_CACHE_SECONDS,
     tags: ['public:stats', 'public:players', 'public:teams', 'public:season'],
   },
 );

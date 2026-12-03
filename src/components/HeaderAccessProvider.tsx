@@ -4,10 +4,14 @@ import Link from 'next/link';
 import {createContext, type ReactNode, useContext, useEffect, useState} from 'react';
 import {createClient} from '@/lib/supabase/client';
 import {hasSupabaseConfig} from '@/lib/supabase/config';
+import {createAccessRequestGuard,shouldRefreshAccess} from './headerAccessRequestGuard';
 
 type HeaderRole = 'commissioner' | 'captain' | null;
 
 export type HeaderAccessState = {
+  activeTeamId?: string | null;
+  activeSeasonId?: string | null;
+  playerId?: string | null;
   isSignedIn: boolean;
   role: HeaderRole;
   canCaptainManage: boolean;
@@ -15,6 +19,7 @@ export type HeaderAccessState = {
   canManageClashCast?: boolean;
   hasClubhouse: boolean;
   clubhouseHasUnread: boolean;
+  unansweredTeamPolls?: number;
 };
 
 const EMPTY_ACCESS: HeaderAccessState = {
@@ -35,156 +40,62 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
   useEffect(() => {
     if (!hasSupabaseConfig()) return;
 
-    const supabase = createClient();
-    const db = supabase as any;
-    let mounted = true;
-
-    const refreshServerAccess = async () => {
-      try {
-        const response = await fetch('/api/header-access', {cache: 'no-store'});
-        if (!response.ok) return false;
-        const nextAccess = await response.json() as HeaderAccessState;
-        if (mounted) setAccess(nextAccess);
-        return true;
-      } catch {
-        return false;
-      }
+    const supabase=createClient();
+    let mounted=true;
+    let userId:string|null|undefined;
+    let request:AbortController|null=null;
+    let lastSuccess:number|null=null;
+    const guard=createAccessRequestGuard();
+    const clear=()=>{
+      guard.invalidate();request?.abort();request=null;lastSuccess=null;
+      if(mounted)setAccess(EMPTY_ACCESS);
     };
-
-    const applySession = async (session: {user?: {id?: string}} | null) => {
-      const userId = session?.user?.id;
-      if (!userId) {
-        if (mounted) setAccess(EMPTY_ACCESS);
-        return;
-      }
-
-      if (mounted) {
-        setAccess({
-          isSignedIn: true,
-          role: null,
-          canCaptainManage: false,
-          canReadClashPulse: false,
-          hasClubhouse: false,
-          clubhouseHasUnread: false,
-        });
-      }
-
-      const {data: profile} = await supabase
-        .from('launch_profiles')
-        .select('id,role,status,player_id,captain_team_id')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (!mounted) return;
-      if (profile?.status !== 'Approved') {
-        setAccess({
-          isSignedIn: true,
-          role: null,
-          canCaptainManage: false,
-          canReadClashPulse: false,
-          hasClubhouse: false,
-          clubhouseHasUnread: false,
-        });
-        return;
-      }
-
-      const canCaptainManage = (
-        profile.role === 'Captain' || profile.role === 'Commissioner'
-      ) && Boolean(profile.captain_team_id);
-      const {data: pulseGrant} = await db.from('clash_pulse_readers').select('profile_id')
-        .eq('profile_id', profile.id).maybeSingle();
-      const canReadClashPulse = profile.role === 'Commissioner' || Boolean(pulseGrant);
-      const {data: castGrant} = await db.from('clash_cast_editors').select('profile_id')
-        .eq('profile_id', profile.id).maybeSingle();
-      const canManageClashCast = profile.role === 'Commissioner' || Boolean(castGrant);
-      let hasClubhouse = false;
-      let clubhouseHasUnread = false;
-
-      if (profile.player_id) {
-        const {data: season} = await db
-          .from('launch_seasons')
-          .select('id')
-          .eq('active', true)
-          .eq('archived', false)
-          .order('year', {ascending: false})
-          .limit(1)
-          .maybeSingle();
-
-        if (season?.id) {
-          const {data: membership} = await db
-            .from('launch_season_roster_memberships')
-            .select('team_id')
-            .eq('season_id', season.id)
-            .eq('player_id', profile.player_id)
-            .eq('status', 'Active')
-            .limit(1)
-            .maybeSingle();
-
-          if (membership?.team_id) {
-            hasClubhouse = true;
-
-            const {data: readState} = await db
-              .from('launch_clubhouse_reads')
-              .select('last_read_at')
-              .eq('profile_id', profile.id)
-              .eq('season_id', season.id)
-              .eq('team_id', membership.team_id)
-              .maybeSingle();
-
-            let unreadQuery = db
-              .from('launch_clubhouse_activity')
-              .select('activity_id')
-              .eq('season_id', season.id)
-              .eq('team_id', membership.team_id)
-              .neq('author_profile_id', profile.id)
-              .order('created_at', {ascending: false})
-              .limit(1);
-
-            if (readState?.last_read_at) {
-              unreadQuery = unreadQuery.gt('created_at', readState.last_read_at);
-            }
-
-            const {data: unreadActivity} = await unreadQuery;
-            clubhouseHasUnread = Boolean(unreadActivity?.length);
-          }
-        }
-      }
-
-      if (!mounted) return;
-      if (profile.role === 'Commissioner') {
-        setAccess({isSignedIn: true, role: 'commissioner', canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread});
-      } else if (profile.role === 'Captain') {
-        setAccess({isSignedIn: true, role: 'captain', canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread});
-      } else {
-        setAccess({isSignedIn: true, role: null, canCaptainManage, canReadClashPulse, canManageClashCast, hasClubhouse, clubhouseHasUnread});
-      }
+    const refresh=async(force=false)=>{
+      if(!mounted||document.visibilityState==='hidden'||userId===null||!navigator.onLine)return;
+      if(!shouldRefreshAccess({inFlight:Boolean(request),lastSuccess,now:Date.now(),force}))return;
+      request?.abort();
+      const controller=new AbortController();request=controller;
+      const generation=guard.begin();
+      try{
+        const response=await fetch('/api/header-access',{cache:'no-store',signal:controller.signal});
+        if(!response.ok)throw new Error('Access unavailable');
+        const next=await response.json() as HeaderAccessState;
+        if(mounted&&guard.current(generation)&&!controller.signal.aborted){lastSuccess=Date.now();setAccess(next);}
+      }catch{
+        // Never retain privileged navigation or private identity on a failed
+        // authoritative refresh. A subsequent focus or reconnect retries.
+        if(mounted&&guard.current(generation)&&!controller.signal.aborted){lastSuccess=null;setAccess(EMPTY_ACCESS);}
+      }finally{if(request===controller)request=null;}
     };
-
-    const handleClubhouseRead = () => {
-      if (!mounted) return;
-      setAccess((current) => ({...current, clubhouseHasUnread: false}));
-    };
-
-    window.addEventListener('clubhouse-read', handleClubhouseRead);
-
-    // The header must agree with server-rendered protected pages. Reading access
-    // through the server also works when the browser client has not hydrated its
-    // Supabase session yet (for example, immediately after a server-side sign-in).
-    void refreshServerAccess().then((loaded) => {
-      if (!loaded) void supabase.auth.getSession().then(({data}) => applySession(data.session));
+    const passive=()=>{void refresh();};
+    const handleRead=()=>{void refresh(true);};
+    const onOffline=()=>clear();
+    window.addEventListener('clubhouse-read',handleRead);
+    window.addEventListener('focus',passive);
+    window.addEventListener('pageshow',passive);
+    window.addEventListener('online',passive);
+    window.addEventListener('offline',onOffline);
+    document.addEventListener('visibilitychange',passive);
+    const timer=window.setInterval(passive,60000);
+    void refresh();
+    const {data:listener}=supabase.auth.onAuthStateChange((event,session)=>{
+      const nextId=session?.user?.id??null;
+      // Server-side sign-in may hydrate before the browser session is ready.
+      // Only an explicit sign-out is definitive; initial null still checks the server.
+      if(event==='INITIAL_SESSION'&&!nextId){void refresh();return;}
+      const identityChanged=nextId!==userId;
+      if(event==='SIGNED_OUT'||identityChanged){clear();userId=nextId;}
+      if(nextId)window.setTimeout(()=>{void refresh(identityChanged||event==='USER_UPDATED');},0);
     });
-
-    const {data: listener} = supabase.auth.onAuthStateChange((_event, session) => {
-      window.setTimeout(() => {
-        void refreshServerAccess().then((loaded) => {
-          if (!loaded) void applySession(session);
-        });
-      }, 0);
-    });
-
-    return () => {
-      mounted = false;
-      window.removeEventListener('clubhouse-read', handleClubhouseRead);
+    return ()=>{
+      mounted=false;guard.invalidate();request?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('clubhouse-read',handleRead);
+      window.removeEventListener('focus',passive);
+      window.removeEventListener('pageshow',passive);
+      window.removeEventListener('online',passive);
+      window.removeEventListener('offline',onOffline);
+      document.removeEventListener('visibilitychange',passive);
       listener.subscription.unsubscribe();
     };
   }, []);

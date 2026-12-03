@@ -1,0 +1,90 @@
+name: Staging runtime and mobile browser smoke
+on:
+  push:
+    branches: [integration/unified-app-2026-12-02, release/unified-app-2026-12-03, main]
+    paths:
+      - 'src/**'
+      - 'scripts/staging-browser-smoke.mjs'
+      - 'scripts/staging-authenticated-smoke.mjs'
+      - 'next.config.ts'
+      - '.github/workflows/staging-runtime-smoke.yml'
+      - 'package*.json'
+  workflow_dispatch:
+    inputs:
+      authenticated:
+        description: 'Run dedicated staging QA player/captain sign-in and access tests'
+        type: boolean
+        default: false
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: staging-runtime-smoke
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        surface: ['app', 'website']
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://smnhoxujttckdvjsrhsz.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.CCTEAMCLASH_STAGING_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_APP_SURFACE: ${{ matrix.surface == 'app' && 'true' || 'false' }}
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+      TEAM_CLASH_STAGING_SMOKE: 'true'
+      TEAM_CLASH_APP_LAUNCH: 'false'
+      TEAM_CLASH_PUSH_LAUNCH: 'false'
+      MATCHDAY_PREPARATION_PILOT: 'false'
+      MATCHDAY_PUSH_PILOT: 'false'
+      CLUBHOUSE_ORGANIZATION_PILOT: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Require staging-only public credentials
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+          assert.ok(key,'Set CCTEAMCLASH_STAGING_PUBLISHABLE_KEY to the staging publishable key; no production or service-role key.');
+          if(!key.startsWith('sb_publishable_')){
+            const claims=JSON.parse(Buffer.from(key.split('.')[1]??'','base64url').toString());
+            assert.equal(claims.role,'anon');
+            assert.equal(claims.ref,'smnhoxujttckdvjsrhsz');
+          }
+          assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,'https://smnhoxujttckdvjsrhsz.supabase.co');
+          const response=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:key}});
+          assert.ok(response.ok,'Staging public credentials not accepted');
+          JS
+      - run: npm ci --no-audit --no-fund
+      - name: Full staging-backed build
+        run: npm run build
+      - name: Install mobile browser emulation
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium webkit
+      - name: Start surface locally and verify routes
+        env:
+          RUN_AUTH_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && (github.ref == 'refs/heads/integration/unified-app-2026-12-02' || github.ref == 'refs/heads/release/unified-app-2026-12-03' || github.ref == 'refs/heads/main') && 'true' || 'false' }}
+          QA_PLAYER_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_PLAYER_EMAIL || '' }}
+          QA_PLAYER_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_PLAYER_PASSWORD || '' }}
+          QA_CAPTAIN_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_CAPTAIN_EMAIL || '' }}
+          QA_CAPTAIN_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_CAPTAIN_PASSWORD || '' }}
+        run: |
+          env -u QA_PLAYER_EMAIL -u QA_PLAYER_PASSWORD -u QA_CAPTAIN_EMAIL -u QA_CAPTAIN_PASSWORD npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/teamclash-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3100/account; then break; fi
+            sleep 2
+          done
+          env -u QA_PLAYER_EMAIL -u QA_PLAYER_PASSWORD -u QA_CAPTAIN_EMAIL -u QA_CAPTAIN_PASSWORD node scripts/staging-browser-smoke.mjs
+          if [ "$RUN_AUTH_SMOKE" = "true" ]; then
+            node scripts/staging-authenticated-smoke.mjs
+          fi

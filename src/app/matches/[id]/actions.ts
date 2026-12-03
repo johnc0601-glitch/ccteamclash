@@ -7,6 +7,7 @@ import {SeasonAwareMatchRosterRepository} from '@/domain/match-roster/SeasonAwar
 import type {AttendanceResult, PersonalAttendance} from '@/domain/match-roster/MatchAttendance';
 import type {ManagedTeamRoster} from '@/domain/match-roster/MatchAttendance';
 import {createClient} from '@/lib/supabase/server';
+import {legacyAttendanceBlocked} from '@/services/matches/MatchdayPreparationStore';
 import type {OfficialMatchRoster} from '@/domain/match-roster/MatchRosterSnapshot';
 import {getPublicMatchHref} from '@/services/matches/MatchPublicIdentity';
 
@@ -19,6 +20,8 @@ export async function setOwnMatchAttendance(formData: FormData) {
   const path = await getPublicMatchHref(supabase, matchId);
   const {data: {user}, error: userError} = await supabase.auth.getUser();
   if (userError || !user) redirect(`/account?error=${encodeURIComponent('Sign in to set your attendance.')}`);
+
+  if(await legacyAttendanceBlocked(supabase,matchId))redirect('/matches/'+encodeURIComponent(matchId)+'/preparation');
 
   let result: AttendanceResult<PersonalAttendance>;
   try {

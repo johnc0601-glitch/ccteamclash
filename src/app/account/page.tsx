@@ -1,6 +1,14 @@
+import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
+import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import Link from 'next/link';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
+import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {ThemeToggle} from '@/components/ThemeToggle';
+import {readTeamComparison} from '@/services/playerProfiles/readTeamComparison';
+import {buildPersonalPerformance,type PersonalPerformance} from '@/services/playerProfiles/PersonalPerformance';
+import {DeviceSignOutForm} from '@/components/account/DeviceSignOutForm';
+import {PwaMeHub} from '@/components/account/PwaMeHub';
+import {getOwnClubhouseContext} from '@/lib/clubhouse';
 import {createServerPublicPlayerService} from '@/core/createServerPublicPlayerService';
 import {ensureLaunchSignupProfile} from '@/domain/launch/LaunchAccountSetup';
 import {SupabaseLaunchRepository} from '@/domain/launch/SupabaseLaunchRepository';
@@ -99,6 +107,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
             <span>New to Team Clash?</span>
             <Link className={styles.secondaryActionLink} href="/account/create">Register</Link>
           </div>
+          <InstallTeamClashCard/>
         </article>
       </AccountPageLayout>
     );
@@ -120,6 +129,8 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
 
   const players = await repository.getPlayers();
   let playedBefore: boolean | null = null;
+  let pendingPlayerClaim=false;
+  let playerClaimUnavailable=false;
   let registrationSeason: RegistrationSeason | null = null;
   let registrationTeams: RegistrationTeam[] = [];
   let application: RegistrationApplication | null = null;
@@ -146,6 +157,11 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
     ]);
 
     playedBefore = typeof setupRow?.played_before === 'boolean' ? setupRow.played_before : null;
+    if(!profile.playerId){
+      const {data:pendingClaim,error:claimError}=await supabase.from('launch_player_claims').select('id').eq('profile_id',profile.id).eq('status','Pending').limit(1).maybeSingle();
+      pendingPlayerClaim=Boolean(pendingClaim);
+      playerClaimUnavailable=Boolean(claimError);
+    }
     registrationSeason = openSeason as RegistrationSeason | null;
 
     if (registrationSeason) {
@@ -218,16 +234,24 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   }
 
   const linkedPlayer = profile ? players.find((player) => player.id === profile.playerId) : null;
+  const registrationIncomplete = Boolean(profile && registrationSeason && !application);
+  const showAppProfile=process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&readAccountParam(params.manage)!=='1'&&profile?.status==='Approved'&&(profile.role==='Commissioner'||(Boolean(linkedPlayer)&&playedBefore!==null))&&!registrationIncomplete;
+  // One authenticated request-local published-results snapshot; never persist private data.
+  const snapshot=requestStatisticsSnapshot(new SupabaseStatisticsRepository(supabase));
+  const contextPromise=showAppProfile?getOwnClubhouseContext(supabase).catch(()=>null):Promise.resolve(null);
+  const comparisonPromise=contextPromise.then(context=>context&&linkedPlayer?.id===context.playerId?readTeamComparison(supabase,context,players,snapshot).catch(()=>null):null);
   let playerStats: AccountPlayerStats | null = null;
+  let performance: PersonalPerformance|null=null;
   if (linkedPlayer) {
     try {
-      const publicPlayerService = await createServerPublicPlayerService();
+      const publicPlayerService = await createServerPublicPlayerService(snapshot);
       const [playerViews, completeHistory] = await Promise.all([
-        publicPlayerService.getAll(),
+        publicPlayerService.getAll('all',linkedPlayer.id),
         publicPlayerService.getHistory(linkedPlayer.id),
       ]);
       const playerView = playerViews.find((entry) => entry.player.id === linkedPlayer.id);
       if (playerView) {
+        performance=buildPersonalPerformance(playerView,completeHistory);
         const current = playerView.currentStatistics;
         const career = playerView.careerStatistics;
         playerStats = {
@@ -246,7 +270,17 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
     }
   }
 
-  const registrationIncomplete = Boolean(profile && registrationSeason && !application);
+  if(showAppProfile&&profile){
+    const [context,comparison]=await Promise.all([contextPromise,comparisonPromise]);
+    const teamId=context?.teamId??null;
+    return <AccountPageLayout description="Your Team Clash ratings, records and preferences." title="Me" eyebrow="Team Clash app" notice={notice} error={error}>
+      <PwaMeHub displayName={linkedPlayer?.name??profile.displayName} email={user.email??''} role={profile.role}
+        teamName={context?.teamName??playerStats?.teamName??'Unassigned'} teamId={teamId}
+        clashIndex={linkedPlayer?.clashIndex} pdgaRating={linkedPlayer?.pdgaRating} captainTeamId={profile.captainTeamId}
+        playerId={linkedPlayer?.id??null} stats={playerStats} performance={performance} comparison={comparison} signOutAction={signOut}/>
+    </AccountPageLayout>;
+  }
+
 
   return (
     <AccountPageLayout
@@ -262,9 +296,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           <span className={styles.eyebrow}>Signed in</span>
           <strong>{user.email}</strong>
         </div>
-        <form action={signOut}>
-          <button className={styles.secondaryButton} type="submit">Sign out</button>
-        </form>
+        <DeviceSignOutForm action={signOut} className={styles.secondaryButton}/>
       </section>
 
       {profile ? (
@@ -272,6 +304,8 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           profile={profile}
           players={players}
           playedBefore={playedBefore}
+          pendingPlayerClaim={pendingPlayerClaim}
+          playerClaimUnavailable={playerClaimUnavailable}
           registrationSeason={registrationSeason}
           registrationTeams={registrationTeams}
           application={application}
@@ -293,6 +327,8 @@ function MemberProfile({
   players,
   profile,
   playedBefore,
+  pendingPlayerClaim,
+  playerClaimUnavailable,
   registrationSeason,
   registrationTeams,
   application,
@@ -302,6 +338,8 @@ function MemberProfile({
   players: LaunchPlayer[];
   profile: LaunchProfile;
   playedBefore: boolean | null;
+  pendingPlayerClaim:boolean;
+  playerClaimUnavailable:boolean;
   registrationSeason: RegistrationSeason | null;
   registrationTeams: RegistrationTeam[];
   application: RegistrationApplication | null;
@@ -325,7 +363,7 @@ function MemberProfile({
           linkedPlayer={linkedPlayer}
           playerSetupComplete={playerSetupComplete}
         />
-        {!playerSetupComplete ? <PlayerSetupPanel players={players} freeAgentOptional /> : null}
+        {!playerSetupComplete ? <PlayerSetupPanel claimUnavailable={playerClaimUnavailable} pendingClaim={pendingPlayerClaim} players={players} freeAgentOptional /> : null}
       </section>
     );
   }
@@ -354,7 +392,7 @@ function MemberProfile({
             <p className={styles.muted}>Complete Player Setup so your captain can finish adding you to the roster.</p>
           )}
         </article>
-        <PlayerSetupPanel players={players} freeAgentOptional={isFreeAgent} />
+        <PlayerSetupPanel claimUnavailable={playerClaimUnavailable} pendingClaim={pendingPlayerClaim} players={players} freeAgentOptional={isFreeAgent} />
       </section>
     );
   }
@@ -362,7 +400,7 @@ function MemberProfile({
   if (!playerSetupComplete) {
     return (
       <section className={styles.grid}>
-        <PlayerSetupPanel players={players} />
+        <PlayerSetupPanel claimUnavailable={playerClaimUnavailable} pendingClaim={pendingPlayerClaim} players={players} />
       </section>
     );
   }
@@ -550,7 +588,9 @@ function RegistrationForm({
   );
 }
 
-function PlayerSetupPanel({players, freeAgentOptional = false}: {players: LaunchPlayer[]; freeAgentOptional?: boolean}) {
+function PlayerSetupPanel({players, freeAgentOptional = false,pendingClaim=false,claimUnavailable=false}: {players: LaunchPlayer[]; freeAgentOptional?: boolean;pendingClaim?:boolean;claimUnavailable?:boolean}) {
+  if(claimUnavailable)return <article className={styles.panel}><h2>Player setup temporarily unavailable</h2><p role="status">Your claim status could not be checked. Refresh this page before starting another request.</p></article>;
+  if(pendingClaim)return <article className={styles.panel}><h2>Player claim awaiting review</h2><p role="status">Your request is awaiting commissioner review. Contact the commissioner if your selection needs to change.</p></article>;
   return (
     <article className={styles.panel}>
       <span className={styles.eyebrow}>Player record</span>
@@ -572,7 +612,7 @@ function PlayerSetupPanel({players, freeAgentOptional = false}: {players: Launch
           searchPlaceholder="Type your name"
           required
         />
-        <button className={styles.primaryButton} type="submit">Connect player record</button>
+        <button className={styles.primaryButton} type="submit">Request player record connection</button>
       </form>
       <details style={{marginTop: '1rem'}}>
         <summary><strong>I have never played Coastal Clash before</strong></summary>

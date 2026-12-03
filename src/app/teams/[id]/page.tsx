@@ -1,3 +1,6 @@
+import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
+import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
+import {isUpcomingScheduleEvent} from '@/domain/schedule/PublicScheduleEventState';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {PublicPlayerDirectory} from '@/components/players/PublicPlayerDirectory';
@@ -21,6 +24,11 @@ import {buildPublicTeamRoster} from '@/services/public/PublicRosterService';
 import type {RecordSummary} from '@/services/statistics';
 import {createSlug} from '@/shared/utils';
 import {createClient} from '@/lib/supabase/server';
+import {PwaTeamHub} from '@/components/teams/PwaTeamHub';
+import {getOwnClubhouseContext} from '@/lib/clubhouse';
+import {readOrganization} from '@/services/clubhouse/OrganizationStore';
+import {organizationTasks} from '@/services/home/HomeTeamActions';
+import {getPreparationContext,loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
 import styles from './TeamDetail.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -40,7 +48,10 @@ export default async function TeamPage({params}: TeamPageProps) {
   const team = await getStoredTeamById(id);
   if (!team?.active) notFound();
 
-  const teamPageServices = await createServerTeamPageServices();
+  const db = await createClient();
+  const snapshot=requestStatisticsSnapshot(new SupabaseStatisticsRepository(db));
+  const teamPageServices = await createServerTeamPageServices(snapshot);
+  const eventsPromise=createServerScheduleService().then(service=>service.getTeamEvents(team.id));
   const [activeSeason, seasons, courses, launchPlayers] = await Promise.all([
     teamPageServices?.seasons.getActive() ?? Promise.resolve(undefined),
     teamPageServices?.seasons.getAll() ?? Promise.resolve([]),
@@ -48,6 +59,8 @@ export default async function TeamPage({params}: TeamPageProps) {
     getLaunchPlayers(),
   ]);
   const currentSeasonName = activeSeason?.name ?? 'Current season';
+  const publishedSeasons = seasons.filter(season=>season.published);
+  const seasonStatisticsPromise=teamPageServices?Promise.all(publishedSeasons.map(async season=>({season,statistics:await teamPageServices.statistics.getTeamStatistics(team.id,season.id)}))):Promise.resolve([]);
   const rosterPlayerIds = activeSeason
     ? await getActiveSeasonRosterPlayerIds(activeSeason.id, team.id)
     : new Set<string>();
@@ -59,7 +72,7 @@ export default async function TeamPage({params}: TeamPageProps) {
     name,
   }));
   const serverPublicPlayers = launchPlayers
-    ? await createServerPublicPlayerService()
+    ? await createServerPublicPlayerService(snapshot)
     : null;
   const rosterSummariesPromise = activeSeason && serverPublicPlayers
     ? serverPublicPlayers.getRosterSummariesForPlayerIdentities(rosterIdentities)
@@ -69,13 +82,14 @@ export default async function TeamPage({params}: TeamPageProps) {
     : launchPlayers && serverPublicPlayers
       ? serverPublicPlayers.getForPlayerIdentities(rosterIdentities)
       : Promise.resolve([]);
-  const scheduleService = await createServerScheduleService();
-  const [rosterSummaries, historicalPlayers, nextMatch, teamEvents] = await Promise.all([
+  const [rosterSummaries, historicalPlayers, teamEvents, seasonStatistics] = await Promise.all([
     rosterSummariesPromise,
     historicalPlayersPromise,
-    scheduleService.getTeamNextEvent(team.id),
-    scheduleService.getTeamEvents(team.id),
+    eventsPromise,
+    seasonStatisticsPromise,
   ]);
+  // Same canonical predicate as getTeamNextEvent, without a second schedule load.
+  const nextMatch=teamEvents.find(event=>event.bucket==='upcoming'&&isUpcomingScheduleEvent(event.lifecycle));
   const roster = activeSeason && launchPlayers
     ? []
     : launchPlayers
@@ -89,13 +103,6 @@ export default async function TeamPage({params}: TeamPageProps) {
       )
       : historicalPlayers.filter(({player}) => player.teamId === team.id);
   const rosterCount = activeSeason && launchPlayers ? rosterLaunchPlayers.length : roster.length;
-  const publishedSeasons = seasons.filter((season) => season.published);
-  const seasonStatistics = teamPageServices
-    ? await Promise.all(publishedSeasons.map(async (season) => ({
-      season,
-      statistics: await teamPageServices.statistics.getTeamStatistics(team.id, season.id),
-    })))
-    : [];
   const currentStatistics = activeSeason && teamPageServices
     ? seasonStatistics.find(({season}) => season.id === activeSeason.id)?.statistics
       ?? await teamPageServices.statistics.getTeamStatistics(team.id, activeSeason.id)
@@ -109,6 +116,29 @@ export default async function TeamPage({params}: TeamPageProps) {
     team.homeCourse && sameCourse(team.homeCourse, course.name));
   const displayedHomeCourseName = homeCourses[0]?.name ?? team.homeCourse;
   const courseDirections = new Map(courses.map((course) => [createSlug(course.name), course.mapUrl]));
+  const preparation = nextMatch
+    ? await getPreparationContext(nextMatch.id).catch(()=>null)
+    : null;
+  const preparationHref = preparation && nextMatch && (preparation.access?.teamId===team.id||(preparation.menuAllowed&&preparation.raw.homeTeamId===team.id))
+    ? '/matches/'+encodeURIComponent(nextMatch.id)+'/preparation' : null;
+
+  const appSurface=process.env.NEXT_PUBLIC_APP_SURFACE==='true';
+  const privateHub=appSurface ? await (async()=>{
+    const db=await createClient();
+    const context=await getOwnClubhouseContext(db);
+    if(!context||context.teamId!==team.id)return null;
+    const [announcementResult,summary,ownResponse,organization]=await Promise.all([
+      (db as any).from('launch_clubhouse_posts').select('id,title,body').eq('season_id',context.seasonId).eq('team_id',team.id).not('pinned_at','is',null).order('pinned_at',{ascending:false}).limit(1).maybeSingle(),
+      nextMatch?loadMatchAttendanceSummary(db,nextMatch.id).catch(()=>null):null,
+      nextMatch?(db as any).from('launch_match_attendance').select('status').eq('match_id',nextMatch.id).eq('team_id',team.id).eq('player_id',context.playerId).maybeSingle():null,
+      readOrganization(db,context.seasonId,team.id).catch(()=>null),
+    ]);
+    const counts=summary?.teams.find(t=>t.teamId===team.id);
+    const pinned=organization?.announcements.find(a=>a.pinned);
+    const announcement=pinned?{id:pinned.id,title:pinned.title,body:pinned.body,href:'/clubhouse#announcement-'+encodeURIComponent(pinned.id)}:announcementResult.error||!announcementResult.data?null:{...announcementResult.data,href:'/clubhouse#post-'+encodeURIComponent(announcementResult.data.id)};
+    const pollAction=organizationTasks(organization,null).find(a=>a.kind==='poll')??null;
+    return {canManage:context.isCaptain||context.isCommissioner,announcement,pollAction,attendance:counts&&!ownResponse?.error?{yes:counts.yes,no:counts.no,unknown:counts.unknown,own:ownResponse?.data?.status??null}:null};
+  })().catch(()=>null):null;
 
   return (
     <>
@@ -116,7 +146,10 @@ export default async function TeamPage({params}: TeamPageProps) {
       <main className={styles.page}>
         <div className="shell">
           <Link className={styles.back} href="/teams">Back to teams</Link>
-          <ClientTeamBanner initialTeam={team} />
+          {appSurface ? <PwaTeamHub team={team} nextMatch={nextMatch??undefined} rosterCount={rosterCount}
+            record={currentStatistics?formatRecord(currentStatistics.record):'0-0'} pointsPercentage={currentStatistics?.pointsPercentage??0}
+            isOwnTeam={Boolean(privateHub)} canManage={Boolean(privateHub?.canManage)} attendance={privateHub?.attendance??null}
+            announcement={privateHub?.announcement??null} pollAction={privateHub?.pollAction??null} preparationHref={preparationHref??undefined}/> : <ClientTeamBanner initialTeam={team} />}
 
           {seasonTitles.length ? (
             <section className={styles.championBanner} aria-label="Season championships">
@@ -126,7 +159,7 @@ export default async function TeamPage({params}: TeamPageProps) {
             </section>
           ) : null}
 
-          <section className={styles.overview}>
+          <section className={styles.overview} hidden={appSurface}>
             <div className={styles.recordBlock}>
               <span>{historicalStatistics?.seasonName ?? activeSeason?.name ?? 'Current season'}</span>
               <strong>{displayStatistics ? formatRecord(displayStatistics.record) : '0-0'}</strong>
@@ -156,16 +189,17 @@ export default async function TeamPage({params}: TeamPageProps) {
 
           {team.description ? <p className={styles.description}>{team.description}</p> : null}
 
-          <section className={styles.section}>
+          <section id="schedule" className={styles.section}>
             <header className={styles.sectionHeader}>
               <span>Team schedule</span>
               <h2>Matchdays</h2>
             </header>
-            {nextMatch ? <NextMatchCard event={nextMatch} courseDirections={courseDirections} /> : null}
-            <TeamSchedule events={teamEvents} courseDirections={courseDirections} />
+            {nextMatch && !appSurface ? <NextMatchCard event={nextMatch} courseDirections={courseDirections} /> : null}
+            {preparationHref && !appSurface ? <div className={styles.nextMatch}><div><span>Team preparation</span><h3>{(preparation?.access?.isHome||preparation?.menuAllowed)?'Attendance & potluck':'Attendance & round availability'}</h3></div><Link href={preparationHref}>Update response</Link></div> : null}
+            <TeamSchedule events={teamEvents} courseDirections={courseDirections} appSurface={appSurface} />
           </section>
 
-          <section className={styles.section}>
+          <section id="roster" className={styles.section}>
             <header className={styles.sectionHeader}>
               <span>Current team</span>
               <h2>Roster</h2>
@@ -288,13 +322,29 @@ function NextMatchCard({event, courseDirections}: {
   );
 }
 
-function TeamSchedule({events, courseDirections}: {
+function TeamSchedule({events, courseDirections, appSurface}: {
   events: TeamScheduleEvent[];
   courseDirections: Map<string, string>;
+  appSurface: boolean;
 }) {
   if (!events.length) {
     return <p className={styles.empty}>No scheduled matchdays have been posted for this team yet.</p>;
   }
+
+  if (appSurface) return <ul className={styles.appSchedule} aria-label="Team match schedule">
+    {events.map(event=>{
+      const directions=findDirections(event.course,courseDirections);
+      return <li key={event.id}>
+        <div className={styles.appScheduleCopy}>
+          <small>{event.date} · {event.time}</small>
+          <strong>{event.isHome?'vs':'at'} {event.opponent}</strong>
+          <span>{directions?<a href={directions} target="_blank" rel="noreferrer">{event.course}</a>:event.course}</span>
+          <small>{event.status}</small>
+        </div>
+        <MatchdayLink href={event.href} matchDate={event.scheduledDate}>Open</MatchdayLink>
+      </li>;
+    })}
+  </ul>;
 
   return (
     <div className={styles.matchHistoryWrap}>

@@ -27,7 +27,7 @@ test('uses the requested match date and rejects missing forecast values instead 
 });
 
 test('typical wind excludes overnight peaks and wraps north correctly', () => {
-  const hourly = {time: Array.from({length:24}, (_, i) => `2026-10-03T${String(i).padStart(2, '0')}:00`), wind_speed_10m: Array.from({length:24}, (_, i) => i >= 8 && i <= 17 ? 10 : 50), wind_direction_10m: Array.from({length:24}, (_, i) => i % 2 ? 350 : 10)};
+  const hourly: {time:string[];wind_speed_10m:number[];wind_direction_10m:number[]} = {time: Array.from({length:24}, (_, i) => `2026-10-03T${String(i).padStart(2, '0')}:00`), wind_speed_10m: Array.from({length:24}, (_, i) => i >= 8 && i <= 17 ? 10 : 50), wind_direction_10m: Array.from({length:24}, (_, i) => i % 2 ? 350 : 10)};
   assert.deepEqual(daytimeWind({hourly}, '2026-10-03'), {wind:10, windDirection:'N'});
   hourly.wind_direction_10m.fill(225);
   assert.deepEqual(daytimeWind({hourly}, '2026-10-03'), {wind:10, windDirection:'SW'});

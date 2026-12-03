@@ -7,6 +7,7 @@ import {SupabaseScheduleTeamRepository} from '@/repositories/SupabaseScheduleTea
 import {PlayerService} from '@/services/PlayerService';
 import {PlayerMatchHistoryService} from '@/services/playerHistory/PlayerMatchHistoryService';
 import {PublicPlayerService} from '@/services/public/PublicPlayerService';
+import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
 import {StatisticsEngine} from '@/services/statistics';
 import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import {TeamService} from '@/services/TeamService';
@@ -20,7 +21,7 @@ export function createPublicPlayerService(): PublicPlayerService {
   const teams = new TeamService(new SupabaseScheduleTeamRepository(supabase));
   const players = new PlayerService(new SupabasePlayerRepository(supabase), teams);
   const seasons = new SeasonService(new SupabaseSeasonRepository(supabase));
-  const statistics = new StatisticsEngine(new SupabaseStatisticsRepository(supabase));
+  const statistics = new StatisticsEngine(requestStatisticsSnapshot(new SupabaseStatisticsRepository(supabase)));
   const completeHistory = new PlayerMatchHistoryService(
     statistics,
     new SupabaseHistoricalPlayerMatchupRepository(supabase),

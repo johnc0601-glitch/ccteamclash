@@ -1,0 +1,1 @@
+.banner{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 12px;background:#292313;color:#f5df9e;border-bottom:1px solid #796638;font-size:11px;line-height:1.35;text-align:center}.banner strong{font-size:10px;letter-spacing:.08em}.banner span{color:#e4dbc2}@media print{.banner{display:none!important}}

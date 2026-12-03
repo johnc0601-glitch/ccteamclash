@@ -29,7 +29,7 @@ const APPROVED_COPY: Record<string, {story: string; battle: string; proven?: str
   },
 };
 
-export async function MatchPreview({matchId, matchday}: {matchId: string; matchday: PublicMatchday}) {
+export async function MatchPreview({matchId, matchday, readOnly = false}: {matchId: string; matchday: PublicMatchday; readOnly?: boolean}) {
   const supabase = await createClient();
   const db = supabase as any;
   const [previewResult, claimsResult, series] = await Promise.all([
@@ -57,7 +57,7 @@ export async function MatchPreview({matchId, matchday}: {matchId: string; matchd
     : undefined;
 
   let canEdit = false;
-  if (userId) {
+  if (userId && !readOnly) {
     const {data: profile} = await supabase
       .from('launch_profiles')
       .select('role,status')
@@ -67,7 +67,7 @@ export async function MatchPreview({matchId, matchday}: {matchId: string; matchd
   }
 
   const excerpt = preview?.excerpt?.trim() ?? '';
-  if (!excerpt && !canEdit) return null;
+  if (!excerpt && !canEdit) return readOnly ? <p>No saved preview is available for this match.</p> : null;
 
   const storyUrl = safeStoryUrl(preview?.story_url);
   const approved = APPROVED_COPY[pairKey(matchday.awayTeam.name, matchday.homeTeam.name)];
@@ -102,7 +102,7 @@ export async function MatchPreview({matchId, matchday}: {matchId: string; matchd
         {excerpt ? (
           <>
             <div className={styles.synopsis}>
-              <Stat label="Series" value={series} />
+              <Stat label={readOnly ? "Series (current record)" : "Series"} value={series} />
             </div>
             <p className={styles.battleLine}>{approved?.battle ?? `${matchday.awayTeam.name} meets ${matchday.homeTeam.name}.`}</p>
             <div className={styles.fullPreview}>

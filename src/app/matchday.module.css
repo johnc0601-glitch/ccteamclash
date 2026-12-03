@@ -21,6 +21,7 @@
 }
 
 .posterArtwork {
+  position: relative;
   width: 100%;
   aspect-ratio: 1672 / 941;
   background-position: center;
@@ -143,3 +144,5 @@
 @media (max-width: 900px) {
   .banner { grid-template-columns: minmax(0, 1fr); }
 }
+
+.posterArtwork img { object-fit: contain; }

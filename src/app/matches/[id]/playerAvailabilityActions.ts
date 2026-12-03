@@ -6,6 +6,7 @@ import type {AttendanceResult, PersonalAttendance} from '@/domain/match-roster/M
 import {PlayerAvailabilityService} from '@/domain/match-roster/PlayerAvailabilityService';
 import {SeasonAwareMatchRosterRepository} from '@/domain/match-roster/SeasonAwareMatchRosterRepository';
 import {createClient} from '@/lib/supabase/server';
+import {legacyAttendanceBlocked} from '@/services/matches/MatchdayPreparationStore';
 import {getPublicMatchHref} from '@/services/matches/MatchPublicIdentity';
 
 export async function setOwnPlayerAvailability(formData: FormData) {
@@ -19,6 +20,8 @@ export async function setOwnPlayerAvailability(formData: FormData) {
   if (userError || !user) {
     redirect(`/account?error=${encodeURIComponent('Sign in to set your availability.')}`);
   }
+
+  if(await legacyAttendanceBlocked(supabase,matchId))redirect('/matches/'+encodeURIComponent(matchId)+'/preparation');
 
   let result: AttendanceResult<PersonalAttendance>;
   try {

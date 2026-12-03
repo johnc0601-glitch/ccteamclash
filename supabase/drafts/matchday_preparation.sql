@@ -1,0 +1,3 @@
+-- Superseded by ../migrations/20261202174000_matchday_preparation_pilot.sql.
+-- The canonical migration uses session-authenticated RPCs and a private database allowlist.
+-- Do not apply the old service-role draft.

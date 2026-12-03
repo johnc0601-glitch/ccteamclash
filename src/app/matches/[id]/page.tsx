@@ -7,6 +7,7 @@ import {Suspense, type CSSProperties} from 'react';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
+import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
 import {FinalMatchdayV2} from '@/components/matches/FinalMatchdayV2';
 import {MatchPredictionCard} from '@/components/matches/MatchPredictionCard';
@@ -23,6 +24,8 @@ import {MatchdayInfoStrip, type MatchdayAttendanceTotals} from '@/components/mat
 import {MatchCourseInfo} from '@/components/matches/MatchCourseInfo';
 import {MatchTeamStats} from '@/components/matches/MatchTeamStats';
 import {PersonalAttendanceCard} from '@/components/matches/PersonalAttendanceCard';
+import {requiresPrivatePreparation} from '@/domain/match-roster/PreparationFallbackPolicy';
+import {getPreparationContext,loadMatchAttendanceSummary,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 import {CaptainRosterPanel} from '@/components/matches/CaptainRosterPanel';
 import {CommissionerRosterUnlockPanel} from '@/components/matches/CommissionerRosterUnlockPanel';
 import {OfficialRosterExportPanel} from '@/components/matches/OfficialRosterExportPanel';
@@ -127,7 +130,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const locked = isMatchRosterLocked(match, now);
   const availabilityOpen = !locked && isMatchAttendanceOpen(match, now);
   const attendanceLockAt = match.date ? getPlayerAttendanceLockAt(match.date) : undefined;
-  const showAvailabilityRoster = Boolean(availabilityOpen && attendanceLockAt && now.getTime() >= attendanceLockAt.getTime());
+  const attendanceSummary=await loadMatchAttendanceSummary(supabase,matchId).catch(()=>({privateAttendance:true,teams:[]}));
+  const privateAttendance=requiresPrivatePreparation(attendanceSummary,preparationEnabled());
+  const showAvailabilityRoster = Boolean(!privateAttendance&&availabilityOpen && attendanceLockAt && now.getTime() >= attendanceLockAt.getTime());
   const teamIds = [match.homeTeamId, match.awayTeamId];
   const [rosterPlayerIdsByTeam, teamResults, course] = await Promise.all([
     getSeasonRosterPlayerIdsByTeam(supabase, match.seasonId, teamIds, matchId),
@@ -151,7 +156,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     '--match-home': homeColor,
   };
 
-  const availability = availabilityOpen && !rosterUnavailable ? await getPublicAvailability(supabase, matchId, matchday) : undefined;
+  const availability = availabilityOpen && !rosterUnavailable && !privateAttendance ? await getPublicAvailability(supabase, matchId, matchday) : undefined;
   const availabilityUnavailable = availabilityOpen && availability === null;
 
   let officialSnapshot: OfficialSnapshotState | undefined;
@@ -174,7 +179,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     }
   }
 
-  const lockedAvailability = locked && officialSnapshot?.status === 'complete'
+  const lockedAvailability = !privateAttendance && locked && officialSnapshot?.status === 'complete'
     ? await getLockedAvailability(supabase, matchId, teamIds, officialSnapshot.rosters, effectiveRosterIds)
     : undefined;
 
@@ -249,7 +254,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     isEarlyEstimate: false,
   } : modelSpread?.points === 0 ? modelSpread : undefined;
 
-  const personalAttendance = !locked && userId ? await matchRosterService.getPersonalAttendance(userId, matchId) : undefined;
+  const personalAttendance = !publishedResult && match.status!=='Completed' && !locked && userId ? await matchRosterService.getPersonalAttendance(userId, matchId) : undefined;
   let managedRosters = userId && readParam(query.manage) === 'roster'
     ? await matchRosterService.getManagedTeamRosters(userId, matchId)
     : [];
@@ -265,9 +270,29 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const lockedControls = locked && officialSnapshot?.status === 'complete'
     ? resolveLockedControls(actor, match, officialSnapshot.rosters)
     : {canUnlockRoster: false};
+  if (publishedResult || match.status==='Completed') {
+    lockedControls.canUnlockRoster=false;
+    managedRosters=[];
+  }
 
   const round = await scheduleService.getRound(match.roundId);
-  const attendanceTotals = availability
+  const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
+  const approvedCaptainTeam = actor?.profileStatus === 'Approved' && (actor.profileRole === 'Captain' || actor.profileRole === 'Commissioner') && actor.captainTeamId && teamIds.includes(actor.captainTeamId) ? actor.captainTeamId : undefined;
+  const canManageAppRoster = Boolean(approvedCaptainTeam && !publishedResult && ((!locked && availabilityOpen) || (actor?.profileRole === 'Captain' && openUnlockTeamIds.has(approvedCaptainTeam))));
+  const lockedRostersReady = officialSnapshot?.status === 'complete';
+  const printHref = approvedCaptainTeam && lockedControls.rosterExport?.ok && lockedRostersReady
+    ? '/captain/scouting?' + new URLSearchParams({team: approvedCaptainTeam === match.homeTeamId ? match.awayTeamId : match.homeTeamId, print:'1', locked:'1', match:matchId}).toString()
+    : undefined;
+  const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined;
+
+  const preparationContext = userId && !publishedResult && match.status !== 'Completed'
+    ? await getPreparationContext(matchId).catch(()=>null)
+    : null;
+  const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
+
+  const attendanceTotals = privateAttendance && attendanceSummary?.teams.length
+    ? attendanceSummary.teams.reduce<MatchdayAttendanceTotals>((totals,row)=>({yes:totals.yes+row.yes,no:totals.no+row.no,unconfirmed:totals.unconfirmed+row.unknown}),{yes:0,no:0,unconfirmed:0})
+    : privateAttendance ? undefined : availability
     ? summarizeAttendance(availability)
     : officialSnapshot?.status === 'complete'
       ? await getLockedAttendanceTotals(
@@ -283,19 +308,35 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
       <SiteHeader />
       <main className={styles.page} style={pageBackground}>
         {match.status === 'Scheduled' && !publishedResult ? <MatchdayRefresh date={match.date} followClashLine={Boolean(challengeWindow && Date.parse(challengeWindow.closesAt) > now.getTime())} /> : null}
-        <MatchHero
+        {appSurface ? <PwaMatchdayHub
+          matchday={matchday}
+          match={match}
+          result={publishedResult}
+          prediction={canViewPrediction ? matchPrediction : undefined}
+          attendance={personalAttendance}
+          preparationUnavailable={privateAttendance&&!preparationHref&&Boolean(personalAttendance)}
+          preparationHref={preparationHref??undefined}
+          hasPotluckMenu={Boolean(preparationContext?.menuAllowed)}
+          hasManagedRoster={managedRosters.length > 0}
+          locked={locked}
+          lockedRostersReady={lockedRostersReady}
+          canManageRoster={canManageAppRoster}
+          printHref={printHref}
+          liveScoringHref={liveScoringHref}
+          roundLabel={round ? `Round ${round.number}` : undefined}
+        /> : <MatchHero
           matchday={matchday}
           roundLabel={round ? `Round ${round.number}` : undefined}
-          liveScoringHref={match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined}
-        />
+          liveScoringHref={liveScoringHref}
+        />}
         <div className={`shell ${styles.content}`}>
           <MatchdayInfoStrip matchday={matchday} attendance={attendanceTotals} />
-          {showResultsFirst ? <section aria-label="Match results">
+          {showResultsFirst ? <section id="app-results" aria-label="Match results">
             {publishedResult ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={contests} /> : <h2>Awaiting official results</h2>}
             {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a> : null}
           </section> : null}
-          <MatchdaySection title="Match preview" collapsed={showResultsFirst}><Suspense fallback={null}>
-            <MatchPreview matchId={matchId} matchday={matchday} />
+          <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}><Suspense fallback={null}>
+            <MatchPreview matchId={matchId} matchday={matchday} readOnly={Boolean(publishedResult)||match.status==='Completed'} />
           </Suspense></MatchdaySection>
 
           {showClashChallenge && publicSpread ? (
@@ -322,20 +363,28 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : null}
 
 
-          {personalAttendance ? (
-            <PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} />
+          {preparationHref ? (
+            <section id="app-availability" className={styles.attendanceCard}>
+              <h2>Matchday preparation</h2>
+              <p>{(preparationContext?.access?.isHome||preparationContext?.menuAllowed) ? 'Confirm your rounds and coordinate the team potluck.' : 'Confirm your attendance and round availability.'}</p>
+              <Link href={preparationHref} className={styles.challengeLink}>Open Matchday response</Link>
+            </section>
+          ) : personalAttendance && privateAttendance ? (
+            <section id="app-availability" className={styles.attendanceCard}><h2>Matchday preparation</h2><p role="status">Your response could not be loaded. Reopen preparation to check again.</p><Link href={'/matches/'+encodeURIComponent(matchId)+'/preparation'}>Open your response</Link></section>
+          ) : personalAttendance ? (
+            <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
           ) : null}
 
           {managedRosters.length ? (
-            <CaptainRosterPanel
+            <div id="app-captain-roster"><CaptainRosterPanel
               rosters={managedRosters}
               teamNames={{[matchday.awayTeam.id]: matchday.awayTeam.name, [matchday.homeTeam.id]: matchday.homeTeam.name}}
               notice={readParam(query.captainNotice)}
               error={readParam(query.captainError)}
-            />
+            /></div>
           ) : null}
 
-          <MatchdaySection title="Official roster" collapsed={showResultsFirst}><MatchRosterBoard
+          <MatchdaySection id="app-match-rosters" title="Official roster" collapsed={showResultsFirst}><MatchRosterBoard
             matchday={matchday}
             official={officialSnapshot}
             rosterUnavailable={rosterUnavailable}
@@ -364,9 +413,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
           {lockedControls.rosterExport?.ok ? <OfficialRosterExportPanel exportData={lockedControls.rosterExport.data} /> : null}
 
-          <MatchdaySection title="Course" collapsed={showResultsFirst}><MatchCourseInfo course={matchday.courseDetails} /></MatchdaySection>
+          <MatchdaySection id="app-course" title="Course" collapsed={showResultsFirst}><MatchCourseInfo course={matchday.courseDetails} /></MatchdaySection>
 
-          <MatchdaySection title="Match feed & photos" collapsed={showResultsFirst}><Suspense fallback={null}>
+          <MatchdaySection id="app-match-feed" title="Match feed & photos" collapsed={showResultsFirst}><Suspense fallback={null}>
             <MatchFeed
               matchId={matchId}
               matchDate={match.date}

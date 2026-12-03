@@ -1,6 +1,11 @@
 import {NextResponse} from 'next/server';
 import type {HeaderAccessState} from '@/components/HeaderAccessProvider';
 import {createClient} from '@/lib/supabase/server';
+import {readOrganization,organizationEnabled} from '@/services/clubhouse/OrganizationStore';
+import {organizationTasks,unansweredPolls} from '@/services/home/HomeTeamActions';
+
+export const dynamic='force-dynamic';
+const headers={'Cache-Control':'private, no-store, max-age=0','Vary':'Cookie'};
 
 const SIGNED_OUT: HeaderAccessState = {
   isSignedIn: false,
@@ -19,17 +24,17 @@ export async function GET() {
   const clubhouseDb = supabase as any;
   const {data: {user}} = await supabase.auth.getUser();
 
-  if (!user) return NextResponse.json(SIGNED_OUT);
+  if (!user) return NextResponse.json(SIGNED_OUT,{headers});
 
   const signedIn: HeaderAccessState = {...SIGNED_OUT, isSignedIn: true};
   const {data: profile} = await supabase
     .from('launch_profiles')
-    .select('id,role,status,player_id,captain_team_id')
+    .select('id,role,status,player_id,captain_team_id,account_deleted_at')
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (!profile || profile.status !== 'Approved') {
-    return NextResponse.json(signedIn);
+  if (!profile || profile.status !== 'Approved' || profile.account_deleted_at) {
+    return NextResponse.json(signedIn,{headers});
   }
 
   const role = profile.role === 'Commissioner'
@@ -47,20 +52,27 @@ export async function GET() {
     profile.role === 'Captain' || profile.role === 'Commissioner'
   ) && Boolean(profile.captain_team_id);
 
+  let activeTeamId: string | null = null;
+  let activeSeasonId: string | null = null;
+  const playerId = profile.player_id ?? null;
   let hasClubhouse = false;
   let clubhouseHasUnread = false;
+  let unansweredTeamPolls=0;
 
-  if (profile.player_id) {
+  const player=profile.player_id?await supabase.from('launch_players').select('active').eq('id',profile.player_id).maybeSingle():null;
+  if (profile.player_id && player?.data?.active===true && !player.error) {
     const {data: season} = await supabase
       .from('launch_seasons')
       .select('id')
       .eq('active', true)
+      .eq('published', true)
       .eq('archived', false)
       .order('year', {ascending: false})
       .limit(1)
       .maybeSingle();
 
     if (season?.id) {
+      activeSeasonId = season.id;
       const {data: membership} = await supabase
         .from('launch_season_roster_memberships')
         .select('team_id')
@@ -71,8 +83,9 @@ export async function GET() {
         .maybeSingle();
 
       if (membership?.team_id) {
+        activeTeamId = membership.team_id;
         hasClubhouse = true;
-        const {data: readState} = await clubhouseDb
+        const {data: readState,error:readError} = await clubhouseDb
           .from('launch_clubhouse_reads')
           .select('last_read_at')
           .eq('profile_id', profile.id)
@@ -94,7 +107,13 @@ export async function GET() {
         }
 
         const {data: unreadActivity} = await unreadQuery;
-        clubhouseHasUnread = Boolean(unreadActivity?.length);
+        clubhouseHasUnread = !readError&&Boolean(unreadActivity?.length);
+        if(organizationEnabled(membership.team_id)){
+          const organization=await readOrganization(supabase,season.id,membership.team_id).catch(()=>null);
+          const tasks=organizationTasks(organization,readState?.last_read_at??null);
+          clubhouseHasUnread=clubhouseHasUnread||(!readError&&tasks.some(t=>t.kind==='announcement'));
+          unansweredTeamPolls=unansweredPolls(organization).length;
+        }
       }
     }
   }
@@ -107,5 +126,9 @@ export async function GET() {
     canManageClashCast,
     hasClubhouse,
     clubhouseHasUnread,
-  } satisfies HeaderAccessState);
+    unansweredTeamPolls,
+    activeTeamId,
+    activeSeasonId,
+    playerId,
+  } satisfies HeaderAccessState,{headers});
 }

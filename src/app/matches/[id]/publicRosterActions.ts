@@ -4,6 +4,7 @@ import type {AttendanceMatch, TeamAttendanceMember} from '@/domain/match-roster/
 import {isMatchAttendanceOpen} from '@/domain/match-roster/MatchRosterLock';
 import {SeasonAwareMatchRosterRepository} from '@/domain/match-roster/SeasonAwareMatchRosterRepository';
 import {createClient} from '@/lib/supabase/server';
+import {loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
 import {
   orderPublicAvailability,
   PUBLIC_AVAILABILITY_PREVIEW_COUNT,
@@ -123,6 +124,8 @@ export async function loadAvailabilityRosterRemainder(
       return {ok: false, message: 'Availability could not be loaded.'};
     }
 
+    const summary=await loadMatchAttendanceSummary(supabase,cleanMatchId);
+    if(summary?.privateAttendance)return {ok:false,message:'Individual attendance is private.'};
     const attendanceMatch: AttendanceMatch = {
       id: match.id,
       homeTeamId: match.home_team_id,

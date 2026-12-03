@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertPartial} from '@/shared/testing/assertions';
 import type {Season} from '@/domain/season/Season';
 import type {Player} from '@/models/Player';
 import type {Team} from '@/models/Team';
@@ -117,7 +119,7 @@ describe('StatsQueryService', () => {
       {
         getAll: async (query) => {
           playerLoads += 1;
-          expect(query).toEqual({status: 'all'});
+          assert.deepEqual(query, {status: 'all'});
           return [activePlayer, historicalPlayer];
         },
       },
@@ -126,8 +128,8 @@ describe('StatsQueryService', () => {
       {
         getPlayerSeasonStatisticsSnapshot: async (playerIds, seasonId) => {
           snapshotCalls += 1;
-          expect(playerIds).toEqual(['p1', 'lizzie-goddard']);
-          expect(seasonId).toBe('season-1');
+          assert.deepEqual(playerIds, ['p1', 'lizzie-goddard']);
+          assert.equal(seasonId, 'season-1');
           return {
             statistics: [statistics],
             ciMovements: new Map([['p1', {
@@ -145,11 +147,11 @@ describe('StatsQueryService', () => {
 
     const snapshot = await service.getSnapshot();
 
-    expect(playerLoads).toBe(1);
-    expect(snapshotCalls).toBe(1);
-    expect(snapshot.genderByPlayerId.get('lizzie-goddard')).toBe('Female');
-    expect(snapshot.playerViews).toHaveLength(1);
-    expect(snapshot.playerViews[0]).toMatchObject({
+    assert.equal(playerLoads, 1);
+    assert.equal(snapshotCalls, 1);
+    assert.equal(snapshot.genderByPlayerId.get('lizzie-goddard'), 'Female');
+    assert.equal((snapshot.playerViews).length, 1);
+    assertPartial(snapshot.playerViews[0], {
       player: {id: 'p1', clashIndex: 1012},
       teamName: 'Team A',
       currentSeasonId: 'season-1',
@@ -176,8 +178,8 @@ describe('StatsQueryService', () => {
 
     const snapshot = await service.getSnapshot('team-b');
 
-    expect(snapshot.playerViews).toHaveLength(1);
-    expect(snapshot.playerViews[0]).toMatchObject({
+    assert.equal((snapshot.playerViews).length, 1);
+    assertPartial(snapshot.playerViews[0], {
       player: {id: 'p2', active: false},
       teamName: 'Team B',
       currentStatistics: {matchesPlayed: 1},
@@ -201,7 +203,7 @@ describe('StatsQueryService', () => {
     const fromOldTeam = await service.getSnapshot('team-a');
     const fromCurrentTeam = await service.getSnapshot('team-b');
 
-    expect(fromOldTeam.playerViews[0]?.teamName).toBe('Team A / Team B');
-    expect(fromCurrentTeam.playerViews[0]?.teamName).toBe('Team A / Team B');
+    assert.equal(fromOldTeam.playerViews[0]?.teamName, 'Team A / Team B');
+    assert.equal(fromCurrentTeam.playerViews[0]?.teamName, 'Team A / Team B');
   });
 });

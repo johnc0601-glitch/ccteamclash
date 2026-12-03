@@ -1,4 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {assertPartial} from '@/shared/testing/assertions';
 import {summarizeHistoricalCiLedger} from '@/services/statistics/HistoricalCiLedgerSummary';
 
 describe('summarizeHistoricalCiLedger', () => {
@@ -13,9 +15,8 @@ describe('summarizeHistoricalCiLedger', () => {
       {id: 2, eventOrder: 2},
     ]);
 
-    expect(result.ok).toBe(true);
-    if (!result.ok) throw new Error(result.reason);
-    expect(result.summaries.get('s1:p1')).toEqual({
+    assert.ok(result.ok, result.ok ? undefined : result.reason);
+    assert.deepEqual(result.summaries.get('s1:p1'), {
       ciGain: 6,
       singlesCiGain: -1,
       doublesCiGain: 7,
@@ -34,9 +35,8 @@ describe('summarizeHistoricalCiLedger', () => {
       {id: 31, eventOrder: 4},
     ]);
 
-    expect(result.ok).toBe(true);
-    if (!result.ok) throw new Error(result.reason);
-    expect(result.summaries.get('s1:p1')).toMatchObject({ciGain: -2, endingCi: 781});
+    assert.ok(result.ok, result.ok ? undefined : result.reason);
+    assertPartial(result.summaries.get('s1:p1'), {ciGain: -2, endingCi: 781});
   });
 
   it('returns an observable reason for a discontinuous ledger', () => {
@@ -48,7 +48,7 @@ describe('summarizeHistoricalCiLedger', () => {
       {id: 2, eventOrder: 2},
     ]);
 
-    expect(result).toEqual({
+    assert.deepEqual(result, {
       ok: false,
       reason: 'rating discontinuity for s1:p1 at historical team match 2: expected 927, got 930',
     });
@@ -60,7 +60,7 @@ describe('summarizeHistoricalCiLedger', () => {
       {seasonId: 's1', playerId: 'p1', historicalTeamMatchId: 1, format: 'Doubles', clashIndexBefore: 926, ciDelta: 2},
     ], [{id: 1, eventOrder: 1}]);
 
-    expect(result).toEqual({
+    assert.deepEqual(result, {
       ok: false,
       reason: 'inconsistent starting CI for s1:p1 in historical team match 1: 925 vs 926',
     });
@@ -71,7 +71,7 @@ describe('summarizeHistoricalCiLedger', () => {
       {seasonId: 's1', playerId: 'p1', historicalTeamMatchId: 99, format: 'Singles', clashIndexBefore: 925, ciDelta: 1},
     ], []);
 
-    expect(result).toEqual({
+    assert.deepEqual(result, {
       ok: false,
       reason: 'missing event order for historical team match 99',
     });

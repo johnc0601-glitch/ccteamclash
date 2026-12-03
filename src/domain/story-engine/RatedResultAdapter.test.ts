@@ -1,4 +1,5 @@
-import {describe, expect, it} from 'vitest';
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
 import {ratedResultToStoryFact} from './RatedResultAdapter';
 import type {RatedResult} from './RatedResult';
 
@@ -13,7 +14,7 @@ const result: RatedResult = {
 
 describe('RatedResultAdapter', () => {
   it('preserves the fields required by every story ranking', () => {
-    expect(ratedResultToStoryFact(result)).toEqual({
+    assert.deepEqual(ratedResultToStoryFact(result), {
       id: 'c1:away', matchId: 'm1', eventId: 'round-1', seasonId: '2026-27', format: 'Doubles',
       subjectNames: ['Jon', 'Sam'], teamName: 'Wild Turkey', opponentTeamName: 'Dark Knights', side: 'Away',
       winProbability: 0.27, ciDeficit: 83, ciDelta: 8, expectedPoints: 0.27, actualPoints: 1, won: true,

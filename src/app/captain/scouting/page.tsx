@@ -1,3 +1,5 @@
+import {SupabaseMatchRosterRepository} from '@/domain/match-roster/SupabaseMatchRosterRepository';
+import {isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
 import {PlayerName} from '@/components/players/PlayerName';
 import Link from 'next/link';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -12,6 +14,7 @@ import type {RecordSummary} from '@/services/statistics/StatisticsTypes';
 import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import styles from './Scouting.module.css';
 import {PrintScoutingButton} from './PrintScoutingButton';
+import {preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +62,78 @@ async function ScoutingContent({params}: {params: Params}) {
     const teamLogos = new Map(teamsRaw.map(t=>[t.id,t.logo]));
     const logo = (id:string,className:string) => {const src=teamLogos.get(id);return src?<img src={src} className={className} alt="" />:null;};
     const printable = param(params,'print')==='1';
+    if (printable && param(params,'locked') === '1') {
+      const matchId = param(params,'match');
+      const rosterRepo = new SupabaseMatchRosterRepository(db);
+      const [match,scheduledMatch] = await Promise.all([rosterRepo.getAttendanceMatch(matchId),schedule.getMatch(matchId)]);
+      const unavailable = <div className={styles.printSheet}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available before printing.</p></div>;
+      if (!match || !scheduledMatch || !isMatchRosterLocked(match)) return unavailable;
+      const ownParticipates=Boolean(own&&[match.homeTeamId,match.awayTeamId].includes(own.id));
+      if(profile.role!=='Commissioner'&&!ownParticipates)return unavailable;
+      // A commissioner without an assigned participating team sees home on the left.
+      const leftTeamId=ownParticipates&&own?own.id:match.homeTeamId;
+      const rosters = await rosterRepo.getOfficialMatchRosters(matchId);
+      const ownRoster = rosters.find(r=>r.teamId===leftTeamId);
+      const opposingId = match.homeTeamId===leftTeamId ? match.awayTeamId : match.homeTeamId;
+      const opposingRoster = rosters.find(r=>r.teamId===opposingId);
+      if (rosters.length!==2 || !ownRoster || !opposingRoster || !ownRoster.teamNameSnapshot.trim() || !opposingRoster.teamNameSnapshot.trim()) return unavailable;
+      const {data: ratings,error: ratingError} = await (db as any).from('clash_match_rating_snapshots').select('team_id,player_id,clash_index_before').eq('match_id',matchId);
+      const frozen = new Map<string,number>((ratingError ? [] : ratings??[]).filter((row:any)=>row.clash_index_before!=null&&Number.isFinite(Number(row.clash_index_before))).map((row:any)=>[row.team_id+':'+row.player_id,Number(row.clash_index_before)]));
+      const rating = (teamId:string,playerId:string) => frozen.get(teamId+':'+playerId);
+      const sorted = (r:typeof ownRoster) => [...r.players].sort((a,b)=>(rating(r.teamId,b.playerId)??-Infinity)-(rating(r.teamId,a.playerId)??-Infinity)||a.playerNameSnapshot.localeCompare(b.playerNameSnapshot));
+      const left = sorted(ownRoster), right = sorted(opposingRoster);
+      // Non-attendees are reference information, not part of the official roster snapshot.
+      const absencesResult = await (db as any).rpc('get_locked_match_roster_absences',{target_match_id:matchId});
+      const {data:absentRows,error:absentError}=!preparationEnabled()&&absencesResult.error&&(absencesResult.error.code==='PGRST202'||absencesResult.error.code==='42883')
+        ? await (db as any).from('launch_match_attendance').select('team_id,player_id').eq('match_id',matchId).in('team_id',[ownRoster.teamId,opposingRoster.teamId]).eq('status','NotPlaying')
+        : absencesResult;
+      const lockedPlayerIds = new Set(rosters.flatMap(r=>r.players.map(p=>p.playerId)));
+      const absences = ((Array.isArray(absentRows)?absentRows:[]) as {team_id:string;player_id:string}[]).filter(p=>[ownRoster.teamId,opposingRoster.teamId].includes(p.team_id)&&!lockedPlayerIds.has(p.player_id));
+      const absentIds = [...new Set(absences.map(p=>p.player_id))];
+      const allIds = [...new Set([...lockedPlayerIds,...absentIds])];
+      const [playerResult, statsSnapshot] = await Promise.all([
+        repository.getPlayers().catch(()=>null),
+        services.statistics.getPlayerSeasonStatisticsSnapshot(allIds,scheduledMatch.seasonId).catch(()=>null),
+      ]);
+      const playerById = new Map((playerResult??[]).map(p=>[p.id,p]));
+      const playerStats = new Map((statsSnapshot?.statistics??[]).map(p=>[p.playerId,p]));
+      const absenceUnavailable = Boolean(absentError || !Array.isArray(absentRows) || !playerResult || absentIds.some(id=>!playerById.has(id)));
+      const notComing = (teamId:string) => [...new Set(absences.filter(p=>p.team_id===teamId).map(p=>p.player_id))].map(id=>({id,name:playerById.get(id)?.name??'Name unavailable',teamId})).sort((a,b)=>a.name.localeCompare(b.name));
+      const leftAbsent = notComing(ownRoster.teamId), rightAbsent = notComing(opposingRoster.teamId);
+      const statCells = (teamId:string,id:string) => {
+        const player = playerById.get(id);
+        const saved = rating(teamId,id);
+        const current = scheduledMatch.seasonId===active?.id?player?.clashIndex:null;
+        const hasSaved = saved!=null && Number.isFinite(saved);
+        const ci = hasSaved ? saved : current;
+        const st = playerStats.get(id);
+        const delta = statsSnapshot?.ciMovements.get(id)?.ciGain;
+        return <><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null||!Number.isFinite(delta)?'—':delta>0?'+'+delta:delta}</td></>;
+      };
+      const cells = (p:typeof left[number]|undefined) => {
+        if (!p) return <><td/><td/><td/><td/><td/><td/><td/></>;
+        return <><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.playerNameSnapshot}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.playerNameSnapshot}/></td><td className={styles.printName}>{p.playerNameSnapshot}</td>{statCells(p.teamId,p.playerId)}</>;
+      };
+      const absentCells = (p:typeof leftAbsent[number]|undefined,first:boolean) => p ? <><td colSpan={2}/><td className={styles.printName}>{p.name}</td>{statCells(p.teamId,p.id)}</> : <td colSpan={7}>{first?(absenceUnavailable?'Attendance unavailable':'None reported'):''}</td>;
+      return <div className={styles.printSheet}>
+        <div className={styles.printToolbar}><Link href="/captain">← Captain Home</Link><PrintScoutingButton/></div>
+        <header className={styles.printHeading}><div><div className={styles.printKicker}>CC TEAM CLASH · OFFICIAL MATCHDAY</div><h1>Locked roster worksheet</h1><p>{match.date} · Official saved match rosters</p><p>Printed {new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',dateStyle:'medium',timeStyle:'short'}).format(new Date())} ET</p></div></header>
+        <table className={`${styles.printTable} ${styles.lockedPrintTable}`}>
+          <colgroup>{[0,1].flatMap(side=>[3,3,20,6,7,7,4].map((w,i)=><col key={side+":"+i} style={{width:w+"%"}}/>))}</colgroup>
+          <thead><tr>{[ownRoster,opposingRoster].map(r=><th key={r.teamId} colSpan={7}><div className={styles.printTeam}>{logo(r.teamId,styles.printLogo)}<div><strong>{r.teamNameSnapshot}</strong><small>{r.players.length} players</small></div></div></th>)}</tr><tr>{['own','opponent'].flatMap(side=>['S','D','Player','CI','Singles','Doubles','Δ CI'].map(label=><th key={side+label}>{label}</th>))}</tr></thead>
+          <tbody>{Array.from({length:Math.max(left.length,right.length)},(_,i)=><tr key={i}>{cells(left[i])}{cells(right[i])}</tr>)}</tbody>
+          <tbody className={styles.notComingSection}>
+            <tr className={styles.notComingDivider}><th colSpan={7} scope="colgroup">NOT COMING{absenceUnavailable?'': ' · '+leftAbsent.length}</th><th colSpan={7} scope="colgroup">NOT COMING{absenceUnavailable?'':' · '+rightAbsent.length}</th></tr>
+            {Array.from({length:Math.max(leftAbsent.length,rightAbsent.length,1)},(_,i)=><tr key={i}>{absentCells(leftAbsent[i],i===0)}{absentCells(rightAbsent[i],i===0)}</tr>)}
+          </tbody>
+        </table>
+        {absenceUnavailable?<p className={styles.printWarning}>Non-attendee information is incomplete. Verify attendance before relying on this section.</p>:null}
+        {!statsSnapshot?<p className={styles.printWarning}>Season statistics unavailable; blank values are not zero records.</p>:null}
+        <p className={styles.printLegend}>S / D = singles / doubles assigned · CI = saved match rating where available · † = current CI (not frozen) · * = provisional CI · Singles/Doubles = season W–L–T at print time · Δ CI = season CI change (+ gain, − loss) · — = unavailable · Rows are not suggested pairings. Not Coming reflects recorded attendance at print time, not a locked snapshot.</p>
+        <div className={styles.printNotes}><strong>Match preparation notes</strong><div/><div/><div/></div>
+        <footer className={styles.printFooter}>CCTeamClash.com · Official locked roster reference</footer>
+      </div>;
+    }
     const tab = !printable && ['players','team','history'].includes(param(params,'tab')) ? param(params,'tab') : 'players';
     const url = (extra: Record<string,string>) => '/captain/scouting?' + new URLSearchParams({team:selected.id,tab,...extra}).toString();
     const controls = <><form method="get" className={styles.controls}>

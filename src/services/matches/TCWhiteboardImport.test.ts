@@ -150,7 +150,7 @@ test('explicit identity choices are restricted to the official side and preserve
   const fixed = prepareWhiteboardImport(source, match, players, {[issue.key]: 'justin-brady'});
   assert.deepEqual(fixed.errors, []);
   assert.equal(fixed.contests.find(x => x.format === 'Singles' && x.position === 2)?.sourceDetails?.sourceRound, 'Doubles');
-  assert.ok(prepareWhiteboardImport(source, match, players, {[issue.key]: 'ben-grubbs'}).errors.some(x => x.includes('Unmatched')));
+  assert.ok(prepareWhiteboardImport(source, match, players, {[issue.key]: 'ben-grubbs'}).errors.some(x => x.includes('Invalid Home player selection')));
   assert.ok(fixed.contests.every(x => x.homeScore === null && x.awayScore === null));
 });
 
@@ -166,4 +166,35 @@ test('source detail survives import without becoming league score input', () => 
   assert.equal(contest.sourceDetails?.startingHole, '4');
   assert.equal(contest.homeScore, null);
   assert.equal(contest.homeOutcome, 'L');
+});
+
+test('blocks fractional doubles wins that cannot map to the existing W/L/T score model',()=>{
+ const source=fixture();
+ source.rounds[1].matchups[0].home.points=1.5;
+ source.rounds[1].matchups[0].away.points=.5;
+ source.rounds[1].points.home=1.5;source.match.home.points=1.5;
+ assert.ok(prepareWhiteboardImport(source,match,players).errors.some(e=>e.includes('Winner/points disagreement')));
+});
+test('an unknown PDGA number requires explicit identity confirmation',()=>{
+ const source:any=fixture();
+ source.rounds[0].matchups[0].home.players[0].pdgaNumber='123456';
+ const review=prepareWhiteboardImport(source,match,players);
+ assert.ok(review.errors.some(e=>e.includes('Unmatched Home player PDGA number')));
+ const key=review.identities.find(i=>i.name==='Justin B')!.key;
+ const fixed=prepareWhiteboardImport(source,match,players,{[key]:'justin-brady'});
+ assert.deepEqual(fixed.errors,[]);
+ assert.ok(fixed.warnings.some(w=>w.includes('Manually confirmed unmatched PDGA number')));
+});
+test('a numeric-string PDGA number resolves exactly and cannot be overridden to a different player',()=>{
+ const source:any=fixture();source.rounds[0].matchups[0].home.players[0].pdgaNumber='123456';
+ const roster=players.map(p=>p.id==='justin-brady'?{...p,pdgaNumber:'123456'}:p);
+ const review=prepareWhiteboardImport(source,match,roster);
+ assert.deepEqual(review.errors,[]);
+ const key=review.identities.find(i=>i.name==='Justin B')!.key;
+ assert.equal(prepareWhiteboardImport(source,match,roster,{[key]:'dillon-blunier'}).contests[0].players.find(p=>p.side==='Home')?.playerId,'justin-brady');
+});
+test('missing winner is not assumed to be a tie',()=>{
+ const source:any=fixture();source.rounds[0].matchups[0].home.points=.5;source.rounds[0].matchups[0].away.points=.5;
+ delete source.rounds[0].matchups[0].result.winner;
+ assert.ok(prepareWhiteboardImport(source,match,players).errors.some(e=>e.includes('Invalid winner')));
 });

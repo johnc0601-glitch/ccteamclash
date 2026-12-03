@@ -63,42 +63,17 @@ export async function completePlayerSetup(formData: FormData) {
   const {data: {user}, error: userError} = await supabase.auth.getUser();
   if (userError || !user) redirect('/account?error=Sign in first.');
 
-  if (!playedBefore) {
-    const launchSupabase = supabase as any;
-    const [{data: profile}, {data: existingPlayers, error: playerLookupError}] = await Promise.all([
-      launchSupabase
-        .from('launch_profiles')
-        .select('display_name')
-        .eq('user_id', user.id)
-        .maybeSingle(),
-      launchSupabase
-        .from('launch_players')
-        .select('id, name'),
-    ]);
-
-    if (playerLookupError) redirect(`/account?error=${encodeURIComponent(playerLookupError.message)}`);
-
-    const displayName = typeof profile?.display_name === 'string' ? profile.display_name : '';
-    const normalizedDisplayName = normalizePlayerName(displayName);
-    const existingMatch = normalizedDisplayName
-      ? (existingPlayers ?? []).find((player: {id: string; name: string}) => normalizePlayerName(player.name) === normalizedDisplayName)
-      : null;
-
-    if (existingMatch) {
-      redirect(`/account?error=${encodeURIComponent(`We found an existing Coastal Clash player record named ${existingMatch.name}. Search for your name and connect that record instead of creating a new player.`)}`);
-    }
-  }
-
-  const {error} = await supabase.rpc('complete_launch_player_setup' as never, {
-    target_played_before: playedBefore,
-    target_player_id: playedBefore ? requestedPlayerId : null,
+  const {data,error}=await supabase.rpc('request_launch_player_setup' as never, {
+    target_played_before:playedBefore,
+    target_player_id:playedBefore?requestedPlayerId:null,
   } as never);
-  if (error) redirect(`/account?error=${encodeURIComponent(error.message)}`);
+  if(error)redirect('/account?error='+encodeURIComponent(error.message));
+  if(data!=='connected'&&data!=='claim_pending')redirect('/account?error='+encodeURIComponent('Player setup could not be confirmed.'));
 
   revalidatePath('/account');
   revalidatePath('/players');
   revalidatePath('/office/players');
-  redirect('/account?notice=Player record connected.');
+  redirect('/account?notice='+encodeURIComponent(data==='claim_pending'?'Player claim submitted for commissioner approval. Your existing record is not linked until approved.':'Player record connected.'));
 }
 
 export async function submitSeasonApplication(formData: FormData) {
@@ -244,10 +219,13 @@ export async function signInWithGoogle() {
   redirect('/account?error=Google sign-in did not return a redirect.');
 }
 
-export async function signOut() {
+export async function signOut(formData?:FormData) {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect('/account?notice=You are signed out.');
+  const {error}=await supabase.auth.signOut({scope:'local'});
+  if(error)redirect('/account?error='+encodeURIComponent('Sign-out could not be completed. Try again.'));
+  revalidatePath('/','layout');
+  const warning=formData?.get('deviceCleanupIncomplete')==='yes';
+  redirect('/account?notice='+encodeURIComponent(warning?'Signed out. Device alert cleanup could not be confirmed; check notification permissions on this device.':'You are signed out.'));
 }
 
 export async function updateProfileName(formData: FormData) {
@@ -283,7 +261,6 @@ function readFormValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === 'string' ? value.trim() : '';
 }
-function normalizePlayerName(value: string): string { return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase(); }
 function readPlayerType(value: string): 'Adult' | 'Junior' | null { return value === 'Adult' || value === 'Junior' ? value : null; }
 function readApplicationGender(value: string): 'Male' | 'Female' | null { return value === 'Male' || value === 'Female' ? value : null; }
 function readPlayedBefore(value: string): boolean | null { if (value === 'true') return true; if (value === 'false') return false; return null; }
