@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
         hostname: "iwyssbrekhwkjnlagxzc.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
-      ...(process.env.VERCEL_ENV === "preview" ? [{
+      ...((process.env.VERCEL_ENV === "preview" || (process.env.TEAM_CLASH_STAGING_SMOKE === "true" && process.env.NEXT_PUBLIC_SUPABASE_URL === "https://smnhoxujttckdvjsrhsz.supabase.co" && process.env.VERCEL_ENV !== "production")) ? [{
         protocol: "https" as const,
         hostname: "smnhoxujttckdvjsrhsz.supabase.co",
         pathname: "/storage/v1/object/public/**",
