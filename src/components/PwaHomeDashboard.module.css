@@ -124,3 +124,14 @@
 
 .potluckShortcut{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:12px 14px;min-height:52px;border:1px solid #c9a53e;border-radius:10px;background:rgba(201,165,62,.09);color:#fff;text-decoration:none}
 .potluckShortcut svg,.potluckShortcut>b{flex:none;color:var(--cc-gold)}.potluckShortcut span{display:grid;gap:3px;flex:1;min-width:0}.potluckShortcut strong{font-size:14px}.potluckShortcut small{font-size:11px;color:#cbd0cd}.potluckShortcut>b{font-size:22px}.potluckShortcut:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
+
+/* App mobile: avoid intrinsic-width overflow and keep important links tappable. */
+:global(html[data-app-surface='true']) .dashboard{grid-template-columns:minmax(0,1fr);box-sizing:border-box;width:100%}
+.topline>div{min-width:0;overflow-wrap:anywhere}.topline .unread{flex:none;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:11px;text-align:center;max-width:42%}
+.matchTeams{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.teamIdentity>strong{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.matchMeta{flex-wrap:wrap;text-align:center;gap:6px 12px}.matchMeta span{min-width:0;overflow-wrap:anywhere}.matchMeta span+span::before{margin-right:8px}
+.actions{grid-template-columns:repeat(2,minmax(0,1fr))}.actions a{font-size:12px;min-height:48px;padding:8px;text-align:center;line-height:1.25}.actions a:only-child{grid-column:1/-1}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card,.story,.emptyCard,.signIn{min-width:0}.card header{flex-wrap:wrap;gap:4px}.card header a,.story>a,.emptyCard a,.signIn a{display:inline-flex;align-items:center;min-height:44px;font-size:12px}.card header a{margin-block:-8px}.card header span{font-size:12px}.story p{font-size:13px}.challenge span{min-width:0}.challenge b{flex:none}.challenge small,.potluckShortcut small{font-size:12px}.potluckShortcut strong{font-size:15px}.roundSection>header h2{min-width:0;overflow-wrap:anywhere}.roundSection>header a{flex:none}
+.actions a:focus-visible,.unread:focus-visible,.card a:focus-visible,.story>a:focus-visible,.challenge:focus-visible,.roundSection>header a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.matchTeams{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}.availability{flex-wrap:wrap}.availabilityCounts{flex-shrink:0}}
+@media(max-width:340px){.actions{grid-template-columns:1fr}.matchTeams{padding-inline:10px}.matchMeta{padding-inline:10px}.challenge{gap:8px}.challenge svg{width:24px;height:24px}.challenge b{font-size:10px}}
