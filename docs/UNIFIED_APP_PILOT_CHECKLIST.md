@@ -45,6 +45,7 @@ Staging was updated through Supabase's migration API, which assigned these recor
 | 20261202233000_clubhouse_notification_delivery.sql | 20261203013003 |
 | 20261203014000_published_result_notifications.sql | 20261203013509 |
 | 20261203090000_push_device_delivery_revalidation.sql | 20261203135340 |
+| 20261203140000_captain_rpc_access_hardening.sql | 20261203135944 |
 
 Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
 
@@ -84,3 +85,7 @@ Sign-out attempts to remove the current browser's push endpoint under the authen
 ### Dispatcher pre-delivery revalidation
 
 The previously deployed dispatcher source is now version-controlled in `supabase/functions/team-clash-push-dispatch/index.ts`. The new service-role-only eligibility RPC checks the exact outbox lease, current opt-in, membership/publication state, delivery switch and exact active subscription immediately before each push. It never re-enables a revoked subscription and avoids storing raw provider error text. Claim completion/release is scoped to the exact lease. The SQL regression passed before and after installation on staging. Release, delivery and jobs remain disabled, no queued alerts, subscriptions or test profiles persist, and anon/authenticated callers lack execute permission. No new related advisor finding. The Edge Function is NOT deployed by this commit, so the existing dispatcher remains unchanged until explicit controlled deployment. A provider request already in flight cannot be recalled. No real notifications were sent.
+
+### Legacy captain RPC security review
+
+The two captain-only RPCs now expose security-invoker wrappers over private implementations. Anonymous access is revoked; reminder authorization checks the active published season, participating captain team, match publication/status, player attendance deadline, no published result, and non-deleted profile. The five-minute cooldown and five-send daily cap remain, keyed to the Eastern calendar date. Synthetic rollback tests passed before and after staging installation. Security advisor anonymous security-definer findings fell from one to zero, and authenticated security-definer findings from 30 to 28. The remaining authenticated functions require individual authorization review; these warnings are not proof of exploitable access. The private tables without policies intentionally deny direct access. The legacy pg_net extension location and leaked-password-protection setting remain for separate review. No emails or push notifications were sent, no production changes, and dispatcher deployment is still pending.
