@@ -127,6 +127,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
 
   const players = await repository.getPlayers();
   let playedBefore: boolean | null = null;
+  let pendingPlayerClaim=false;
   let registrationSeason: RegistrationSeason | null = null;
   let registrationTeams: RegistrationTeam[] = [];
   let application: RegistrationApplication | null = null;
@@ -153,6 +154,10 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
     ]);
 
     playedBefore = typeof setupRow?.played_before === 'boolean' ? setupRow.played_before : null;
+    if(!profile.playerId){
+      const {data:pendingClaim,error:claimError}=await supabase.from('launch_player_claims').select('id').eq('profile_id',profile.id).eq('status','Pending').limit(1).maybeSingle();
+      pendingPlayerClaim=Boolean(pendingClaim)||Boolean(claimError);
+    }
     registrationSeason = openSeason as RegistrationSeason | null;
 
     if (registrationSeason) {
@@ -256,7 +261,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   }
 
   const registrationIncomplete = Boolean(profile && registrationSeason && !application);
-  const showAppProfile=process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&readAccountParam(params.manage)!=='1'&&profile?.status==='Approved'&&!registrationIncomplete;
+  const showAppProfile=process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&readAccountParam(params.manage)!=='1'&&profile?.status==='Approved'&&Boolean(linkedPlayer)&&playedBefore!==null&&!registrationIncomplete;
   if(showAppProfile&&profile){
     const context=await getOwnClubhouseContext(supabase).catch(()=>null);
     const teamId=context?.teamId??null;
@@ -292,6 +297,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           profile={profile}
           players={players}
           playedBefore={playedBefore}
+          pendingPlayerClaim={pendingPlayerClaim}
           registrationSeason={registrationSeason}
           registrationTeams={registrationTeams}
           application={application}
@@ -313,6 +319,7 @@ function MemberProfile({
   players,
   profile,
   playedBefore,
+  pendingPlayerClaim,
   registrationSeason,
   registrationTeams,
   application,
@@ -322,6 +329,7 @@ function MemberProfile({
   players: LaunchPlayer[];
   profile: LaunchProfile;
   playedBefore: boolean | null;
+  pendingPlayerClaim:boolean;
   registrationSeason: RegistrationSeason | null;
   registrationTeams: RegistrationTeam[];
   application: RegistrationApplication | null;
@@ -345,7 +353,7 @@ function MemberProfile({
           linkedPlayer={linkedPlayer}
           playerSetupComplete={playerSetupComplete}
         />
-        {!playerSetupComplete ? <PlayerSetupPanel players={players} freeAgentOptional /> : null}
+        {!playerSetupComplete ? <PlayerSetupPanel pendingClaim={pendingPlayerClaim} players={players} freeAgentOptional /> : null}
       </section>
     );
   }
@@ -374,7 +382,7 @@ function MemberProfile({
             <p className={styles.muted}>Complete Player Setup so your captain can finish adding you to the roster.</p>
           )}
         </article>
-        <PlayerSetupPanel players={players} freeAgentOptional={isFreeAgent} />
+        <PlayerSetupPanel pendingClaim={pendingPlayerClaim} players={players} freeAgentOptional={isFreeAgent} />
       </section>
     );
   }
@@ -382,7 +390,7 @@ function MemberProfile({
   if (!playerSetupComplete) {
     return (
       <section className={styles.grid}>
-        <PlayerSetupPanel players={players} />
+        <PlayerSetupPanel pendingClaim={pendingPlayerClaim} players={players} />
       </section>
     );
   }
@@ -570,7 +578,8 @@ function RegistrationForm({
   );
 }
 
-function PlayerSetupPanel({players, freeAgentOptional = false}: {players: LaunchPlayer[]; freeAgentOptional?: boolean}) {
+function PlayerSetupPanel({players, freeAgentOptional = false,pendingClaim=false}: {players: LaunchPlayer[]; freeAgentOptional?: boolean;pendingClaim?:boolean}) {
+  if(pendingClaim)return <article className={styles.panel}><h2>Player claim awaiting review</h2><p role="status">Your request is awaiting commissioner review. Contact the commissioner if your selection needs to change.</p></article>;
   return (
     <article className={styles.panel}>
       <span className={styles.eyebrow}>Player record</span>
@@ -592,7 +601,7 @@ function PlayerSetupPanel({players, freeAgentOptional = false}: {players: Launch
           searchPlaceholder="Type your name"
           required
         />
-        <button className={styles.primaryButton} type="submit">Connect player record</button>
+        <button className={styles.primaryButton} type="submit">Request player record connection</button>
       </form>
       <details style={{marginTop: '1rem'}}>
         <summary><strong>I have never played Coastal Clash before</strong></summary>
