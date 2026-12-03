@@ -6,7 +6,8 @@ import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {createClient} from '@/lib/supabase/server';
 import {getClubhouseContext} from '@/lib/clubhouse';
 import {PwaClubhouseHeader} from '@/components/clubhouse/PwaClubhouseHeader';
-import {getPreparationContext,loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
+import {requiresPrivatePreparation} from '@/domain/match-roster/PreparationFallbackPolicy';
+import {getPreparationContext,loadMatchAttendanceSummary,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 import {
   addClubhouseComment,
   createClubhousePost,
@@ -108,10 +109,12 @@ export default async function ClubhousePage({searchParams}: Props) {
   const preparation=nextMatch&&!context.isCommissionerReview
     ? await getPreparationContext(nextMatch.id).catch(()=>null):null;
   const preparationHref=preparation?.access?.teamId===context.teamId&&nextMatch?'/matches/'+encodeURIComponent(nextMatch.id)+'/preparation':null;
-  const counts=nextMatch?await loadMatchAttendanceSummary(supabase,nextMatch.id).catch(()=>null):null;
+  let countReadFailed=false;
+  const counts=nextMatch?await loadMatchAttendanceSummary(supabase,nextMatch.id).catch(()=>{countReadFailed=true;return null;}):null;
+  const privatePreparation=requiresPrivatePreparation(counts,preparationEnabled(),countReadFailed);
   const teamCounts=counts?.teams.find(t=>t.teamId===context.teamId);
-  const showPlayerLists=!counts?.privateAttendance||context.isCaptain||context.isCommissioner;
-  const countsUnavailable=Boolean(attendanceResult.error||(!teamCounts&&counts?.privateAttendance&&!showPlayerLists));
+  const showPlayerLists=!privatePreparation||context.isCaptain||context.isCommissioner;
+  const countsUnavailable=Boolean(!teamCounts&&(attendanceResult.error||privatePreparation));
   const sortedPosts=[...(posts??[])].sort((a:any,b:any)=>Number(Boolean(b.pinned_at))-Number(Boolean(a.pinned_at))||String(b.created_at).localeCompare(String(a.created_at)));
 
   const activityTimes = [
@@ -191,7 +194,9 @@ export default async function ClubhousePage({searchParams}: Props) {
                   </div>
                 </details> : null}
 
-                {preparationHref ? <div style={{marginTop:16}}><p>Your status: {ownStatus === 'Playing' ? 'Yes' : ownStatus === 'NotPlaying' ? 'No' : 'Not answered'}</p><Link href={preparationHref}>{nextMatch.home_team_id===context.teamId?'Update attendance & potluck':'Update Matchday response'}</Link></div> : !context.isCommissionerReview ? (
+                {preparationHref ? <div style={{marginTop:16}}><p>Your status: {ownStatus === 'Playing' ? 'Yes' : ownStatus === 'NotPlaying' ? 'No' : 'Not answered'}</p><Link href={preparationHref}>{nextMatch.home_team_id===context.teamId?'Update attendance & potluck':'Update Matchday response'}</Link></div> : !context.isCommissionerReview && privatePreparation ? (
+                  <p role="status">Matchday preparation is unavailable. <Link href={`/matches/${encodeURIComponent(nextMatch.id)}/preparation`}>Open your response</Link> to check again.</p>
+                ) : !context.isCommissionerReview ? (
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',flexWrap:'wrap',marginTop:'16px'}}>
                     <span style={{color:'rgba(255,255,255,.62)',fontSize:'11px',fontWeight:900,textTransform:'uppercase',letterSpacing:'.08em'}}>Your status</span>
                     <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
@@ -204,7 +209,7 @@ export default async function ClubhousePage({searchParams}: Props) {
                           <input type="hidden" name="matchId" value={nextMatch.id} />
                           <button
                             className={`${styles.rsvp} ${styles[tone]} ${ownStatus === status ? styles.selected : ''}`}
-                            style={{width:'auto',minHeight:'32px',padding:'0 10px',fontSize:'10px',background:'rgba(255,255,255,.04)'}}
+                            style={{width:'auto',minHeight:'44px',padding:'0 10px',fontSize:'10px',background:'rgba(255,255,255,.04)'}}
                             name="status"
                             value={status}
                           >{label}</button>

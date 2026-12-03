@@ -7,7 +7,7 @@
 - Staging Supabase: `smnhoxujttckdvjsrhsz` (ccteamclash-staging).
 - Production Supabase: `iwyssbrekhwkjnlagxzc` (never use for pilot writes).
 - Vercel branch-specific preview variables: `NEXT_PUBLIC_APP_SURFACE=true`, staging URL and matching publishable key, explicit staging and production URL guards. Do not copy service-role credentials, cron secrets or Resend credentials from production.
-- Keep `MATCHDAY_PREPARATION_PILOT=false` and `MATCHDAY_PUSH_PILOT=false` until the appropriate test phase. Keep the database pilot-team allowlist empty until the commissioner selects a team.
+- Keep `MATCHDAY_PREPARATION_PILOT=false` and `MATCHDAY_PUSH_PILOT=false` until the appropriate test phase. Keep the legacy test allowlist empty. League-wide release is the selected launch strategy.
 - Preview must be access protected. Do not distribute an unrestricted bypass link. The preview app is labeled TEST PREVIEW and installs as Team Clash Test to distinguish it from the live app.
 - For the initial smoke test, use an approved staging account and password sign-in. Do not email players or assume live credentials work in staging. Verify staging auth redirect settings before any email-link or OAuth test.
 - Keep staging notification queue and push dispatch cron jobs disabled and push config disabled. Do not use production VAPID keys or existing live subscriptions.
@@ -17,7 +17,7 @@
 1. Open the protected app preview; verify Home, Team, Matchday, League and Me tabs, active tab state, safe-area spacing and browser back navigation.
 2. Sign in using a staging test account. Check that team information and own statistics are correctly scoped. Sign out; verify private information is no longer visible.
 3. Add the preview to the home screen on a test device; confirm correct launch origin and app icon. Check offline banner, offline navigation and recovery; offline saves must never claim success.
-4. For a commissioner-authorized pilot team only, enable the preparation switch and configure the exact same team in the server environment and staging database. Test Yes defaults to both rounds, one round can be deselected, neither cannot be selected, and No clears food/rounds. Home food requires a category and item except None; away food is hidden. Confirm save/reload and changes before Friday noon Eastern; menu-only after noon does not alter roster availability.
+4. For synthetic staging accounts only, verify the league-wide release switch and matching staging database target without real player data. Test Yes defaults to both rounds, one round can be deselected, neither cannot be selected, and No clears food/rounds. Home food requires a category and item except None; away food is hidden. Confirm save/reload and changes before Friday noon Eastern; menu-only after noon does not alter roster availability.
 5. Verify the shared menu totals count attending players only. Captain sees None/unanswered names, ordinary teammates see counts only; opponents/public see no private responses.
 6. Test Friday 3 PM official lock, both saved roster manifests and the locked worksheet. Compare both teams, explicit Not Coming, season records, CI and assignment boxes. Print on US Letter; verify headings and section divider, no app navigation, no duplicated players and readable names. Print potluck separately.
 7. Before real push delivery, verify dedicated staging keys and dispatch URL, allowlisted test recipient and no copied live subscription. Test opt-in, opt-out, Friday 9 AM Eastern scheduling, single delivery and notification deep link. Enable automatic jobs only after controlled delivery succeeds.
@@ -26,8 +26,8 @@
 
 - Record the exact Git commit, Vercel preview ID, staging migration versions, test device/OS and test results.
 - All database regression scripts should pass in rollback transactions; rerun the two credential-free surface compilation checks and app navigation/service worker tests. Full Next.js prerender requires league data: verify the full runtime build on a protected staging-backed Vercel preview of the exact commit. A compile-only CI result does not prove runtime readiness.
-- No public release until the commissioner approves the single-team pilot results.
-- Stop pilot by disabling both environment switches, removing the database allowlist, disabling push config and queue/dispatch jobs, then rebuilding the preview. Do not delete player records to roll back.
+- No public release until the commissioner approves league-wide launch after staging, security and device checks. No single-team pilot is required.
+- Stop testing by disabling environment switches, release/allowlist and delivery configuration in coordinated order, keeping queue/dispatch jobs disabled. Do not delete player records to roll back.
 
 ## Staging migration ledger
 
@@ -52,7 +52,7 @@ Before running a future CLI migration push, compare the installed schema and mig
 - Keep `CLUBHOUSE_ORGANIZATION_PILOT` unset or false until explicitly enabling the private pilot. The app surface, isolated database URL, configured team list and database allowlist must all agree. The existing website discussion feed is unchanged.
 - Captain announcements are pinned by default; captains can unpin, repin or archive. A commissioner reviewing another team's Clubhouse is read-only.
 - Polls support 2–6 distinct options, one vote per active team player, vote changes until the Eastern-time deadline (end of the selected date, within 90 days), and captain early closure. Results are hidden until the viewer has voted or voting closes. Named polls show voter names with results; anonymous polls never return other voters' names or raw ballot rows to clients. Small-group totals can still permit inference. New captain announcements and polls now queue opt-in team notifications; actual device delivery remains unverified.
-- Run `supabase/tests/clubhouse_organization_pilot.test.sql` against staging in a rollback transaction. It passed against the installed schema with no synthetic records left behind. Verify the captain and player mobile forms and poll result presentation during the pilot.
+- Run `supabase/tests/clubhouse_organization_pilot.test.sql` against staging in a rollback transaction. It passed against the installed schema with no synthetic records left behind. Verify the captain and player mobile forms and poll result presentation using synthetic staging accounts.
 
 ## League-wide launch (supersedes single-team pilot)
 
@@ -71,3 +71,7 @@ The release migration has been installed on staging only. League-wide release, l
 - The existing scheduled queue checks newly published results and CI publications in a 30-minute lookback. It only queues for active approved players of participating teams with the results/CI preference explicitly enabled and an enabled device. One alert per profile and Matchday, including late CI publication; no draft or historical catch-up broadcast. The queue is outside the atomic result/CI finalization transaction. Players open Matchday to see official scores and available CI movement; the alert never asserts that a particular player's CI changed.
 - The claim function rechecks current membership, preference, publication, expiry and enabled delivery. Friday attendance reminders now exclude postponed matches and recheck attendance, match status and noon deadline before claim in the new release mode.
 - Staging migration installed, all four notification regression scripts passed in rollback tests with the new schema, and the late-CI test passed on installed staging. The deployed staging dispatcher was inspected: it calls the claim RPC and supports generic payloads/deep links. A race after claim and before actual delivery remains; test actual devices and harden dispatcher subscription revalidation before release. The 30-minute scheduler lookback intentionally means longer outages do not send stale results. No notifications or deployment operations performed; delivery and jobs remain disabled.
+
+### Legacy attendance transition safeguards
+
+Matchday and Clubhouse must not display or execute the old direct attendance form when the database indicates private preparation, or when the aggregate read fails. A missing aggregate RPC only falls back on pre-release installations; an explicit legacy match remains compatible. Existing captain/commissioner management actions are unchanged. All three old self-service submission actions recheck the database mode before accepting a write. Stale links redirect to the preparation screen instead of bypassing round or potluck validation. Test both website and app with the release switch enabled on staging before activation.

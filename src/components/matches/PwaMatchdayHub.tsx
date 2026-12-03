@@ -19,6 +19,7 @@ export function PwaMatchdayHub({
   prediction,
   attendance,
   preparationHref,
+  preparationUnavailable=false,
   hasPotluckMenu=false,
   hasManagedRoster,
   locked,
@@ -34,6 +35,7 @@ export function PwaMatchdayHub({
   prediction: PublicMatchPrediction | undefined;
   attendance: PersonalAttendance | undefined;
   preparationHref?:string;
+  preparationUnavailable?:boolean;
   hasPotluckMenu?:boolean;
   hasManagedRoster: boolean;
   locked: boolean;
@@ -116,7 +118,7 @@ export function PwaMatchdayHub({
             <span>Your availability</span>
             <strong>{attendance.status === 'Playing' ? 'Yes' : attendance.status === 'NotPlaying' ? 'No' : 'Not answered'}</strong>
           </div>
-          {attendance.attendanceOpen
+          {preparationUnavailable ? <em>Response unavailable</em> : attendance.attendanceOpen
             ? <a href="#app-availability">Change</a>
             : <em>Locked</em>}
         </div>

@@ -5,6 +5,7 @@ import {redirect} from 'next/navigation';
 import {PlayerAvailabilityService} from '@/domain/match-roster/PlayerAvailabilityService';
 import {SeasonAwareMatchRosterRepository} from '@/domain/match-roster/SeasonAwareMatchRosterRepository';
 import {createClient} from '@/lib/supabase/server';
+import {legacyAttendanceBlocked} from '@/services/matches/MatchdayPreparationStore';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
 
 function value(formData: FormData, key: string) {
@@ -27,6 +28,8 @@ export async function setClubhouseAttendance(formData: FormData) {
   const {supabase} = await requireContext();
   const {data: {user}} = await supabase.auth.getUser();
   if (!user) redirect('/account');
+
+  if(await legacyAttendanceBlocked(supabase,matchId))redirect('/matches/'+encodeURIComponent(matchId)+'/preparation');
 
   if (status === 'Unconfirmed') {
     const db = supabase as any;

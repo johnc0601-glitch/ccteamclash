@@ -1,4 +1,5 @@
 import 'server-only';
+import {requiresPrivatePreparation} from '@/domain/match-roster/PreparationFallbackPolicy';
 import {leagueReleaseEnabled} from '@/domain/match-roster/LeagueReleasePolicy';
 
 import {createClient} from '@/lib/supabase/server';
@@ -66,4 +67,10 @@ export async function loadMatchAttendanceSummary(client:Awaited<ReturnType<typeo
     throw error;
   }
   return data as MatchAttendanceSummary|null;
+}
+
+/** Use for legacy action entrypoints, including stale pages and direct submissions. */
+export async function legacyAttendanceBlocked(client:Awaited<ReturnType<typeof createClient>>,matchId:string):Promise<boolean>{
+ try{return requiresPrivatePreparation(await loadMatchAttendanceSummary(client,matchId),preparationEnabled());}
+ catch{return true;}
 }

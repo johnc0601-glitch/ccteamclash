@@ -24,7 +24,8 @@ import {MatchdayInfoStrip, type MatchdayAttendanceTotals} from '@/components/mat
 import {MatchCourseInfo} from '@/components/matches/MatchCourseInfo';
 import {MatchTeamStats} from '@/components/matches/MatchTeamStats';
 import {PersonalAttendanceCard} from '@/components/matches/PersonalAttendanceCard';
-import {getPreparationContext,loadMatchAttendanceSummary} from '@/services/matches/MatchdayPreparationStore';
+import {requiresPrivatePreparation} from '@/domain/match-roster/PreparationFallbackPolicy';
+import {getPreparationContext,loadMatchAttendanceSummary,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 import {CaptainRosterPanel} from '@/components/matches/CaptainRosterPanel';
 import {CommissionerRosterUnlockPanel} from '@/components/matches/CommissionerRosterUnlockPanel';
 import {OfficialRosterExportPanel} from '@/components/matches/OfficialRosterExportPanel';
@@ -130,7 +131,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const availabilityOpen = !locked && isMatchAttendanceOpen(match, now);
   const attendanceLockAt = match.date ? getPlayerAttendanceLockAt(match.date) : undefined;
   const attendanceSummary=await loadMatchAttendanceSummary(supabase,matchId).catch(()=>({privateAttendance:true,teams:[]}));
-  const privateAttendance=Boolean(attendanceSummary?.privateAttendance);
+  const privateAttendance=requiresPrivatePreparation(attendanceSummary,preparationEnabled());
   const showAvailabilityRoster = Boolean(!privateAttendance&&availabilityOpen && attendanceLockAt && now.getTime() >= attendanceLockAt.getTime());
   const teamIds = [match.homeTeamId, match.awayTeamId];
   const [rosterPlayerIdsByTeam, teamResults, course] = await Promise.all([
@@ -309,6 +310,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           result={publishedResult}
           prediction={canViewPrediction ? matchPrediction : undefined}
           attendance={personalAttendance}
+          preparationUnavailable={privateAttendance&&!preparationHref&&Boolean(personalAttendance)}
           preparationHref={preparationHref??undefined}
           hasPotluckMenu={Boolean(preparationContext?.menuAllowed)}
           hasManagedRoster={managedRosters.length > 0}
@@ -363,6 +365,8 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
               <p>{(preparationContext?.access?.isHome||preparationContext?.menuAllowed) ? 'Confirm your rounds and coordinate the team potluck.' : 'Confirm your attendance and round availability.'}</p>
               <Link href={preparationHref} className={styles.challengeLink}>Open Matchday response</Link>
             </section>
+          ) : personalAttendance && privateAttendance ? (
+            <section id="app-availability" className={styles.attendanceCard}><h2>Matchday preparation</h2><p role="status">Your response could not be loaded. Reopen preparation to check again.</p><Link href={'/matches/'+encodeURIComponent(matchId)+'/preparation'}>Open your response</Link></section>
           ) : personalAttendance ? (
             <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
           ) : null}
