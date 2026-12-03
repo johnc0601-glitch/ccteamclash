@@ -43,6 +43,7 @@ Staging was updated through Supabase's migration API, which assigned these recor
 | 20261202203000_clubhouse_organization_pilot.sql | 20261202223037 |
 | 20261202210000_league_wide_app_release.sql | 20261202224128 |
 | 20261202233000_clubhouse_notification_delivery.sql | 20261203013003 |
+| 20261203014000_published_result_notifications.sql | 20261203013509 |
 
 Before running a future CLI migration push, compare the installed schema and migration statements against the branch files and reconcile the staging-only ledger under review. Do not blindly rerun these migrations or repair production history. The staging allowlist, push configuration and dispatch jobs remain disabled; the notification isolation switch is configured separately from the migration history.
 
@@ -63,4 +64,10 @@ The release migration has been installed on staging only. League-wide release, l
 
 - Announcement and poll insertion queues a generic message for active approved members of the same season/team with an enabled subscription and the existing `captain_announcements` preference explicitly enabled. Authors are excluded; votes and message content are never included in the payload. Poll alerts expire at the earlier of two days and closing.
 - The service-role-only claim endpoint checks global delivery enablement and revalidates queued team alerts against current membership, preference, source status and unanswered polls before handing them to the dispatcher. This does not eliminate changes occurring after a dispatcher has claimed an item.
-- Staging migration installed; `supabase/tests/clubhouse_notification_delivery.test.sql` passed against the installed schema in a rollback transaction. No synthetic data persists. Delivery configuration, release and cron remain disabled. No device notification has been sent or verified. Verify the existing dispatcher consumes the claim RPC and uses these source types before enabling delivery; published result/CI alerts still need integration.
+- Staging migration installed; `supabase/tests/clubhouse_notification_delivery.test.sql` passed against the installed schema in a rollback transaction. No synthetic data persists. Delivery configuration, release and cron remain disabled. No device notification has been sent or verified. Verify the existing dispatcher consumes the claim RPC and uses these source types before enabling delivery; published result/CI queue integration is now implemented as described below.
+
+### Published results and CI alerts
+
+- The existing scheduled queue checks newly published results and CI publications in a 30-minute lookback. It only queues for active approved players of participating teams with the results/CI preference explicitly enabled and an enabled device. One alert per profile and Matchday, including late CI publication; no draft or historical catch-up broadcast. The queue is outside the atomic result/CI finalization transaction. Players open Matchday to see official scores and available CI movement; the alert never asserts that a particular player's CI changed.
+- The claim function rechecks current membership, preference, publication, expiry and enabled delivery. Friday attendance reminders now exclude postponed matches and recheck attendance, match status and noon deadline before claim in the new release mode.
+- Staging migration installed, all four notification regression scripts passed in rollback tests with the new schema, and the late-CI test passed on installed staging. The deployed staging dispatcher was inspected: it calls the claim RPC and supports generic payloads/deep links. A race after claim and before actual delivery remains; test actual devices and harden dispatcher subscription revalidation before release. The 30-minute scheduler lookback intentionally means longer outages do not send stale results. No notifications or deployment operations performed; delivery and jobs remain disabled.
