@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
 import {ThemeToggle} from '@/components/ThemeToggle';
+import {readTeamComparison} from '@/services/playerProfiles/readTeamComparison';
 import {buildPersonalPerformance,type PersonalPerformance} from '@/services/playerProfiles/PersonalPerformance';
 import {PwaMeHub} from '@/components/account/PwaMeHub';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
@@ -256,11 +257,12 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   if(showAppProfile&&profile){
     const context=await getOwnClubhouseContext(supabase).catch(()=>null);
     const teamId=context?.teamId??null;
+    const comparison=context&&linkedPlayer?.id===context.playerId?await readTeamComparison(supabase,context,players).catch(()=>null):null;
     return <AccountPageLayout description="Your Team Clash ratings, records and preferences." title="Me" eyebrow="Team Clash app" notice={notice} error={error}>
       <PwaMeHub displayName={linkedPlayer?.name??profile.displayName} email={user.email??''} role={profile.role}
         teamName={context?.teamName??playerStats?.teamName??'Unassigned'} teamId={teamId}
         clashIndex={linkedPlayer?.clashIndex} pdgaRating={linkedPlayer?.pdgaRating} captainTeamId={profile.captainTeamId}
-        playerId={linkedPlayer?.id??null} stats={playerStats} performance={performance} signOutAction={signOut}/>
+        playerId={linkedPlayer?.id??null} stats={playerStats} performance={performance} comparison={comparison} signOutAction={signOut}/>
     </AccountPageLayout>;
   }
 

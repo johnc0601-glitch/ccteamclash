@@ -31,7 +31,7 @@ jobs:
       - name: Legacy story and statistics regression tests
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/domain/story-engine/CommissionerStoryDesk.test.ts src/domain/story-engine/MatchdaySnapshotAdapter.test.ts src/domain/story-engine/RatedResultAdapter.test.ts src/domain/story-engine/RatedResultBuilder.test.ts src/domain/story-engine/RatingPublicationPlan.test.ts src/domain/story-engine/StatsDeskDefaults.test.ts src/domain/story-engine/StatsDeskView.test.ts src/domain/story-engine/StoryEngineEdgeCases.test.ts src/domain/story-engine/StoryRankings.test.ts src/services/statistics/HistoricalCiLedgerSummary.test.ts src/services/statistics/HistoricalCiReplayDiagnostic.test.ts src/services/statistics/PlayerStatistics.history.test.ts src/services/statistics/StatisticsEngine.snapshot.test.ts src/services/stats/StatsPageModel.test.ts src/services/stats/StatsQueryService.test.ts src/components/intro/introDecision.test.ts src/services/matches/MatchdayService.test.ts src/services/weather/MatchWeather.test.ts
       - name: Personal performance tests
-        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/playerProfiles/PersonalPerformance.test.ts src/domain/match-roster/LeagueReleasePolicy.test.ts
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/playerProfiles/PersonalPerformance.test.ts src/services/playerProfiles/TeamComparison.test.ts src/domain/match-roster/LeagueReleasePolicy.test.ts
       - name: Home action tests
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/home/HomeTeamActions.test.ts src/components/headerAccessRequestGuard.test.ts
       - name: Home outstanding action tests
