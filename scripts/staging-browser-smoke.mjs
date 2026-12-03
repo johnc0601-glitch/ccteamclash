@@ -53,8 +53,10 @@ for(const profile of profiles){
   for(const path of ['/office','/account/notifications']){
    const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
    assert.ok(response?.ok());
-   assert.equal(new URL(page.url()).pathname,'/account');
+   // App Router may stream a redirect after DOMContentLoaded.
+   await page.waitForURL(url=>url.pathname==='/account',{timeout:30000});
    await page.locator('#signinEmail').waitFor();
+   assert.equal(await page.getByRole('heading',{name:'Alert preferences',exact:true,includeHidden:true}).count(),0);
    assert.equal(await page.locator('.commissioner-office').count(),0);
    console.log('PASS',profile.name,'guest denied',path);
   }
