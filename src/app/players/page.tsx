@@ -1,3 +1,4 @@
+import {LIVE_LEAGUE_CACHE_SECONDS} from '@/core/liveLeagueCachePolicy';
 import {unstable_cache} from 'next/cache';
 import {LazyPublicPlayerDirectory} from '@/components/players/LazyPublicPlayerDirectory';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -98,7 +99,7 @@ const getCachedPlayerSearchIndex = unstable_cache(
   async () => createPublicPlayerService().getSearchIndex(),
   ['public-player-search-index-v1'],
   {
-    revalidate: 86_400,
+    revalidate: LIVE_LEAGUE_CACHE_SECONDS,
     tags: ['public:players', 'public:stats', 'public:teams', 'public:season'],
   },
 );

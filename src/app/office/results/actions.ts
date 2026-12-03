@@ -1,6 +1,7 @@
 'use server';
 
-import {revalidatePath, revalidateTag} from 'next/cache';
+import {revalidatePath, updateTag} from 'next/cache';
+import {invalidatePublishedResult,runResultSupplement} from '@/core/resultPublicationRefresh';
 import {createServerPlayoffService} from '@/core/createServerPlayoffService';
 import {createServerResultsService} from '@/core/createServerResultsService';
 import {createServerScheduleService} from '@/core/createServerScheduleService';
@@ -295,7 +296,12 @@ export async function saveOfficeResult(
           };
         }
 
-        const published = await resultsService.getResult(normalizedMatchId);
+        // The canonical transaction is committed now, even if a later read fails.
+        revalidateResultSurfaces(normalizedMatchId);
+        let published:MatchResult|undefined;
+        try{published=await resultsService.getResult(normalizedMatchId);}catch{
+          return {ok:false,message:'Result finalization succeeded, but confirmation could not be loaded. Refresh the Matchday before retrying.'};
+        }
         if (!published || published.status !== 'Published') {
           return {ok: false, message: 'Finalization completed without a published result. Review the Matchday before retrying.'};
         }
@@ -305,8 +311,9 @@ export async function saveOfficeResult(
 
     if (!result.ok) return result;
 
+    if(action==='reopen')revalidateResultSurfaces(normalizedMatchId);
     if (action === 'publish') {
-      await captureFinalMatchdayWeather(access.supabase, normalizedMatchId);
+      await runResultSupplement('weather',()=>captureFinalMatchdayWeather(access.supabase, normalizedMatchId),logResultSupplement);
     }
 
     if (action === 'publish' || action === 'reopen') {
@@ -322,9 +329,15 @@ export async function saveOfficeResult(
     }
 
     if (action !== 'draft' && seasonId.trim()) {
-      await (await createServerPlayoffService()).getBracket(seasonId.trim());
+      await runResultSupplement('playoffs',async()=> (await createServerPlayoffService()).getBracket(seasonId.trim()),logResultSupplement);
     }
-    revalidateResultSurfaces(normalizedMatchId);
+    // Drafts must not evict public caches. Refresh Office only.
+    if(action==='draft'){
+      try{revalidatePath('/office/results');}catch(error){logResultSupplement('office',error);}
+    }else{
+      // Supplemental published views may now contain new facts/weather.
+      revalidateResultSurfaces(normalizedMatchId);
+    }
     return result;
   } catch (error) {
     return {
@@ -437,20 +450,11 @@ async function getCommissionerAccess() {
   return {ok: true as const, supabase};
 }
 
-function revalidateResultSurfaces(matchId: string) {
-  revalidateTag('public:clash-pulse', 'max');
-  revalidateTag('public:homepage', 'max');
-  revalidateTag('public:schedule', 'max');
-  revalidateTag('public:stats', 'max');
-  revalidateTag('public:players', 'max');
-  revalidateTag('public:teams', 'max');
-  revalidatePath('/');
-  revalidatePath('/standings');
-  revalidatePath('/stats');
-  revalidatePath('/players');
-  revalidatePath('/teams');
-  revalidatePath('/playoffs');
-  revalidatePath(`/matches/${encodeURIComponent(matchId)}`);
+function logResultSupplement(area:string,error:unknown){
+  console.error('Published result follow-up needs review.',{area,errorClass:error instanceof Error?error.name:'UnknownError'});
+}
+function revalidateResultSurfaces(matchId:string){
+  invalidatePublishedResult(matchId,{tag:updateTag,path:revalidatePath,onError:logResultSupplement});
 }
 
 

@@ -1,3 +1,4 @@
+import {LIVE_LEAGUE_CACHE_SECONDS} from '@/core/liveLeagueCachePolicy';
 import 'server-only';
 
 import {unstable_cache} from 'next/cache';
@@ -12,7 +13,7 @@ const MATCH_DISPLAY_WINDOW_DAYS = 14;
 const RECENT_ROUND_HOLD_DAYS = 3;
 const HOME_STORY_COLUMNS = 'id,slug,title,published_at,image,body,featured';
 const LATEST_STORY_COUNT = 3;
-const HOMEPAGE_CACHE_SECONDS = 86_400;
+const HOMEPAGE_CACHE_SECONDS = LIVE_LEAGUE_CACHE_SECONDS;
 
 export type HomepagePublishedScore = {
   awayScore: number;
