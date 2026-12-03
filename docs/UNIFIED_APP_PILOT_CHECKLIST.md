@@ -75,3 +75,7 @@ The release migration has been installed on staging only. League-wide release, l
 ### Legacy attendance transition safeguards
 
 Matchday and Clubhouse must not display or execute the old direct attendance form when the database indicates private preparation, or when the aggregate read fails. A missing aggregate RPC only falls back on pre-release installations; an explicit legacy match remains compatible. Existing captain/commissioner management actions are unchanged. All three old self-service submission actions recheck the database mode before accepting a write. Stale links redirect to the preparation screen instead of bypassing round or potluck validation. Test both website and app with the release switch enabled on staging before activation.
+
+### Device-specific sign-out
+
+Sign-out attempts to remove the current browser's push endpoint under the authenticated owner's RLS and revoke the browser subscription locally. Other devices and account-wide alert preferences are not modified. Removal remains available when the release gate is off or a player is no longer rostered. If neither cleanup succeeds, sign-out still proceeds with a visible warning; a provider or dispatcher may have an already-in-flight notification. Account switching never transfers an endpoint owned by another profile. Test sign-out, switch accounts, re-enable alerts, and sign-out on a second device during the controlled device checks.

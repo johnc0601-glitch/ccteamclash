@@ -244,10 +244,13 @@ export async function signInWithGoogle() {
   redirect('/account?error=Google sign-in did not return a redirect.');
 }
 
-export async function signOut() {
+export async function signOut(formData?:FormData) {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect('/account?notice=You are signed out.');
+  const {error}=await supabase.auth.signOut({scope:'local'});
+  if(error)redirect('/account?error='+encodeURIComponent('Sign-out could not be completed. Try again.'));
+  revalidatePath('/','layout');
+  const warning=formData?.get('deviceCleanupIncomplete')==='yes';
+  redirect('/account?notice='+encodeURIComponent(warning?'Signed out. Device alert cleanup could not be confirmed; check notification permissions on this device.':'You are signed out.'));
 }
 
 export async function updateProfileName(formData: FormData) {

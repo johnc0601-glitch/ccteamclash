@@ -4,6 +4,7 @@ import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {ThemeToggle} from '@/components/ThemeToggle';
 import {readTeamComparison} from '@/services/playerProfiles/readTeamComparison';
 import {buildPersonalPerformance,type PersonalPerformance} from '@/services/playerProfiles/PersonalPerformance';
+import {DeviceSignOutForm} from '@/components/account/DeviceSignOutForm';
 import {PwaMeHub} from '@/components/account/PwaMeHub';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
 import {createServerPublicPlayerService} from '@/core/createServerPublicPlayerService';
@@ -283,9 +284,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           <span className={styles.eyebrow}>Signed in</span>
           <strong>{user.email}</strong>
         </div>
-        <form action={signOut}>
-          <button className={styles.secondaryButton} type="submit">Sign out</button>
-        </form>
+        <DeviceSignOutForm action={signOut} className={styles.secondaryButton}/>
       </section>
 
       {profile ? (

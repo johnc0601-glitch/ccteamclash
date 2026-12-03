@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {DeviceSignOutForm} from './DeviceSignOutForm';
 import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {TeammateComparison} from './TeammateComparison';
 import type {TeamComparison} from '@/services/playerProfiles/TeamComparison';
@@ -18,7 +19,7 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
   displayName:string;email:string;role:'Player'|'Captain'|'Commissioner';
   teamName:string;teamId:string|null;clashIndex:number|null|undefined;
   pdgaRating:number|null|undefined;captainTeamId:string|null;
-  stats:PlayerStats|null;performance:PerformanceModel|null;comparison:TeamComparison|null;playerId:string|null;signOutAction:()=>Promise<void>;
+  stats:PlayerStats|null;performance:PerformanceModel|null;comparison:TeamComparison|null;playerId:string|null;signOutAction:(data:FormData)=>Promise<void>;
 }){
   return <section className={styles.hub} data-pwa-surface="me" aria-label="Your Team Clash profile">
     <header className={styles.identity}>
@@ -58,7 +59,7 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
         <Link href="/account?manage=1"><span><b>Account settings</b><small>{email}</small></span><i aria-hidden="true">›</i></Link>
       </nav>
       <div style={{padding:'0 14px 12px'}}><InstallTeamClashCard/></div>
-      <form action={signOutAction}><button className={styles.signOut} type="submit">Sign out</button></form>
+      <DeviceSignOutForm action={signOutAction} className={styles.signOut}/>
     </section>
   </section>;
 }

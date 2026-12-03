@@ -31,7 +31,8 @@ export function PushPermissionCard({activeDeviceCount}:{activeDeviceCount:number
     const response=await fetch('/api/push/subscriptions',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:subscription.endpoint}),cache:'no-store',signal:controller.signal});
     if(!response.ok)throw Error('Subscription status unavailable');
     const result=await response.json() as {registered?:boolean};
-    if(result.registered)return 'subscribed' as const;
+    if(result.registered&&Notification.permission==='granted')return 'subscribed' as const;
+    if(result.registered&&Notification.permission==='denied')return 'denied' as const;
    }
    if(Notification.permission==='denied')return 'denied' as const;
    const response=await fetch('/api/push/vapid-key',{cache:'no-store',signal:controller.signal});
@@ -55,6 +56,12 @@ export function PushPermissionCard({activeDeviceCount}:{activeDeviceCount:number
    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(publicKey)});
    const json=subscription.toJSON();
    const response=await fetch('/api/push/subscriptions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:json.endpoint,keys:json.keys})});
+   if(response.status===409){
+    // A shared browser may still have an endpoint belonging to the old account.
+    // Never transfer another account's endpoint; revoke locally and retry explicitly.
+    try{await subscription.unsubscribe();}catch{}
+    throw Error('Device subscription conflict. Check again to reconnect.');
+   }
    if(!response.ok)throw Error('Subscription could not be saved');
    if(mounted.current){setState('subscribed');setMessage('Notifications are enabled on this device.');router.refresh();}
   }catch{if(mounted.current){setState('error');setMessage('Notifications could not be enabled. Check settings and try again.');}}
