@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {useActionState,useState} from 'react';
 import {useFormStatus} from 'react-dom';
 import {POTLUCK_CATEGORIES, changePreparationAttendance, validatePreparation, type PreparationResponse, type PotluckCategory} from '@/domain/match-roster/MatchdayPreparation';
 import styles from './MatchdayPreparationForm.module.css';
@@ -11,15 +11,16 @@ export function MatchdayPreparationForm({matchId,isHome,initial,attendanceOpen,p
   initial:PreparationResponse;
   attendanceOpen:boolean;
   potluckOpen:boolean;
-  saveAction:(formData:FormData)=>void|Promise<void>;
+  saveAction:(previous:{error:string},formData:FormData)=>Promise<{error:string}>;
 }) {
-  return <form action={saveAction} className={styles.form}>
-    <PreparationFields matchId={matchId} isHome={isHome} initial={initial} attendanceOpen={attendanceOpen} potluckOpen={potluckOpen}/>
+  const [state,submitAction]=useActionState(saveAction,{error:''});
+  return <form action={submitAction} className={styles.form}>
+    <PreparationFields matchId={matchId} isHome={isHome} initial={initial} attendanceOpen={attendanceOpen} potluckOpen={potluckOpen} saveError={state.error}/>
   </form>;
 }
 
-function PreparationFields({matchId,isHome,initial,attendanceOpen,potluckOpen}:{
-  matchId:string;isHome:boolean;initial:PreparationResponse;attendanceOpen:boolean;potluckOpen:boolean;
+function PreparationFields({matchId,isHome,initial,attendanceOpen,potluckOpen,saveError}:{
+  matchId:string;isHome:boolean;initial:PreparationResponse;attendanceOpen:boolean;potluckOpen:boolean;saveError:string;
 }) {
   const {pending}=useFormStatus();
   const [response,setResponse] = useState(initial);
@@ -56,6 +57,7 @@ function PreparationFields({matchId,isHome,initial,attendanceOpen,potluckOpen}:{
     </fieldset> : null}
     {!attendanceOpen ? <small>Player attendance and round responses closed Friday at noon Eastern. {editMenu?'You can still update your potluck contribution.':''}</small> : null}
     {(attendanceOpen||editMenu)&&validation?<p className={styles.hint} role="status">{validation}</p>:null}
+    {saveError&&!pending?<p className={styles.saveError} role="alert">{saveError}</p>:null}
     <button className={styles.save} type="submit" disabled={pending||(!attendanceOpen&&!editMenu)||Boolean(validation)} aria-busy={pending}>{pending?'Saving…':lockedMenuOnly?'Update potluck contribution':'Save Matchday response'}</button>
   </>;
 }
