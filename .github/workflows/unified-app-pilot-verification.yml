@@ -37,7 +37,7 @@ jobs:
       - name: Home outstanding action tests
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/domain/home/HomeActions.test.ts
       - name: Shared statistics read regressions
-        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/statistics/SupabaseStatisticsRepository.test.ts src/services/statistics/requestStatisticsSnapshot.test.ts src/services/public/PublicPlayerService.test.ts src/services/playerHistory/PlayerMatchHistoryService.test.ts src/core/resultPublicationRefresh.test.ts
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/statistics/SupabaseStatisticsRepository.test.ts src/services/statistics/requestStatisticsSnapshot.test.ts src/services/public/PublicPlayerService.test.ts src/services/playerHistory/PlayerMatchHistoryService.test.ts src/core/resultPublicationRefresh.test.ts src/domain/history/SupabaseHistoricalPlayerMatchupRepository.test.ts
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Website compilation

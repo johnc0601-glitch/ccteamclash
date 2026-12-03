@@ -191,3 +191,11 @@ Every publish action should eventually record:
 - `docs/AUTH_MODEL.md`
 - `docs/LAUNCH_ARCHITECTURE.md`
 - `docs/ROSTER_MODEL.md`
+
+## Shared website and app freshness (December 2026)
+
+The official result/CI transaction is authoritative. Successful publication or reopening invalidates the public results-dependent tags and both surfaces' route families, including match slug aliases, team details, League, Me, Matchday and captain tools. The Server Action uses immediate tag expiration (Next.js `updateTag`), rather than stale-while-revalidate for an official result change. Supplemental weather, Pulse and playoff reads must not report a committed result as failed. Draft saves refresh the Office only. A failed confirmation read explicitly instructs the commissioner to review the already-finalized Matchday before retrying.
+
+Mutable homepage, player search and statistics data have a five-minute revalidation fallback instead of a 24-hour interval. This is a request-triggered freshness policy, not a guaranteed five-minute delivery deadline. Independently hosted surfaces may have independent caches; their cross-deployment freshness still requires runtime testing. Historical archive caches retain their own existing policies. Historical history and rating facts share the stable ordered pagination helper, which continues through unexpectedly short API pages and propagates read failures.
+
+Reference: https://nextjs.org/docs/app/api-reference/functions/updateTag
