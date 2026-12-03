@@ -238,7 +238,7 @@ async function createApplicationServer(config: DeliveryConfig) {
 }
 
 async function releaseClaims(
-  admin: ReturnType<typeof createClient>,
+  admin: ReturnType<typeof createClient<any, 'public'>>,
   items: OutboxItem[],
   message: string,
 ) {
