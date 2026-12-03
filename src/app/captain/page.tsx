@@ -92,7 +92,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
         {upcomingEvents.length ? (appSurface ? renderMatch(upcomingEvents[0],0) : upcomingEvents.map(renderMatch)) : <article className={styles.nextMatch}><p>No upcoming matches are posted yet.</p></article>}
       </section>
       {appSurface ? <>
-        <CaptainAppShortcuts pendingCount={pendingApplications.length} rosterCount={roster.length} />
+        <CaptainAppShortcuts rosterCount={roster.length} />
         {upcomingEvents.length > 1 ? <details className={styles.appLaterMatches}>
           <summary>Later matches <span>{upcomingEvents.length - 1}</span></summary>
           <div className={styles.matchCards}>{upcomingEvents.slice(1).map((event,index)=>renderMatch(event,index+1))}</div>
@@ -103,10 +103,10 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
         </Link>
       </nav>}
       <details id="team-administration" className={styles.adminDetails} open={showAdmin || pendingApplications.length > 0 ? true : undefined}>
-        <summary className={styles.adminSummary}><div>Team Administration<br/><small>{roster.length} players · {pendingApplications.length} pending requests</small></div><span aria-hidden="true">⌄</span></summary>
+        <summary className={styles.adminSummary}><div>Team Administration<br/><small>{roster.length} players · {pendingApplications.length} pending registrations</small></div><span aria-hidden="true">⌄</span></summary>
       <div className={styles.grid}>
         <section className={styles.panel} id="season-requests">
-          <header className={styles.panelHeader}><span>Captain confirmation</span><h2>Season requests</h2><p className={styles.muted}>Approve players here without reloading Captain Home after every request.</p></header>
+          <header className={styles.panelHeader}><span>Captain confirmation</span><h2>Pending registrations</h2><p className={styles.muted}>Approve players here without reloading Captain Home after every request.</p></header>
           <CaptainApprovalQueue applications={pendingApplications} />
         </section>
 
