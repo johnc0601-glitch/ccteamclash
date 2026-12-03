@@ -26,3 +26,36 @@ test('away player cannot save potluck after lock',()=>{
  const access=getPreparationAccess({...actor,teamId:'away'},match,'away',after)!;
  assert.equal(authorizePreparationSave(access,yes,yes).ok,false);
 });
+
+test('league-wide release permits both participating teams, not outsiders or inactive players',()=>{
+ const home=getPreparationAccess(actor,match,undefined,before,true);
+ const away=getPreparationAccess({...actor,teamId:'away'},match,undefined,before,true);
+ assert.ok(home?.attendanceOpen&&home.potluckOpen);
+ assert.ok(away?.attendanceOpen);assert.equal(away.potluckOpen,false);
+ assert.equal(getPreparationAccess({...actor,teamId:'other'},match,undefined,before,true),null);
+ assert.equal(getPreparationAccess({...actor,playerActive:false},match,undefined,before,true),null);
+ assert.equal(getPreparationAccess({...actor,profileStatus:'Suspended'},match,undefined,before,true),null);
+ assert.equal(getPreparationAccess(undefined,match,undefined,before,true),null);
+});
+test('away player cannot retain forged home-only potluck data',()=>{
+ const access=getPreparationAccess({...actor,teamId:'away'},match,undefined,before,true)!;
+ const result=authorizePreparationSave(access,{...yes,category:'main',item:'BBQ'},yes);
+ assert.equal(result.ok,true);
+ if(result.ok){assert.equal(result.response.category,'');assert.equal(result.response.item,'');assert.equal(result.menuOnly,false);}
+});
+test('completed or cancelled match and undated postponement reject all preparation writes',()=>{
+ for(const event of [{...match,status:'Completed' as const},{...match,status:'Cancelled' as const},{...match,status:'Postponed' as const,date:null}]){
+  const access=getPreparationAccess(actor,event,undefined,before,true)!;
+  assert.equal(access.attendanceOpen,false);assert.equal(access.potluckOpen,false);
+  assert.equal(authorizePreparationSave(access,yes,yes).ok,false);
+ }
+});
+test('Friday noon stops player edits exactly; home menu-only saves preserve stored rounds',()=>{
+ const access=getPreparationAccess(actor,match,undefined,new Date('2026-12-04T17:00:00Z'),true)!;
+ assert.equal(access.attendanceOpen,false);
+ const current={...yes,doublesAvailable:false};
+ const result=authorizePreparationSave(access,{...yes,singlesAvailable:false,category:'side',item:'Beans'},current);
+ assert.equal(result.ok,true);
+ if(result.ok){assert.equal(result.menuOnly,true);assert.equal(result.response.singlesAvailable,true);assert.equal(result.response.doublesAvailable,false);}
+ assert.equal(authorizePreparationSave(access,yes,{...yes,status:'Unconfirmed'}).ok,false);
+});
