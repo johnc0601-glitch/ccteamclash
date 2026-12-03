@@ -10,6 +10,7 @@ import {
   getPwaMatchdayPhaseCopy,
   resolvePwaMatchdayPhase,
 } from '@/components/matches/PwaMatchdayPhase';
+import {LiveScoringLink} from './LiveScoringLink';
 import styles from './PwaMatchdayHub.module.css';
 
 export function PwaMatchdayHub({
@@ -47,6 +48,9 @@ export function PwaMatchdayHub({
 }) {
   const phase = resolvePwaMatchdayPhase(match, Boolean(result));
   const phaseCopy = getPwaMatchdayPhaseCopy(phase);
+  const directionsHref = matchday.courseDetails?.mapUrl || matchday.directionsUrl;
+  const preparationLabel = hasPotluckMenu ? 'Attendance & potluck' : 'My attendance & rounds';
+  const showPrimaryActions = Boolean(liveScoringHref || result || canManageRoster || preparationHref || attendance || directionsHref);
   const awayChance = prediction?.state === 'calculated' ? prediction.awayChanceOfVictory : null;
   const homeChance = prediction?.state === 'calculated' ? prediction.homeChanceOfVictory : null;
   const awayPercent = awayChance === null ? null : formatPwaPredictionPercent(awayChance);
@@ -59,8 +63,8 @@ export function PwaMatchdayHub({
   return (
     <section className={styles.hub} data-pwa-surface="matchday" style={style} aria-label="Matchday overview">
       <div className={styles.state}>
-        <span data-phase={phase}>{phaseCopy.label}{roundLabel ? ' · '+roundLabel : ''}</span>
-        <strong>{phase === 'upcoming' ? (locked ? (lockedRostersReady ? 'Official rosters locked' : 'Roster lock passed · official rosters pending') : 'Prepare for Matchday') : phaseCopy.detail}</strong>
+        <span data-phase={phase}>{phase === 'final' && !result ? 'Awaiting results' : phaseCopy.label}{roundLabel ? ' · '+roundLabel : ''}</span>
+        <strong>{phase === 'upcoming' ? (locked ? (lockedRostersReady ? 'Official rosters locked' : 'Roster lock passed · official rosters pending') : 'Prepare for Matchday') : phase === 'final' && !result ? 'Awaiting official results' : phaseCopy.detail}</strong>
       </div>
 
       <div className={styles.matchup}>
@@ -118,22 +122,25 @@ export function PwaMatchdayHub({
             <span>Your availability</span>
             <strong>{attendance.status === 'Playing' ? 'Yes' : attendance.status === 'NotPlaying' ? 'No' : 'Not answered'}</strong>
           </div>
-          {preparationUnavailable ? <em>Response unavailable</em> : attendance.attendanceOpen
-            ? <a href="#app-availability">Change</a>
-            : <em>Locked</em>}
+          {preparationUnavailable ? <em>Response unavailable</em> : preparationHref
+            ? <Link href={preparationHref}>{attendance.attendanceOpen ? 'Change' : 'View response'}</Link>
+            : attendance.attendanceOpen ? <a href="#app-availability">Change</a> : <em>Locked</em>}
         </div>
       ) : null}
 
-      <nav className={styles.shortcuts} aria-label="Matchday sections">
-        {liveScoringHref ? <a className={styles.primaryShortcut} href={liveScoringHref} target="_blank" rel="noreferrer">Live scoring</a> : null}
-        {result ? <a className={styles.primaryShortcut} href="#app-results">Results</a> : null}
-        {canManageRoster ? <Link className={styles.primaryShortcut} href={hasManagedRoster ? '#app-captain-roster' : '?manage=roster#app-captain-roster'}>Manage roster</Link> : null}
+      {showPrimaryActions ? <nav className={styles.primaryActions} aria-label="Matchday actions">
+        {liveScoringHref ? <div className={styles.liveAction}><LiveScoringLink href={liveScoringHref} matchup={matchday.awayTeam.name+' at '+matchday.homeTeam.name} /></div> : null}
+        {result ? <a className={styles.mainAction} href="#app-results">Official results</a> : null}
+        {canManageRoster ? <Link className={styles.mainAction} href={hasManagedRoster ? '#app-captain-roster' : '?manage=roster#app-captain-roster'}>Manage Matchday roster</Link> : null}
+        {preparationHref ? <Link className={styles.mainAction} href={preparationHref}>{preparationLabel}</Link> : attendance ? <a className={styles.mainAction} href="#app-availability">{preparationUnavailable ? 'Open preparation' : 'My attendance'}</a> : null}
+        {directionsHref ? <a className={styles.directionsAction} href={directionsHref} target="_blank" rel="noopener noreferrer">Course directions <span aria-hidden="true">↗</span></a> : null}
+      </nav> : null}
+      <nav className={styles.shortcuts} aria-label="More match information">
         {printHref && lockedRostersReady ? <Link href={printHref} prefetch={false}>Print locked rosters</Link> : null}
-        {preparationHref ? <Link className={styles.primaryShortcut} href={preparationHref}>{hasPotluckMenu?'Attendance & potluck':'Matchday preparation'}</Link> : attendance ? <a href="#app-availability">Availability</a> : null}
         <a href="#app-match-rosters">{locked ? 'Locked rosters' : 'Rosters'}</a>
         <a href="#app-preview">Preview</a>
-        <a href="#app-course">Course</a>
-        <a href="#app-match-feed">Feed</a>
+        <a href="#app-course">Course details</a>
+        <a href="#app-match-feed">Feed &amp; photos</a>
       </nav>
 
       {phase === 'postponed' || phase === 'rain' || phase === 'cancelled' ? (
