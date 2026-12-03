@@ -55,11 +55,21 @@ function identity(whiteboardName: string, pdgaNumber: number | null, side: 'Home
   const override = overrides[key];
   const pdgaMatch = pdgaNumber ? teamPlayers.filter(p => p.pdgaNumber && Number(p.pdgaNumber) === pdgaNumber) : [];
   if (override && teamPlayers.some(p => p.id === override) && (pdgaMatch.length === 0 || (pdgaMatch.length === 1 && pdgaMatch[0].id === override))) {
+    if(pdgaNumber&&pdgaMatch.length===0)warnings.push('Manually confirmed unmatched PDGA number '+pdgaNumber+': '+whiteboardName);
     identities.push({key, name: whiteboardName, teamId, playerId: override});
     return override;
   }
-  const exactPdga = pdgaNumber ? teamPlayers.filter(p => p.pdgaNumber && Number(p.pdgaNumber) === pdgaNumber) : [];
-  let matches = exactPdga;
+  if(pdgaNumber&&pdgaMatch.length!==1){
+    errors.push((pdgaMatch.length?'Ambiguous':'Unmatched')+' '+side+' player PDGA number '+pdgaNumber+': '+whiteboardName+' — confirm identity manually.');
+    identities.push({key,name:whiteboardName,teamId,playerId:''});
+    return '';
+  }
+  if(override&&!teamPlayers.some(p=>p.id===override)){
+    errors.push('Invalid '+side+' player selection: '+whiteboardName);
+    identities.push({key,name:whiteboardName,teamId,playerId:''});
+    return '';
+  }
+  let matches = pdgaMatch;
   if (matches.length===0) {
     matches = teamPlayers.filter(p => simplify(p.name)===simplify(whiteboardName)
       || coreName(p.name)===coreName(whiteboardName));
@@ -161,10 +171,11 @@ export function prepareWhiteboardImport(
         errors.push('Unexpected contest point total in round '+(roundIndex+1)+' card '+(index+1));
         continue;
       }
-      const winner=string(result.winner);
-      if(!['home','away',''].includes(winner)){errors.push('Invalid winner in round '+(roundIndex+1)+' card '+(index+1));continue;}
-      if ((winner==='home' && pHome<=pAway) || (winner==='away'&&pAway<=pHome)
-        || (winner===''&&!approx(pHome,pAway))){
+      const rawWinner=result.winner;
+      const winner=rawWinner===null?'':string(rawWinner);
+      if(!Object.prototype.hasOwnProperty.call(result,'winner')||(rawWinner!==null&&typeof rawWinner!=='string')||!['home','away',''].includes(winner)){errors.push('Invalid winner in round '+(roundIndex+1)+' card '+(index+1));continue;}
+      if ((winner==='home' && (pHome!==maxPoints||pAway!==0)) || (winner==='away'&&(pAway!==maxPoints||pHome!==0))
+        || (winner===''&&(pHome!==maxPoints/2||pAway!==maxPoints/2))){
         errors.push('Winner/points disagreement in round '+(roundIndex+1)+' card '+(index+1));
         continue;
       }
@@ -181,7 +192,9 @@ export function prepareWhiteboardImport(
           const name=string(sourcePlayer.name);
           if(!name){errors.push('Missing player name in round '+(roundIndex+1)+' card '+(index+1));continue;}
           const number=sourcePlayer.pdgaNumber;
-          const pdga=typeof number==='number'&&Number.isInteger(number)?number:null;
+          const parsed=typeof number==='string'&&/^\d+$/.test(number.trim())?Number(number.trim()):number;
+          const pdga=typeof parsed==='number'&&Number.isSafeInteger(parsed)&&parsed>0?parsed:null;
+          if(number!==null&&number!==undefined&&number!==''&&number!==0&&pdga===null){errors.push('Invalid PDGA number for '+name);continue;}
           const previousCount=warnings.length;
           const resolvedId=identity(name,pdga,side,teamId||'',candidates,warnings,errors,overrides,identities);
           if(warnings.length>previousCount) aliasMatches.push(warnings[warnings.length-1]);

@@ -22,13 +22,14 @@ import {formatStoryDate} from '@/services/stories/storyPresentation';
 export const revalidate = 60;
 
 export default async function Home() {
-  const [homepageData, clashPulseItems] = await Promise.all([
+  const appSurface=process.env.NEXT_PUBLIC_APP_SURFACE==='true';
+  const [homepageData, clashPulseItems, standingsData] = await Promise.all([
     getHomepageData(),
     getHomepageClashPulseItems(),
+    appSurface?createPublicStandingsService().getActiveSeasonStandings():Promise.resolve(null),
   ]);
   const {storyData, teams: teamLogos, homeEvents, publishedScores, feedPreviews, roundLabel} = homepageData;
-  if (process.env.NEXT_PUBLIC_APP_SURFACE === 'true') {
-    const standingsData = await createPublicStandingsService().getActiveSeasonStandings();
+  if (appSurface) {
     const lead = storyData.lead;
     return <main className="home-page">
       <SiteHeader />
