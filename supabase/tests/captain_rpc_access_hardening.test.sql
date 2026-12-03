@@ -63,5 +63,21 @@ do $test$ begin
  if public.claim_captain_reminder_send('result-notice-test-match') then raise exception 'Closed attendance window allowed';end if;
 end $test$;
 reset role;
-select 'ok 1 - captain-only pickup, own published match, cooldown and attendance deadline' as tap;
+-- Use an empty synthetic team rather than an existing team at its roster cap.
+insert into public.launch_teams(id,name,short_name) values('security-test-team','Synthetic Security Team','SST');
+insert into public.launch_season_teams(season_id,team_id,added_by) values(current_setting('test.clubhouse_season'),'security-test-team','organization-profile-commissioner');
+update public.launch_profiles set captain_team_id='security-test-team' where id='organization-profile-captain';
+insert into public.launch_players(id,name,gender,pdga_number,current_team_id,active) values('security-test-unassigned','Synthetic Unassigned','Male','',null,true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000012',true);
+do $test$ begin
+ if public.captain_add_listed_unassigned_player('security-test-unassigned') is distinct from 'security-test-unassigned' then raise exception 'Authorized roster pickup failed';end if;
+end $test$;
+reset role;
+do $test$ begin
+ if not exists(select 1 from public.launch_season_roster_memberships where season_id=current_setting('test.clubhouse_season') and player_id='security-test-unassigned' and team_id='security-test-team' and status='Active') then raise exception 'Authorized roster pickup membership missing';end if;
+ if not exists(select 1 from public.launch_players where id='security-test-unassigned' and current_team_id='security-test-team') then raise exception 'Player directory not synchronized';end if;
+end $test$;
+select 'ok - captain authorization, reminder restrictions, successful pickup and directory synchronization' as tap;
+
 rollback;
