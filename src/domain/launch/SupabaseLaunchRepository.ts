@@ -253,7 +253,8 @@ function toProfile(row: ProfileRow): LaunchProfile {
   };
 }
 
-function fromProfile(profile: LaunchProfile): ProfileRow {
+// Profile updates must not write account-deletion metadata.
+function fromProfile(profile: LaunchProfile): Tables['launch_profiles']['Insert'] {
   return {
     id: profile.id,
     user_id: profile.userId,
