@@ -1,3 +1,5 @@
+import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
+import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import Link from 'next/link';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
 import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
@@ -232,11 +234,17 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   }
 
   const linkedPlayer = profile ? players.find((player) => player.id === profile.playerId) : null;
+  const registrationIncomplete = Boolean(profile && registrationSeason && !application);
+  const showAppProfile=process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&readAccountParam(params.manage)!=='1'&&profile?.status==='Approved'&&(profile.role==='Commissioner'||(Boolean(linkedPlayer)&&playedBefore!==null))&&!registrationIncomplete;
+  // One authenticated request-local published-results snapshot; never persist private data.
+  const snapshot=requestStatisticsSnapshot(new SupabaseStatisticsRepository(supabase));
+  const contextPromise=showAppProfile?getOwnClubhouseContext(supabase).catch(()=>null):Promise.resolve(null);
+  const comparisonPromise=contextPromise.then(context=>context&&linkedPlayer?.id===context.playerId?readTeamComparison(supabase,context,players,snapshot).catch(()=>null):null);
   let playerStats: AccountPlayerStats | null = null;
   let performance: PersonalPerformance|null=null;
   if (linkedPlayer) {
     try {
-      const publicPlayerService = await createServerPublicPlayerService();
+      const publicPlayerService = await createServerPublicPlayerService(snapshot);
       const [playerViews, completeHistory] = await Promise.all([
         publicPlayerService.getAll('all',linkedPlayer.id),
         publicPlayerService.getHistory(linkedPlayer.id),
@@ -262,12 +270,9 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
     }
   }
 
-  const registrationIncomplete = Boolean(profile && registrationSeason && !application);
-  const showAppProfile=process.env.NEXT_PUBLIC_APP_SURFACE==='true'&&readAccountParam(params.manage)!=='1'&&profile?.status==='Approved'&&(profile.role==='Commissioner'||(Boolean(linkedPlayer)&&playedBefore!==null))&&!registrationIncomplete;
   if(showAppProfile&&profile){
-    const context=await getOwnClubhouseContext(supabase).catch(()=>null);
+    const [context,comparison]=await Promise.all([contextPromise,comparisonPromise]);
     const teamId=context?.teamId??null;
-    const comparison=context&&linkedPlayer?.id===context.playerId?await readTeamComparison(supabase,context,players).catch(()=>null):null;
     return <AccountPageLayout description="Your Team Clash ratings, records and preferences." title="Me" eyebrow="Team Clash app" notice={notice} error={error}>
       <PwaMeHub displayName={linkedPlayer?.name??profile.displayName} email={user.email??''} role={profile.role}
         teamName={context?.teamName??playerStats?.teamName??'Unassigned'} teamId={teamId}
