@@ -51,6 +51,7 @@ test('lightweight roster summaries preserve historical record and canonical-name
   assert.deepEqual(summaries, [{
     id: 'abel-jimenez',
     name: 'Abel   Jimenez',
+    gender: 'Male',
     record: '5-1-1',
     recordLabel: 'Career',
   }]);
@@ -65,6 +66,7 @@ test('lightweight roster summaries retain current roster players with no histori
   assert.deepEqual(summaries, [{
     id: 'new-current-player',
     name: 'New Current Player',
+    gender: undefined,
     record: '0-0',
     recordLabel: 'Career',
   }]);
