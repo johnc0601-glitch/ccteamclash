@@ -26,3 +26,10 @@ test('missing rating facts are not zeros or invented history',()=>{
  assert.deepEqual(a.movement.map(x=>[x.delta,x.runningDelta]),[[null,null],[0,null]]);
  assert.equal(buildPersonalPerformance(view(),[]).ciMovement,null);
 });
+
+test('matchday history retains every result, groups by match ID, and preserves unknown CI',()=>{
+ const h=[entry('a','m1','2026-10-03','Singles',4),{...entry('b','m1','2026-10-03','Doubles'),outcome:'Loss' as const,partnerPlayerNames:['Partner']},...Array.from({length:8},(_,i)=>entry('x'+i,'m2','2026-11-07',i%2?'Doubles':'Singles',1))];
+ const a=buildPersonalPerformance(view(),h);
+ assert.equal(a.matchdays.length,2);assert.equal(a.matchdays[0].id,'m2');assert.equal(a.matchdays[0].results.length,8);assert.equal(a.matchdays[0].delta,8);
+ assert.deepEqual(a.matchdays[1].record,{wins:1,losses:1,ties:0});assert.equal(a.matchdays[1].delta,null);assert.deepEqual(a.matchdays[1].results[1].partners,['Partner']);assert.equal(a.recent.length,8);
+});
