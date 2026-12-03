@@ -254,7 +254,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     isEarlyEstimate: false,
   } : modelSpread?.points === 0 ? modelSpread : undefined;
 
-  const personalAttendance = !locked && userId ? await matchRosterService.getPersonalAttendance(userId, matchId) : undefined;
+  const personalAttendance = !publishedResult && match.status!=='Completed' && !locked && userId ? await matchRosterService.getPersonalAttendance(userId, matchId) : undefined;
   let managedRosters = userId && readParam(query.manage) === 'roster'
     ? await matchRosterService.getManagedTeamRosters(userId, matchId)
     : [];
@@ -270,6 +270,10 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const lockedControls = locked && officialSnapshot?.status === 'complete'
     ? resolveLockedControls(actor, match, officialSnapshot.rosters)
     : {canUnlockRoster: false};
+  if (publishedResult || match.status==='Completed') {
+    lockedControls.canUnlockRoster=false;
+    managedRosters=[];
+  }
 
   const round = await scheduleService.getRound(match.roundId);
   const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
@@ -332,7 +336,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
             {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a> : null}
           </section> : null}
           <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}><Suspense fallback={null}>
-            <MatchPreview matchId={matchId} matchday={matchday} />
+            <MatchPreview matchId={matchId} matchday={matchday} readOnly={Boolean(publishedResult)||match.status==='Completed'} />
           </Suspense></MatchdaySection>
 
           {showClashChallenge && publicSpread ? (
