@@ -22,6 +22,7 @@ export async function MatchRosterBoard({
   availability,
   availabilityUnavailable = false,
   lockedAvailability,
+  archived = false,
 }: {
   matchday: PublicMatchday;
   official?: OfficialSnapshotState;
@@ -29,6 +30,7 @@ export async function MatchRosterBoard({
   availability?: PublicMatchAvailability;
   availabilityUnavailable?: boolean;
   lockedAvailability?: PublicMatchAvailability;
+  archived?: boolean;
 }) {
   if (official?.status === 'unavailable') {
     return <Unavailable title="Official roster temporarily unavailable" detail="The match page remains available while the official roster is recovered." />;
@@ -66,7 +68,9 @@ export async function MatchRosterBoard({
             logo: matchday.awayTeam.logo,
             accent: awayStoredTeam?.primaryColor,
             ...lockedRosterGenderCounts(away, playerGenders),
-            players: lockedRosterPlayers(away, lockedAvailability?.get(away.teamId), playerGenders),
+            rosterCount: away.players.length,
+            archived,
+            players: lockedRosterPlayers(away, archived ? undefined : lockedAvailability?.get(away.teamId), playerGenders),
           }}
           home={{
             name: home.teamNameSnapshot,
@@ -74,7 +78,9 @@ export async function MatchRosterBoard({
             logo: matchday.homeTeam.logo,
             accent: homeStoredTeam?.primaryColor,
             ...lockedRosterGenderCounts(home, playerGenders),
-            players: lockedRosterPlayers(home, lockedAvailability?.get(home.teamId), playerGenders),
+            rosterCount: home.players.length,
+            archived,
+            players: lockedRosterPlayers(home, archived ? undefined : lockedAvailability?.get(home.teamId), playerGenders),
           }}
         />
       </section>
@@ -151,9 +157,10 @@ function lockedRosterGenderCounts(
       const gender = genders.get(player.playerId);
       if (gender === 'Male') counts.maleCount += 1;
       if (gender === 'Female') counts.femaleCount += 1;
+      if (gender !== 'Male' && gender !== 'Female') counts.unknownGenderCount += 1;
       return counts;
     },
-    {maleCount: 0, femaleCount: 0},
+    {maleCount: 0, femaleCount: 0, unknownGenderCount: 0},
   );
 }
 
