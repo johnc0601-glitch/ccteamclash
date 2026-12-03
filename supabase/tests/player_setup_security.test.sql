@@ -66,5 +66,24 @@ do $test$ begin
  if not exists(select 1 from public.launch_profiles where id='organization-profile-opponent' and player_id='setup-test-historical' and played_before and status='Approved') then raise exception 'Approved link missing';end if;
  if not exists(select 1 from public.launch_players where id='setup-test-historical' and name='Synthetic Returning History' and clash_index=940) then raise exception 'Historical player modified';end if;
 end $test$;
-select 'ok - new setup, idempotency, existing identity approval, no historical changes' as tap;
+-- Complete the handoff from setup to the existing captain approval flow.
+insert into public.launch_teams(id,name,short_name) values('setup-test-team','Synthetic Setup Team','SST');
+insert into public.launch_season_teams(season_id,team_id,added_by) values(current_setting('test.clubhouse_season'),'setup-test-team','organization-profile-commissioner');
+update public.launch_profiles set captain_team_id='setup-test-team' where id='organization-profile-captain';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000011',true);
+select set_config('test.new_application',public.submit_launch_player_application(current_setting('test.clubhouse_season'),'setup-test-team','Adult','Male',false)::text,true);
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000013',true);
+select set_config('test.return_application',public.submit_launch_player_application(current_setting('test.clubhouse_season'),'setup-test-team','Adult','Male',true)::text,true);
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000012',true);
+select public.captain_review_launch_player_application(current_setting('test.new_application')::uuid,'Approved','Male','Adult');
+select public.captain_review_launch_player_application(current_setting('test.return_application')::uuid,'Approved','Male','Adult');
+reset role;
+do $test$ begin
+ if (select count(*) from public.launch_player_applications where id in(current_setting('test.new_application')::uuid,current_setting('test.return_application')::uuid) and status='Approved')<>2 then raise exception 'Captain approval missing';end if;
+ if (select count(*) from public.launch_season_roster_memberships m join public.launch_profiles p on p.player_id=m.player_id where m.season_id=current_setting('test.clubhouse_season') and m.team_id='setup-test-team' and m.status='Active' and p.id in ('organization-profile-player','organization-profile-opponent'))<>2 then raise exception 'Expected both approved roster members';end if;
+ if not exists(select 1 from public.launch_players where id='setup-test-historical' and clash_index=940) then raise exception 'CI changed in registration';end if;
+end $test$;
+select 'ok - new and returning setup, commissioner claim approval, captain season approval and preserved CI' as tap;
+
 rollback;
