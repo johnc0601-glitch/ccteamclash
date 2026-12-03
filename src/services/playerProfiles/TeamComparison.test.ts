@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildTeamComparison} from './TeamComparison';
+import {buildTeamComparison,searchComparisonPlayers} from './TeamComparison';
 import type {LaunchPlayer} from '@/domain/launch/LaunchData';
 import type {PlayerStatistics,PlayerCiMovement} from '@/services/statistics';
 const player=(id:string,name:string,active=true):LaunchPlayer=>({id,name,active,gender:'Unknown',pdgaNumber:'',pdgaRating:null,clashIndex:930,currentTeamId:'stale-team',homeArea:'',createdAt:'',updatedAt:''});
@@ -20,4 +20,14 @@ test('uses exact active season roster identities, not stale player team or names
 test('missing own membership or season stats yields no comparison',()=>{
  assert.equal(buildTeamComparison({...input,rosterIds:['a']}),null);
  assert.equal(buildTeamComparison({...input,statistics:[]}),null);
+});
+
+test('league comparison includes another team and name search matches partial words',()=>{
+ const data=buildTeamComparison({...input,rosterIds:[...input.rosterIds,'opp'],teamNamesByPlayer:new Map([['own','Team'],['a','Team'],['b','Team'],['opp','Other Team']])})!;
+ assert.equal(data.teammates.find(p=>p.id==='opp')?.teamName,'Other Team');
+ assert.deepEqual(searchComparisonPlayers(data.teammates,'OPP').map(p=>p.id),['opp']);
+ assert.deepEqual(searchComparisonPlayers(data.teammates,'team other').map(p=>p.id),['opp']);
+ assert.deepEqual(searchComparisonPlayers(data.teammates,' '),[]);
+ assert.deepEqual(searchComparisonPlayers(data.teammates,'no such player'),[]);
+ assert.equal(searchComparisonPlayers(data.teammates,'team',1).length,1);
 });
