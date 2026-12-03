@@ -5,7 +5,7 @@ import type {OrganizationData} from '@/services/clubhouse/OrganizationStore';
 export type HomeAction={id:string;kind:'attendance'|'rounds'|'potluck'|'announcement'|'poll';title:string;detail:string;href:string};
 export type HomeMatch={id:string;href:string;date:string;time:string;course:string;home:string;away:string;homeTeamId:string;awayTeamId:string};
 export type HomeAttendance={yes:number;no:number;unknown:number;own:string|null};
-export type HomeTeamActions={teamId:string;seasonId:string;playerId:string;match:HomeMatch|null;attendance:HomeAttendance|null;actions:HomeAction[];complete:boolean};
+export type HomeTeamActions={teamId:string;seasonId:string;playerId:string;match:HomeMatch|null;attendance:HomeAttendance|null;potluckHref?:string;actions:HomeAction[];complete:boolean};
 export type PreparationTaskInput={matchId:string;response:PreparationResponse;attendanceOpen:boolean;potluckOpen:boolean;isHome:boolean;deadline:string|null};
 
 export function preparationTasks(input:PreparationTaskInput|null):HomeAction[]{
