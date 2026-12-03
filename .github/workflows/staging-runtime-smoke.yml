@@ -1,7 +1,7 @@
 name: Staging runtime and mobile browser smoke
 on:
   push:
-    branches: [integration/unified-app-2026-12-02]
+    branches: [integration/unified-app-2026-12-02, release/unified-app-2026-12-03, main]
     paths:
       - 'src/**'
       - 'scripts/staging-browser-smoke.mjs'
@@ -71,7 +71,7 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Start surface locally and verify routes
         env:
-          RUN_AUTH_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && github.ref == 'refs/heads/integration/unified-app-2026-12-02' && 'true' || 'false' }}
+          RUN_AUTH_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && (github.ref == 'refs/heads/integration/unified-app-2026-12-02' || github.ref == 'refs/heads/release/unified-app-2026-12-03' || github.ref == 'refs/heads/main') && 'true' || 'false' }}
           QA_PLAYER_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_PLAYER_EMAIL || '' }}
           QA_PLAYER_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_PLAYER_PASSWORD || '' }}
           QA_CAPTAIN_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_CAPTAIN_EMAIL || '' }}

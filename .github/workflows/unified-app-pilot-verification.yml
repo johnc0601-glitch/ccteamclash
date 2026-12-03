@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - integration/unified-app-2026-12-02
+      - release/unified-app-2026-12-03
+      - main
   workflow_dispatch:
 
 permissions:

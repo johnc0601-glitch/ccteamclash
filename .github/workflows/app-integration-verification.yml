@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - integration/unified-app-2026-12-02
+      - release/unified-app-2026-12-03
+      - main
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.ref == 'refs/heads/integration/unified-app-2026-12-02'
+    if: github.ref == 'refs/heads/integration/unified-app-2026-12-02' || github.ref == 'refs/heads/release/unified-app-2026-12-03' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -31,7 +33,6 @@ jobs:
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/components/appShellState.test.ts src/components/appPreviewState.test.ts src/components/matches/PwaMatchdayPhase.test.ts src/services/matches/CaptainRosterNavigation.test.ts
       - name: Type check
         run: npx --no-install tsc --noEmit
-      # Runtime prerender reads league data; that full build belongs to the
-      # protected staging-backed Vercel preview, not a credential-free runner.
+      # Runtime prerender uses the separate staging-backed GitHub smoke workflow.
       - name: Credential-free app compilation
         run: npm run build -- --experimental-build-mode compile

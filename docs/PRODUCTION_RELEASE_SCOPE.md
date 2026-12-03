@@ -1,6 +1,6 @@
 # Production release scope and migration ledger — 2026-12-03
 
-Status: **NOT CLEARED FOR MERGE OR ACTIVATION.** This is a proposed narrow release for review, not approval to waive an unverified regression. Production is prepared with features off. Do not run a blanket Supabase migration push: production and staging have different migration histories. Never mark a migration applied merely to silence drift.
+Status: **Code-only merge scope approved by commissioner on December 3; activation not approved.** Free Agency hardening is explicitly excluded from the initial release. Existing production Free Agency remains unchanged. Authenticated staging testing will follow the main merge, before activation. Production is prepared with features off. Do not run a blanket Supabase migration push: production and staging have different migration histories. Never mark a migration applied merely to silence drift.
 
 ## New integration migrations (all 17 reviewed for disposition)
 
@@ -22,7 +22,7 @@ Status: **NOT CLEARED FOR MERGE OR ACTIVATION.** This is a proposed narrow relea
 | 20261203160000_commissioner_routing_hardening | Covered by production_commissioner_routing_hardening |
 | 20261203163000_restore_safe_player_setup | Covered by production_registration_compatibility |
 | 20261203170000_captain_application_review_hardening | Covered by production_captain_application_review_hardening; legacy overloads unchanged |
-| 20261203173000_captain_free_agency_access | **BLOCKED, not installed.** Preserve original regression and migration. Requires successful independent review/testing or explicit reviewed scope exclusion; no bypass |
+| 20261203173000_captain_free_agency_access | **DEFERRED BY COMMISSIONER; not installed.** Excluded from release migration path; original regression remains blocked and preserved on integration branch. Independent testing required before any future installation. |
 
 ## Actual production ledger entries (verified)
 
@@ -41,11 +41,15 @@ Corresponding reviewed SQL is under supabase/release/. Do not reapply it. Preser
 
 ## Remaining release gates
 
-- [ ] Explicit independent review of the unverified Free Agency changes or reviewed exclusion from release; preserve existing functionality and regression gate.
-- [ ] Verify two dedicated staging accounts, execute authenticated browser workflow, preserve actual results.
+- [x] Commissioner explicitly approved deferral of Free Agency changes. Exclude all 17 staging-only migrations from release branch; original integration branch remains intact and regression remains unverified.
+- [ ] After code-only main merge, verify two dedicated staging accounts, execute authenticated browser workflow, preserve actual results. Required before activation.
 - [ ] Review existing legacy registration and deletion semantics and document any accepted limitations.
-- [ ] Confirm no deployment integration will automatically replay staging SQL or activate features on main merge. No Vercel operation authorized.
+- [x] Reviewed repository GitHub workflows: no migration or deployment command found. Release tree excludes all 17 new staging migration files. External deployment configuration was not inspected; no Vercel operation authorized. Do not activate flags or run blanket migration pushes.
 - [ ] Recheck current branch and main SHA, latest required CI results and production read-only readiness query.
 - [ ] Separate explicit go-live decision; no switch insertion or new push delivery in the merge preparation.
 
 The catalog readiness query passed 64/64 on December 3; this does not establish authenticated behavior. Existing discussion content is retained. Social enhancements, new notifications and new account deletion remain deferred.
+
+## Release branch isolation
+
+The reviewed release branch is based on integration commit `60a3dfae7930c1eee7696635e295b42c43873d55`. Its final tree excludes the 17 added staging SQL migrations (not historical main migrations), leaving the eight already-installed production candidates and verification records under `supabase/release/`. The original branch retains every migration and regression test. No new schema migration is to be run from the release. Keep app-launch and push flags off; production release singleton stays empty. The Free Agency test is not passed or waived for future Free Agency installation.
