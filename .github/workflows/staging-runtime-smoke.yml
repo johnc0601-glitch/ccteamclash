@@ -17,11 +17,15 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        surface: ['app', 'website']
     timeout-minutes: 25
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://smnhoxujttckdvjsrhsz.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.CCTEAMCLASH_STAGING_PUBLISHABLE_KEY }}
-      NEXT_PUBLIC_APP_SURFACE: 'true'
+      NEXT_PUBLIC_APP_SURFACE: ${{ matrix.surface == 'app' && 'true' || 'false' }}
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
       TEAM_CLASH_STAGING_SMOKE: 'true'
       TEAM_CLASH_APP_LAUNCH: 'false'
@@ -52,13 +56,13 @@ jobs:
           assert.ok(response.ok,'Staging public credentials not accepted');
           JS
       - run: npm ci --no-audit --no-fund
-      - name: Full staging-backed app build
+      - name: Full staging-backed build
         run: npm run build
       - name: Install mobile browser emulation
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps chromium webkit
-      - name: Start app locally and verify routes
+      - name: Start surface locally and verify routes
         run: |
           npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/teamclash-smoke.log 2>&1 &
           server=$!
