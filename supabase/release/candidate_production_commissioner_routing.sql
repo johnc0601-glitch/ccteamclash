@@ -1,14 +1,14 @@
 begin;
 set local lock_timeout='5s';
 set local statement_timeout='60s';
-do $
+do $$
 begin
   if pg_catalog.md5(pg_catalog.pg_get_functiondef('public.commissioner_add_unclaimed_player_to_active_season(text,text,text)'::regprocedure)) <> 'c655d664c6ba62c6225789814a545860'
      or pg_catalog.md5(pg_catalog.pg_get_functiondef('public.commissioner_route_player_to_captain(text,text,text,text)'::regprocedure)) <> 'e93c28e5966ad3903ce0f5fca542c979' then
     raise exception 'Production routing implementation changed; review before installation.';
   end if;
 end;
-$;
+$$;
 
 -- Keep roster locks, transfers, gender locks and captain review behavior intact.
 alter function public.commissioner_add_unclaimed_player_to_active_season(text,text,text) set schema private;
