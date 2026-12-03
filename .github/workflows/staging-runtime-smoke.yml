@@ -70,29 +70,21 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps chromium webkit
       - name: Start surface locally and verify routes
-        run: |
-          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/teamclash-smoke.log 2>&1 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 60); do
-            if curl --silent --fail --output /dev/null http://127.0.0.1:3100/account; then break; fi
-            sleep 2
-          done
-          node scripts/staging-browser-smoke.mjs
-
-      - name: Run dedicated authenticated staging checks
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && github.ref == 'refs/heads/integration/unified-app-2026-12-02' }}
         env:
-          QA_PLAYER_EMAIL: ${{ secrets.CCTEAMCLASH_QA_PLAYER_EMAIL }}
-          QA_PLAYER_PASSWORD: ${{ secrets.CCTEAMCLASH_QA_PLAYER_PASSWORD }}
-          QA_CAPTAIN_EMAIL: ${{ secrets.CCTEAMCLASH_QA_CAPTAIN_EMAIL }}
-          QA_CAPTAIN_PASSWORD: ${{ secrets.CCTEAMCLASH_QA_CAPTAIN_PASSWORD }}
+          RUN_AUTH_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && github.ref == 'refs/heads/integration/unified-app-2026-12-02' && 'true' || 'false' }}
+          QA_PLAYER_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_PLAYER_EMAIL || '' }}
+          QA_PLAYER_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_PLAYER_PASSWORD || '' }}
+          QA_CAPTAIN_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_CAPTAIN_EMAIL || '' }}
+          QA_CAPTAIN_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && secrets.CCTEAMCLASH_QA_CAPTAIN_PASSWORD || '' }}
         run: |
-          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/teamclash-auth-smoke.log 2>&1 &
+          env -u QA_PLAYER_EMAIL -u QA_PLAYER_PASSWORD -u QA_CAPTAIN_EMAIL -u QA_CAPTAIN_PASSWORD npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/teamclash-smoke.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 60); do
             if curl --silent --fail --output /dev/null http://127.0.0.1:3100/account; then break; fi
             sleep 2
           done
-          node scripts/staging-authenticated-smoke.mjs
+          env -u QA_PLAYER_EMAIL -u QA_PLAYER_PASSWORD -u QA_CAPTAIN_EMAIL -u QA_CAPTAIN_PASSWORD node scripts/staging-browser-smoke.mjs
+          if [ "$RUN_AUTH_SMOKE" = "true" ]; then
+            node scripts/staging-authenticated-smoke.mjs
+          fi
