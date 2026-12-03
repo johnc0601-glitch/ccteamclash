@@ -224,3 +224,6 @@
 :global(html[data-app-surface='true']) .unreadDot{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:var(--cc-gold);border:2px solid #090b0c}
 :global(html[data-app-surface='true']) .spacer{display:block;height:calc(76px + env(safe-area-inset-bottom))}
 @media print{:global(html[data-app-surface='true']) .nav,:global(html[data-app-surface='true']) .spacer{display:none!important}}
+
+/* Keep the navigation responsive while a dynamic destination loads. */
+.nav a{position:relative}.pending{position:absolute;top:3px;right:8px;width:12px;height:12px;border:2px solid #ffffff45;border-top-color:var(--cc-gold);border-radius:50%;animation:tabPendingSpin .7s linear infinite;pointer-events:none}@keyframes tabPendingSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pending{animation:none;border-color:var(--cc-gold)}}
