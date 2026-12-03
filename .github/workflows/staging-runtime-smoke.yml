@@ -5,10 +5,17 @@ on:
     paths:
       - 'src/**'
       - 'scripts/staging-browser-smoke.mjs'
+      - 'scripts/staging-authenticated-smoke.mjs'
       - 'next.config.ts'
       - '.github/workflows/staging-runtime-smoke.yml'
       - 'package*.json'
   workflow_dispatch:
+    inputs:
+      authenticated:
+        description: 'Run dedicated staging QA player/captain sign-in and access tests'
+        type: boolean
+        default: false
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -72,3 +79,20 @@ jobs:
             sleep 2
           done
           node scripts/staging-browser-smoke.mjs
+
+      - name: Run dedicated authenticated staging checks
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated && github.ref == 'refs/heads/integration/unified-app-2026-12-02' }}
+        env:
+          QA_PLAYER_EMAIL: ${{ secrets.CCTEAMCLASH_QA_PLAYER_EMAIL }}
+          QA_PLAYER_PASSWORD: ${{ secrets.CCTEAMCLASH_QA_PLAYER_PASSWORD }}
+          QA_CAPTAIN_EMAIL: ${{ secrets.CCTEAMCLASH_QA_CAPTAIN_EMAIL }}
+          QA_CAPTAIN_PASSWORD: ${{ secrets.CCTEAMCLASH_QA_CAPTAIN_PASSWORD }}
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/teamclash-auth-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3100/account; then break; fi
+            sleep 2
+          done
+          node scripts/staging-authenticated-smoke.mjs
