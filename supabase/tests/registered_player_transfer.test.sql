@@ -62,6 +62,11 @@ do $test$ begin
  begin perform public.captain_review_launch_player_application(current_setting('test.transfer_application')::uuid,'Approved','Male','Adult');raise exception 'Former captain approved transfer';exception when insufficient_privilege then null;end;
 end $test$;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000082',true);
+-- Missing or unrecognized review status must never implicitly approve a player.
+do $test$ begin
+ begin perform public.captain_review_launch_player_application(current_setting('test.transfer_application')::uuid,null,'Male','Adult');raise exception 'NULL review status accepted';exception when check_violation then null;end;
+ begin perform public.captain_review_launch_player_application(current_setting('test.transfer_application')::uuid,'','Male','Adult');raise exception 'Empty review status accepted';exception when check_violation then null;end;
+end $test$;
 select public.captain_review_launch_player_application(current_setting('test.transfer_application')::uuid,'Approved','Male','Adult');
 reset role;
 do $test$ begin
