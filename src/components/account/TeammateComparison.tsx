@@ -1,5 +1,6 @@
 'use client';
 import {useId,useState} from 'react';
+import {searchComparisonPlayers} from '@/services/playerProfiles/TeamComparison';
 import type {TeamComparison,ComparisonPlayer} from '@/services/playerProfiles/TeamComparison';
 import styles from './PersonalPerformance.module.css';
 
@@ -18,9 +19,16 @@ const formatRecord=(p:ComparisonPlayer,mode:ComparisonMode)=>mode==='overall'?p.
 
 export function TeammateComparison({data}:{data:TeamComparison}){
  const [selected,setSelected]=useState('');
+ const [query,setQuery]=useState('');
+ const [highlight,setHighlight]=useState(-1);
+ const [dismissed,setDismissed]=useState(false);
  const [mode,setMode]=useState<ComparisonMode>('overall');
  const groupId=useId();
  const other=data.teammates.find(p=>p.id===selected);
+ const matches=!other&&!dismissed?searchComparisonPlayers(data.teammates,query):[];
+ const listId=groupId+'-players';
+ const inputId=groupId+'-search';
+ const choose=(player:ComparisonPlayer)=>{setSelected(player.id);setQuery(player.name);setHighlight(-1);setDismissed(true);};
  const ownRecord=formatRecord(data.own,mode);
  const otherRecord=other?formatRecord(other,mode):null;
  const metrics:[string,(p:ComparisonPlayer)=>string][]=mode==='overall'?[
@@ -30,18 +38,32 @@ export function TeammateComparison({data}:{data:TeamComparison}){
  ]:[
   ['W–L–T',p=>record(formatRecord(p,mode))],['Individual results',p=>String(total(formatRecord(p,mode)))]
  ];
- return <details className={styles.card} aria-label="Compare with a teammate">
-  <summary className={styles.comparisonSummary}>Teammate comparison <small>{data.teamName}</small></summary>
+ return <details className={styles.card} aria-label="Compare with a league player">
+  <summary className={styles.comparisonSummary}>Player comparison <small>All teams</small></summary>
   {data.teammates.length?<div className={styles.comparisonBody}>
-   <label className={styles.compareLabel}>Choose a teammate
-    <select value={other?.id??''} onChange={e=>setSelected(e.target.value)}>
-     <option value="">Select player</option>
-     {data.teammates.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-    </select>
-   </label>
+   <div className={styles.comparisonSearch}>
+    <label htmlFor={inputId}>Search league players</label>
+    <div className={styles.comparisonInput}>
+     <input id={inputId} type="search" role="combobox" aria-autocomplete="list" aria-expanded={matches.length>0} aria-controls={matches.length?listId:undefined} aria-activedescendant={highlight>=0&&matches[highlight]?listId+'-'+highlight:undefined} autoComplete="off" placeholder="Start typing a player's name" value={query}
+      onFocus={()=>setDismissed(false)}
+      onChange={e=>{setQuery(e.target.value);setSelected('');setHighlight(-1);setDismissed(false);}}
+      onKeyDown={e=>{
+       if(e.key==='Escape'){setDismissed(true);setHighlight(-1);}
+       if(e.key==='ArrowDown'&&matches.length){e.preventDefault();setHighlight(i=>(i+1)%matches.length);}
+       if(e.key==='ArrowUp'&&matches.length){e.preventDefault();setHighlight(i=>i<=0?matches.length-1:i-1);}
+       if(e.key==='Enter'&&matches.length){e.preventDefault();choose(matches[Math.max(0,highlight)]);}
+      }}/>
+     {query?<button type="button" onClick={()=>{setSelected('');setQuery('');setHighlight(-1);setDismissed(false);}} aria-label="Clear player search">Clear</button>:null}
+    </div>
+    {matches.length?<ul id={listId} className={styles.comparisonSuggestions} role="listbox" aria-label="Matching league players">
+     {matches.map((p,i)=><li key={p.id} id={listId+'-'+i} role="option" aria-selected={i===highlight} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(p)}>
+      <span><b>{p.name}</b><small>{p.teamName}</small></span><span>CI {rating(p)}</span>
+     </li>)}
+    </ul>:!other&&!dismissed&&query.trim()?<small role="status">No matching league players.</small>:null}
+   </div>
    {other&&otherRecord?<>
     <div className={styles.comparisonIdentity}>
-     {[data.own,other].map((p,i)=><div key={p.id}><small>{i===0?'You':p.name}</small><strong>{rating(p)}</strong><span>Current CI</span></div>)}
+     {[data.own,other].map((p,i)=><div key={p.id}><small>{i===0?'You':p.name}</small><small>{p.teamName}</small><strong>{rating(p)}</strong><span>Current CI</span></div>)}
     </div>
     <fieldset className={styles.comparisonModes}><legend>Performance · {data.seasonName}</legend>
      {modes.map(m=><label key={m.id} data-active={mode===m.id}><input type="radio" name={groupId} value={m.id} checked={mode===m.id} onChange={()=>setMode(m.id)}/>{m.label}</label>)}
@@ -56,8 +78,8 @@ export function TeammateComparison({data}:{data:TeamComparison}){
      <tbody>{metrics.map(([label,format])=><tr key={label}><th scope="row">{label}</th><td>{format(data.own)}</td><td>{format(other)}</td></tr>)}</tbody>
     </table>
     <small>Published season results only. W–L–T means wins, losses, ties. Ties count as half a win. Win rate is unavailable without played results. Recorded CI change may be incomplete; rated results show coverage. * Provisional CI.</small>
-   </>:<p className={styles.note}>Compare your season results with a player on your active team roster.</p>}
-  </div>:<p className={styles.note}>No other active teammates are available for comparison.</p>}
+   </>:<p className={styles.note}>Compare your season results with any player on an active league roster.</p>}
+  </div>:<p className={styles.note}>No other active league players are available for comparison.</p>}
  </details>;
 }
 
