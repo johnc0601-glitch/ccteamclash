@@ -1,3 +1,6 @@
+import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
+import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
+import {isUpcomingScheduleEvent} from '@/domain/schedule/PublicScheduleEventState';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {PublicPlayerDirectory} from '@/components/players/PublicPlayerDirectory';
@@ -45,7 +48,10 @@ export default async function TeamPage({params}: TeamPageProps) {
   const team = await getStoredTeamById(id);
   if (!team?.active) notFound();
 
-  const teamPageServices = await createServerTeamPageServices();
+  const db = await createClient();
+  const snapshot=requestStatisticsSnapshot(new SupabaseStatisticsRepository(db));
+  const teamPageServices = await createServerTeamPageServices(snapshot);
+  const eventsPromise=createServerScheduleService().then(service=>service.getTeamEvents(team.id));
   const [activeSeason, seasons, courses, launchPlayers] = await Promise.all([
     teamPageServices?.seasons.getActive() ?? Promise.resolve(undefined),
     teamPageServices?.seasons.getAll() ?? Promise.resolve([]),
@@ -53,6 +59,8 @@ export default async function TeamPage({params}: TeamPageProps) {
     getLaunchPlayers(),
   ]);
   const currentSeasonName = activeSeason?.name ?? 'Current season';
+  const publishedSeasons = seasons.filter(season=>season.published);
+  const seasonStatisticsPromise=teamPageServices?Promise.all(publishedSeasons.map(async season=>({season,statistics:await teamPageServices.statistics.getTeamStatistics(team.id,season.id)}))):Promise.resolve([]);
   const rosterPlayerIds = activeSeason
     ? await getActiveSeasonRosterPlayerIds(activeSeason.id, team.id)
     : new Set<string>();
@@ -64,7 +72,7 @@ export default async function TeamPage({params}: TeamPageProps) {
     name,
   }));
   const serverPublicPlayers = launchPlayers
-    ? await createServerPublicPlayerService()
+    ? await createServerPublicPlayerService(snapshot)
     : null;
   const rosterSummariesPromise = activeSeason && serverPublicPlayers
     ? serverPublicPlayers.getRosterSummariesForPlayerIdentities(rosterIdentities)
@@ -74,13 +82,14 @@ export default async function TeamPage({params}: TeamPageProps) {
     : launchPlayers && serverPublicPlayers
       ? serverPublicPlayers.getForPlayerIdentities(rosterIdentities)
       : Promise.resolve([]);
-  const scheduleService = await createServerScheduleService();
-  const [rosterSummaries, historicalPlayers, nextMatch, teamEvents] = await Promise.all([
+  const [rosterSummaries, historicalPlayers, teamEvents, seasonStatistics] = await Promise.all([
     rosterSummariesPromise,
     historicalPlayersPromise,
-    scheduleService.getTeamNextEvent(team.id),
-    scheduleService.getTeamEvents(team.id),
+    eventsPromise,
+    seasonStatisticsPromise,
   ]);
+  // Same canonical predicate as getTeamNextEvent, without a second schedule load.
+  const nextMatch=teamEvents.find(event=>event.bucket==='upcoming'&&isUpcomingScheduleEvent(event.lifecycle));
   const roster = activeSeason && launchPlayers
     ? []
     : launchPlayers
@@ -94,13 +103,6 @@ export default async function TeamPage({params}: TeamPageProps) {
       )
       : historicalPlayers.filter(({player}) => player.teamId === team.id);
   const rosterCount = activeSeason && launchPlayers ? rosterLaunchPlayers.length : roster.length;
-  const publishedSeasons = seasons.filter((season) => season.published);
-  const seasonStatistics = teamPageServices
-    ? await Promise.all(publishedSeasons.map(async (season) => ({
-      season,
-      statistics: await teamPageServices.statistics.getTeamStatistics(team.id, season.id),
-    })))
-    : [];
   const currentStatistics = activeSeason && teamPageServices
     ? seasonStatistics.find(({season}) => season.id === activeSeason.id)?.statistics
       ?? await teamPageServices.statistics.getTeamStatistics(team.id, activeSeason.id)
