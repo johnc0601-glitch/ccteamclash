@@ -7,7 +7,7 @@ import {InstallTeamClashCard} from '../InstallTeamClashCard';
 
 type State='checking'|'unsupported'|'install-required'|'not-configured'|'ready'|'subscribed'|'denied'|'working'|'error';
 
-export function PushPermissionCard({activeDeviceCount}:{activeDeviceCount:number}){
+export function PushPermissionCard({activeDeviceCount}:{activeDeviceCount:number|null}){
  const router=useRouter();
  const [state,setState]=useState<State>('checking');
  const [message,setMessage]=useState('');
@@ -88,14 +88,14 @@ export function PushPermissionCard({activeDeviceCount}:{activeDeviceCount:number
   'install-required':'On iPhone or iPad, install Team Clash to your Home Screen and open it there to enable push alerts.',
   'not-configured':'Push delivery is not enabled for this environment yet.',
   ready:'Enable or reconnect Team Clash alerts on this device.',
-  subscribed:'This device is subscribed to Team Clash alerts.',
+  subscribed:'This device is subscribed. Delivery also requires enabled alert preferences.',
   denied:'Notifications are blocked in this device’s browser settings.',
   working:'Updating notification settings…',error:'Notification settings could not be checked.',
  };
  return <div style={{display:'grid',gap:12}}>
   <div><strong style={{display:'block'}}>Push notifications</strong><span role="status" style={{fontSize:13}}>{labels[state]}</span></div>
   {state==='install-required'?<InstallTeamClashCard/>:null}
-  {activeDeviceCount>0?<span style={{fontSize:12}}>{activeDeviceCount} active subscribed {activeDeviceCount===1?'device':'devices'} on this account</span>:null}
+  {activeDeviceCount!==null?<span style={{fontSize:12}}>{activeDeviceCount} subscribed {activeDeviceCount===1?'device':'devices'} on this account</span>:<span style={{fontSize:12}}>Device count unavailable.</span>}
   {state==='ready'&&publicKey?<button type="button" style={{minHeight:44}} onClick={enablePush}>Enable on this device</button>:null}
   {state==='subscribed'?<button type="button" style={{minHeight:44}} onClick={disablePush}>Disable on this device</button>:null}
   {['error','denied','not-configured'].includes(state)?<button type="button" style={{minHeight:44}} onClick={()=>{setMessage('');setRevision(n=>n+1);}}>Check again</button>:null}
