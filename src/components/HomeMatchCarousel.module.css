@@ -14,8 +14,9 @@
 
 @media (max-width: 800px) {
   .carousel {
-    margin-left: -20px;
-    margin-right: -20px;
+    /* Match the mobile shell's 14px gutters without extending the document. */
+    margin-inline: -14px;
+    min-width: 0;
     overflow: hidden;
   }
 
