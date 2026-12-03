@@ -11,43 +11,32 @@ set local statement_timeout = '60s';
 -- the separate account-retention migration has been independently reviewed.
 alter table public.launch_profiles add column if not exists account_deleted_at timestamptz;
 
--- Preserve current production transition behavior, but prohibit direct edits
--- of the deletion marker. This definition is based on the production guard
--- inspected December 3, 2026. Recompare the live definition before installation.
-create or replace function private.protect_launch_profile_access_fields()
-returns trigger language plpgsql set search_path = public, private as $$
+-- Production already has a stronger generic JSONB field-change guard:
+-- private.guard_launch_profile_sensitive_update() protects ALL fields except
+-- the explicit display-name/bookkeeping or captain approval allowlists.
+-- The new deletion marker is therefore protected automatically. Preserve both
+-- existing triggers; do not overwrite production's profile transition rules.
+-- This assertion is a drift guard, not a substitute for the isolated test.
+do $$
 begin
-  if current_user in ('postgres','service_role','supabase_admin')
-     or private.is_launch_commissioner() then
-    return new;
+  if not exists (
+    select 1 from pg_catalog.pg_trigger t
+    where t.tgrelid='public.launch_profiles'::regclass
+      and t.tgname='guard_launch_profile_sensitive_update'
+      and t.tgfoid=to_regprocedure('private.guard_launch_profile_sensitive_update()')
+      and t.tgenabled in ('O','A')
+      and not t.tgisinternal
+  ) then
+    raise exception 'Required production profile protection trigger is missing or disabled.';
   end if;
-  if new.account_deleted_at is distinct from old.account_deleted_at then
-    raise exception 'The account deletion marker cannot be changed here.';
+  if not exists (
+    select 1 from pg_catalog.pg_indexes
+    where schemaname='public' and tablename='launch_profiles'
+      and indexname='launch_profiles_active_player_id_unique'
+      and indexdef like 'CREATE UNIQUE INDEX%'
+  ) then
+    raise exception 'Required production active player identity uniqueness index is missing.';
   end if;
-  if old.status = 'Pending'
-    and old.player_id is null
-    and old.played_before is null
-    and new.status = 'Approved'
-    and new.player_id is not null
-    and new.played_before is not null
-    and new.user_id is not distinct from old.user_id
-    and new.role is not distinct from old.role
-    and new.captain_team_id is not distinct from old.captain_team_id
-    and new.created_at is not distinct from old.created_at
-  then
-    return new;
-  end if;
-  if new.user_id is distinct from old.user_id
-    or new.role is distinct from old.role
-    or new.status is distinct from old.status
-    or new.player_id is distinct from old.player_id
-    or new.played_before is distinct from old.played_before
-    or new.captain_team_id is distinct from old.captain_team_id
-    or new.created_at is distinct from old.created_at
-  then
-    raise exception 'Only the profile display name can be changed here.';
-  end if;
-  return new;
 end;
 $$;
 
