@@ -2,3 +2,5 @@
 .form label{min-height:44px}.form input[type=checkbox],.form input[type=radio]{flex:none}.hint{margin:0;font-size:13px;color:var(--cc-muted,#a9b2b8);line-height:1.4}.save[aria-busy=true]{cursor:progress}
 
 .saveError{margin:0;padding:12px;border:1px solid #b76d6d;border-radius:8px;color:var(--cc-heading,#fff);font-size:13px;line-height:1.5}
+
+.form{min-width:0}.item input{font-size:16px}.form small{line-height:1.45}.form .save{min-height:48px;line-height:1.3}.attendance button{min-height:48px}.form fieldset{max-width:100%;box-sizing:border-box}.categories label{min-width:0;overflow-wrap:anywhere}
