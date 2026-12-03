@@ -29,6 +29,8 @@ export default async function CaptainPage({searchParams}: CaptainPageProps) {
   const notice = readParam(params.notice);
   const error = readParam(params.error);
   const captainData = await getCaptainData();
+  const section = readParam(params.section);
+  const appAdminRequested = process.env.NEXT_PUBLIC_APP_SURFACE === 'true' && ['requests','roster','settings'].includes(section ?? '');
 
   return (
     <main>
@@ -43,7 +45,7 @@ export default async function CaptainPage({searchParams}: CaptainPageProps) {
           {notice ? <p className={styles.notice}>{notice}</p> : null}
           {error ? <p className={styles.error}>{error}</p> : null}
           {!captainData.ok ? <AccessMessage message={captainData.message} /> : (
-            <CaptainDashboard events={captainData.events} pendingApplications={captainData.pendingApplications} roster={captainData.roster} season={captainData.season} team={captainData.team} showAdmin={Boolean(notice || error)} />
+            <CaptainDashboard events={captainData.events} pendingApplications={captainData.pendingApplications} roster={captainData.roster} season={captainData.season} team={captainData.team} showAdmin={Boolean(notice || error || appAdminRequested)} />
           )}
         </div>
       </section>
@@ -61,13 +63,11 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
     men: roster.filter((player) => player.rosterCategory === 'Men').length,
     junior: roster.filter((player) => player.rosterCategory === 'Junior').length,
   };
+  const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
   const primaryColor = team.primaryColor || '#006f71';
   const secondaryColor = team.secondaryColor || '#f4f6f2';
 
-  return (
-    <>
-      <section className={styles.matchCards} aria-label="Upcoming matches">
-        {upcomingEvents.length ? upcomingEvents.map((event,index) => <article key={event.id} className={styles.nextMatch}>
+  const renderMatch = (event: CaptainMatchEvent, index: number) => <article key={event.id} className={styles.nextMatch}>
           <header className={styles.matchCardHeader} data-next={index===0}>
             <span className={styles.nextMatchLabel}>{index===0 ? 'Next match'+(event.roundLabel?' · '+event.roundLabel:'') : event.roundLabel??'Upcoming match'}</span>
             <span className={styles.matchVenue}>{event.isHome?'Home':'Away'}</span>
@@ -85,15 +85,24 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6zM18 12h.01"/></svg>
             Print Match Worksheet
           </Link>
-        </article>) : <article className={styles.nextMatch}><p>No upcoming matches are posted yet.</p></article>}
+        </article>;
+  return (
+    <>
+      <section className={styles.matchCards} aria-label={appSurface ? 'Next match' : 'Upcoming matches'}>
+        {upcomingEvents.length ? (appSurface ? renderMatch(upcomingEvents[0],0) : upcomingEvents.map(renderMatch)) : <article className={styles.nextMatch}><p>No upcoming matches are posted yet.</p></article>}
       </section>
-      {process.env.NEXT_PUBLIC_APP_SURFACE === 'true' ? <CaptainAppShortcuts pendingCount={pendingApplications.length} rosterCount={roster.length} /> : null}
-      <nav className={styles.scoutingEntry} aria-label="Team research">
+      {appSurface ? <>
+        <CaptainAppShortcuts pendingCount={pendingApplications.length} rosterCount={roster.length} />
+        {upcomingEvents.length > 1 ? <details className={styles.appLaterMatches}>
+          <summary>Later matches <span>{upcomingEvents.length - 1}</span></summary>
+          <div className={styles.matchCards}>{upcomingEvents.slice(1).map((event,index)=>renderMatch(event,index+1))}</div>
+        </details> : null}
+      </> : <nav className={styles.scoutingEntry} aria-label="Team research">
         <Link className={styles.scoutingAction} href="/captain/scouting">
           <span>Team Scouting<small>Explore any team</small></span><span aria-hidden="true">›</span>
         </Link>
-      </nav>
-      <details id="team-administration" className={styles.adminDetails} open={process.env.NEXT_PUBLIC_APP_SURFACE === 'true' || showAdmin || pendingApplications.length > 0 ? true : undefined}>
+      </nav>}
+      <details id="team-administration" className={styles.adminDetails} open={showAdmin || pendingApplications.length > 0 ? true : undefined}>
         <summary className={styles.adminSummary}><div>Team Administration<br/><small>{roster.length} players · {pendingApplications.length} pending requests</small></div><span aria-hidden="true">⌄</span></summary>
       <div className={styles.grid}>
         <section className={styles.panel} id="season-requests">
