@@ -29,22 +29,24 @@ export default async function Home() {
     appSurface?createPublicStandingsService().getActiveSeasonStandings():Promise.resolve(null),
   ]);
   const {storyData, teams: teamLogos, homeEvents, publishedScores, feedPreviews, roundLabel} = homepageData;
+  const today = easternDate();
+  const hasUnpublishedMatchToday = homeEvents.some((match) => match.scheduledDate === today && !publishedScores.has(match.id));
   if (appSurface) {
     const lead = storyData.lead;
     return <main className="home-page">
       <SiteHeader />
+      <HomeScoreAutoRefresh enabled={hasUnpublishedMatchToday} />
       <PwaHomeDashboard
         matches={homeEvents.map(({id, href, date, time, course, home, away, homeTeamId, awayTeamId}) => ({id, href, date, time, course, home, away, homeTeamId, awayTeamId}))}
         teams={teamLogos.map(({id, name, shortName, logo, primaryColor, secondaryColor}) => ({id, name, shortName, logo, primaryColor, secondaryColor}))}
         standings={(standingsData?.entries ?? []).map(({rank, team, wins, losses, gamesPlayed}) => ({rank, teamId: team.id, shortName: team.shortName, wins, losses, gamesPlayed}))}
         story={lead ? {slug: lead.slug, title: lead.title, preview: getStoryPreview(lead)} : null}
         pulse={clashPulseItems}
+        roundLabel={roundLabel}
+        roundMatches={homeEvents.length ? homeEvents.map((match) => <MatchCard key={match.id} match={match} teams={teamLogos} feedPreview={feedPreviews.get(match.id)} today={today} result={publishedScores.get(match.id)} />) : undefined}
       />
     </main>;
   }
-  const today = easternDate();
-  const hasUnpublishedMatchToday = homeEvents.some((match) => match.scheduledDate === today && !publishedScores.has(match.id));
-
   return (
     <main className="home-page">
       <SiteHeader />
