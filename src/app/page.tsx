@@ -53,12 +53,16 @@ export default async function Home() {
       <section className={styles.banner} aria-labelledby="matchday-heading">
         <div className={styles.poster}>
           {storyData.lead?.image && (storyData.lead.image.startsWith('https://') || storyData.lead.image.startsWith('http://') || storyData.lead.image.startsWith('/')) ? (
-            <div
-              className={styles.posterArtwork}
-              role="img"
-              aria-label={`${storyData.lead.title} matchup artwork`}
-              style={{backgroundImage: `url("${storyData.lead.image}")`}}
-            />
+            <div className={styles.posterArtwork}>
+              <Image
+                src={storyData.lead.image}
+                alt={`${storyData.lead.title} matchup artwork`}
+                fill
+                sizes="(max-width: 900px) 100vw, 60vw"
+                preload
+                unoptimized={!isOptimizableStoryImage(storyData.lead.image)}
+              />
+            </div>
           ) : (
             <Image
               src="/matchday/round-2-fall.png"
@@ -152,4 +156,15 @@ function StoryPhoto({className, image, children}: {className: string; image: str
       {children}
     </div>
   );
+}
+
+// Only use the optimizer for the configured public asset origins. Keep
+// external story artwork compatible with the existing public-image behavior.
+function isOptimizableStoryImage(src:string):boolean{
+ if(src.startsWith('/')&&!src.startsWith('//'))return true;
+ try{
+  const url=new URL(src);
+  if(url.protocol!=='https:')return false;
+  return (url.hostname==='iwyssbrekhwkjnlagxzc.supabase.co'||(process.env.VERCEL_ENV==='preview'&&url.hostname==='smnhoxujttckdvjsrhsz.supabase.co'))&&url.pathname.startsWith('/storage/v1/object/public/')||url.hostname.endsWith('.public.blob.vercel-storage.com');
+ }catch{return false;}
 }

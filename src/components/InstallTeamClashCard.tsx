@@ -57,7 +57,7 @@ export function InstallTeamClashCard() {
       if(choice.outcome==='accepted'){
         // appinstalled/display-mode is authoritative, not merely consent.
         const standalone=window.matchMedia('(display-mode: standalone)').matches;
-        setMode(standalone?'installed':'manual');
+        setMode(current=>current==='installed'||standalone?'installed':'manual');
       }else setMode('manual');
     }catch{
       setMode('manual');
