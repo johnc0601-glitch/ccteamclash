@@ -170,7 +170,7 @@ export function PwaHomeDashboard({
 
           {potluckHref ? <Link className={styles.potluckShortcut} href={potluckHref} prefetch={false}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M16 3c-2 3-3 6-3 9h5M18 3v18"/></svg>
-            <span><strong>Team potluck</strong><small>View what teammates are bringing</small></span><b aria-hidden="true">›</b>
+            <span><strong>Potluck</strong><small>What are you bringing?</small></span><b aria-hidden="true">›</b>
           </Link> : null}
           <div className={styles.actions}>
             <Link className={styles.primaryAction} href={featuredMatch.href}>Open Matchday</Link>
