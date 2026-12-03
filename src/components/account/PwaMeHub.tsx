@@ -25,16 +25,10 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
     <header className={styles.identity}>
       <div><span>My player profile</span><h1>{displayName}</h1><p>{teamName} · {role}</p></div>
       <div className={styles.ratings}>
-        <div><span>CI</span><strong>{clashIndex??'—'}</strong></div>
+        <div><span>CI</span><strong>{clashIndex??'—'}</strong>{performance?.ciComplete&&performance.ciMovement!==null?<small>Earned {performance.ciMovement>0?'+':''}{performance.ciMovement}</small>:null}</div>
         <div><span>PDGA</span><strong>{pdgaRating??'—'}</strong></div>
       </div>
     </header>
-    <nav className={styles.primary} aria-label="Profile shortcuts">
-      {teamId?<Link href={'/teams/'+encodeURIComponent(teamId)}><b>My Team</b><span>{teamName}</span></Link>:null}
-      <Link href="/matchday"><b>Matchday</b><span>Your next Clash</span></Link>
-      {role==='Captain'&&captainTeamId?<Link href="/captain"><b>Captain tools</b><span>Roster & team controls</span></Link>:null}
-      {role==='Commissioner'?<Link href="/office"><b>Commissioner Office</b><span>League administration</span></Link>:null}
-    </nav>
     {performance?<PersonalPerformance data={performance}/>:<section className={styles.stats} aria-label="Player statistics">
       <header><span>This season</span><h2>Season record</h2></header>
       {stats?<div className={styles.statGrid}>
@@ -52,6 +46,12 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
     </section>}
     {performance&&playerId?<Link className={styles.historyLink} href={'/players?player='+encodeURIComponent(playerId)}>View full player history</Link>:null}
     {comparison?<TeammateComparison key={comparison.own.id+':'+comparison.teamName+':'+comparison.seasonName} data={comparison}/>:null}
+    <nav className={styles.primary} aria-label="Profile shortcuts">
+      {teamId?<Link href={'/teams/'+encodeURIComponent(teamId)}><b>My Team</b><span>{teamName}</span></Link>:null}
+      <Link href="/matchday"><b>Matchday</b><span>Your next Clash</span></Link>
+      {role==='Captain'&&captainTeamId?<Link href="/captain"><b>Captain tools</b><span>Roster & team controls</span></Link>:null}
+      {role==='Commissioner'?<Link href="/office"><b>Commissioner Office</b><span>League administration</span></Link>:null}
+    </nav>
     <section className={styles.settings} aria-label="Account and preference shortcuts">
       <header><span>Settings</span><strong>Account & preferences</strong></header>
       <nav>
