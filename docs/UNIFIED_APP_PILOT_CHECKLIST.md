@@ -147,3 +147,12 @@ The league-wide release strategy remains unchanged. No single-team pilot, produc
 - Security advisors still show 16 authenticated security-definer RPC warnings, one public-schema pg_net extension warning and nine informational no-policy findings. No assumption that an advisor warning is a verified exploit; no claim that the database has passed every security check. Review remaining warnings and preserve intentional deny-by-default policies.
 - Both workflows on `fcd0f7ef702c683e982184ecda23488b65960bfb` passed, including the newly extended preparation and deadline tests. Historical roster display correction `cd315b990f01b9583f1041d3e3eb2db1c87f1996`: unified verification passed; app integration was pending at this checkpoint.
 - Outstanding: blocked Free Agency regression and uninstalled migration, full staging-backed runtime build, actual device smoke tests, and controlled push delivery. The blocked regression was not retried. Production remains untouched.
+
+### Staging runtime and mobile browser verification — December 3, 2026
+
+Release candidate `6dec3e997279ab0a161e54d29f8faee818008b63`: all three workflows completed successfully. [Staging runtime/mobile](https://github.com/johnc0601-glitch/ccteamclash/actions/runs/47153280177), [app integration](https://github.com/johnc0601-glitch/ccteamclash/actions/runs/47153280026), [unified verification](https://github.com/johnc0601-glitch/ccteamclash/actions/runs/47153281940).
+
+- Full app and website builds using the exact staging Supabase origin and validated publishable key passed.
+- All 24 guest-route checks passed: six routes per surface, each in Android Chromium and iPhone WebKit. Checks cover HTTP status, visible main content, route error boundary, document overflow, uncaught browser errors, app navigation presence and tap-target heights. Website home carousel gutter correction resolved the original six-pixel overflow.
+- No authenticated test account was used. These are guest browser simulations, not sign-in, approval, preparation/roster write, installation, push delivery or actual physical device tests. Release and push switches remain disabled; the tests do not submit forms or create accounts.
+- Outstanding release gates: uninstalled Free Agency guard and previously blocked regression, authenticated staging workflows, physical device installation, and controlled production migration compatibility review. Push may be deferred as a separate release. Do not merge or deploy merely on the basis of guest-route success.
