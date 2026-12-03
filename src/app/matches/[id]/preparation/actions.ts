@@ -6,9 +6,9 @@ import {getPreparationContext} from '@/services/matches/MatchdayPreparationStore
 import {authorizePreparationSave} from '@/domain/match-roster/PreparationServerPolicy';
 import {POTLUCK_CATEGORIES,type PreparationResponse,type PotluckCategory} from '@/domain/match-roster/MatchdayPreparation';
 
-export async function saveMatchdayPreparation(formData:FormData){
+export async function saveMatchdayPreparation(_previous:{error:string},formData:FormData):Promise<{error:string}>{
   const matchId=read(formData,'matchId');
-  if(!matchId)redirect('/schedule');
+  if(!matchId)return {error:'Matchday is missing. Open Matchday again before saving.'};
   const path='/matches/'+encodeURIComponent(matchId)+'/preparation';
   let message='';
   try{
@@ -36,13 +36,14 @@ export async function saveMatchdayPreparation(formData:FormData){
           target_match_id:matchId,p_status:response.status,p_singles:response.singlesAvailable,
           p_doubles:response.doublesAvailable,p_category:response.category,p_item:response.item,p_menu_only:result.menuOnly,
         });
-        if(error){console.error('Preparation transaction failed',error.code);message='Response could not be saved. Please reload and try again.';}
+        if(error){console.error('Preparation transaction failed',error.code);message='We could not confirm your save. Your entries are still here. Check your connection and try again.';}
       }
     }
   }catch{
-    message='Preparation is unavailable or could not be saved. Please reload and try again.';
+    message='We could not confirm your save. Your entries are still here. Check your connection or reopen Matchday if the problem continues.';
   }
-  if(message)redirect(path+'?error='+encodeURIComponent(message));
+  // Keep the controlled form mounted for validation or transaction failures.
+  if(message)return {error:message};
   revalidatePath(path);
   revalidatePath('/matches/[id]','page');
   revalidatePath('/teams/[id]','page');
