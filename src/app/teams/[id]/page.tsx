@@ -196,7 +196,7 @@ export default async function TeamPage({params}: TeamPageProps) {
             </header>
             {nextMatch && !appSurface ? <NextMatchCard event={nextMatch} courseDirections={courseDirections} /> : null}
             {preparationHref && !appSurface ? <div className={styles.nextMatch}><div><span>Team preparation</span><h3>{(preparation?.access?.isHome||preparation?.menuAllowed)?'Attendance & potluck':'Attendance & round availability'}</h3></div><Link href={preparationHref}>Update response</Link></div> : null}
-            <TeamSchedule events={teamEvents} courseDirections={courseDirections} />
+            <TeamSchedule events={teamEvents} courseDirections={courseDirections} appSurface={appSurface} />
           </section>
 
           <section id="roster" className={styles.section}>
@@ -322,13 +322,29 @@ function NextMatchCard({event, courseDirections}: {
   );
 }
 
-function TeamSchedule({events, courseDirections}: {
+function TeamSchedule({events, courseDirections, appSurface}: {
   events: TeamScheduleEvent[];
   courseDirections: Map<string, string>;
+  appSurface: boolean;
 }) {
   if (!events.length) {
     return <p className={styles.empty}>No scheduled matchdays have been posted for this team yet.</p>;
   }
+
+  if (appSurface) return <ul className={styles.appSchedule} aria-label="Team match schedule">
+    {events.map(event=>{
+      const directions=findDirections(event.course,courseDirections);
+      return <li key={event.id}>
+        <div className={styles.appScheduleCopy}>
+          <small>{event.date} · {event.time}</small>
+          <strong>{event.isHome?'vs':'at'} {event.opponent}</strong>
+          <span>{directions?<a href={directions} target="_blank" rel="noreferrer">{event.course}</a>:event.course}</span>
+          <small>{event.status}</small>
+        </div>
+        <MatchdayLink href={event.href} matchDate={event.scheduledDate}>Open</MatchdayLink>
+      </li>;
+    })}
+  </ul>;
 
   return (
     <div className={styles.matchHistoryWrap}>
