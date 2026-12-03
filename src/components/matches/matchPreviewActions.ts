@@ -22,8 +22,11 @@ export async function saveMatchPreview(formData: FormData) {
 
   const {profile} = await requireCommissioner(matchHref, supabase);
   const db = supabase as any;
-  const {data: match} = await supabase.from('launch_schedule_matches').select('id').eq('id', matchId).maybeSingle();
+  const {data: match} = await supabase.from('launch_schedule_matches').select('id,status').eq('id', matchId).maybeSingle();
   if (!match) redirect(`${matchHref}?commissionerError=${encodeURIComponent('Match could not be found.')}`);
+  // Recheck the canonical published result on every save, including stale forms.
+  const {data: published, error: resultError} = await supabase.from('launch_match_results').select('match_id').eq('match_id', matchId).eq('status','Published').maybeSingle();
+  if (resultError || match.status === 'Completed' || published) redirect(`${matchHref}?commissionerError=${encodeURIComponent('Completed match previews are locked.')}`);
 
   if (!excerpt) {
     const {error} = await db.from('launch_match_previews').delete().eq('match_id', matchId);
