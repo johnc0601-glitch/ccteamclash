@@ -77,6 +77,7 @@ test('player search index stays compact while preserving searchable record data'
 
   assert.ok(abel);
   assert.deepEqual(Object.keys(abel).sort(), [
+    'gender',
     'id',
     'name',
     'pdgaNumber',

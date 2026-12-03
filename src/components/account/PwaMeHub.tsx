@@ -46,9 +46,9 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
         <div><span>Matches</span><strong>{stats.careerMatchesPlayed}</strong></div>
         <div><span>Seasons</span><strong>{stats.seasonsPlayed}</strong></div>
       </div>:<p>Career statistics are not available.</p>}
-      {playerId?<Link href={'/players?search='+encodeURIComponent(displayName)}>View full player history</Link>:null}
+      {playerId?<Link href={'/players?player='+encodeURIComponent(playerId)}>View full player history</Link>:null}
     </section>}
-    {performance&&playerId?<Link className={styles.historyLink} href={'/players?search='+encodeURIComponent(displayName)}>View full player history</Link>:null}
+    {performance&&playerId?<Link className={styles.historyLink} href={'/players?player='+encodeURIComponent(playerId)}>View full player history</Link>:null}
     {comparison?<TeammateComparison key={comparison.own.id+':'+comparison.teamName+':'+comparison.seasonName} data={comparison}/>:null}
     <section className={styles.settings} aria-label="Account and preference shortcuts">
       <header><span>Settings</span><strong>Account & preferences</strong></header>
