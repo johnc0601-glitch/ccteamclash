@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import {type CSSProperties, useEffect, useMemo, useState} from 'react';
+import {type CSSProperties, type ReactNode, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
 import type {HomeTeamActions} from '@/services/home/HomeTeamActions';
 import styles from './PwaHomeDashboard.module.css';
@@ -55,12 +55,16 @@ export function PwaHomeDashboard({
   standings,
   story,
   pulse,
+  roundLabel,
+  roundMatches,
 }: {
   matches: PwaHomeMatch[];
   teams: PwaHomeTeam[];
   standings: PwaHomeStanding[];
   story: PwaHomeStory;
   pulse: PwaHomePulse[];
+  roundLabel?: string;
+  roundMatches?: ReactNode;
 }) {
   const {isSignedIn, activeTeamId, activeSeasonId, playerId, clubhouseHasUnread,unansweredTeamPolls=0} = useHeaderAccess();
   const [teamActions, setTeamActions] = useState<HomeTeamActions | null>(null);
@@ -72,7 +76,9 @@ export function PwaHomeDashboard({
   const privateData=teamActions&&teamActions.teamId===activeTeamId&&teamActions.seasonId===activeSeasonId&&teamActions.playerId===playerId?teamActions:null;
   const ownMatch=privateData?.match??null;
   const attendance=privateData?.attendance??null;
-  const featuredMatch=ownMatch??matches[0]??null;
+  // A league round card is not the signed-in player's next fixture.
+  // When the shared round section is supplied, keep this hero personal.
+  const featuredMatch=ownMatch??(roundMatches?null:matches[0]??null);
   const currentPulse = pulse.length ? pulse[pulseIndex % pulse.length] : null;
 
   useEffect(() => {
@@ -166,18 +172,21 @@ export function PwaHomeDashboard({
             {activeTeamId ? <Link className={styles.secondaryAction} href={`/teams/${activeTeamId}`}>Open team</Link> : null}
           </div>
         </article>
-      ) : (
+      ) : !roundMatches ? (
         <article className={styles.emptyCard}>
           <strong>No upcoming match is posted yet.</strong>
           <Link href="/schedule">Open schedule</Link>
         </article>
-      )}
-
+      ) : null}
 
       <Link className={styles.challenge} href="/clash-challenge" aria-label="Play Clash Challenge — Do you know the Clash?">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4ZM17 6h4v3a4 4 0 0 1-4 4M7 6H3v3a4 4 0 0 0 4 4"/></svg>
         <span><strong>Clash Challenge</strong><small>Do you know the Clash?</small></span><b>PLAY →</b>
       </Link>
+      {roundMatches ? <section className={styles.roundSection} aria-labelledby="app-round-heading">
+        <header><h2 id="app-round-heading">{roundLabel || 'League matches'}</h2><Link href="/schedule">Full schedule</Link></header>
+        <div className={styles.roundMatches}>{roundMatches}</div>
+      </section> : null}
       <div className={styles.grid}>
         <article className={styles.card}>
           <header><span>Clash Pulse</span><Link href="/league">League</Link></header>
