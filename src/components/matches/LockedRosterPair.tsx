@@ -10,6 +10,9 @@ type LockedRosterTeam = {
   accent?: string;
   maleCount: number;
   femaleCount: number;
+  unknownGenderCount?: number;
+  rosterCount?: number;
+  archived?: boolean;
   players: Array<Pick<TeamAttendanceMember, 'playerName' | 'status' | 'gender'>>;
 };
 
@@ -39,7 +42,7 @@ function LockedRosterCard({team}: {team: LockedRosterTeam}) {
         <div className={v1.previewTeamIdentity}>
           {team.logo ? <img src={team.logo} alt={`${team.name} logo`} className={v1.previewTeamLogo} /> : null}
           <span className={v1.lockedRosterTeamText}>
-            <small>M:{team.maleCount} F:{team.femaleCount}</small>
+            <small>{team.archived || (team.unknownGenderCount??0)>0 ? `${team.rosterCount??team.players.length} rostered` : `M:${team.maleCount} F:${team.femaleCount}`}</small>
             <strong>{team.name}</strong>
           </span>
         </div>
@@ -52,8 +55,8 @@ function LockedRosterCard({team}: {team: LockedRosterTeam}) {
               <span
                 className={`${v1.statusLight} ${player.status === 'Playing' ? v1.statusLightPlaying : v1.statusLightNotPlaying}`}
                 role="img"
-                aria-label={player.status === 'Playing' ? 'Coming' : 'Not coming'}
-                title={player.status === 'Playing' ? 'Coming' : 'Not coming'}
+                aria-label={team.archived ? 'Official roster member' : player.status === 'Playing' ? 'Coming' : player.status === 'Unconfirmed' ? 'Unconfirmed' : 'Not coming'}
+                title={team.archived ? 'Official roster member' : player.status === 'Playing' ? 'Coming' : player.status === 'Unconfirmed' ? 'Unconfirmed' : 'Not coming'}
               />
               <strong><PlayerName gender={player.gender}>{player.playerName}</PlayerName></strong>
             </span>
