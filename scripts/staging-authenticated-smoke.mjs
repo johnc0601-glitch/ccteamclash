@@ -64,6 +64,7 @@ for(const profile of [{name:'Android Chromium',engine:chromium,device:devices['P
      }
      await open('/account');
      await page.getByRole('button',{name:'Sign out',exact:true}).click();
+     await page.locator('#signinEmail').waitFor({timeout:30000});
      await open('/account');
      await page.locator('#signinEmail').waitFor();
      await open('/captain');
