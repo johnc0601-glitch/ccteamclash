@@ -83,5 +83,19 @@ reset role;
 do $test$ begin
  if not exists(select 1 from public.launch_notification_outbox where source_id='result-notice-test-match' and profile_id='organization-profile-player' and skipped_at is not null) then raise exception 'Reopened result was not skipped';end if;
 end $test$;
+-- A late CI publication can make an older official result newly eligible.
+-- It must not duplicate notices already queued for that same Matchday.
+update public.launch_match_results set status='Published',published_at=now()-interval '1 day' where match_id='result-notice-test-match';
+update public.launch_notification_preferences set results_ci=true where profile_id='organization-profile-captain';
+insert into public.clash_match_publications(match_id,algorithm_version,snapshot_count,fact_count,player_update_count,published_at)
+values('result-notice-test-match','synthetic-test',1,1,1,now());
+set local role service_role;
+select public.queue_due_team_clash_notifications(now());
+select public.queue_due_team_clash_notifications(now());
+reset role;
+do $test$ begin
+ if (select count(*) from public.launch_notification_outbox where source_id='result-notice-test-match' and source_type='match_result')<>3 then raise exception 'Late CI publication missed or duplicated result notices';end if;
+ if not exists(select 1 from public.launch_notification_outbox where source_id='result-notice-test-match' and profile_id='organization-profile-captain' and skipped_at is null) then raise exception 'Late CI publication did not queue eligible new recipient';end if;
+end $test$;
 select 'ok 1 - published results only, recent window, both teams, opt-in, deduplication, delivery gate and reopening' as tap;
 rollback;
