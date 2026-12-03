@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect} from 'react';
+import {preventOfflineSubmission} from './offlineSubmission';
 import {isAppPreviewHost, resolveAppPreviewState} from '@/components/appPreviewState';
 
 type NavigatorWithStandalone = Navigator & {
@@ -86,6 +87,13 @@ export function PwaLifecycle() {
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onInstalled);
 
+    // Capture form submissions before React/server actions when the browser
+    // already knows there is no network. Never queue or replay a mutation.
+    const onSubmit=(event:SubmitEvent)=>{
+      preventOfflineSubmission(event,navigator.onLine,()=>window.dispatchEvent(new Event('teamclash-offline-submit')));
+    };
+    document.addEventListener('submit',onSubmit,true);
+
     const shouldRegisterServiceWorker = process.env.NEXT_PUBLIC_APP_SURFACE === 'true'
       || window.location.hostname === 'app.ccteamclash.com'
       || isAppPreviewHost(window.location.hostname)
@@ -104,6 +112,7 @@ export function PwaLifecycle() {
       mediaQuery.removeEventListener?.('change', syncAppPreview);
       window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       window.removeEventListener('appinstalled', onInstalled);
+      document.removeEventListener('submit',onSubmit,true);
     };
   }, []);
 

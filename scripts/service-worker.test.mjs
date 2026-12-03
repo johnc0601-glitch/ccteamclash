@@ -68,3 +68,17 @@ test('cross-origin navigations are not intercepted',()=>{
  const w=worker();
  w.listeners.get('fetch')({request:{mode:'navigate',method:'GET',url:'https://other.example.test/'},respondWith:()=>assert.fail('cross-origin navigation intercepted')});
 });
+
+test('navigation uses network without reusing browser HTTP cache',async()=>{
+ const calls=[];const w=worker(async(request,options)=>{calls.push([request.url,options.cache]);return new Response('live');});
+ let response;w.listeners.get('fetch')({request:{mode:'navigate',method:'GET',url:'https://pilot.example.test/account'},respondWith:p=>response=p});
+ assert.equal(await (await response).text(),'live');
+ assert.deepEqual(calls,[['https://pilot.example.test/account','no-store']]);
+});
+test('offline retry keeps the current page without embedding its private URL',async()=>{
+ const w=worker();let response;
+ w.listeners.get('fetch')({request:{mode:'navigate',method:'GET',url:'https://pilot.example.test/account?private=test'},respondWith:p=>response=p});
+ const html=await (await response).text();
+ assert.match(html,/<a href="">Retry this page<\/a>/);
+ assert.ok(!html.includes('private=test'));
+});
