@@ -24,3 +24,15 @@ test('normalization removes hidden or stale potluck inputs',()=>{
   assert.equal(normalizePreparation({...yes,category:'side',item:'Beans'},false).category,'');
   assert.equal(normalizePreparation({...yes,status:'NotPlaying',category:'main',item:'BBQ'},true).category,'');
 });
+
+test('switching No to Yes selects both rounds and requires a fresh home contribution',()=>{
+ const no=changePreparationAttendance({...yes,category:'main',item:'BBQ'},'NotPlaying');
+ const playing=changePreparationAttendance(no,'Playing');
+ assert.deepEqual(playing,yes);
+ assert.ok(validatePreparation(playing,true));
+ assert.equal(validatePreparation(playing,false),null);
+});
+test('home item length limit is checked after trimming',()=>{
+ assert.equal(validatePreparation({...yes,category:'main',item:' '+ 'a'.repeat(120)+' '},true),null);
+ assert.ok(validatePreparation({...yes,category:'main',item:'a'.repeat(121)},true));
+});
