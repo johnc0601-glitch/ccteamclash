@@ -42,7 +42,8 @@
         "public/themes/clash86/fonts/pressstart2p/PressStart2P-Regular.ttf",
         "public/themes/clash86/fonts/pressstart2p/OFL.txt",
         "public/themes/clash86/fonts/vt323/VT323-Regular.ttf",
-        "public/themes/clash86/fonts/vt323/OFL.txt"
+        "public/themes/clash86/fonts/vt323/OFL.txt",
+        "public/themes/clash86/loading-sunset.svg"
       ]
     }
   ],
@@ -104,14 +105,18 @@
         "src/components/Clash86Theme.tsx",
         "src/components/clash86Appearance.ts",
         "src/components/AppBottomNav.tsx",
-        "src/components/AppBottomNav.module.css"
+        "src/components/AppBottomNav.module.css",
+        "src/app/loading.tsx",
+        "src/app/RouteFeedback.module.css",
+        "src/app/error.tsx"
       ],
       "review": [
         "brand and alternate artwork",
         "header/menu/footer",
         "theme picker and persistence",
         "focus and safe areas",
-        "mobile header overlap"
+        "mobile header overlap",
+        "route loading artwork, readable status, reduced motion and Classic error feedback"
       ]
     },
     {

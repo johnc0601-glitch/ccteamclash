@@ -50,3 +50,7 @@ Self-hosted Jersey 10 (headlines), Press Start 2P (short UI labels), and VT323 (
 ## Pixel icons
 
 `src/components/PixelIcon.tsx` defines original 16×16 integer-grid SVG sprites for all eight weather conditions, a trophy, a disc golf basket and app navigation. Existing icons remain in the markup and CSS switches between variants only when the retro theme is active. Weather values, labels, availability and navigation behavior are unchanged. The sprites have no external image dependencies.
+
+## Loading screen
+
+The shared `src/app/loading.tsx` uses an original local pixel-grid coastal sunset and disc golf target in 86 Clash. The scene is decorative, status remains live and the segmented bar is indeterminate. No minimum loading duration, network request blocking, or fake completion percentage is introduced. Classic loading and shared error feedback retain their original presentation. Review this surface when adding future themes.

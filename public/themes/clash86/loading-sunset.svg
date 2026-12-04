@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" shape-rendering="crispEdges">
+<title>Coastal disc golf sunset in 16-bit arcade style</title>
+<rect width="320" height="180" fill="#101020"/>
+<path fill="#18182f" d="M0 8h320v22H0z"/>
+<path fill="#262044" d="M0 30h320v20H0z"/>
+<path fill="#422851" d="M0 50h320v17H0z"/>
+<path fill="#71365c" d="M0 67h320v15H0z"/>
+<path fill="#ac4b6b" d="M0 82h320v13H0z"/>
+<path fill="#df7768" d="M0 95h320v17H0z"/>
+<!-- Distant stars and horizontal clouds -->
+<path fill="#c6a5d2" d="M35 19h2v2h-2zM89 31h2v2h-2zM247 17h2v2h-2zM289 38h2v2h-2zM116 10h1v1h-1zM203 24h1v1h-1z"/>
+<path fill="#a04a73" d="M17 73h30v3H17zM29 69h42v3H29zM242 66h38v3h-38zM257 62h33v3h-33zM77 86h34v2H77z"/>
+<!-- Pixel-stepped sun with arcade scanline bands -->
+<path fill="#ffc568" d="M142 43h36v3h9v5h7v8h5v10h3v14h-3v9h-5v9h-7v6h-9v3h-36v-3h-9v-6h-7v-9h-5v-9h-3V69h3V59h5v-8h7v-5h9z"/>
+<path fill="#ffe1a0" d="M143 46h34v3h10v4h-54v-4h10z"/>
+<path fill="#d76b69" d="M118 78h84v3h-84zM121 88h78v5h-78zM130 99h60v6h-60z"/>
+<!-- Low coastal tree line -->
+<path fill="#372c50" d="M0 104h17v-4h11v3h15v-5h15v5h13v-3h10v5h28v5h27v5h48v-3h16v-5h16v-5h14v-4h12v4h12v-6h18v6h16v-4h12v6h20v18H0z"/>
+<path fill="#292442" d="M0 112h320v68H0z"/>
+<!-- Water and reflected light -->
+<path fill="#393657" d="M0 118h320v25H0z"/>
+<path fill="#df7768" d="M134 118h51v2h-51zM147 124h24v2h-24zM122 130h76v2h-76zM140 137h41v2h-41z"/>
+<path fill="#59dbe9" opacity=".65" d="M28 121h34v1H28zM80 135h32v1H80zM213 124h38v1h-38zM263 137h28v1h-28z"/>
+<!-- Coastal dunes -->
+<path fill="#1a2033" d="M0 143h26v-4h28v-4h32v4h24v5h27v8h46v-4h27v-8h31v-5h29v4h23v4h27v37H0z"/>
+<path fill="#101521" d="M0 158h23v-3h39v-3h39v5h30v4h58v-3h38v-6h45v3h48v25H0z"/>
+<path fill="#343346" d="M130 180h72l-13-7h-16l-8-6h-8l-9 6h-9z"/>
+<!-- Palmetto silhouettes frame the scene -->
+<g fill="#101521">
+<path d="M30 153h6v-47h-2V93h-3v13h-3v47zM28 92h8v-5h-8zM6 86h16v-4h13v7H16v5H6zM12 73h13v5h10v9h-7v-5H18zM33 72h5v5h5v11H31zM40 79h16v-5h13v5H57v5H43v6H35zM42 91h18v6h8v4H55v-5H42z"/>
+<path d="M283 153h7v-36h2V95h-4v19h-5zM279 89h13v7h-13zM262 78h13v5h10v9h-8v-5h-15zM286 74h5v7h5v9h-9zM295 82h15v-5h10v7h-13v5h-14zM294 94h17v6h9v4h-17v-5h-9zM257 94h19v-4h8v7h-16v5h-11z"/>
+</g>
+<!-- Disc golf target, illuminated by the sunset -->
+<path fill="#090d18" d="M203 119h31v6h-3v15h5v9h-6v5h-9v19h10v3h-26v-3h10v-19h-8v-5h-6v-9h5v-15h-3z"/>
+<path fill="#ffc568" d="M204 120h29v4h-29zM202 140h33v5h-33zM207 146h23v3h-23z"/>
+<path fill="#f3e4c7" d="M208 125h2v9h2v6h-2v-4h-2zM214 125h2v13h-2zM220 125h2v13h-2zM226 125h2v11h-2zM216 150h4v21h-4zM208 172h20v2h-20z"/>
+<path fill="#b57943" d="M202 144h33v2h-33zM208 149h21v2h-21z"/>
+<path fill="#59dbe9" d="M185 113h12v2h-12zM188 111h7v2h-7z"/>
+<!-- Foreground dune grass -->
+<path fill="#3e4850" d="M12 169h2v-7h2v7h3v-11h2v11h3v-4h2v7H12zM70 164h2v-6h2v6h3v-10h2v10h4v3H70zM247 174h2v-9h2v9h3v-13h2v13h3v-5h2v8h-14zM301 163h2v-8h2v8h3v-5h2v8h-9z"/>
+</svg>
