@@ -1,0 +1,67 @@
+import {readFileSync, readdirSync, existsSync, statSync} from 'node:fs';
+import {resolve, relative, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = path => readFileSync(resolve(root,path),'utf8');
+const manifest = JSON.parse(read('docs/theme-contract.json'));
+const {runtime, themes, groups, classicOnlyRoutes} = manifest;
+function filesAt(dir) {
+  return readdirSync(dir,{withFileTypes:true}).flatMap(entry => {
+    const path=resolve(dir,entry.name);
+    return entry.isDirectory()?filesAt(path):[path];
+  });
+}
+const relativePath = path => relative(root,path).split(sep).join('/');
+const actualRoutes = filesAt(resolve(root,'src/app')).map(relativePath)
+  .filter(path=>/\\/page\\.tsx$/.test(path))
+  .map(path=>path.replace(/^src\\/app/,'').replace(/\\/page\\.tsx$/,'')||'/');
+
+test('every App Router page is classified for theme review',()=>{
+  const recorded=[...groups.flatMap(g=>g.routes),...classicOnlyRoutes];
+  assert.equal(new Set(recorded).size,recorded.length,'Duplicate route classification');
+  assert.deepEqual([...recorded].sort(),[...actualRoutes].sort(),'Update docs/theme-contract.json when pages change');
+});
+
+test('all required review files and declared theme assets exist',()=>{
+  const paths=[...Object.entries(runtime).filter(([key])=>['registry','controller','layout','tokens'].includes(key)).map(([,v])=>v),...groups.flatMap(g=>g.files),...themes.flatMap(t=>[...t.styles,...t.assets])];
+  for(const path of new Set(paths)){
+    assert.ok(existsSync(resolve(root,path)), 'Missing '+path);
+    assert.ok(statSync(resolve(root,path)).isFile(), 'Expected file '+path);
+  }
+});
+
+test('theme registry and manifest agree, and styles follow shared tokens',()=>{
+  const registry=read(runtime.registry);
+  const block=registry.match(/THEME_REGISTRY\\s*=\\s*\\[([\\s\\S]*?)\\] as const/)?.[1];
+  assert.ok(block,'Registry shape changed: update contract check');
+  const registered=[...block.matchAll(/id:\\s*['"]([^'"]+)['"]\\s*,\\s*label:\\s*['"]([^'"]+)['"]/g)].map(([,id,label])=>({id,label}));
+  assert.deepEqual(registered,themes.map(({id,label})=>({id,label})));
+  assert.equal(manifest.runtime.default,'classic');
+  assert.equal(themes[0].id,'classic');
+  assert.deepEqual(themes[0].styles,[]);
+  const layout=read(runtime.layout);
+  const tokensAt=layout.indexOf('import "./appearance-tokens.css"');
+  assert.ok(tokensAt>=0,'Missing shared tokens import');
+  for(const theme of themes.slice(1)){
+    assert.ok(theme.styles.length,'No styles declared for '+theme.id);
+    for(const path of theme.styles){
+      const css=read(path);
+      const importAt=layout.indexOf('import "./'+path.replace('src/app/','')+'"');
+      assert.ok(importAt>tokensAt,'Missing or misplaced theme import '+path);
+      assert.ok(css.includes('data-cc-theme="'+theme.id+'"')||css.includes("data-cc-theme='"+theme.id+"'"),'Missing exact theme scope in '+path);
+      for(const match of css.matchAll(/url\\(\\s*['"]?(\\/themes\\/[^'")\\s]+)['"]?\\s*\\)/g)){
+        const asset='public'+match[1];
+        assert.ok(theme.assets.includes(asset),'Undeclared theme asset '+asset);
+        assert.ok(existsSync(resolve(root,asset)),'Missing CSS asset '+asset);
+      }
+    }
+    const combined=[read(runtime.tokens),...theme.styles.map(read)].join('\\n');
+    const legacy=[read('src/app/theme.css'),read('src/app/canonical-theme.css')].join('\\n');
+    for(const token of manifest.requiredTokenRoles){
+      assert.ok(combined.includes(token)||legacy.includes(token),'Unknown token role '+token);
+    }
+  }
+});

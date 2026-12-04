@@ -1,5 +1,7 @@
 # Website themes
 
+For AI implementation and review, read [THEME_DEVELOPMENT.md](THEME_DEVELOPMENT.md) and [theme-contract.json](theme-contract.json) first. Run `npm run test:theme-contract` when changing themes or routes.
+
 Classic Clash is the default and uses the original styles. 86 Clash is the first optional theme. All themes use the same routes, data, components and league rules.
 
 ## Adding a theme

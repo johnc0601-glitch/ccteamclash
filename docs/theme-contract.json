@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "purpose": "Required review map, not a guarantee of visual coverage. Update when routes/components/themes are added.",
+  "runtime": {
+    "registry": "src/components/clash86Appearance.ts",
+    "controller": "src/components/Clash86Theme.tsx",
+    "layout": "src/app/layout.tsx",
+    "tokens": "src/app/appearance-tokens.css",
+    "storageKey": "cc-appearance",
+    "default": "classic",
+    "selectorAttribute": "data-cc-theme",
+    "managementMarker": "data-cc-classic-only",
+    "appSurface": "NEXT_PUBLIC_APP_SURFACE",
+    "settingsRoute": "/account"
+  },
+  "themes": [
+    {
+      "id": "classic",
+      "label": "Classic Clash",
+      "styles": [],
+      "assets": []
+    },
+    {
+      "id": "clash86",
+      "label": "86 Clash",
+      "styles": [
+        "src/app/clash86-theme.css",
+        "src/app/clash86-team-logos.css",
+        "src/app/clash86-arcade.css"
+      ],
+      "assets": [
+        "public/themes/clash86/teams/beast-mode.webp",
+        "public/themes/clash86/teams/cougar-country.webp",
+        "public/themes/clash86/teams/dark-knights.webp",
+        "public/themes/clash86/teams/hayneous-og-s.webp",
+        "public/themes/clash86/teams/kb.webp",
+        "public/themes/clash86/teams/ninjas.webp",
+        "public/themes/clash86/teams/riptide.webp",
+        "public/themes/clash86/teams/wild-turkey.webp",
+        "public/themes/clash86/fonts/jersey10/Jersey10-Regular.ttf",
+        "public/themes/clash86/fonts/jersey10/OFL.txt",
+        "public/themes/clash86/fonts/pressstart2p/PressStart2P-Regular.ttf",
+        "public/themes/clash86/fonts/pressstart2p/OFL.txt",
+        "public/themes/clash86/fonts/vt323/VT323-Regular.ttf",
+        "public/themes/clash86/fonts/vt323/OFL.txt"
+      ]
+    }
+  ],
+  "requiredTokenRoles": [
+    "--cc-bg",
+    "--cc-surface",
+    "--cc-surface-raised",
+    "--cc-surface-deep",
+    "--cc-text",
+    "--cc-text-muted",
+    "--cc-body-text",
+    "--cc-gold",
+    "--cc-gold-ink",
+    "--cc-on-accent",
+    "--cc-accent-secondary",
+    "--cc-accent-decoration",
+    "--cc-panel-border",
+    "--cc-header-bg",
+    "--cc-header-surface",
+    "--cc-header-text",
+    "--cc-header-muted",
+    "--cc-font-body",
+    "--cc-font-display",
+    "--cc-font-score",
+    "--cc-font-label",
+    "--cc-radius-sm",
+    "--cc-radius-md",
+    "--cc-radius-lg",
+    "--cc-card-shadow",
+    "--cc-score-panel",
+    "--cc-score-cell",
+    "--cc-score-border",
+    "--cc-score-value",
+    "--cc-score-label",
+    "--cc-score-frame-shadow",
+    "--cc-score-text-shadow",
+    "--cc-status-win",
+    "--cc-status-loss",
+    "--cc-status-win-bg",
+    "--cc-status-loss-bg",
+    "--cc-appearance-scheme"
+  ],
+  "groups": [
+    {
+      "id": "shell",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [],
+      "files": [
+        "src/app/layout.tsx",
+        "src/app/appearance-tokens.css",
+        "src/app/canonical-theme.css",
+        "src/app/header.css",
+        "src/app/responsive-header-fix.css",
+        "src/components/SiteHeader.tsx",
+        "src/components/MobileNav.tsx",
+        "src/components/Clash86Theme.tsx",
+        "src/components/clash86Appearance.ts",
+        "src/components/AppBottomNav.tsx",
+        "src/components/AppBottomNav.module.css"
+      ],
+      "review": [
+        "brand and alternate artwork",
+        "header/menu/footer",
+        "theme picker and persistence",
+        "focus and safe areas",
+        "mobile header overlap"
+      ]
+    },
+    {
+      "id": "home",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/"
+      ],
+      "files": [
+        "src/app/page.tsx",
+        "src/app/matchday.module.css",
+        "src/components/PwaHomeDashboard.tsx",
+        "src/components/PwaHomeDashboard.module.css",
+        "src/components/MatchCard.tsx",
+        "src/components/MatchCard.module.css",
+        "src/components/ClashPulse.tsx",
+        "src/components/ClashPulse.module.css"
+      ],
+      "review": [
+        "headline and readable excerpt",
+        "story artwork",
+        "match cards and team badges",
+        "Clash Challenge entry",
+        "ticker and app action cards"
+      ]
+    },
+    {
+      "id": "schedule",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/schedule"
+      ],
+      "files": [
+        "src/app/schedule/page.tsx",
+        "src/app/schedule/schedule.module.css"
+      ],
+      "review": [
+        "round labels",
+        "full team names and logos",
+        "postponed fixtures",
+        "mobile layout and touch targets"
+      ]
+    },
+    {
+      "id": "matchday",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/matchday",
+        "/matches/[id]"
+      ],
+      "files": [
+        "src/app/matchday/page.tsx",
+        "src/app/matches/[id]/page.tsx",
+        "src/app/matches/[id]/Matchday.module.css",
+        "src/components/matches/MatchHero.tsx",
+        "src/components/matches/MatchHeroV1.module.css",
+        "src/components/matches/PwaMatchdayHub.tsx",
+        "src/components/matches/PwaMatchdayHub.module.css",
+        "src/components/matches/FinalMatchday.tsx",
+        "src/components/matches/FinalMatchday.module.css",
+        "src/components/matches/FinalMatchdayV2.tsx",
+        "src/components/matches/FinalMatchdayV2.module.css",
+        "src/components/matches/MatchWeather.tsx",
+        "src/components/matches/WeatherIcon.tsx",
+        "src/components/matches/MatchWeather.module.css",
+        "src/components/matches/MatchdayInfoStrip.module.css",
+        "src/components/matchday-intro/MatchdayIntro.module.css"
+      ],
+      "review": [
+        "upcoming, live, postponed and final",
+        "fractional scores and ties",
+        "weather icons and readable wind direction",
+        "attendance links",
+        "management marker fallback",
+        "official results and intro"
+      ]
+    },
+    {
+      "id": "challenge",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/clash-challenge"
+      ],
+      "files": [
+        "src/app/clash-challenge/page.tsx",
+        "src/app/clash-challenge/ClashChallenge.module.css",
+        "src/app/clash-challenge/ClashChallengePicker.tsx",
+        "src/app/clash-challenge/ClashChallengeRoundReview.tsx",
+        "src/app/clash-challenge/ClashChallengeRoundSelect.tsx"
+      ],
+      "review": [
+        "trophy",
+        "team choices",
+        "selected, disabled, locked, saved and results states",
+        "visible save action on mobile"
+      ]
+    },
+    {
+      "id": "standings-stats",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/standings",
+        "/stats"
+      ],
+      "files": [
+        "src/app/standings/page.tsx",
+        "src/components/standings/StandingsTable.tsx",
+        "src/components/standings/StandingsTable.module.css",
+        "src/app/stats/page.tsx",
+        "src/app/stats/Stats.module.css",
+        "src/app/stats/compact.css"
+      ],
+      "review": [
+        "rank and team name",
+        "wins losses ties and fractional points",
+        "CI values",
+        "tables, filters and mobile expanded rows",
+        "positive and negative states"
+      ]
+    },
+    {
+      "id": "teams",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/teams",
+        "/teams/[id]"
+      ],
+      "files": [
+        "src/app/teams/page.tsx",
+        "src/app/teams/Teams.module.css",
+        "src/app/teams/[id]/page.tsx",
+        "src/app/teams/[id]/TeamDetail.module.css",
+        "src/components/teams/PublicTeamGrid.tsx",
+        "src/components/teams/TeamLogo.tsx",
+        "src/components/teams/PwaTeamHub.tsx",
+        "src/components/teams/PwaTeamHub.module.css"
+      ],
+      "review": [
+        "all eight team identities",
+        "team colors",
+        "rosters and records",
+        "own-team actions and announcements"
+      ]
+    },
+    {
+      "id": "editorial",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/stories",
+        "/stories/[slug]",
+        "/history",
+        "/courses",
+        "/clash-index",
+        "/bring-the-clash"
+      ],
+      "files": [
+        "src/app/stories/page.tsx",
+        "src/app/stories/[slug]/page.tsx",
+        "src/components/stories/StoryComments.module.css",
+        "src/components/stories/RecapMatchdayHeader.module.css",
+        "src/app/history/History.module.css",
+        "src/app/courses/Courses.module.css",
+        "src/app/clash-index/ClashIndex.module.css",
+        "src/app/bring-the-clash/BringTheClash.module.css"
+      ],
+      "review": [
+        "readable long-form body",
+        "article images and captions",
+        "archive and comments",
+        "historical data",
+        "links and forms"
+      ]
+    },
+    {
+      "id": "league-hub",
+      "surfaces": [
+        "app",
+        "web"
+      ],
+      "routes": [
+        "/league"
+      ],
+      "files": [
+        "src/app/league/page.tsx",
+        "src/app/league/LeagueHub.module.css"
+      ],
+      "review": [
+        "league cards",
+        "standings summary",
+        "round snapshot and shortcuts"
+      ]
+    },
+    {
+      "id": "settings-classic",
+      "surfaces": [
+        "app",
+        "web"
+      ],
+      "routes": [
+        "/account"
+      ],
+      "files": [
+        "src/app/account/page.tsx",
+        "src/app/account/Account.module.css",
+        "src/components/account/PwaMeHub.tsx",
+        "src/components/account/PwaMeHub.module.css"
+      ],
+      "review": [
+        "theme selector visible",
+        "profile itself remains Classic",
+        "stored preference preserved on excluded routes"
+      ]
+    },
+    {
+      "id": "artwork",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [],
+      "files": [
+        "src/components/PixelIcon.tsx",
+        "src/app/clash86-team-logos.css",
+        "src/app/clash86-arcade.css"
+      ],
+      "review": [
+        "alternate logos and unknown-team fallback",
+        "weather, trophy and app navigation icons",
+        "fonts and licenses",
+        "classic asset restoration"
+      ]
+    }
+  ],
+  "classicOnlyRoutes": [
+    "/account/check-email",
+    "/account/create",
+    "/account/forgot-password",
+    "/account/free-agency",
+    "/account/notifications",
+    "/account/reset-password",
+    "/admin",
+    "/burnt-mill-survey",
+    "/captain/free-agents",
+    "/captain",
+    "/captain/scouting",
+    "/clash-cast",
+    "/clash-pulse",
+    "/clubhouse",
+    "/dev/matchday-preview",
+    "/levelupdg",
+    "/matches/[id]/preparation",
+    "/office/clash-pulse",
+    "/office/clubhouses",
+    "/office/courses",
+    "/office/imports",
+    "/office/media/around-the-clash",
+    "/office/media/moderation",
+    "/office/media",
+    "/office/media/photos",
+    "/office/members",
+    "/office",
+    "/office/players",
+    "/office/playoffs",
+    "/office/results",
+    "/office/schedule",
+    "/office/seasons",
+    "/office/settings",
+    "/office/standings",
+    "/office/teams",
+    "/offline",
+    "/photos",
+    "/players",
+    "/playoffs",
+    "/rankings",
+    "/rules"
+  ],
+  "policyOnlyPatterns": [
+    "/matchday/[id]",
+    "/courses/[id]"
+  ],
+  "visualWidths": [
+    320,
+    360,
+    390,
+    768,
+    1024,
+    1440
+  ],
+  "requiredStates": [
+    "Classic baseline",
+    "new theme opt-in",
+    "reload and cross-tab sync",
+    "invalid storage falls back",
+    "switch back to Classic",
+    "management route and matchday marker",
+    "signed-out and signed-in website",
+    "installed app and browser app",
+    "keyboard focus, contrast and reduced motion"
+  ],
+  "optionalAssets": [
+    "alternate league mark",
+    "eight team logos",
+    "weather/trophy/basket/navigation icons",
+    "licensed local fonts",
+    "decorative backgrounds"
+  ]
+}

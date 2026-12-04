@@ -1,0 +1,47 @@
+# AI theme development playbook
+
+Read this before adding, editing, or reviewing any CCTeamClash theme. The theme is an appearance layer, not a separate app. Use the current repository as the source of truth. The companion [theme contract](theme-contract.json) is the machine-readable review inventory. The [existing implementation guide](website-themes.md) documents the token contract and 86 Clash example.
+
+## 1. Classify the request
+
+- **Small change:** adjust the requested visual component and its alternate theme CSS only. Review shared component usage on both website and installed app. Do not redesign unrelated pages.
+- **New complete theme:** register a theme and review every themed surface in the contract. Mark each surface as inherited, changed, or blocked; inheritance is a decision, not proof of testing.
+- **Shared infrastructure:** only refactor generic tokens, icon switches, asset mapping or the controller if it reduces future theme work. Check all existing themes and Classic.
+- **Route policy change:** require explicit approval before expanding themes into excluded pages. Do not modify authentication, permissions, roster controls or league logic.
+
+## 2. Design specification before programming
+
+Record theme ID/name, era or visual references, palette (surface/text/accents/semantic states), headline/UI/numeric/body font roles, header treatment, corners/borders/shadows, scoreboards, official team logo policy, trophy/weather/navigation icon policy and mobile behavior. Use a readable body font and contrast-tested foreground/background pairs. Determine whether artwork is necessary; never silently replace team identity or use third-party assets without appropriate rights. Keep local font licenses with assets.
+
+## 3. Implementation sequence
+
+1. Read the current registry, controller, root layout, shared tokens, Classic cascade and existing theme CSS. Read the relevant component files in theme-contract.json. Confirm actual routes and component usage from source.
+2. For a new theme, add its ID/label to THEME_REGISTRY; Classic remains default with no data-cc-theme attribute. Keep the one controller and selector; do not make theme-specific copies of pages.
+3. Add a stylesheet after appearance-tokens.css. Scope every alternate rule to its exact html[data-cc-theme="theme-id"] (CSS modules use :global). Reuse semantic tokens; provide fallbacks. Prefer shared components with theme tokens or CSS-controlled decorative variants rather than rewriting TSX logic.
+4. If using local assets, place under public/themes/<theme-id>/; list styles and assets in the contract. Preserve original team logos, historical art and database records. If a team has no alternate artwork, show its Classic badge/initials. Use currentColor for navigation when appropriate, aria-hidden for decorative icons and preserve accessible names.
+5. Review both desktop/mobile website and PWA. The dedicated app is NEXT_PUBLIC_APP_SURFACE=true and uses separate Home/Team/Matchday/League/Profile components and fixed bottom navigation. Do not assume a desktop CSS change affects the app.
+6. Keep account settings Classic but preserve the selector at /account; Home and public navigation also expose the theme. Preferences are origin-local cc-appearance. Preserve route allowlist and private Matchday marker. Unknown routes default to Classic.
+7. Update this inventory and relevant docs when the page/component map, tokens or assets change. If hardcoded legacy styles require localized overrides, document why and scope them narrowly.
+
+## 4. Surface coverage
+
+Read groups in theme-contract.json. Inspect shell/header/menu/footer, Home/Clash Pulse, Schedule, Matchday (upcoming/live/final/postponed), Challenge (picks and results), Standings/Stats, Teams, editorial pages and League hub. Inspect account theme selection and protected route fallback. For each group, report inherited/modified, files changed, and verification status. A theme is not complete merely because its homepage looks good.
+
+## 5. Non-negotiable boundaries
+
+Theme changes must not alter league rules, scoring, CI, standings/tiebreakers, odds, team roster/availability, potluck responses, database, auth, access or Matchday deadlines. Captain, commissioner, clubhouse, account management, preparation and other excluded routes remain Classic; private Matchday controls suppress theme without forgetting the preference. Never move routes into the public allowlist just to make a screenshot look themed. No secret handling or production deployment without release authorization.
+
+## 6. Verification and release
+
+Run:
+- npm run test:theme-contract — inventory completeness, file/asset existence, registry and CSS import checks.
+- npm run test:appearance — runtime policy and preference resolution tests.
+- npm run lint and npm run build (with appropriate local environment).
+
+Browser checks are separate: narrow phones 320/360/390px, tablet 768px, laptop 1024px, desktop 1440px; website and app; opt in, refresh, switch to Classic, cross-tab update, invalid saved preference, navigate into/out of management. Inspect scroll and sticky header overlap, bottom nav/safe area, touch targets, overflow, font loading, readable long articles, fractional numbers, focus, contrast, reduced motion and offline behavior. Confirm all eight logos and every condition icon if customized. Capture screenshots for key views. Verify no changes to Classic layout or interactions. Static checks are not browser tests; do not claim success for commands or screens you did not run.
+
+Check the latest main head before publishing and preserve concurrent changes. Use a branch and merge only within the user's approved release scope. Verify the actual deployed commit on the correct ccteamclash Vercel project when authorized; distinguish code committed, build passed, deployed and visually tested. Do not repeatedly retry a blocked deployment.
+
+## 7. Handoff
+
+Record the theme ID, scope, files touched, assets/licenses added, tests actually executed and results, remaining browser checks, commit/branch, and deployment state. For a subsequent AI, start with AGENTS.md and this playbook rather than re-discovering the entire codebase. If the inventory is stale, fix it from source before proceeding.
