@@ -176,3 +176,9 @@
 .appLaterMatches > .matchCards {padding:0 10px 10px;}
 .appLaterMatches > summary:focus-visible {outline:2px solid var(--cc-gold);outline-offset:2px;}
 :global(html[data-app-surface='true']) .adminDetails .panel[id] {scroll-margin-top:90px;}
+
+/* Keep both locked-roster actions visible before official snapshots are ready. */
+.lockedRosterActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lockedRosterActions .lockedPrintAction{padding:6px;text-align:center;font-size:12px}
+.lockedPrintAction:disabled{font:inherit;font-size:12px;font-weight:800;opacity:.48;cursor:not-allowed;filter:grayscale(1)}
+.lockedRosterActions .lockedPrintPending{grid-column:1/-1;padding:0}

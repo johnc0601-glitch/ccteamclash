@@ -125,3 +125,21 @@
 .lockedPrintTable .notComingDivider th+th{border-left:2px solid #555}
 .lockedPrintTable .notComingSection td:nth-child(5){text-align:center}
 @media print{.printPage{overflow:visible!important}.printSheet{break-inside:auto}.printWarning{font-size:8pt;break-inside:avoid}.lockedPrintTable .notComingDivider th+th{border-left:1.5pt solid #000}}
+
+/* Screen-only official roster reference. Preserve the separate Letter print worksheet. */
+.lockedScreen{min-width:0}
+.lockedScreenHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.lockedScreenHeader strong{color:var(--cc-heading);font-size:16px}
+.lockedScreenHeader p,.lockedScreenLegend{color:var(--cc-muted);font-size:12px;margin:5px 0}
+.lockedScreenHeader a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--cc-gold);color:var(--cc-on-accent);font-size:13px;font-weight:800;text-decoration:none}
+.lockedScreenHeader a:focus-visible{outline:2px solid var(--cc-heading);outline-offset:3px}
+.lockedScreenGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.lockedScreenGrid .panel{padding:12px}
+.lockedScreenTable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}
+.lockedScreenTable th,.lockedScreenTable td{padding:9px 3px;border-bottom:1px solid var(--cc-card-border);text-align:center;overflow-wrap:anywhere}
+.lockedScreenTable th:first-child{width:38%;text-align:left}
+.lockedScreenTable thead th{font-size:11px;color:var(--cc-muted)}
+.lockedScreenTable tbody th{color:var(--cc-heading);font-weight:600}
+.lockedScreenTable .lockedScreenAbsent th{padding-top:12px;border-top:3px solid var(--cc-muted);background:var(--cc-surface-deep);text-align:left}
+@media(max-width:1000px){.lockedScreenGrid{grid-template-columns:1fr;gap:0}}
+@media(max-width:380px){.lockedScreenTable{font-size:11px}.lockedScreenTable th,.lockedScreenTable td{padding:8px 2px}}

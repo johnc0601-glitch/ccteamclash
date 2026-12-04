@@ -1,5 +1,5 @@
 import {SupabaseMatchRosterRepository} from '@/domain/match-roster/SupabaseMatchRosterRepository';
-import {isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
+import {getPlayerAttendanceLockAt, isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
 import {PlayerName} from '@/components/players/PlayerName';
 import Link from 'next/link';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -22,7 +22,7 @@ type ApplicationRow = {id: string; profile_id: string; requested_team_id: string
 type SeasonMembershipRow = {player_id: string; roster_category: string};
 type CaptainSeason = {id: string; name: string; startDate: string; canEditRegistrations: boolean};
 type CaptainRosterPlayer = LaunchPlayer & {rosterCategory: string};
-type CaptainMatchEvent = TeamScheduleEvent & {roundLabel?: string; opponentLogo?: string; lockedRostersReady?: boolean};
+type CaptainMatchEvent = TeamScheduleEvent & {roundLabel?: string; opponentLogo?: string; lockedRostersReady?: boolean; lockedRosterActionsOpen?: boolean};
 
 export default async function CaptainPage({searchParams}: CaptainPageProps) {
   const params = searchParams ? await searchParams : {};
@@ -78,7 +78,17 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           </div>
           <nav className={styles.captainActions} aria-label={'Match preparation against '+event.opponent}>
             <Link className={styles.matchAction} href={event.href + '?manage=roster'}>Manage Matchday Roster</Link>
-            {event.lockedRostersReady ? <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&print=1&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>Print Locked Rosters</Link> : <span className={styles.lockedPrintPending}>Locked roster printout available after both official rosters are saved.</span>}
+            <div className={styles.lockedRosterActions}>
+              {event.lockedRosterActionsOpen ? <>
+                <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>View Locked Rosters</Link>
+                <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&print=1&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>Print Locked Rosters</Link>
+                {!event.lockedRostersReady && <span className={styles.lockedPrintPending}>Official rosters pending · Friday 3 PM ET lock</span>}
+              </> : <>
+                <button type="button" className={styles.lockedPrintAction} disabled>View Locked Rosters</button>
+                <button type="button" className={styles.lockedPrintAction} disabled>Print Locked Rosters</button>
+                <span className={styles.lockedPrintPending}>Available Friday at noon ET.</span>
+              </>}
+            </div>
             <Link className={styles.scoutingAction} href={scoutHref(event)}>Scout Opponent</Link>
           </nav>
           <Link className={styles.worksheetAction} href={scoutHref(event)+'&print=1&match='+encodeURIComponent(event.id)} prefetch={false}>
@@ -278,9 +288,19 @@ async function getCaptainData(): Promise<{ok: true; team: LaunchTeam; roster: Ca
     }
     const rosterRepository = new SupabaseMatchRosterRepository(supabase);
     const lockedIds = new Set<string>();
-    await Promise.all(upcomingIds.map(async id => { try { const match = await rosterRepository.getAttendanceMatch(id); if (match && isMatchRosterLocked(match) && await rosterRepository.hasCompleteSnapshot(id)) lockedIds.add(id); } catch { /* Keep roster management available. */ } }));
+    const openIds = new Set<string>();
+    const now = new Date();
+    await Promise.all(upcomingIds.map(async id => {
+      try {
+        const match = await rosterRepository.getAttendanceMatch(id);
+        if (!match?.date || !['Scheduled','Postponed','Rain Delay'].includes(match.status)) return;
+        const noon = getPlayerAttendanceLockAt(match.date);
+        if (noon && now >= noon) openIds.add(id);
+        if (isMatchRosterLocked(match,now) && await rosterRepository.hasCompleteSnapshot(id)) lockedIds.add(id);
+      } catch { /* Keep roster management available. */ }
+    }));
     const logos = new Map(allTeams.map(t=>[t.id,t.logo]));
-    return {ok: true, team, roster, events:teamEvents.map(event=>({...event,lockedRostersReady:lockedIds.has(event.id),roundLabel:roundLabels.get(event.id),opponentLogo:logos.get(event.isHome?event.awayTeamId:event.homeTeamId)})), pendingApplications, season};
+    return {ok: true, team, roster, events:teamEvents.map(event=>({...event,lockedRostersReady:lockedIds.has(event.id),lockedRosterActionsOpen:openIds.has(event.id),roundLabel:roundLabels.get(event.id),opponentLogo:logos.get(event.isHome?event.awayTeamId:event.homeTeamId)})), pendingApplications, season};
   } catch {return {ok: false, message: 'Captain Home could not load right now.'};}
 }
 
