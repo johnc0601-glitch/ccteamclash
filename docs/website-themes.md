@@ -1,0 +1,36 @@
+# Website themes
+
+Classic Clash is the default and uses the original styles. 86 Clash is the first optional theme. All themes use the same routes, data, components and league rules.
+
+## Adding a theme
+
+1. Add a unique lowercase identifier and display label to `THEME_REGISTRY` in `src/components/clash86Appearance.ts`.
+2. Create a stylesheet scoped to `html[data-cc-theme="your-theme-id"]` and import it after `appearance-tokens.css` in `src/app/layout.tsx`. The selector, storage and route policy require no changes.
+3. Define the theme's palette, typography and spacing using the existing `--cc-*` variables. Use `clash86-theme.css` as a reference, but do not copy its decorative styles unless needed.
+4. Use shared component tokens before introducing page-specific overrides. Keep distinctive artwork in `public/themes/<theme-id>/` if artwork is needed; keep official team logos and photographs intact.
+5. Run `npm run test:appearance`, the normal lint/build checks and desktop/mobile browser tests before release.
+
+## Shared token contract
+
+| Purpose | Variables |
+| --- | --- |
+| Surfaces and text | `--cc-bg`, `--cc-surface`, `--cc-surface-raised`, `--cc-surface-deep`, `--cc-text`, `--cc-text-muted`, `--cc-body-text` |
+| Accents and borders | `--cc-gold`, `--cc-gold-ink`, `--cc-on-accent`, `--cc-accent-secondary`, `--cc-accent-decoration`, `--cc-panel-border` |
+| Header | `--cc-header-bg`, `--cc-header-surface`, `--cc-header-deep`, `--cc-header-border`, `--cc-header-text`, `--cc-header-muted` |
+| Typography | `--cc-font-body`, `--cc-font-display`, `--cc-font-score`, `--cc-font-label` |
+| Cards | `--cc-radius-sm`, `--cc-radius-md`, `--cc-radius-lg`, `--cc-card-shadow` |
+| Scoreboards | `--cc-score-panel`, `--cc-score-cell`, `--cc-score-border`, `--cc-score-value`, `--cc-score-label`, `--cc-score-frame-shadow`, `--cc-score-text-shadow` |
+| Outcome colors | `--cc-status-win`, `--cc-status-loss`, `--cc-status-win-bg`, `--cc-status-loss-bg` |
+| Browser controls | `--cc-appearance-scheme` (light or dark) |
+
+The shared optional-theme defaults live in `appearance-tokens.css`. Existing Classic aliases (such as `--cc-light-surface`) remain supported. Prefer semantic tokens rather than new fixed colors. Some legacy page-specific styles and the distinctive 86 Clash Matchday/Challenge layouts still require individual review for a new theme; this is not a guarantee that every new palette will work unchanged.
+
+## Scope and release checks
+
+- Classic remains the default; invalid saved identifiers fall back to Classic.
+- Device preferences use the existing `cc-appearance` key. No database migration.
+- PWA, unknown routes, account, captain, commissioner and other excluded pages remain Classic. Public Matchday views that contain management controls also remain Classic.
+- Do not change scoring, CI, player availability, matchup probabilities, registration, permissions or team identity colors to implement a theme.
+- Check homepage, schedule, Matchday (including fractional results), Challenge, standings, stats and articles at narrow phone, tablet and desktop widths.
+- Check keyboard focus, contrast, native inputs, selected/disabled controls, cross-tab changes, refresh, switching back to Classic and navigation into/out of management views.
+- Verify Classic and PWA against their existing appearance. Use a separate branch; do not deploy or merge without release approval.
