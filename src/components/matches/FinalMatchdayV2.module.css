@@ -940,41 +940,41 @@
 /* 86 Clash: style published scoreboards without altering results or team colors. */
 :global(html[data-cc-theme="clash86"]) .heroScoreboard {
   border-radius: 3px;
-  border: 1px solid var(--cc-retro-cyan);
-  background: #101020;
-  box-shadow: 3px 3px 0 #090a14;
+  border: 1px solid var(--cc-score-label);
+  background: var(--cc-score-panel);
+  box-shadow: var(--cc-score-frame-shadow);
   backdrop-filter: none;
 }
 :global(html[data-cc-theme="clash86"]) .finalTag {
-  color: var(--cc-retro-cyan);
-  border-bottom-color: #505577;
+  color: var(--cc-score-label);
+  border-bottom-color: var(--cc-score-border);
 }
 :global(html[data-cc-theme="clash86"]) .scoreCell {
   border-radius: 2px;
-  background: #22243d;
+  background: var(--cc-score-cell);
 }
 :global(html[data-cc-theme="clash86"]) .scoreCell strong {
-  color: var(--cc-gold);
-  text-shadow: 1px 1px 0 #090a14;
+  color: var(--cc-score-value);
+  text-shadow: var(--cc-score-text-shadow);
   font-variant-numeric: tabular-nums;
 }
-:global(html[data-cc-theme="clash86"]) .scoreDivider { background: #505577; }
+:global(html[data-cc-theme="clash86"]) .scoreDivider { background: var(--cc-score-border); }
 :global(html[data-cc-theme="clash86"]) :is(.desktopBoard, .mobileResultsCard) {
   border-radius: 3px;
-  border-color: #505577;
-  box-shadow: 3px 3px 0 #090a14;
+  border-color: var(--cc-score-border);
+  box-shadow: var(--cc-score-frame-shadow);
 }
 :global(html[data-cc-theme="clash86"]) :is(.desktopBoardHeader, .resultDetails summary) {
-  background: #22243d;
-  border-top: 2px solid var(--cc-retro-pink);
+  background: var(--cc-score-cell);
+  border-top: 2px solid var(--cc-accent-decoration);
 }
 :global(html[data-cc-theme="clash86"]) :is(.desktopColumnHeader, .mobileColumnHeader) {
-  background: #101020;
-  color: var(--cc-retro-cyan);
+  background: var(--cc-score-panel);
+  color: var(--cc-score-label);
 }
-:global(html[data-cc-theme="clash86"]) .desktopBoardTotals { background: #101020; }
+:global(html[data-cc-theme="clash86"]) .desktopBoardTotals { background: var(--cc-score-panel); }
 :global(html[data-cc-theme="clash86"]) :is(.desktopBoardTotals strong, .resultSummaryScore strong) {
-  color: var(--cc-gold);
+  color: var(--cc-score-value);
   font-variant-numeric: tabular-nums;
 }
 
