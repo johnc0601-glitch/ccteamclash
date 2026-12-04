@@ -31,7 +31,7 @@ The shared optional-theme defaults live in `appearance-tokens.css`. Existing Cla
 
 - Classic remains the default; invalid saved identifiers fall back to Classic.
 - Device preferences use the existing `cc-appearance` key. No database migration.
-- The installed PWA supports themes on Home, Team, Matchday, League and shared public pages. Unknown routes, account settings, captain, commissioner and other excluded pages remain Classic. Public Matchday views that contain management controls also remain Classic.
+- The installed PWA supports themes on Home, Team, Matchday, League and shared public pages. Captain Home, scouting, Matchday management and preparation also inherit the selected theme. Office, account settings, clubhouse, unknown routes and explicitly marked print worksheets remain Classic.
 - Do not change scoring, CI, player availability, matchup probabilities, registration, permissions or team identity colors to implement a theme.
 - Check homepage, schedule, Matchday (including fractional results), Challenge, standings, stats and articles at narrow phone, tablet and desktop widths.
 - Check keyboard focus, contrast, native inputs, selected/disabled controls, cross-tab changes, refresh, switching back to Classic and navigation into/out of management views.

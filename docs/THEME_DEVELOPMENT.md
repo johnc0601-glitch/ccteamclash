@@ -20,16 +20,16 @@ Record theme ID/name, era or visual references, palette (surface/text/accents/se
 3. Add a stylesheet after appearance-tokens.css. Scope every alternate rule to its exact html[data-cc-theme="theme-id"] (CSS modules use :global). Reuse semantic tokens; provide fallbacks. Prefer shared components with theme tokens or CSS-controlled decorative variants rather than rewriting TSX logic.
 4. If using local assets, place under public/themes/<theme-id>/; list styles and assets in the contract. Preserve original team logos, historical art and database records. If a team has no alternate artwork, show its Classic badge/initials. Use currentColor for navigation when appropriate, aria-hidden for decorative icons and preserve accessible names.
 5. Review both desktop/mobile website and PWA. The dedicated app is NEXT_PUBLIC_APP_SURFACE=true and uses separate Home/Team/Matchday/League/Profile components and fixed bottom navigation. Do not assume a desktop CSS change affects the app.
-6. Keep account settings Classic but preserve the selector at /account; Home and public navigation also expose the theme. Preferences are origin-local cc-appearance. Preserve route allowlist and private Matchday marker. Unknown routes default to Classic.
+6. Keep account settings Classic but preserve the selector at /account; Home and public navigation also expose the theme. Preferences are origin-local cc-appearance. Preserve the approved route allowlist and explicit Classic-only print marker. Unknown routes default to Classic.
 7. Update this inventory and relevant docs when the page/component map, tokens or assets change. If hardcoded legacy styles require localized overrides, document why and scope them narrowly.
 
 ## 4. Surface coverage
 
-Read groups in theme-contract.json. Inspect shell/header/menu/footer, Home/Clash Pulse, Schedule, Matchday (upcoming/live/final/postponed), Challenge (picks and results), Standings/Stats, Teams, editorial pages and League hub. Inspect account theme selection and protected route fallback. For each group, report inherited/modified, files changed, and verification status. A theme is not complete merely because its homepage looks good.
+Read groups in theme-contract.json. Inspect shell/header/menu/footer, Home/Clash Pulse, Schedule, Matchday (upcoming/live/final/postponed), Challenge (picks and results), Standings/Stats, Teams, editorial pages and League hub. Inspect captain tools, roster management, preparation, print worksheets, account theme selection and excluded-route fallback. For each group, report inherited/modified, files changed, and verification status. A theme is not complete merely because its homepage looks good.
 
 ## 5. Non-negotiable boundaries
 
-Theme changes must not alter league rules, scoring, CI, standings/tiebreakers, odds, team roster/availability, potluck responses, database, auth, access or Matchday deadlines. Captain, commissioner, clubhouse, account management, preparation and other excluded routes remain Classic; private Matchday controls suppress theme without forgetting the preference. Never move routes into the public allowlist just to make a screenshot look themed. No secret handling or production deployment without release authorization.
+Theme changes must not alter league rules, scoring, CI, standings/tiebreakers, odds, team roster/availability, potluck responses, database, auth, access or Matchday deadlines. Captain Home, scouting, Matchday management and preparation support the selected theme; Office, clubhouse, account management and other excluded routes remain Classic. Explicit print worksheets suppress the theme without forgetting the preference. Preserve original team-logo upload previews. Never move routes into the public allowlist just to make a screenshot look themed. No secret handling or production deployment without release authorization.
 
 ## 6. Verification and release
 

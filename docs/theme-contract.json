@@ -192,14 +192,15 @@
         "src/components/matches/WeatherIcon.tsx",
         "src/components/matches/MatchWeather.module.css",
         "src/components/matches/MatchdayInfoStrip.module.css",
-        "src/components/matchday-intro/MatchdayIntro.module.css"
+        "src/components/matchday-intro/MatchdayIntro.module.css",
+        "src/components/matches/MatchPreview.module.css"
       ],
       "review": [
         "upcoming, live, postponed and final",
         "fractional scores and ties",
         "weather icons and readable wind direction",
         "attendance links",
-        "management marker fallback",
+        "signed-in roster management and commissioner controls retain selected theme",
         "official results and intro"
       ]
     },
@@ -369,6 +370,38 @@
         "fonts and licenses",
         "classic asset restoration"
       ]
+    },
+    {
+      "id": "captain-tools",
+      "surfaces": [
+        "web",
+        "app"
+      ],
+      "routes": [
+        "/captain",
+        "/captain/scouting",
+        "/captain/free-agents",
+        "/matches/[id]/preparation"
+      ],
+      "files": [
+        "src/app/captain/page.tsx",
+        "src/app/captain/Captain.module.css",
+        "src/app/captain/free-agents/page.tsx",
+        "src/app/captain/scouting/page.tsx",
+        "src/app/captain/scouting/Scouting.module.css",
+        "src/components/captain/PwaCaptainHub.tsx",
+        "src/components/captain/PwaCaptainHub.module.css",
+        "src/app/matches/[id]/preparation/page.tsx",
+        "src/app/matches/[id]/preparation/PreparationPage.module.css"
+      ],
+      "review": [
+        "roster management and availability controls",
+        "scouting and CI",
+        "locked and disabled actions",
+        "official print worksheets stay Classic",
+        "original logo upload preview",
+        "unchanged permissions and roster deadlines"
+      ]
     }
   ],
   "classicOnlyRoutes": [
@@ -380,15 +413,11 @@
     "/account/reset-password",
     "/admin",
     "/burnt-mill-survey",
-    "/captain/free-agents",
-    "/captain",
-    "/captain/scouting",
     "/clash-cast",
     "/clash-pulse",
     "/clubhouse",
     "/dev/matchday-preview",
     "/levelupdg",
-    "/matches/[id]/preparation",
     "/office/clash-pulse",
     "/office/clubhouses",
     "/office/courses",
@@ -432,7 +461,7 @@
     "reload and cross-tab sync",
     "invalid storage falls back",
     "switch back to Classic",
-    "management route and matchday marker",
+    "captain and Matchday management themed; Office and explicit print marker Classic",
     "signed-out and signed-in website",
     "installed app and browser app",
     "keyboard focus, contrast and reduced motion"
