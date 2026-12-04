@@ -255,3 +255,8 @@
   color: #e2e3f1;
   box-shadow: 3px 3px 0 #090a14;
 }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) :is(.heroTeam strong,.heroVs){font-family:var(--cc-font-display);font-weight:400;font-style:normal}
+:global(html[data-cc-theme="clash86"]) .heroLabel strong{font-family:var(--cc-font-score);font-weight:400}
+:global(html[data-cc-theme="clash86"]) .heroLabel span{font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.6}

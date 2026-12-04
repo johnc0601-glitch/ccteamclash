@@ -37,11 +37,12 @@ export async function SiteHeader() {
       <header className="site-header">
         <div className="primary-header">
           <div className="shell nav-wrap primary-nav-wrap">
-            <Link href="/" className="brand">
+            <Link href="/" className="brand" aria-label="Team Clash home">
               <span className="brand-mark">
                 <img src={BRAND_LOGO} alt="Team Clash logo" width={48} height={48} />
+                <span className="clash86-header-mark" aria-hidden="true">86</span>
               </span>
-              <span><strong>{BRAND_NAME}</strong><small>{BRAND_TAGLINE}</small></span>
+              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">86 CLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">PIXEL EDITION</small></span>
             </Link>
 
             <nav className="desktop-nav primary-nav" aria-label="Primary navigation">

@@ -292,3 +292,12 @@
     min-height: 44px;
   }
 }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) .hero h1{font-family:var(--cc-font-display);font-style:normal;font-weight:400;text-shadow:3px 3px 0 #643b78}
+:global(html[data-cc-theme="clash86"]) :is(.round,.matchTop,.tileAction,.saveButton){font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.6;letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) :is(.challengeRecords b,.projection strong,.reviewScore){font-family:var(--cc-font-score);font-weight:400;font-style:normal}
+:global(html[data-cc-theme="clash86"]) :is(.tile,.tileSelected){border-radius:0}
+:global(html[data-cc-theme="clash86"]) :is(.tile,.tileSelected) strong{font-family:var(--cc-font-display);font-weight:400;font-size:clamp(20px,3vw,28px);line-height:1}
+:global(html[data-cc-theme="clash86"]) .tileSelected{box-shadow:3px 3px 0 var(--cc-retro-pink)}
+:global(html[data-cc-theme="clash86"]) .saveButton{min-height:48px;border-radius:0;box-shadow:3px 3px 0 #a13f74}

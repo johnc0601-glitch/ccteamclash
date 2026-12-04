@@ -268,3 +268,14 @@
   background: linear-gradient(110deg, #39234b, #191a30 72%);
   text-shadow: 2px 2px 0 #3e386b;
 }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) .banner {background:repeating-linear-gradient(0deg,transparent 0 3px,#08081422 3px 4px),radial-gradient(ellipse at top right,#42234c,transparent 70%),linear-gradient(120deg,#17182c,#101020)}
+:global(html[data-cc-theme="clash86"]) .content h1 {font-family:var(--cc-font-display);font-size:clamp(44px,5vw,76px);font-weight:400;font-style:normal;line-height:.95;letter-spacing:.012em;text-shadow:3px 3px 0 #643b78,5px 5px 0 #0b0b19}
+:global(html[data-cc-theme="clash86"]) .content p {font-family:var(--cc-font-body);font-size:clamp(15px,2vw,18px)}
+:global(html[data-cc-theme="clash86"]) .editionBar .clash86Wordmark {font-family:var(--cc-font-display);font-size:clamp(32px,4vw,48px);font-style:normal;font-weight:400;letter-spacing:.02em;border:2px solid var(--cc-retro-pink);border-bottom:3px solid var(--cc-retro-cyan);padding:4px 12px 7px;line-height:1;text-shadow:2px 2px 0 #643b78}
+:global(html[data-cc-theme="clash86"]) .challengeCompact {border:2px solid var(--cc-retro-cyan);border-radius:0;min-height:58px;box-shadow:3px 3px 0 var(--cc-retro-pink)}
+:global(html[data-cc-theme="clash86"]) .challengeCompactCopy strong {font-family:var(--cc-font-display);font-size:24px;font-weight:400;font-style:normal;line-height:1}
+:global(html[data-cc-theme="clash86"]) .challengeCompactLink {font-family:var(--cc-font-ui);font-size:9px;font-weight:400;border-radius:0;min-height:36px;padding:8px}
+@media(max-width:540px){:global(html[data-cc-theme="clash86"]) .content h1{font-size:clamp(39px,11vw,57px);line-height:.97;overflow-wrap:normal}:global(html[data-cc-theme="clash86"]) .content{padding:22px 18px 28px}:global(html[data-cc-theme="clash86"]) .editionBar{gap:9px 10px;align-items:center}:global(html[data-cc-theme="clash86"]) .challengeCompactCopy strong{font-size:21px}:global(html[data-cc-theme="clash86"]) .challengeCompactLink{font-size:8px}}
+@media(max-width:360px){:global(html[data-cc-theme="clash86"]) .content h1{font-size:37px}:global(html[data-cc-theme="clash86"]) .challengeCompactCopy strong{font-size:19px}}

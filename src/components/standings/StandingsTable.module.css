@@ -453,3 +453,8 @@
   :global(html[data-cc-theme]) :is(.mobileMetrics > div, .mobileRound) { border-color: var(--cc-panel-border); }
   :global(html[data-cc-theme]) :is(.mobileMetrics span, .mobileRound > span:last-child) { color: var(--cc-text-muted); }
 }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) :is(.teamLink strong,.mobileTeam strong){font-family:var(--cc-font-display);font-weight:400;font-size:22px;line-height:1.05}
+:global(html[data-cc-theme="clash86"]) :is(.placeCell,.mobileRank,.mobileRecord,.mobileWinPct,.mobileMetrics strong,.availableCell,.outcomeCell a){font-family:var(--cc-font-score);font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+:global(html[data-cc-theme="clash86"]) :is(.groupHeader th,.detailHeader th,.mobileColumnHeader){font-family:var(--cc-font-score);font-weight:400;font-size:17px}

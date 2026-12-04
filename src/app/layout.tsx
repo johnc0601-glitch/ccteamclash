@@ -17,6 +17,7 @@ import "./clash-cast-player.css";
 import "./appearance-tokens.css";
 import "./clash86-theme.css";
 import "./clash86-team-logos.css";
+import "./clash86-arcade.css";
 import pilotStyles from "./PilotPreview.module.css";
 
 const IS_APP_SURFACE = process.env.NEXT_PUBLIC_APP_SURFACE === "true";

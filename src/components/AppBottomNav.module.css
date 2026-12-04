@@ -236,3 +236,8 @@
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a[data-tab='matchday'].active .iconWrap {color:var(--cc-on-accent);background:var(--cc-gold)}
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a:focus-visible {outline-color:var(--cc-accent-secondary)}
 @media print { :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav {display:none!important} }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) .nav a{font-family:var(--cc-font-score);font-size:18px;font-weight:400;line-height:1}
+:global(html[data-cc-theme="clash86"]) .nav a.active{font-weight:400}
+:global(html[data-cc-theme="clash86"]) .nav svg{stroke-linecap:square;stroke-linejoin:miter}

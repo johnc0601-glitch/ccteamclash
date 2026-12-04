@@ -1,0 +1,56 @@
+/* Self-hosted SIL OFL fonts. Only the opted-in theme requests these assets. */
+@font-face {font-family:"Clash Jersey";src:url("/themes/clash86/fonts/jersey10/Jersey10-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face {font-family:"Clash Pixel";src:url("/themes/clash86/fonts/pressstart2p/PressStart2P-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face {font-family:"Clash Terminal";src:url("/themes/clash86/fonts/vt323/VT323-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+.site-header .brand :is(.clash86-header-mark,.clash86-header-name,.clash86-header-tagline) {display:none}
+html[data-cc-theme="clash86"] {
+ --cc-font-display:"Clash Jersey","Arial Narrow",sans-serif;
+ --cc-font-label:"Clash Pixel","Courier New",monospace;
+ --cc-font-score:"Clash Terminal","Courier New",monospace;
+ --cc-font-ui:var(--cc-font-label);
+ --cc-card-shadow:4px 4px 0 #070714;
+ --cc-score-frame-shadow:4px 4px 0 #070714;
+ --cc-radius-sm:0px;--cc-radius-md:0px;--cc-radius-lg:0px;
+}
+html[data-cc-theme="clash86"] :is(h1,h2,h3) {font-family:var(--cc-font-display);font-style:normal;font-weight:400;letter-spacing:.015em;font-synthesis:none}
+html[data-cc-theme="clash86"] :is(.page-shell > h1,.article h1,.home-matches-heading h2) {font-style:normal;line-height:1;letter-spacing:.01em;text-shadow:2px 2px 0 #493363}
+html[data-cc-theme="clash86"] .eyebrow {font-family:var(--cc-font-ui);font-size:clamp(9px,1.4vw,11px);font-weight:400;letter-spacing:0;line-height:1.65}
+html[data-cc-theme="clash86"] .button {font-family:var(--cc-font-ui);font-size:clamp(10px,1.15vw,12px);font-weight:400;line-height:1.65;border-radius:0;min-height:44px;border:2px solid var(--cc-retro-cyan);box-shadow:3px 3px 0 var(--cc-retro-pink);white-space:normal}
+html[data-cc-theme="clash86"] .gold-button {border-color:#ffdc96;color:var(--cc-on-accent);box-shadow:3px 3px 0 #9d3d74}
+html[data-cc-theme="clash86"] .cc-appearance-switch {font-family:var(--cc-font-score);font-size:20px;font-weight:400;line-height:1.1;border:2px solid var(--cc-retro-cyan);box-shadow:2px 2px 0 #070714}
+html[data-cc-theme="clash86"] .site-header {backdrop-filter:none;background:var(--cc-header-bg);border-bottom:3px solid var(--cc-retro-cyan)}
+html[data-cc-theme="clash86"] .site-header .brand-mark img,html[data-cc-theme="clash86"] .site-header .classic-header-name,html[data-cc-theme="clash86"] .site-header .classic-header-tagline {display:none}
+html[data-cc-theme="clash86"] .site-header .clash86-header-mark {display:grid;place-items:center;width:100%;height:100%;background:#24213e;color:var(--cc-gold);border:2px solid var(--cc-retro-pink);box-shadow:2px 2px 0 var(--cc-retro-cyan);font-family:var(--cc-font-display);font-size:36px;font-style:normal;font-weight:400;line-height:1;text-shadow:2px 2px 0 #803a77}
+html[data-cc-theme="clash86"] .site-header .clash86-header-name,html[data-cc-theme="clash86"] .site-header .clash86-header-tagline {display:block}
+html[data-cc-theme="clash86"] .site-header .brand strong {font-family:var(--cc-font-display);font-size:30px;font-weight:400;font-style:normal;letter-spacing:.025em;line-height:1;text-shadow:2px 2px 0 #6c3462}
+html[data-cc-theme="clash86"] .site-header .brand small {font-family:var(--cc-font-ui);font-size:8px;font-weight:400;letter-spacing:0;line-height:1.4}
+html[data-cc-theme="clash86"] .primary-header .brand small::after {content:none}
+html[data-cc-theme="clash86"] .primary-nav > a {font-family:var(--cc-font-score);font-size:clamp(14px,1.15vw,18px)!important;font-weight:400;line-height:1.1}
+html[data-cc-theme="clash86"] .mobile-nav-group > span {font-family:var(--cc-font-ui);font-size:9px;line-height:1.5;letter-spacing:0}
+html[data-cc-theme="clash86"] .mobile-nav-group > a {font-family:var(--cc-font-score);font-size:21px!important;font-weight:400}
+html[data-cc-theme="clash86"] .mobile-nav > summary {border-radius:0!important;border:1px solid var(--cc-retro-cyan)!important}
+html[data-cc-theme="clash86"] .mobile-sign-in {font-family:var(--cc-font-score);font-size:17px!important;font-weight:400!important;letter-spacing:0!important}
+html[data-cc-theme="clash86"] .home-match-card {border-radius:0;box-shadow:3px 3px 0 #080816}
+html[data-cc-theme="clash86"] .match-team-link strong {font-family:var(--cc-font-display);font-size:clamp(20px,2vw,28px);font-weight:400;font-style:normal;line-height:1}
+html[data-cc-theme="clash86"] .article-copy,html[data-cc-theme="clash86"] .article-lead {font-family:var(--cc-font-body)}
+html[data-cc-theme="clash86"] .article-copy :is(p,li) {font-family:var(--cc-font-body);text-transform:none}
+@media(max-width:1080px){
+ html[data-cc-theme="clash86"] .primary-header .primary-nav-wrap {height:68px!important;min-height:68px!important;gap:8px}
+ html[data-cc-theme="clash86"] .primary-header .brand {gap:8px}
+ html[data-cc-theme="clash86"] .site-header .brand strong {font-size:clamp(24px,5.8vw,30px)}
+ html[data-cc-theme="clash86"] .site-header .brand small {font-size:7px}
+ html[data-cc-theme="clash86"] .mobile-header-actions {gap:5px}
+ html[data-cc-theme="clash86"] .mobile-sign-in {font-size:16px!important}
+}
+@media(max-width:600px){
+ /* The mobile title screen should scroll naturally, rather than underneath a tall sticky header. */
+ html:not([data-app-surface="true"])[data-cc-theme="clash86"] .home-page > .site-header {position:relative;top:auto}
+ html[data-cc-theme="clash86"] .site-header .brand small,.site-header .brand .clash86-header-tagline {display:none}
+ html[data-cc-theme="clash86"] .primary-header .brand-mark {flex:0 0 38px;width:38px!important;height:38px!important}
+ html[data-cc-theme="clash86"] .site-header .clash86-header-mark {font-size:30px}
+}
+@media(max-width:360px){
+ html[data-cc-theme="clash86"] .site-header .brand strong {font-size:22px}
+ html[data-cc-theme="clash86"] .mobile-sign-in {font-size:14px!important}
+ html[data-cc-theme="clash86"] .primary-header .primary-nav-wrap {gap:5px}
+}

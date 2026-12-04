@@ -572,3 +572,8 @@
 :global(html[data-cc-theme]) .headerInfo > summary { color: var(--cc-text-muted); border-color: var(--cc-text-muted); }
 :global(html[data-cc-theme]) .headerInfo > div { background: var(--cc-surface-deep); color: var(--cc-text); border-color: var(--cc-panel-border); }
 :global(html[data-cc-theme]) .archiveNotice { background: var(--cc-surface); color: var(--cc-gold); border-color: var(--cc-gold); }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) .pageHeader h1{font-family:var(--cc-font-display);font-style:normal;font-weight:400}
+:global(html[data-cc-theme="clash86"]) .statsTable td:not(:first-child){font-family:var(--cc-font-score);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+:global(html[data-cc-theme="clash86"]) .statsTable th button{font-family:var(--cc-font-score);font-size:17px;font-weight:400}

@@ -498,3 +498,10 @@ a.courseLink:hover {
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-cc-theme="clash86"]) .match { transition: none; }
 }
+
+/* 86 Clash: pixel-era typography and arcade details. */
+:global(html[data-cc-theme="clash86"]) :is(.pageHeader h1,.roundRail h2,.teamCopy strong){font-family:var(--cc-font-display);font-weight:400;font-style:normal;letter-spacing:.01em}
+:global(html[data-cc-theme="clash86"]) .teamCopy strong{font-size:clamp(20px,3vw,30px);line-height:1;white-space:normal}
+:global(html[data-cc-theme="clash86"]) :is(.roundKicker,.matchMeta){font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.6;letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .teamCopy small{font-family:var(--cc-font-score);font-size:18px;font-weight:400}
+:global(html[data-cc-theme="clash86"]) .matchdayLink{font-family:var(--cc-font-score);font-size:20px;font-weight:400}
