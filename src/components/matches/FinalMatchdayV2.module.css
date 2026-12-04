@@ -977,3 +977,12 @@
   color: var(--cc-gold);
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Narrower numerals maintain space for half-point results. */
+:global(html[data-cc-theme="clash86"]) :is(.scoreCell strong, .desktopBoardTotals strong, .resultSummaryScore strong) {
+  font-family: var(--cc-font-score);
+  font-style: normal;
+  letter-spacing: -.045em;
+}
+:global(html[data-cc-theme="clash86"]) .finalTag { font-family: var(--cc-font-label); }
