@@ -398,3 +398,55 @@ a.courseLink:hover {
     font-size: 9px;
   }
 }
+
+
+/* 86 Clash: keep the schedule's existing responsive layout and real matchup data. */
+:global(html[data-cc-theme="clash86"]) .pageHeader h1 {
+  font-family: var(--cc-font-display);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  color: var(--cc-gold);
+}
+:global(html[data-cc-theme="clash86"]) .seasonBanner {
+  border-radius: 2px;
+  border: 1px solid var(--cc-retro-cyan);
+  background: linear-gradient(110deg, #242449, #191a30 72%);
+  color: var(--cc-retro-cyan);
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .seasonBanner span { color: var(--cc-text-muted); }
+:global(html[data-cc-theme="clash86"]) .roundCard {
+  border-radius: 3px;
+  border-color: var(--cc-panel-border);
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .roundRail {
+  background: linear-gradient(135deg, #252549 0%, #17182c 75%);
+  border-top: 2px solid var(--cc-retro-pink);
+}
+:global(html[data-cc-theme="clash86"]) .roundKicker {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  color: var(--cc-retro-cyan);
+}
+:global(html[data-cc-theme="clash86"]) .roundRail h2 {
+  font-family: var(--cc-font-display);
+  font-style: italic;
+  letter-spacing: -.035em;
+}
+:global(html[data-cc-theme="clash86"]) .roundRail small { color: var(--cc-text-muted); }
+:global(html[data-cc-theme="clash86"]) .matchMeta { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme="clash86"]) .teamCopy small {
+  font-family: "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-cc-theme="clash86"]) .at { color: var(--cc-gold); }
+:global(html[data-cc-theme="clash86"]) .matchdayLink { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme="clash86"]) .matchLink:focus-visible,
+:global(html[data-cc-theme="clash86"]) .matchdayLink:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  :global(html[data-cc-theme="clash86"]) .roundKicker { font-size: 10px; }
+}
