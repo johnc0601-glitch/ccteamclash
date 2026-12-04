@@ -45,7 +45,7 @@ App users select a theme in Me → Account & preferences → Theme or on Home. T
 
 ## 86 Clash typography
 
-Self-hosted Jersey 10 (headlines), Press Start 2P (short UI labels), and VT323 (scoreboards, statistics and ticker) are stored in `public/themes/clash86/fonts/` with their original SIL OFL licenses. `clash86-arcade.css` is loaded after the theme CSS; only the retro selectors use these fonts. Long article text retains the standard body font. Mobile retro website Home uses a non-sticky compact header to prevent the title screen from being covered. No external font requests or build-time font downloads are required.
+Self-hosted Jersey 10 (headlines), Press Start 2P (short UI labels), and VT323 (scoreboards, statistics and ticker) are stored in `public/themes/clash86/fonts/` with their original SIL OFL licenses. `clash86-arcade.css` is loaded after the theme CSS; only the retro selectors use these fonts. Long story articles retain the standard body font. Matchday previews use the narrower VT323 terminal font for paragraphs, Jersey 10 for player names and team-watch headings, and gold/cyan emphasis; the saved editorial content and edit controls remain unchanged. Mobile retro website Home uses a non-sticky compact header to prevent the title screen from being covered. No external font requests or build-time font downloads are required.
 
 ## Pixel icons
 

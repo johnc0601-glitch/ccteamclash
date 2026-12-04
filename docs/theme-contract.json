@@ -193,7 +193,8 @@
         "src/components/matches/MatchWeather.module.css",
         "src/components/matches/MatchdayInfoStrip.module.css",
         "src/components/matchday-intro/MatchdayIntro.module.css",
-        "src/components/matches/MatchPreview.module.css"
+        "src/components/matches/MatchPreview.module.css",
+        "src/components/matches/MatchPreview.tsx"
       ],
       "review": [
         "upcoming, live, postponed and final",
@@ -201,7 +202,8 @@
         "weather icons and readable wind direction",
         "attendance links",
         "signed-in roster management and commissioner controls retain selected theme",
-        "official results and intro"
+        "official results and intro",
+        "retro preview paragraph readability, player/CI labels and team-watch headings"
       ]
     },
     {

@@ -141,12 +141,12 @@ function PreviewCopy({excerpt}: {excerpt: string}) {
         const lines = paragraph.split(/\r?\n/);
         const playerHeading = lines[0].match(/^(.+? — CI \d+)$/);
         if (playerHeading) {
-          return <p className={styles.previewParagraph} key={paragraph}>
+          return <p className={styles.previewParagraph} data-preview-part="player" key={paragraph}>
             <strong>{playerHeading[1]}</strong><br />{lines.slice(1).join(' ')}
           </p>;
         }
         if (/^PLAYERS TO WATCH/i.test(paragraph)) {
-          return <p className={styles.previewParagraph} key={paragraph}><strong>{paragraph}</strong></p>;
+          return <p className={styles.previewParagraph} data-preview-part="team-watch" key={paragraph}><strong>{paragraph}</strong></p>;
         }
 
         return (
