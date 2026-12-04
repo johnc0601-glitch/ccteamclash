@@ -41,11 +41,11 @@
 }
 
 /* 86 Clash: retain the CI explanation and link with readable contrast. */
-:global(html[data-cc-theme="clash86"]) .explainer {
-  border-left-color: var(--cc-retro-cyan);
-  border-radius: 2px;
+:global(html[data-cc-theme]) .explainer {
+  border-left-color: var(--cc-accent-secondary);
+  border-radius: var(--cc-radius-sm);
   background: var(--cc-surface);
   color: var(--cc-text-muted);
 }
-:global(html[data-cc-theme="clash86"]) .explainer strong { color: var(--cc-text); }
-:global(html[data-cc-theme="clash86"]) .explainer a { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme]) .explainer strong { color: var(--cc-text); }
+:global(html[data-cc-theme]) .explainer a { color: var(--cc-accent-secondary); }
