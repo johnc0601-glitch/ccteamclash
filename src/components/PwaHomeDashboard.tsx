@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {ThemeTrophy} from '@/components/PixelIcon';
-import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {type CSSProperties, type ReactNode, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
 import {shouldRefreshAccess} from '@/components/headerAccessRequestGuard';
@@ -136,8 +135,6 @@ export function PwaHomeDashboard({
         </div>
         {(clubhouseHasUnread||unansweredTeamPolls>0) && activeTeamId ? <Link className={styles.unread} href="/clubhouse">Clubhouse · {unansweredTeamPolls>0?'Vote':'New'}</Link> : null}
       </div>
-
-      <div className={styles.editionBar}><ThemeSwitcher /></div>
 
       {isSignedIn&&activeTeamId&&playerId?<section className={styles.taskCard} aria-label="Your outstanding actions" aria-live="polite">
         <header><h2>Action needed</h2>{privateData?.actions.length?<b>{privateData.actions.length}</b>:null}</header>

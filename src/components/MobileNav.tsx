@@ -63,7 +63,6 @@ export function MobileNav() {
         ) : null}
         <div className="mobile-nav-group">
           <span>Season</span>
-          <ThemeSwitcher />
           <Link href="/clash-challenge" onClick={closeMenu}>Clash Challenge</Link>
           <Link href="/schedule" onClick={closeMenu}>Schedule</Link>
           <Link href="/standings" onClick={closeMenu}>Standings</Link>
@@ -77,6 +76,7 @@ export function MobileNav() {
           <Link href="/history" onClick={closeMenu}>History</Link>
           <Link href="/rules" onClick={closeMenu}>Rules</Link>
           <Link href="/bring-the-clash" onClick={closeMenu}>Bring the Clash</Link>
+          <label className="mobile-theme-setting"><span>Theme</span><ThemeSwitcher inMenu /></label>
         </div>
         <div className="mobile-nav-group">
           <span>Community</span>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {createPublicStandingsService} from '@/core/createPublicStandingsService';
 import {getHomepageData} from '@/services/home/HomepageDataService';
@@ -110,6 +111,7 @@ export default async function LeagueHubPage() {
           <div>
             {MORE.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
           </div>
+          <label className={styles.themeSetting}><span>Theme</span><ThemeSwitcher /></label>
         </section>
       </main>
       <Footer />

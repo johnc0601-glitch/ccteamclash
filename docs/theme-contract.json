@@ -116,7 +116,8 @@
         "theme picker and persistence",
         "focus and safe areas",
         "mobile header overlap",
-        "route loading artwork, readable status, reduced motion and Classic error feedback"
+        "route loading artwork, readable status, reduced motion and Classic error feedback",
+        "primary theme selector in League menu, not homepage content"
       ]
     },
     {
@@ -143,7 +144,8 @@
         "story artwork",
         "match cards and team badges",
         "Clash Challenge entry",
-        "ticker and app action cards"
+        "ticker and app action cards",
+        "no floating theme selector"
       ]
     },
     {
@@ -333,7 +335,8 @@
       "review": [
         "league cards",
         "standings summary",
-        "round snapshot and shortcuts"
+        "round snapshot and shortcuts",
+        "theme selector available under More from Team Clash"
       ]
     },
     {

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {ThemeTrophy} from '@/components/PixelIcon';
-import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {PwaHomeDashboard} from '@/components/PwaHomeDashboard';
 import {createPublicStandingsService} from '@/core/createPublicStandingsService';
 import {getStoryPreview} from '@/services/stories/storyPresentation';
@@ -79,9 +78,6 @@ export default async function Home() {
           )}
         </div>
         <div className={styles.content}>
-          <div className={styles.editionBar}>
-            <ThemeSwitcher />
-          </div>
           <span className="eyebrow">{storyData.lead ? 'Featured Story' : 'Round 2 Matchday'}</span>
           <h1 id="matchday-heading">{storyData.lead?.title ?? 'Round 2. Bring the Heat.'}</h1>
           <p>

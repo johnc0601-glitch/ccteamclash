@@ -41,7 +41,7 @@ The shared optional-theme defaults live in `appearance-tokens.css`. Existing Cla
 
 The eight pixel-art assets live in `public/themes/clash86/teams/`. The `clash86-team-logos.css` mapping is scoped to the active retro theme and uses team identifiers, known logo source paths and accessible logo names. Original logo records remain unchanged; both web and PWA use the same theme-only artwork.
 
-App users select a theme in Me → Account & preferences → Theme or on Home. The same storage key is used independently on each origin; app and website preferences are not synchronized across domains.
+Users select a theme from Menu → League → Theme, or from the League hub (app League tab; website footer League link). Account settings retain a secondary selector. Homepage content does not display a theme selector. The same storage key is used independently on each origin; app and website preferences are not synchronized across domains.
 
 ## 86 Clash typography
 
