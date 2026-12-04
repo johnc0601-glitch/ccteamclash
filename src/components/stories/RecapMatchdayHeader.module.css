@@ -160,3 +160,24 @@
   .fractionalScores strong {font-size:20px;}
   .scoreboard {padding-left:4px;padding-right:4px;}
 }
+
+
+/* Read-only story scoreboards use the same broadcast treatment. */
+:global(html[data-cc-theme="clash86"]) .recapHeader {
+  border: 1px solid var(--cc-retro-cyan);
+  border-top: 2px solid var(--cc-retro-pink);
+  border-radius: 3px !important;
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .scoreboard {
+  background: var(--cc-surface-deep);
+  border: 1px solid var(--cc-retro-cyan);
+  border-radius: 3px;
+}
+:global(html[data-cc-theme="clash86"]) .scores strong {
+  font-family: var(--cc-font-score);
+  font-style: normal;
+  color: var(--cc-gold);
+}
+:global(html[data-cc-theme="clash86"]) .final { color: var(--cc-retro-cyan); font-family: var(--cc-font-label); }
+:global(html[data-cc-theme="clash86"]) .meta { background: var(--cc-surface); }
