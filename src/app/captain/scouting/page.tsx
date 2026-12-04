@@ -25,7 +25,7 @@ const number = (n: number | null | undefined) => n == null ? '—' : n.toFixed(1
 
 export default async function ScoutingPage({searchParams}: {searchParams?: Promise<Params>}) {
   const params = searchParams ? await searchParams : {};
-  if (param(params,'print')==='1') return <main className={styles.printPage}><ScoutingContent params={params}/></main>;
+  if (param(params,'print')==='1') return <main className={styles.printPage} data-cc-classic-only="true"><ScoutingContent params={params}/></main>;
   return <><SiteHeader/><main className={styles.page}><div className="shell">
     <header className={styles.header}><Link href="/captain" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6,minHeight:40,padding:'7px 12px',borderRadius:6,background:'#20252a',color:'#fff',fontSize:13,fontWeight:800,textDecoration:'none'}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Captain Home</Link><h1>{param(params,'locked')==='1'?'Locked Rosters':'Team Scouting'}</h1></header>
     <ScoutingContent params={params}/>
@@ -60,7 +60,7 @@ async function ScoutingContent({params}: {params: Params}) {
     const selected = teams.find(t => t.id === param(params,'team')) ?? teams.find(t => t.id === opponent) ?? teams.find(t => t.id !== own?.id) ?? teams[0];
     if (!season || !selected) return <p>No published season or team is available.</p>;
     const teamLogos = new Map(teamsRaw.map(t=>[t.id,t.logo]));
-    const logo = (id:string,className:string) => {const src=teamLogos.get(id);return src?<img src={src} className={className} alt="" />:null;};
+    const logo = (id:string,className:string) => {const src=teamLogos.get(id);return src?<img src={src} className={className} alt="" data-cc-team-logo={id} />:null;};
     const printable = param(params,'print')==='1';
     if (param(params,'locked') === '1') {
       const matchId = param(params,'match');

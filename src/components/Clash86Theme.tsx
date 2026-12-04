@@ -2,7 +2,7 @@
 
 import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
-import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, effectiveAppearance, DEFAULT_APPEARANCE, THEME_REGISTRY, type ClashAppearance} from './clash86Appearance';
+import {isPublicThemeRoute, resolveAppearance, effectiveAppearance, DEFAULT_APPEARANCE, THEME_REGISTRY, type ClashAppearance} from './clash86Appearance';
 
 const KEY = 'cc-appearance';
 const EVENT = 'cc-appearance-change';
@@ -52,20 +52,18 @@ export function ThemeController() {
       delete root.dataset.ccTheme;
       return;
     }
-    const isMatch = isMatchThemeRoute(pathname);
     const apply = () => {
-      const classicOnly = isMatch && Boolean(document.querySelector('main[data-cc-classic-only="true"]'));
+      const classicOnly = Boolean(document.querySelector('main[data-cc-classic-only="true"]'));
       const active = effectiveAppearance(pathname, appearance, classicOnly);
       if (active === DEFAULT_APPEARANCE) delete root.dataset.ccTheme;
-      else root.dataset.ccTheme = active;
+      else if (root.dataset.ccTheme !== active) root.dataset.ccTheme = active;
     };
     apply();
-    // Matchday can render private controls after a query-only navigation or
-    // streamed server response. Recheck the marker without modifying any data.
-    const observer = isMatch ? new MutationObserver(apply) : null;
-    observer?.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-cc-classic-only']});
+    // Print worksheets can appear after query-only navigation or streamed content.
+    const observer = new MutationObserver(apply);
+    observer.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-cc-classic-only']});
     return () => {
-      observer?.disconnect();
+      observer.disconnect();
       delete root.dataset.ccTheme;
     };
   }, [pathname, appearance]);
@@ -81,7 +79,7 @@ export function ThemeSwitcher({allowAccount = false}: {allowAccount?: boolean} =
     <select
       className="cc-appearance-switch"
       aria-label="Team Clash appearance"
-      title="Choose a theme for supported Team Clash pages; management views stay Classic."
+      title="Choose a theme for supported Team Clash pages; account and Office stay Classic."
       data-selected-theme={appearance}
       value={appearance}
       onChange={event => saveAppearance(resolveAppearance(event.target.value))}

@@ -39,7 +39,7 @@ export default async function CaptainPage({searchParams}: CaptainPageProps) {
         <div className="shell">
           <header className={styles.compactHeader}>
             <span>Captain home</span>
-            <div className={styles.captainTeamHeading}>{captainData.ok && captainData.team.logo ? <img className={styles.captainTeamLogo} src={captainData.team.logo} alt="" /> : null}<h1>{captainData.ok ? captainData.team.name : 'Team control'}</h1></div>
+            <div className={styles.captainTeamHeading}>{captainData.ok && captainData.team.logo ? <img className={styles.captainTeamLogo} src={captainData.team.logo} alt="" data-cc-team-logo={captainData.team.id} /> : null}<h1>{captainData.ok ? captainData.team.name : 'Team control'}</h1></div>
             {captainData.ok ? <p>{captainData.roster.length} players · {captainData.events.filter(event => event.bucket === 'upcoming').length} upcoming matches</p> : null}
           </header>
           {notice ? <p className={styles.notice}>{notice}</p> : null}
@@ -73,7 +73,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
             <span className={styles.matchVenue}>{event.isHome?'Home':'Away'}</span>
           </header>
           <div className={styles.matchIdentity}>
-            {event.opponentLogo ? <img className={styles.opponentLogo} src={event.opponentLogo} alt="" /> : null}
+            {event.opponentLogo ? <img className={styles.opponentLogo} src={event.opponentLogo} alt="" data-cc-team-logo={event.isHome?event.awayTeamId:event.homeTeamId} /> : null}
             <div><h2>vs {event.opponent}</h2><p>{shortDate(event)} · {event.time}{event.course?' · '+event.course:''}</p></div>
           </div>
           <nav className={styles.captainActions} aria-label={'Match preparation against '+event.opponent}>
@@ -143,7 +143,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           </header>
           <form action={saveTeamAppearance} className={styles.appearanceForm}>
             <div className={styles.brandPreview} style={{borderColor: primaryColor, background: secondaryColor}}>
-              {team.logo ? <img src={team.logo} alt={`${team.name} logo`} /> : <div className={styles.logoPlaceholder}>{team.shortName}</div>}
+              {team.logo ? <img src={team.logo} alt={`${team.name} logo`} data-cc-original-logo="true" /> : <div className={styles.logoPlaceholder}>{team.shortName}</div>}
               <div><strong>{team.name}</strong><span>Live team preview</span></div>
             </div>
             <label className={styles.fileField}>

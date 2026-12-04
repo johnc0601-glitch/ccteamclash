@@ -11,18 +11,18 @@ test('retro theme supports existing public pages and detail routes', () => {
 });
 
 test('private pages and player lookup remain Classic', () => {
-  for (const path of [null, '/account', '/office', '/admin', '/captain', '/captain/scouting', '/clubhouse', '/clash-pulse', '/players', '/rules', '/matches/round-3/preparation', '/unknown']) {
+  for (const path of [null, '/account', '/office', '/admin', '/clubhouse', '/clash-pulse', '/players', '/rules', '/unknown']) {
     assert.equal(isPublicThemeRoute(path), false, String(path));
     assert.equal(shouldApplyClash86(path, 'clash86', false), false, String(path));
   }
 });
 
-test('private Matchday controls suppress retro without changing preference', () => {
+test('explicit Classic-only print surfaces suppress retro without changing preference', () => {
   assert.equal(isMatchThemeRoute('/matches/round-3/'), true);
   assert.equal(isMatchThemeRoute('/schedule'), false);
   assert.equal(shouldApplyClash86('/matches/round-3', 'clash86', true), false);
   assert.equal(shouldApplyClash86('/matches/round-3', 'clash86', false), true);
-  assert.equal(shouldApplyClash86('/schedule', 'clash86', true), true);
+  assert.equal(shouldApplyClash86('/schedule', 'clash86', true), false);
 });
 
 test('only an explicit retro preference opts in', () => {
@@ -45,9 +45,16 @@ test('theme registry entries have unique identifiers and resolve without special
 });
 
 
-test('app league hub inherits the selected appearance while account and private preparation remain Classic', () => {
+test('app league hub inherits the selected appearance while account and Office remain Classic', () => {
   assert.equal(effectiveAppearance('/league', 'clash86', false), 'clash86');
-  for (const path of ['/account', '/account/notifications', '/clubhouse', '/captain', '/office', '/matches/round-3/preparation']) {
+  for (const path of ['/account', '/account/notifications', '/clubhouse', '/office']) {
     assert.equal(effectiveAppearance(path, 'clash86', false), 'classic', path);
   }
+});
+
+test('signed-in Matchday and captain tools retain the theme; print marker opts out',()=>{
+ for(const route of ['/matches/round-3','/matches/round-3/preparation','/captain','/captain/scouting','/captain/free-agents']){
+  assert.equal(effectiveAppearance(route,'clash86',false),'clash86',route);
+  assert.equal(effectiveAppearance(route,'clash86',true),'classic',route);
+ }
 });

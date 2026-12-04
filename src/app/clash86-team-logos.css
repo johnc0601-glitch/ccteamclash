@@ -154,3 +154,5 @@ html[data-cc-theme="clash86"] span:is([data-cc-team-logo="beast-mode"], [data-cc
   image-rendering: pixelated;
   color: transparent !important;
 }
+
+html[data-cc-theme="clash86"] img[data-cc-original-logo="true"] {content:normal!important;image-rendering:auto!important;background:transparent!important}

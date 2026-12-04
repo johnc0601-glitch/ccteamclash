@@ -12,15 +12,16 @@ export const DEFAULT_APPEARANCE: ClashAppearance = 'classic';
 const PUBLIC_ROUTES = new Set([
   '/', '/schedule', '/matchday', '/standings', '/stats', '/teams',
   '/stories', '/history', '/courses', '/clash-challenge', '/clash-index',
-  '/bring-the-clash', '/league',
+  '/bring-the-clash', '/league', '/captain', '/captain/scouting', '/captain/free-agents',
 ]);
 
-// Only known public pages opt in. Player lookup and private tools stay Classic.
+// Approved public and captain surfaces opt in; Office, account and unknown routes stay Classic.
 export function isPublicThemeRoute(path: string | null): boolean {
   if (!path) return false;
   const normalized = path.replace(/\/$/, '') || '/';
   return PUBLIC_ROUTES.has(normalized)
-    || /^\/(matches|matchday|stories|teams|courses)\/[^/]+$/.test(normalized);
+    || /^\/(matches|matchday|stories|teams|courses)\/[^/]+$/.test(normalized)
+    || /^\/matches\/[^/]+\/preparation$/.test(normalized);
 }
 
 export function isMatchThemeRoute(path: string | null): boolean {
@@ -33,7 +34,7 @@ export function resolveAppearance(stored: string | null): ClashAppearance {
 
 /** Classic is represented by no data attribute, preserving the original cascade. */
 export function effectiveAppearance(path: string | null, appearance: ClashAppearance, classicOnly: boolean): ClashAppearance {
-  return isPublicThemeRoute(path) && !(isMatchThemeRoute(path) && classicOnly)
+  return isPublicThemeRoute(path) && !classicOnly
     ? appearance : DEFAULT_APPEARANCE;
 }
 

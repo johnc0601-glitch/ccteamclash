@@ -23,7 +23,7 @@ export default async function PreparationPage({params,searchParams}:{
   if(!data)notFound();
   if(query.print==='1'){
     if(!data.menu?.canManage)notFound();
-    return <main className={styles.printPage}><PotluckMenu {...data.menu} printable/></main>;
+    return <main className={styles.printPage} data-cc-classic-only="true"><PotluckMenu {...data.menu} printable/></main>;
   }
   const {initial,access,menu}=data;
   return <main className={styles.page}>
