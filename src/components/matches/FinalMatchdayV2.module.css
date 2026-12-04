@@ -936,3 +936,44 @@
   }
   .scoreBreakdown { flex-wrap: wrap; gap: 3px 5px; }
 }
+
+/* 86 Clash: style published scoreboards without altering results or team colors. */
+:global(html[data-cc-theme="clash86"]) .heroScoreboard {
+  border-radius: 3px;
+  border: 1px solid var(--cc-retro-cyan);
+  background: #101020;
+  box-shadow: 3px 3px 0 #090a14;
+  backdrop-filter: none;
+}
+:global(html[data-cc-theme="clash86"]) .finalTag {
+  color: var(--cc-retro-cyan);
+  border-bottom-color: #505577;
+}
+:global(html[data-cc-theme="clash86"]) .scoreCell {
+  border-radius: 2px;
+  background: #22243d;
+}
+:global(html[data-cc-theme="clash86"]) .scoreCell strong {
+  color: var(--cc-gold);
+  text-shadow: 1px 1px 0 #090a14;
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-cc-theme="clash86"]) .scoreDivider { background: #505577; }
+:global(html[data-cc-theme="clash86"]) :is(.desktopBoard, .mobileResultsCard) {
+  border-radius: 3px;
+  border-color: #505577;
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) :is(.desktopBoardHeader, .resultDetails summary) {
+  background: #22243d;
+  border-top: 2px solid var(--cc-retro-pink);
+}
+:global(html[data-cc-theme="clash86"]) :is(.desktopColumnHeader, .mobileColumnHeader) {
+  background: #101020;
+  color: var(--cc-retro-cyan);
+}
+:global(html[data-cc-theme="clash86"]) .desktopBoardTotals { background: #101020; }
+:global(html[data-cc-theme="clash86"]) :is(.desktopBoardTotals strong, .resultSummaryScore strong) {
+  color: var(--cc-gold);
+  font-variant-numeric: tabular-nums;
+}
