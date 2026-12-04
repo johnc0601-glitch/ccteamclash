@@ -77,6 +77,7 @@ export default async function Home() {
           )}
         </div>
         <div className={styles.content}>
+          <span className={styles.clash86Wordmark}>86 CLASH</span>
           <span className="eyebrow">{storyData.lead ? 'Featured Story' : 'Round 2 Matchday'}</span>
           <h1 id="matchday-heading">{storyData.lead?.title ?? 'Round 2. Bring the Heat.'}</h1>
           <p>
