@@ -171,3 +171,25 @@ html[data-cc-theme="clash86"] .article h1 {
   html[data-cc-theme="clash86"] .article h1 { font-size: clamp(30px, 7vw, 48px); }
   html[data-cc-theme="clash86"] .season-archive-current { padding: 12px; }
 }
+
+/* Follow the existing header's actual mobile/tablet breakpoint. */
+@media (max-width: 1080px) {
+  html[data-cc-theme="clash86"] .primary-header .brand small::after { content: none; }
+  html[data-cc-theme="clash86"] .mobile-nav > nav {
+    border-top-color: var(--cc-retro-cyan);
+    border-radius: 3px;
+  }
+}
+html[data-cc-theme="clash86"] .cc-appearance-switch:hover {
+  background: var(--cc-header-surface);
+}
+html[data-cc-theme="clash86"] .mobile-nav .cc-appearance-switch {
+  margin-bottom: 5px;
+  padding-inline: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-cc-theme="clash86"] :is(.home-match-card, .story-card, .team-card) {
+    transition: none;
+    animation: none;
+  }
+}
