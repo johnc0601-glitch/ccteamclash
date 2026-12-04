@@ -418,3 +418,38 @@
     text-align: right;
   }
 }
+
+/* 86 Clash compatibility: shared table layout, accessible outcome colors. */
+:global(html[data-cc-theme="clash86"]) .groupHeader th {
+  background: var(--cc-surface-deep);
+  color: var(--cc-retro-cyan);
+}
+:global(html[data-cc-theme="clash86"]) .detailHeader th {
+  background: var(--cc-table-head-bg);
+  color: var(--cc-text);
+}
+:global(html[data-cc-theme="clash86"]) :is(.placeCell, .mobileRank) { color: var(--cc-gold); }
+:global(html[data-cc-theme="clash86"]) .win { color: #a4e7c1; }
+:global(html[data-cc-theme="clash86"]) .loss { color: #ffb0ba; }
+:global(html[data-cc-theme="clash86"]) .outcomeCell a { border-radius: 2px; }
+:global(html[data-cc-theme="clash86"]) .outcomeCell a.win { background: #214a3b; }
+:global(html[data-cc-theme="clash86"]) .outcomeCell a.loss { background: #512c3c; }
+@media (max-width: 780px) {
+  :global(html[data-cc-theme="clash86"]) :is(.shell, .mobileList, .mobileDetails, .mobileRow) {
+    background: var(--cc-surface);
+    border-color: var(--cc-panel-border);
+  }
+  :global(html[data-cc-theme="clash86"]) .shell { border-radius: 3px; box-shadow: var(--cc-card-shadow); }
+  :global(html[data-cc-theme="clash86"]) :is(.mobileColumnHeader, .mobileMetrics) {
+    background: var(--cc-table-head-bg);
+    border-color: var(--cc-panel-border);
+  }
+  :global(html[data-cc-theme="clash86"]) .mobileColumnHeader { color: var(--cc-retro-cyan); }
+  :global(html[data-cc-theme="clash86"]) .mobileRow:nth-of-type(odd),
+  :global(html[data-cc-theme="clash86"]) .mobileRound:nth-child(even),
+  :global(html[data-cc-theme="clash86"]) .mobileRow[open] .mobileSummary,
+  :global(html[data-cc-theme="clash86"]) a.mobileRound:hover { background: var(--cc-surface-raised); }
+  :global(html[data-cc-theme="clash86"]) :is(.mobileSummary, .mobileTeam, .mobileTeam strong, .mobileRecord, .mobileWinPct, .mobileMetrics strong, .mobileRound) { color: var(--cc-text); }
+  :global(html[data-cc-theme="clash86"]) :is(.mobileMetrics > div, .mobileRound) { border-color: var(--cc-panel-border); }
+  :global(html[data-cc-theme="clash86"]) :is(.mobileMetrics span, .mobileRound > span:last-child) { color: var(--cc-text-muted); }
+}
