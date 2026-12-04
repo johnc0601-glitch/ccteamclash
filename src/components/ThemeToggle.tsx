@@ -1,3 +1,5 @@
+import {ThemeSwitcher} from '@/components/Clash86Theme';
+
 export function ThemeToggle() {
-  return null;
+  return <ThemeSwitcher allowAccount />;
 }
