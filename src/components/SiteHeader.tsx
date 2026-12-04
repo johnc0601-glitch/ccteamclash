@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {Clash86ThemeSwitcher} from '@/components/Clash86Theme';
 import {DesktopRoleLinks} from '@/components/HeaderAccessProvider';
 import {HeaderPodcastPlayer} from '@/components/HeaderPodcastPlayer';
 import {getPodcastStatus, isPodcastEpisodeNew} from '@/services/podcast/PodcastEpisodeStatus';
@@ -92,6 +93,7 @@ export function Footer() {
           <Link href="/courses" prefetch={false}>Courses</Link>
           <Link href="/bring-the-clash" prefetch={false}>Bring the Clash</Link>
           <FacebookLink size={20} />
+          <Clash86ThemeSwitcher />
         </div>
       </div>
     </footer>
