@@ -493,3 +493,21 @@
     font-size: 10.5px;
   }
 }
+
+/* 86 Clash compatibility; no changes to historical records or layout. */
+:global(html[data-cc-theme="clash86"]) :is(.seasonSelector, .timelineCard, .tablePanel, .archiveLinks, .seasonSummary, .playoffMatch, .championshipMatch) {
+  border-radius: var(--cc-radius-md);
+}
+:global(html[data-cc-theme="clash86"]) .seasonSelector .activeSelector,
+:global(html[data-cc-theme="clash86"]) .seasonSelector a:hover {
+  background: var(--cc-gold);
+  color: var(--cc-on-accent);
+}
+:global(html[data-cc-theme="clash86"]) .championHero {
+  background: linear-gradient(135deg, #39234b, #191a30);
+  border: 1px solid var(--cc-gold);
+  border-radius: 3px;
+}
+:global(html[data-cc-theme="clash86"]) .championshipMatch > span {
+  color: var(--cc-on-accent);
+}
