@@ -263,3 +263,32 @@
   font-family: "Courier New", monospace;
 }
 :global(html[data-cc-theme="clash86"]) .matchLink { color: var(--cc-retro-cyan); }
+
+/* Final arcade detail: use shared outcome tokens and preserve disabled states. */
+:global(html[data-cc-theme="clash86"]) .matchTop {
+  font-family: var(--cc-font-label);
+  flex-wrap: wrap;
+}
+:global(html[data-cc-theme="clash86"]) .projection strong {
+  font-family: var(--cc-font-score);
+}
+:global(html[data-cc-theme="clash86"]) .insightResultBadge[data-result="W"],
+:global(html[data-cc-theme="clash86"]) .reviewOutcome[data-outcome="correct"] {
+  color: var(--cc-status-win);
+}
+:global(html[data-cc-theme="clash86"]) .insightResultBadge[data-result="L"],
+:global(html[data-cc-theme="clash86"]) .reviewOutcome[data-outcome="incorrect"] {
+  color: var(--cc-status-loss);
+}
+:global(html[data-cc-theme="clash86"]) .tileSelected:disabled {
+  border-color: var(--cc-status-win);
+}
+@media (max-width: 385px) {
+  :global(html[data-cc-theme="clash86"]) .saveBar {
+    flex-wrap: wrap;
+  }
+  :global(html[data-cc-theme="clash86"]) .saveBar .saveButton {
+    width: 100%;
+    min-height: 44px;
+  }
+}
