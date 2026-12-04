@@ -131,3 +131,5 @@ footer {
 
 footer p,
 footer small { color: var(--cc-header-muted) !important; }
+
+footer .brand strong { color: var(--cc-header-text); }
