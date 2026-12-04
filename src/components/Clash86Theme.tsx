@@ -52,9 +52,24 @@ export function Clash86ThemeController() {
   const appearance = useAppearance();
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (isPublicThemeRoute(pathname) && appearance === 'clash86') root.dataset.ccTheme = 'clash86';
-    else delete root.dataset.ccTheme;
-    return () => { delete root.dataset.ccTheme; };
+    if (!isPublicThemeRoute(pathname) || appearance !== 'clash86') {
+      delete root.dataset.ccTheme;
+      return;
+    }
+    const apply = () => {
+      if (document.querySelector('main[data-cc-classic-only="true"]')) delete root.dataset.ccTheme;
+      else root.dataset.ccTheme = 'clash86';
+    };
+    apply();
+    // Matchday can render private controls after a query-only navigation or
+    // streamed server response. Recheck the marker without modifying any data.
+    const isMatch = /^\/(matches|matchday)\/[^/]+\/?$/.test(pathname ?? '');
+    const observer = isMatch ? new MutationObserver(apply) : null;
+    observer?.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-cc-classic-only']});
+    return () => {
+      observer?.disconnect();
+      delete root.dataset.ccTheme;
+    };
   }, [pathname, appearance]);
   return null;
 }
@@ -67,7 +82,8 @@ export function Clash86ThemeSwitcher() {
     <button
       type="button"
       className="cc-appearance-switch"
-      aria-label="86 Clash retro appearance"
+      aria-label="86 Clash retro appearance preference"
+      title="Retro appearance on public pages; management views stay Classic."
       aria-pressed={appearance === 'clash86'}
       onClick={() => saveAppearance(appearance === 'clash86' ? 'classic' : 'clash86')}
     >
