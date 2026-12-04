@@ -2,7 +2,7 @@
 
 import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
-import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, type ClashAppearance} from './clash86Appearance';
+import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, effectiveAppearance, DEFAULT_APPEARANCE, THEME_REGISTRY, type ClashAppearance} from './clash86Appearance';
 
 const KEY = 'cc-appearance';
 const EVENT = 'cc-appearance-change';
@@ -11,10 +11,10 @@ let fallback: ClashAppearance | null = null;
 function readAppearance(): ClashAppearance {
   if (fallback !== null) return fallback;
   try { return resolveAppearance(window.localStorage.getItem(KEY)); }
-  catch { return 'classic'; }
+  catch { return DEFAULT_APPEARANCE; }
 }
 
-function serverAppearance(): ClashAppearance { return 'classic'; }
+function serverAppearance(): ClashAppearance { return DEFAULT_APPEARANCE; }
 
 function subscribe(callback: () => void) {
   window.addEventListener(EVENT, callback);
@@ -43,20 +43,21 @@ function useAppearance() {
   return useSyncExternalStore(subscribe, readAppearance, serverAppearance);
 }
 
-export function Clash86ThemeController() {
+export function ThemeController() {
   const pathname = usePathname();
   const appearance = useAppearance();
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (!isPublicThemeRoute(pathname) || appearance !== 'clash86') {
+    if (!isPublicThemeRoute(pathname) || appearance === DEFAULT_APPEARANCE) {
       delete root.dataset.ccTheme;
       return;
     }
     const isMatch = isMatchThemeRoute(pathname);
     const apply = () => {
       const classicOnly = isMatch && Boolean(document.querySelector('main[data-cc-classic-only="true"]'));
-      if (shouldApplyClash86(pathname, appearance, classicOnly)) root.dataset.ccTheme = 'clash86';
-      else delete root.dataset.ccTheme;
+      const active = effectiveAppearance(pathname, appearance, classicOnly);
+      if (active === DEFAULT_APPEARANCE) delete root.dataset.ccTheme;
+      else root.dataset.ccTheme = active;
     };
     apply();
     // Matchday can render private controls after a query-only navigation or
@@ -71,20 +72,24 @@ export function Clash86ThemeController() {
   return null;
 }
 
-export function Clash86ThemeSwitcher() {
+export function ThemeSwitcher() {
   const pathname = usePathname();
   const appearance = useAppearance();
   if (process.env.NEXT_PUBLIC_APP_SURFACE === 'true' || !isPublicThemeRoute(pathname)) return null;
   return (
-    <button
-      type="button"
+    <select
       className="cc-appearance-switch"
-      aria-label="86 Clash retro appearance preference"
-      title="Retro appearance on public pages; management views stay Classic."
-      aria-pressed={appearance === 'clash86'}
-      onClick={() => saveAppearance(appearance === 'clash86' ? 'classic' : 'clash86')}
+      aria-label="Website appearance"
+      title="Choose a public website theme; management views stay Classic."
+      data-selected-theme={appearance}
+      value={appearance}
+      onChange={event => saveAppearance(resolveAppearance(event.target.value))}
     >
-      {appearance === 'clash86' ? '86 Clash: On' : '86 Clash: Off'}
-    </button>
+      {THEME_REGISTRY.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
+    </select>
   );
 }
+
+// Keep the existing imports working while moving the implementation to a
+// registry-driven controller. New consumers can use the generic names.
+export {ThemeController as Clash86ThemeController, ThemeSwitcher as Clash86ThemeSwitcher};
