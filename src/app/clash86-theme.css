@@ -31,8 +31,22 @@ html[data-cc-theme="clash86"] {
   --cc-radius-sm: 2px;
   --cc-radius-md: 3px;
   --cc-radius-lg: 4px;
-  --cc-retro-cyan: #59dbe9;
-  --cc-retro-pink: #f04b92;
+  --cc-accent-secondary: #59dbe9;
+  --cc-accent-decoration: #f04b92;
+  --cc-retro-cyan: var(--cc-accent-secondary);
+  --cc-retro-pink: var(--cc-accent-decoration);
+  --cc-appearance-scheme: dark;
+  --cc-score-panel: #101020;
+  --cc-score-cell: #22243d;
+  --cc-score-border: #505577;
+  --cc-score-value: #ffc568;
+  --cc-score-label: #59dbe9;
+  --cc-score-frame-shadow: 3px 3px 0 #090a14;
+  --cc-score-text-shadow: 1px 1px 0 #090a14;
+  --cc-status-win: #a4e7c1;
+  --cc-status-loss: #ffb0ba;
+  --cc-status-win-bg: #214a3b;
+  --cc-status-loss-bg: #512c3c;
   color-scheme: dark;
 }
 
@@ -88,39 +102,10 @@ html[data-cc-theme="clash86"] footer {
   border-top: 2px solid var(--cc-retro-pink) !important;
 }
 
-/* The opt-in control is available in the existing footer and mobile menu. */
-.cc-appearance-switch {
-  min-height: 36px;
-  padding: 7px 12px;
-  border: 1px solid #aab1b3;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--cc-header-text, #f5f5f2);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.cc-appearance-switch:focus-visible { outline: 2px solid #ffc568; outline-offset: 3px; }
-.cc-appearance-switch[aria-pressed="true"] {
-  border-color: #59dbe9;
-  color: #59dbe9;
-  border-radius: 2px;
-}
-.mobile-nav .cc-appearance-switch { width: 100%; min-height: 44px; text-align: left; }
 @media (prefers-reduced-motion: reduce) {
   html[data-cc-theme="clash86"] { scroll-behavior: auto; }
 }
 
-/* Article blocks retain their Classic fallbacks outside this theme. */
-html[data-cc-theme="clash86"] {
-  --cc-story-muted: var(--cc-text-muted);
-  --cc-story-text: var(--cc-text);
-  --cc-story-border: var(--cc-retro-cyan);
-  --cc-story-panel: var(--cc-surface);
-  --cc-story-emphasis: var(--cc-surface-raised);
-}
 html[data-cc-theme="clash86"] .story-archive-filter :is(input, select) {
   min-height: 40px;
   padding: 7px 10px;
