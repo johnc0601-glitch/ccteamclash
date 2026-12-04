@@ -1,5 +1,5 @@
 import {SupabaseMatchRosterRepository} from '@/domain/match-roster/SupabaseMatchRosterRepository';
-import {isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
+import {getPlayerAttendanceLockAt, isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
 import {PlayerName} from '@/components/players/PlayerName';
 import Link from 'next/link';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -67,9 +67,14 @@ async function ScoutingContent({params}: {params: Params}) {
       const rosterRepo = new SupabaseMatchRosterRepository(db);
       const [match,scheduledMatch] = await Promise.all([rosterRepo.getAttendanceMatch(matchId),schedule.getMatch(matchId)]);
       const unavailable = <div className={printable?styles.printSheet:styles.panel}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available to view or print.</p></div>;
-      if (!match || !scheduledMatch || !isMatchRosterLocked(match)) return unavailable;
+      if (!match || !scheduledMatch) return unavailable;
       const ownParticipates=Boolean(own&&[match.homeTeamId,match.awayTeamId].includes(own.id));
       if(profile.role!=='Commissioner'&&!ownParticipates)return unavailable;
+      const now = new Date();
+      if (!isMatchRosterLocked(match,now)) {
+        const noon = match.date ? getPlayerAttendanceLockAt(match.date) : undefined;
+        return <div className={printable?styles.printSheet:styles.panel}><Link href="/captain">← Captain Home</Link><p>{noon && now >= noon ? 'Official rosters are pending. The roster lock remains Friday at 3 PM Eastern. Return after both official rosters are saved.' : 'Locked roster actions open Friday at noon Eastern. Official rosters lock at 3 PM Eastern.'}</p></div>;
+      }
       // A commissioner without an assigned participating team sees home on the left.
       const leftTeamId=ownParticipates&&own?own.id:match.homeTeamId;
       const rosters = await rosterRepo.getOfficialMatchRosters(matchId);
