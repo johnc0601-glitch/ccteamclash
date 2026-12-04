@@ -1,0 +1,54 @@
+/* Shared contract for optional public website appearances.
+   Classic uses the existing cascade; alternate themes override these tokens.
+   Team identity colors (--match-away, --match-home, --tile-color) are separate. */
+html[data-cc-theme] {
+  --cc-accent-secondary: var(--cc-steel);
+  --cc-accent-decoration: var(--cc-gold-soft);
+  --cc-appearance-scheme: light;
+  --cc-font-score: var(--cc-font-display);
+  --cc-font-label: var(--cc-font-body);
+  --cc-score-panel: var(--cc-surface-deep);
+  --cc-score-cell: var(--cc-surface-raised);
+  --cc-score-border: var(--cc-panel-border);
+  --cc-score-value: var(--cc-gold-ink);
+  --cc-score-label: var(--cc-accent-secondary);
+  --cc-score-frame-shadow: var(--cc-card-shadow);
+  --cc-score-text-shadow: none;
+  --cc-status-win: #137245;
+  --cc-status-loss: #9e3434;
+  --cc-status-win-bg: #e4f3e9;
+  --cc-status-loss-bg: #fae7e7;
+  --cc-story-muted: var(--cc-text-muted);
+  --cc-story-text: var(--cc-text);
+  --cc-story-border: var(--cc-accent-secondary);
+  --cc-story-panel: var(--cc-surface);
+  --cc-story-emphasis: var(--cc-surface-raised);
+  color-scheme: var(--cc-appearance-scheme);
+}
+html[data-cc-theme] body { color-scheme: var(--cc-appearance-scheme); }
+
+/* The native selector automatically lists every theme in the registry. */
+.cc-appearance-switch {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--cc-header-muted, #aab1b3);
+  border-radius: 4px;
+  background: var(--cc-header-bg, #090b0c);
+  color: var(--cc-header-text, #f5f5f2);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cc-appearance-switch:focus-visible {
+  outline: 2px solid var(--cc-gold);
+  outline-offset: 3px;
+}
+html[data-cc-theme] .cc-appearance-switch {
+  border-color: var(--cc-accent-secondary);
+  color: var(--cc-header-text);
+  border-radius: var(--cc-radius-sm);
+}
+.mobile-nav .cc-appearance-switch { width: 100%; min-height: 44px; text-align: left; }
