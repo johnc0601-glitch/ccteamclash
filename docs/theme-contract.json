@@ -194,7 +194,8 @@
         "src/components/matches/MatchdayInfoStrip.module.css",
         "src/components/matchday-intro/MatchdayIntro.module.css",
         "src/components/matches/MatchPreview.module.css",
-        "src/components/matches/MatchPreview.tsx"
+        "src/components/matches/MatchPreview.tsx",
+        "src/app/matches/[id]/matchday-theme.css"
       ],
       "review": [
         "upcoming, live, postponed and final",
@@ -203,7 +204,8 @@
         "attendance links",
         "signed-in roster management and commissioner controls retain selected theme",
         "official results and intro",
-        "retro preview paragraph readability, player/CI labels and team-watch headings"
+        "retro preview paragraph readability, player/CI labels and team-watch headings",
+        "legacy route font cascade must not override retro editorial text"
       ]
     },
     {
@@ -311,7 +313,8 @@
         "article images and captions",
         "archive and comments",
         "historical data",
-        "links and forms"
+        "links and forms",
+        "shared retro editorial font, gold names/CI, cyan headings and muted notes; test inline style overrides"
       ]
     },
     {

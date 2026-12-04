@@ -31,8 +31,6 @@ html[data-cc-theme="clash86"] .mobile-nav > summary {border-radius:0!important;b
 html[data-cc-theme="clash86"] .mobile-sign-in {font-family:var(--cc-font-score);font-size:17px!important;font-weight:400!important;letter-spacing:0!important}
 html[data-cc-theme="clash86"] .home-match-card {border-radius:0;box-shadow:3px 3px 0 #080816}
 html[data-cc-theme="clash86"] .match-team-link strong {font-family:var(--cc-font-display);font-size:clamp(20px,2vw,28px);font-weight:400;font-style:normal;line-height:1}
-html[data-cc-theme="clash86"] .article-copy,html[data-cc-theme="clash86"] .article-lead {font-family:var(--cc-font-body)}
-html[data-cc-theme="clash86"] .article-copy :is(p,li) {font-family:var(--cc-font-body);text-transform:none}
 @media(max-width:1080px){
  html[data-cc-theme="clash86"] .primary-header .primary-nav-wrap {height:68px!important;min-height:68px!important;gap:8px}
  html[data-cc-theme="clash86"] .primary-header .brand {gap:8px}
@@ -117,3 +115,54 @@ html[data-cc-theme="clash86"] [data-loading-progress] span{width:32%;background:
 @media(prefers-reduced-motion:reduce){
  html[data-cc-theme="clash86"] [data-loading-progress] span{animation:none;transform:none;width:32%}
 }
+
+/* Shared 86 editorial typography. Inline Classic article styles are intentionally
+   overridden only inside the opt-in reading surfaces, not forms or scoreboards. */
+html[data-cc-theme="clash86"] {
+ --cc-font-editorial: "Clash Terminal", "Courier New", monospace;
+ --cc-editorial-size: 19px;
+ --cc-editorial-leading: 1.3;
+ --cc-editorial-ink: #ded8cd;
+ --cc-editorial-note: #c8b4d7;
+}
+@media(min-width:768px){html[data-cc-theme="clash86"]{--cc-editorial-size:21px}}
+html[data-cc-theme="clash86"] .article .article-copy,
+html[data-cc-theme="clash86"] .article .article-copy :is(p,li),
+html[data-cc-theme="clash86"] .article .article-lead,
+html[data-cc-theme="clash86"] .story-card .story-body p,
+html[data-cc-theme="clash86"] .article [data-editorial="watch"] {
+ font-family:var(--cc-font-editorial)!important;font-size:var(--cc-editorial-size)!important;
+ font-weight:400!important;line-height:var(--cc-editorial-leading)!important;color:var(--cc-editorial-ink)!important;
+ letter-spacing:0;text-transform:none;
+}
+html[data-cc-theme="clash86"] .article .article-copy :is(h2,h3),
+html[data-cc-theme="clash86"] .article [data-editorial="watch"]>strong {
+ font-family:var(--cc-font-display)!important;font-style:normal!important;
+ font-weight:400!important;color:var(--cc-retro-cyan)!important;letter-spacing:0;line-height:1.12;
+}
+html[data-cc-theme="clash86"] .article [data-editorial="players"]>h3 {
+ border-left:3px solid var(--cc-retro-cyan);background:var(--cc-score-panel);
+ padding:9px 12px;font-size:clamp(23px,4vw,29px)!important;
+}
+html[data-cc-theme="clash86"] .article [data-editorial="players"]>h3 span {
+ font-family:var(--cc-font-label)!important;font-size:9px!important;font-weight:400!important;line-height:1.5;
+}
+html[data-cc-theme="clash86"] .article [data-editorial="player"] {
+ background:transparent!important;border-radius:0!important;border-bottom:1px solid var(--cc-score-border);
+ padding:9px 4px 12px!important;
+}
+html[data-cc-theme="clash86"] .article [data-editorial="player"] h4 {
+ font-family:var(--cc-font-display)!important;font-size:23px!important;font-weight:400!important;color:var(--cc-gold)!important;
+}
+html[data-cc-theme="clash86"] .article [data-editorial="player"] [data-editorial="ci"] {
+ font-family:var(--cc-font-display)!important;font-size:21px!important;font-weight:400!important;color:var(--cc-gold)!important;
+}
+html[data-cc-theme="clash86"] .article [data-editorial="player"] h4::before {content:"";display:inline-block;width:6px;height:6px;margin:0 7px 3px 0;background:var(--cc-retro-pink)}
+html[data-cc-theme="clash86"] .article [data-editorial="note"] {
+ font-family:var(--cc-font-editorial)!important;font-size:17px!important;line-height:1.3!important;
+ color:var(--cc-editorial-note)!important;border-top:1px solid var(--cc-retro-cyan);padding-top:10px;
+}
+html[data-cc-theme="clash86"] .article .article-paragraph strong {color:var(--cc-gold)}
+html[data-cc-theme="clash86"] .article .article-link {color:var(--cc-retro-cyan)}
+html[data-cc-theme="clash86"] .article [data-editorial="watch"] {border-radius:0!important;border-left:3px solid var(--cc-retro-pink)}
+html[data-cc-theme="clash86"] .story-card .story-body small {font-family:var(--cc-font-editorial);font-size:16px;letter-spacing:0}

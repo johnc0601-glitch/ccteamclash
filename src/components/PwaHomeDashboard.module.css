@@ -164,3 +164,5 @@
 :global(html[data-cc-theme="clash86"]) .pulse strong{font-family:var(--cc-font-score);font-size:20px;font-weight:400}
 
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .editionBar {justify-content:flex-end}
+
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .story p{font-family:var(--cc-font-editorial);font-size:var(--cc-editorial-size);line-height:var(--cc-editorial-leading);color:var(--cc-editorial-ink)}

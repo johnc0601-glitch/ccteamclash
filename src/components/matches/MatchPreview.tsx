@@ -104,7 +104,7 @@ export async function MatchPreview({matchId, matchday, readOnly = false}: {match
             <div className={styles.synopsis}>
               <Stat label={readOnly ? "Series (current record)" : "Series"} value={series} />
             </div>
-            <p className={styles.battleLine}>{approved?.battle ?? `${matchday.awayTeam.name} meets ${matchday.homeTeam.name}.`}</p>
+            <p className={styles.battleLine} data-preview-part="battle">{approved?.battle ?? `${matchday.awayTeam.name} meets ${matchday.homeTeam.name}.`}</p>
             <div className={styles.fullPreview}>
               <div className={styles.fullPreviewBody}>
                 <PreviewCopy excerpt={excerpt} />
@@ -126,7 +126,7 @@ function PreviewCopy({excerpt}: {excerpt: string}) {
   const paragraphs = excerpt.split(/\r?\n\s*\r?\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
 
   return (
-    <div className={styles.previewCopy}>
+    <div className={styles.previewCopy} data-preview-copy>
       {paragraphs.map((paragraph, index) => {
         const watch = paragraph.match(/^What to watch:\s*(.*)$/i);
         if (watch) {
@@ -150,7 +150,7 @@ function PreviewCopy({excerpt}: {excerpt: string}) {
         }
 
         return (
-          <p className={index === 0 ? styles.previewLead : styles.previewParagraph} key={paragraph}>
+          <p className={index === 0 ? styles.previewLead : styles.previewParagraph} data-preview-part={/^(?:CI checked|Ratings checked|Records refer to)/i.test(paragraph) ? "note" : "prose"} key={paragraph}>
             {paragraph}
           </p>
         );

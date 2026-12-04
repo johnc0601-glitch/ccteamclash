@@ -75,3 +75,21 @@ html body [data-matchday-root] main > .shell > *:has(textarea) {
     padding-right: 18px;
   }
 }
+
+/* The legacy Arial rule above is deliberately retained for Classic and controls.
+   Override it at the specific editorial subtree, including player text nodes. */
+html[data-cc-theme="clash86"] body [data-matchday-root] #match-preview :is([data-preview-copy] p,[data-preview-part="battle"]) {
+ font-family:var(--cc-font-editorial)!important;font-size:var(--cc-editorial-size)!important;
+ line-height:var(--cc-editorial-leading)!important;font-weight:400!important;
+ color:var(--cc-editorial-ink)!important;letter-spacing:0;font-style:normal;
+}
+html[data-cc-theme="clash86"] body [data-matchday-root] #match-preview [data-preview-part="team-watch"] strong {
+ font-family:var(--cc-font-display)!important;color:var(--cc-retro-cyan)!important;
+}
+html[data-cc-theme="clash86"] body [data-matchday-root] #match-preview [data-preview-part="player"] strong {
+ font-family:var(--cc-font-display)!important;color:var(--cc-gold)!important;
+}
+html[data-cc-theme="clash86"] body [data-matchday-root] #match-preview [data-preview-part="note"] {
+ color:var(--cc-editorial-note)!important;font-size:17px!important;
+ border-top:1px solid var(--cc-retro-cyan);padding-top:10px;
+}
