@@ -1,0 +1,22 @@
+.installPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  max-width: 100%;
+  padding: 10px 22px;
+  border: 1px solid #c59a24;
+  border-radius: 999px;
+  background: #ffc845;
+  color: #171b1c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.installPill:hover:not(:disabled) { background: #ffda78; }
+.installPill:focus-visible { outline: 2px solid #8a6300; outline-offset: 3px; }
+.installPill:disabled { opacity: .65; cursor: wait; }

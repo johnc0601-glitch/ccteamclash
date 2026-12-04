@@ -168,3 +168,6 @@
 .appearanceSetting b { color:var(--cc-heading); font-size:14px; }
 .appearanceSetting small { color:var(--cc-muted); font-size:12px; line-height:1.45; }
 .appearanceSetting :global(.cc-appearance-switch) { width:100%; min-height:48px; font-size:16px; background:var(--cc-card-bg); color:var(--cc-heading); border-color:var(--cc-card-border); color-scheme:light; }
+
+.appearanceSetting { border:1px solid var(--cc-card-border); border-radius:12px; background:var(--cc-card-bg); padding:14px; }
+.appearanceSetting :global(.cc-appearance-switch) { display:block; appearance:auto; width:100%; min-height:48px; padding:10px 14px; border:1px solid var(--cc-card-border); border-radius:8px; }

@@ -352,13 +352,16 @@
         "src/app/account/page.tsx",
         "src/app/account/Account.module.css",
         "src/components/account/PwaMeHub.tsx",
-        "src/components/account/PwaMeHub.module.css"
+        "src/components/account/PwaMeHub.module.css",
+        "src/components/InstallTeamClashCard.tsx",
+        "src/components/InstallTeamClashCard.module.css"
       ],
       "review": [
         "theme selector visible",
         "profile itself remains Classic",
         "stored preference preserved on excluded routes",
-        "theme selector accessible on signed-out account page and incomplete registration"
+        "theme selector accessible on signed-out account page and incomplete registration",
+        "theme selector near top of Me and account management; install prompt and external app link are gold pill buttons"
       ]
     },
     {

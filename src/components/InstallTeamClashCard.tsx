@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect, useState} from 'react';
+import styles from './InstallTeamClashCard.module.css';
 import {isAppleMobile,resolveInstallMode} from './appInstallPolicy';
 
 type Mode = 'checking' | 'installed' | 'prompt' | 'ios' | 'manual' | 'external';
@@ -75,7 +76,7 @@ export function InstallTeamClashCard() {
         <p style={{margin:'6px 0 12px',fontSize:'12px'}}>Open the app site first, then install it to your Home Screen.</p>
         <a
           href="https://app.ccteamclash.com"
-          style={{minHeight:'44px',padding:'0 14px',display:'inline-flex',alignItems:'center',border:'1px solid var(--cc-gold)',borderRadius:'4px',background:'var(--cc-gold)',color:'#111',fontSize:'11px',fontWeight:950,textTransform:'uppercase'}}
+          className={styles.installPill}
         >
           Open Team Clash app
         </a>
@@ -91,7 +92,7 @@ export function InstallTeamClashCard() {
       {mode === 'prompt' ? (
         <>
           <p style={{margin:'6px 0 12px',fontSize:'12px'}}>Install directly to your Home Screen. No app store is required.</p>
-          <button type="button" onClick={install} disabled={working} style={{minHeight:44}}>
+          <button type="button" onClick={install} disabled={working} className={styles.installPill}>
             {working ? 'Opening install…' : 'Install Team Clash'}
           </button>
         </>

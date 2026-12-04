@@ -301,6 +301,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
         <DeviceSignOutForm action={signOut} className={styles.secondaryButton}/>
       </section>
 
+      <AccountThemePanel />
       {profile ? (
         <MemberProfile
           profile={profile}
@@ -321,7 +322,6 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           <p className={styles.muted}>{profileSetupError ?? 'Your verified account does not have a league profile yet.'}</p>
         </article>
       )}
-      <AccountThemePanel />
     </AccountPageLayout>
   );
 }
