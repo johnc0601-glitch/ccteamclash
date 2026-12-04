@@ -23,7 +23,7 @@ export default async function Page({searchParams}: {searchParams: SearchParams})
         <span className="eyebrow">STORY ARCHIVE</span>
         <h1>League stories</h1>
 
-        <form method="get" action="/stories" style={{display: 'grid', gap: 10, margin: '18px 0 24px'}}>
+        <form className="story-archive-filter" method="get" action="/stories" style={{display: 'grid', gap: 10, margin: '18px 0 24px'}}>
           <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, alignItems: 'end'}}>
             <label style={{display: 'grid', gap: 5}}>
               <span style={{fontSize: 12, fontWeight: 800}}>Search stories</span>
