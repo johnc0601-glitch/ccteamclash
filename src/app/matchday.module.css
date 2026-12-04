@@ -146,3 +146,33 @@
 }
 
 .posterArtwork img { object-fit: contain; }
+
+
+/* 86 Clash homepage treatment; original editorial imagery and links stay intact. */
+:global(html[data-cc-theme="clash86"]) .banner {
+  background: radial-gradient(ellipse at top right, #42234c, transparent 70%), linear-gradient(120deg, #17182c, #101020);
+  border-bottom: 2px solid var(--cc-retro-pink);
+}
+:global(html[data-cc-theme="clash86"]) .poster { background: #101020; }
+:global(html[data-cc-theme="clash86"]) .content h1 {
+  color: var(--cc-text);
+  text-shadow: 2px 2px 0 #3e386b;
+}
+:global(html[data-cc-theme="clash86"]) .content p { color: var(--cc-body-text); }
+:global(html[data-cc-theme="clash86"]) .content strong { color: var(--cc-gold); }
+:global(html[data-cc-theme="clash86"]) .challengeCompact {
+  border-radius: 2px;
+  border: 1px solid var(--cc-retro-cyan);
+  background: #191a30;
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .challengeCompact:hover,
+:global(html[data-cc-theme="clash86"]) .challengeCompact:focus-visible { background: #22243d; }
+:global(html[data-cc-theme="clash86"]) .challengeCompactIcon,
+:global(html[data-cc-theme="clash86"]) .challengeCompactCopy strong { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme="clash86"]) .challengeCompactLink {
+  background: var(--cc-gold);
+  color: var(--cc-on-accent);
+  border-radius: 2px;
+  font-family: "Courier New", monospace;
+}
