@@ -27,7 +27,7 @@ export default async function ScoutingPage({searchParams}: {searchParams?: Promi
   const params = searchParams ? await searchParams : {};
   if (param(params,'print')==='1') return <main className={styles.printPage}><ScoutingContent params={params}/></main>;
   return <><SiteHeader/><main className={styles.page}><div className="shell">
-    <header className={styles.header}><Link href="/captain" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6,minHeight:40,padding:'7px 12px',borderRadius:6,background:'#20252a',color:'#fff',fontSize:13,fontWeight:800,textDecoration:'none'}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Captain Home</Link><h1>Team Scouting</h1></header>
+    <header className={styles.header}><Link href="/captain" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6,minHeight:40,padding:'7px 12px',borderRadius:6,background:'#20252a',color:'#fff',fontSize:13,fontWeight:800,textDecoration:'none'}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Captain Home</Link><h1>{param(params,'locked')==='1'?'Locked Rosters':'Team Scouting'}</h1></header>
     <ScoutingContent params={params}/>
   </div></main><Footer/></>;
 }
@@ -62,11 +62,11 @@ async function ScoutingContent({params}: {params: Params}) {
     const teamLogos = new Map(teamsRaw.map(t=>[t.id,t.logo]));
     const logo = (id:string,className:string) => {const src=teamLogos.get(id);return src?<img src={src} className={className} alt="" />:null;};
     const printable = param(params,'print')==='1';
-    if (printable && param(params,'locked') === '1') {
+    if (param(params,'locked') === '1') {
       const matchId = param(params,'match');
       const rosterRepo = new SupabaseMatchRosterRepository(db);
       const [match,scheduledMatch] = await Promise.all([rosterRepo.getAttendanceMatch(matchId),schedule.getMatch(matchId)]);
-      const unavailable = <div className={styles.printSheet}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available before printing.</p></div>;
+      const unavailable = <div className={printable?styles.printSheet:styles.panel}><Link href="/captain">← Captain Home</Link><p>Both official locked rosters must be available to view or print.</p></div>;
       if (!match || !scheduledMatch || !isMatchRosterLocked(match)) return unavailable;
       const ownParticipates=Boolean(own&&[match.homeTeamId,match.awayTeamId].includes(own.id));
       if(profile.role!=='Commissioner'&&!ownParticipates)return unavailable;
@@ -110,6 +110,27 @@ async function ScoutingContent({params}: {params: Params}) {
         const delta = statsSnapshot?.ciMovements.get(id)?.ciGain;
         return <><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null||!Number.isFinite(delta)?'—':delta>0?'+'+delta:delta}</td></>;
       };
+      if (!printable) {
+        const printUrl = '/captain/scouting?' + new URLSearchParams({team:opposingId,match:matchId,locked:'1',print:'1'}).toString();
+        return <section className={styles.lockedScreen}>
+          <div className={styles.lockedScreenHeader}><div><strong>Official locked rosters</strong><p>{match.date} · Read-only match preparation</p></div><Link href={printUrl} prefetch={false}>Print Locked Rosters</Link></div>
+          <div className={styles.lockedScreenGrid}>
+            {[{roster:ownRoster,players:left,absent:leftAbsent},{roster:opposingRoster,players:right,absent:rightAbsent}].map(({roster,players,absent})=><section key={roster.teamId} className={styles.panel}>
+              <h2 className={styles.rosterHeading}>{logo(roster.teamId,styles.rosterLogo)}<span>{roster.teamNameSnapshot}</span></h2>
+              <p>{players.length} official players</p>
+              <table className={styles.lockedScreenTable}>
+                <thead><tr>{['Player','CI','Singles','Doubles','Δ CI'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+                <tbody>{players.map(p=><tr key={p.playerId}><th scope="row">{p.playerNameSnapshot}</th>{statCells(p.teamId,p.playerId)}</tr>)}</tbody>
+                <tbody><tr className={styles.lockedScreenAbsent}><th colSpan={5} scope="rowgroup">Not Coming{absenceUnavailable?'':' · '+absent.length}</th></tr>
+                {absent.length?absent.map(p=><tr key={p.id}><th scope="row">{p.name}</th>{statCells(p.teamId,p.id)}</tr>):<tr><td colSpan={5}>{absenceUnavailable?'Attendance unavailable':'None reported'}</td></tr>}</tbody>
+              </table>
+            </section>)}
+          </div>
+          {absenceUnavailable?<p>Non-attendee information is incomplete. Verify attendance before relying on this section.</p>:null}
+          {!statsSnapshot?<p>Season statistics unavailable; blank values are not zero records.</p>:null}
+          <p className={styles.lockedScreenLegend}>CI = saved match rating where available · † = current CI (not frozen) · * = provisional CI · Singles/Doubles = season W–L–T · Δ CI = season CI change · — = unavailable. Not Coming reflects recorded attendance, not a locked snapshot. Rows are not suggested pairings.</p>
+        </section>;
+      }
       const cells = (p:typeof left[number]|undefined) => {
         if (!p) return <><td/><td/><td/><td/><td/><td/><td/></>;
         return <><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.playerNameSnapshot}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.playerNameSnapshot}/></td><td className={styles.printName}>{p.playerNameSnapshot}</td>{statCells(p.teamId,p.playerId)}</>;
