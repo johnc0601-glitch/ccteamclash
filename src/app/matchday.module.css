@@ -195,3 +195,30 @@
   line-height: 1;
   text-shadow: 2px 2px 0 #3e386b;
 }
+
+
+/* Original CSS-only edition mark; no additional images or downloads. */
+:global(html[data-cc-theme="clash86"]) .clash86Wordmark {
+  position: relative;
+  isolation: isolate;
+  max-width: 100%;
+  padding: 6px 18px 9px 12px;
+  border-left: 4px solid var(--cc-retro-pink);
+  border-bottom: 3px solid var(--cc-retro-cyan);
+  background: linear-gradient(110deg, #292746, #191a30 72%);
+  box-shadow: 3px 3px 0 #090a14;
+  letter-spacing: -.045em;
+}
+:global(html[data-cc-theme="clash86"]) .clash86Wordmark::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  width: 16%;
+  height: 3px;
+  background: var(--cc-retro-pink);
+}
+@media (max-width: 540px) {
+  :global(html[data-cc-theme="clash86"]) .clash86Wordmark { margin-bottom: 10px; }
+  :global(html[data-cc-theme="clash86"]) .content { padding: 22px 18px 26px; }
+}
