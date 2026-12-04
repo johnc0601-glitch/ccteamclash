@@ -302,24 +302,24 @@
 }
 
 /* 86 Clash: accessible inputs, comments and reactions on the dark palette. */
-:global(html[data-cc-theme="clash86"]) :is(.composer, .comment, .signIn, .empty, .editForm, .replyForm, .reportForm) {
-  border-radius: 3px;
+:global(html[data-cc-theme]) :is(.composer, .comment, .signIn, .empty, .editForm, .replyForm, .reportForm) {
+  border-radius: var(--cc-radius-md);
   border-color: var(--cc-panel-border);
   background: var(--cc-surface);
   color: var(--cc-text);
 }
-:global(html[data-cc-theme="clash86"]) :is(.composer textarea, .editForm textarea, .replyForm input, .reportForm input, .reportForm select) {
+:global(html[data-cc-theme]) :is(.composer textarea, .editForm textarea, .replyForm input, .reportForm input, .reportForm select) {
   border-color: var(--cc-panel-border);
-  border-radius: 2px;
+  border-radius: var(--cc-radius-sm);
   background: var(--cc-surface-deep);
   color: var(--cc-text);
 }
-:global(html[data-cc-theme="clash86"]) .conversation :is(textarea, input)::placeholder { color: var(--cc-text-muted); }
-:global(html[data-cc-theme="clash86"]) :is(.composer button, .editForm button, .replyForm button, .reportForm button) {
-  border-radius: 2px;
+:global(html[data-cc-theme]) .conversation :is(textarea, input)::placeholder { color: var(--cc-text-muted); }
+:global(html[data-cc-theme]) :is(.composer button, .editForm button, .replyForm button, .reportForm button) {
+  border-radius: var(--cc-radius-sm);
   background: var(--cc-gold);
   color: var(--cc-on-accent);
 }
-:global(html[data-cc-theme="clash86"]) .reactions button { border-radius: 2px; }
-:global(html[data-cc-theme="clash86"]) .reactions button[data-active="true"] { border-color: var(--cc-retro-cyan); }
-:global(html[data-cc-theme="clash86"]) .signIn a { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme]) .reactions button { border-radius: var(--cc-radius-sm); }
+:global(html[data-cc-theme]) .reactions button[data-active="true"] { border-color: var(--cc-accent-secondary); }
+:global(html[data-cc-theme]) .signIn a { color: var(--cc-accent-secondary); }
