@@ -12,7 +12,7 @@ export const DEFAULT_APPEARANCE: ClashAppearance = 'classic';
 const PUBLIC_ROUTES = new Set([
   '/', '/schedule', '/matchday', '/standings', '/stats', '/teams',
   '/stories', '/history', '/courses', '/clash-challenge', '/clash-index',
-  '/bring-the-clash',
+  '/bring-the-clash', '/league',
 ]);
 
 // Only known public pages opt in. Player lookup and private tools stay Classic.

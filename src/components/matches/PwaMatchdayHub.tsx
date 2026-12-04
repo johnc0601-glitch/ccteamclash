@@ -70,6 +70,7 @@ export function PwaMatchdayHub({
       <div className={styles.matchup}>
         <Team
           name={matchday.awayTeam.name}
+          teamId={matchday.awayTeam.team?.id}
           logo={matchday.awayTeam.logo}
           score={result?.awayScore ?? undefined}
           side="away"
@@ -80,6 +81,7 @@ export function PwaMatchdayHub({
         </div>
         <Team
           name={matchday.homeTeam.name}
+          teamId={matchday.homeTeam.team?.id}
           logo={matchday.homeTeam.logo}
           score={result?.homeScore ?? undefined}
           side="home"
@@ -152,11 +154,13 @@ export function PwaMatchdayHub({
 
 function Team({
   name,
+  teamId,
   logo,
   score,
   side,
 }: {
   name: string;
+  teamId?: string;
   logo: string;
   score: number | undefined;
   side: 'away' | 'home';
@@ -164,7 +168,7 @@ function Team({
   return (
     <div className={styles.team} data-side={side}>
       <div className={styles.logo}>
-        {logo ? <img src={logo} alt="" /> : <span>{initials(name)}</span>}
+        {logo ? <img src={logo} data-cc-team-logo={teamId} alt="" /> : <span data-cc-team-logo={teamId}>{initials(name)}</span>}
       </div>
       <strong>{name}</strong>
       {score !== undefined ? <b>{score}</b> : <small>{side === 'away' ? 'Away' : 'Home'}</small>}

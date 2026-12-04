@@ -135,3 +135,22 @@
 .actions a:focus-visible,.unread:focus-visible,.card a:focus-visible,.story>a:focus-visible,.challenge:focus-visible,.roundSection>header a:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
 @media(max-width:390px){.grid{grid-template-columns:1fr}.matchTeams{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}.availability{flex-wrap:wrap}.availabilityCounts{flex-shrink:0}}
 @media(max-width:340px){.actions{grid-template-columns:1fr}.matchTeams{padding-inline:10px}.matchMeta{padding-inline:10px}.challenge{gap:8px}.challenge svg{width:24px;height:24px}.challenge b{font-size:10px}}
+
+/* 86 Clash — installed app surface. */
+.editionBar {display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap}
+.editionBar > span {display:none}
+.editionBar :global(.cc-appearance-switch) {min-height:44px}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .editionBar {justify-content:space-between}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .editionBar > span {display:block;color:var(--cc-gold);font-family:var(--cc-font-display);font-weight:950;font-style:italic;font-size:25px;border-bottom:2px solid var(--cc-accent-secondary)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .dashboard {background:linear-gradient(180deg,#25213c,var(--cc-bg) 300px)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.card,.story,.emptyCard,.signIn,.roundSection,.taskCard) {background:var(--cc-surface);border-color:var(--cc-panel-border);border-radius:var(--cc-radius-md);box-shadow:var(--cc-card-shadow)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.card header span,.pulse strong,.preseason strong,.standings li,.story h2,.emptyCard strong,.signIn strong,.roundSection h2) {color:var(--cc-text)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.card p,.preseason span,.story p,.signIn span,.standings li b) {color:var(--cc-text-muted)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .matchHero {background:linear-gradient(145deg,var(--cc-surface-raised),var(--cc-score-panel));border-radius:var(--cc-radius-md);box-shadow:var(--cc-score-frame-shadow)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.logo,.availability,.actions a,.challenge,.potluckShortcut,.taskCard header>b,.unread) {border-radius:var(--cc-radius-sm)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .logo {background:#050505;border-color:var(--cc-score-border)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .logo span[data-cc-team-logo] {width:100%;height:100%}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .challenge {background:var(--cc-surface-deep);border-color:var(--cc-accent-secondary)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.challenge b,.challenge svg,.card header a,.story>a,.roundSection>header a) {color:var(--cc-accent-secondary)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.standings li strong,.availabilityCounts b) {font-family:var(--cc-font-score)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .primaryAction {color:var(--cc-on-accent)}

@@ -47,7 +47,7 @@ export function PwaTeamHub({
       <header className={styles.hero}>
         <div className={styles.identity}>
           <div className={styles.logo}>
-            {team.logo ? <Image src={team.logo} alt="" width={82} height={82} sizes="82px" /> : <span>{team.shortName.slice(0, 2)}</span>}
+            {team.logo ? <Image src={team.logo} data-cc-team-logo={team.id} alt="" width={82} height={82} sizes="82px" /> : <span data-cc-team-logo={team.id}>{team.shortName.slice(0, 2)}</span>}
           </div>
           <div>
             <span>{isOwnTeam ? 'Your team' : 'Team'}</span>

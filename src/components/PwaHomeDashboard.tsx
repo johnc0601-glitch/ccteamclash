@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {type CSSProperties, type ReactNode, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
 import {shouldRefreshAccess} from '@/components/headerAccessRequestGuard';
@@ -135,6 +136,8 @@ export function PwaHomeDashboard({
         {(clubhouseHasUnread||unansweredTeamPolls>0) && activeTeamId ? <Link className={styles.unread} href="/clubhouse">Clubhouse · {unansweredTeamPolls>0?'Vote':'New'}</Link> : null}
       </div>
 
+      <div className={styles.editionBar}><span>86 CLASH</span><ThemeSwitcher /></div>
+
       {isSignedIn&&activeTeamId&&playerId?<section className={styles.taskCard} aria-label="Your outstanding actions" aria-live="polite">
         <header><h2>Action needed</h2>{privateData?.actions.length?<b>{privateData.actions.length}</b>:null}</header>
         {privateData?.actions.length?<div className={styles.taskList}>{privateData.actions.map(action=><Link key={action.id} href={action.href} className={styles.task} data-kind={action.kind}><span><strong>{action.title}</strong><small>{action.detail}</small></span><b aria-hidden="true">›</b></Link>)}</div>:privateData?.complete?<p>You're all caught up.</p>:<p>{actionsFailed?'Team updates could not be loaded.':privateData?'No confirmed outstanding actions.':'Checking your team updates…'}</p>}
@@ -252,7 +255,7 @@ function TeamIdentity({team, fallback}: {team: PwaHomeTeam | null; fallback: str
   return (
     <div className={styles.teamIdentity}>
       <div className={styles.logo}>
-        {logo&&failedLogo!==logo ? <Image src={logo} alt="" width={72} height={72} sizes="72px" onError={()=>setFailedLogo(logo)} /> : <span>{(team?.shortName||fallback).slice(0,2).toUpperCase()}</span>}
+        {logo&&failedLogo!==logo ? <Image src={logo} data-cc-team-logo={team?.id} alt="" width={72} height={72} sizes="72px" onError={()=>setFailedLogo(logo)} /> : <span data-cc-team-logo={team?.id}>{(team?.shortName||fallback).slice(0,2).toUpperCase()}</span>}
       </div>
       <strong>{team?.shortName || fallback}</strong>
     </div>

@@ -161,3 +161,10 @@
 .hub{grid-template-columns:minmax(0,1fr);min-width:0}.identity h1,.identity p{white-space:normal;overflow-wrap:anywhere;line-height:1.08}.identity p{line-height:1.4;font-size:12px}.identity h1{font-size:clamp(22px,5vw,27px)}.ratings{min-width:0}.ratings div{min-width:56px;box-sizing:border-box}.ratings small{font-size:10px;line-height:1.2;color:#d9dfdc;text-align:center;overflow-wrap:anywhere}
 .primary a,.settings{min-width:0;background:var(--cc-card-bg);border-color:var(--cc-card-border)}.primary b,.settings nav b,.settings>header strong{color:var(--cc-heading)}.primary span,.settings nav small{color:var(--cc-muted);font-size:12px;line-height:1.4}.settings nav small{white-space:normal;overflow-wrap:anywhere}.settings nav a,.settings>header{border-color:var(--cc-card-border)}.settings nav b{font-size:14px}.primary a{overflow-wrap:anywhere}.primary a:focus-visible,.settings nav a:focus-visible,.historyLink:focus-visible,.signOut:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
 @media(max-width:480px){.identity{grid-template-columns:1fr;align-items:start;padding:14px}.ratings{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ratings div{min-width:0}.ratings strong{font-size:22px}}
+
+/* 86 Clash — installed app surface. */
+.appearanceSetting { display:grid; gap:10px; padding:14px; border-top:1px solid var(--cc-card-border); }
+.appearanceSetting > div { display:grid; gap:4px; }
+.appearanceSetting b { color:var(--cc-heading); font-size:14px; }
+.appearanceSetting small { color:var(--cc-muted); font-size:12px; line-height:1.45; }
+.appearanceSetting :global(.cc-appearance-switch) { width:100%; min-height:48px; font-size:16px; background:var(--cc-card-bg); color:var(--cc-heading); border-color:var(--cc-card-border); color-scheme:light; }

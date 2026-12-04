@@ -76,12 +76,12 @@ export function ThemeSwitcher({allowAccount = false}: {allowAccount?: boolean} =
   const pathname = usePathname();
   const appearance = useAppearance();
   const isAccount = allowAccount && (pathname === '/account' || pathname === '/account/');
-  if (process.env.NEXT_PUBLIC_APP_SURFACE === 'true' || (!isPublicThemeRoute(pathname) && !isAccount)) return null;
+  if (!isPublicThemeRoute(pathname) && !isAccount) return null;
   return (
     <select
       className="cc-appearance-switch"
-      aria-label="Website appearance"
-      title="Choose a public website theme; management views stay Classic."
+      aria-label="Team Clash appearance"
+      title="Choose a theme for supported Team Clash pages; management views stay Classic."
       data-selected-theme={appearance}
       value={appearance}
       onChange={event => saveAppearance(resolveAppearance(event.target.value))}

@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-app-surface={IS_APP_SURFACE ? "true" : undefined} data-app-preview={IS_APP_SURFACE ? "true" : undefined}>
       <body>
-        {!IS_APP_SURFACE ? <ThemeController /> : null}
+        <ThemeController />
         {IS_PILOT_PREVIEW ? <aside className={pilotStyles.banner} aria-label="Test environment"><strong>TEST PREVIEW</strong><span>Staging data · Not official league results</span></aside> : null}
         {IS_APP_SURFACE ? <PwaLifecycle /> : null}
         <HeaderAccessProvider>

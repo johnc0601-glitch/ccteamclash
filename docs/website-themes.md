@@ -29,12 +29,14 @@ The shared optional-theme defaults live in `appearance-tokens.css`. Existing Cla
 
 - Classic remains the default; invalid saved identifiers fall back to Classic.
 - Device preferences use the existing `cc-appearance` key. No database migration.
-- PWA, unknown routes, account, captain, commissioner and other excluded pages remain Classic. Public Matchday views that contain management controls also remain Classic.
+- The installed PWA supports themes on Home, Team, Matchday, League and shared public pages. Unknown routes, account settings, captain, commissioner and other excluded pages remain Classic. Public Matchday views that contain management controls also remain Classic.
 - Do not change scoring, CI, player availability, matchup probabilities, registration, permissions or team identity colors to implement a theme.
 - Check homepage, schedule, Matchday (including fractional results), Challenge, standings, stats and articles at narrow phone, tablet and desktop widths.
 - Check keyboard focus, contrast, native inputs, selected/disabled controls, cross-tab changes, refresh, switching back to Classic and navigation into/out of management views.
-- Verify Classic and PWA against their existing appearance. Use a separate branch; do not deploy or merge without release approval.
+- Verify Classic and optional themes on both website and installed PWA. Use a separate branch; do not deploy or merge without release approval.
 
 ## 86 Clash team badges
 
-The eight pixel-art assets live in `public/themes/clash86/teams/`. The `clash86-team-logos.css` mapping is scoped to the active retro theme and uses team identifiers, known logo source paths and accessible logo names. Original logo records and PWA styling are unchanged.
+The eight pixel-art assets live in `public/themes/clash86/teams/`. The `clash86-team-logos.css` mapping is scoped to the active retro theme and uses team identifiers, known logo source paths and accessible logo names. Original logo records remain unchanged; both web and PWA use the same theme-only artwork.
+
+App users select a theme in Me → Account & preferences → Theme or on Home. The same storage key is used independently on each origin; app and website preferences are not synchronized across domains.

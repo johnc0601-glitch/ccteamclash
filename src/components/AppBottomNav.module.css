@@ -227,3 +227,12 @@
 
 /* Keep the navigation responsive while a dynamic destination loads. */
 .nav a{position:relative}.pending{position:absolute;top:3px;right:8px;width:12px;height:12px;border:2px solid #ffffff45;border-top-color:var(--cc-gold);border-radius:50%;animation:tabPendingSpin .7s linear infinite;pointer-events:none}@keyframes tabPendingSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pending{animation:none;border-color:var(--cc-gold)}}
+
+/* 86 Clash — installed app surface. */
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav {background:var(--cc-header-bg);border-top:2px solid var(--cc-accent-secondary);box-shadow:0 -2px 0 var(--cc-accent-decoration)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a {color:var(--cc-header-muted)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a.active {color:var(--cc-gold)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a.active .iconWrap {border:1px solid var(--cc-accent-secondary);border-radius:var(--cc-radius-sm);background:var(--cc-header-surface)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a[data-tab='matchday'].active .iconWrap {color:var(--cc-on-accent);background:var(--cc-gold)}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav a:focus-visible {outline-color:var(--cc-accent-secondary)}
+@media print { :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .nav {display:none!important} }

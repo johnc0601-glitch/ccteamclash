@@ -3,7 +3,7 @@ import test from 'node:test';
 import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, effectiveAppearance, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
 
 test('retro theme supports existing public pages and detail routes', () => {
-  for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash']) {
+  for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash', '/league', '/league/']) {
     assert.equal(isPublicThemeRoute(path), true, path);
     assert.equal(shouldApplyClash86(path, 'clash86', false), true, path);
     assert.equal(shouldApplyClash86(path, 'classic', false), false, path);
@@ -41,5 +41,13 @@ test('theme registry entries have unique identifiers and resolve without special
     assert.equal(effectiveAppearance('/schedule', theme.id, false), theme.id);
     assert.equal(effectiveAppearance('/matches/round-3', theme.id, true), DEFAULT_APPEARANCE);
     assert.equal(effectiveAppearance('/office', theme.id, false), DEFAULT_APPEARANCE);
+  }
+});
+
+
+test('app league hub inherits the selected appearance while account and private preparation remain Classic', () => {
+  assert.equal(effectiveAppearance('/league', 'clash86', false), 'clash86');
+  for (const path of ['/account', '/account/notifications', '/clubhouse', '/captain', '/office', '/matches/round-3/preparation']) {
+    assert.equal(effectiveAppearance(path, 'clash86', false), 'classic', path);
   }
 });
