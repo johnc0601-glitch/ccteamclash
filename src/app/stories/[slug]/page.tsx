@@ -136,14 +136,14 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
     const afterMatchup = i > 0 && body[i - 1].trim().startsWith(':::preview|');
     if (preview && afterMatchup && paragraph.trim().startsWith('## ')) {
       nodes.push(<div key={key} style={{margin: '20px 0 13px'}}>
-        <span style={{display: 'block', fontSize: 10, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: '#575b5a', marginBottom: 5}}>The storyline</span>
+        <span style={{display: 'block', fontSize: 10, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--cc-story-muted, #575b5a)', marginBottom: 5}}>The storyline</span>
         <h2 style={{fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', fontSize: 'clamp(23px, 4vw, 32px)', lineHeight: 1.1, margin: 0}}>{renderInline(paragraph.trim().slice(3))}</h2>
       </div>);
       continue;
     }
     const isMatchLead = i >= 2 && body[i - 2].trim().startsWith(':::preview|') && body[i - 1].trim().startsWith('## ');
     if (preview && (i === 0 || isMatchLead) && /^\*\*[^*]+\*\*$/.test(paragraph.trim())) {
-      nodes.push(<p key={key} style={{borderLeft: '3px solid #303634', paddingLeft: 12, margin: '0 0 16px', fontFamily: 'var(--cc-font-body)', fontSize: 'clamp(18px, 3.4vw, 21px)', fontWeight: 750, lineHeight: 1.4, color: '#252727'}}>{paragraph.trim().slice(2, -2)}</p>);
+      nodes.push(<p key={key} style={{borderLeft: '3px solid var(--cc-story-border, #303634)', paddingLeft: 12, margin: '0 0 16px', fontFamily: 'var(--cc-font-body)', fontSize: 'clamp(18px, 3.4vw, 21px)', fontWeight: 750, lineHeight: 1.4, color: 'var(--cc-story-text, #252727)'}}>{paragraph.trim().slice(2, -2)}</p>);
       continue;
     }
     const matchdayHref = summaryLinks.get(i);
@@ -193,10 +193,10 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
             </h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {players.map(player => (
-                <article key={player.name} style={{background: '#e8e5dc', color: '#252727', borderRadius: 6, padding: '10px 12px', minWidth: 0}}>
+                <article key={player.name} style={{background: 'var(--cc-story-panel, #e8e5dc)', color: 'var(--cc-story-text, #252727)', borderRadius: 6, padding: '10px 12px', minWidth: 0}}>
                   <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 4}}>
                     <h4 style={{fontFamily: 'var(--cc-font-body)', fontSize: 16, fontWeight: 750, lineHeight: 1.3, margin: 0, overflowWrap: 'anywhere'}}>{player.name}</h4>
-                    <span style={{flexShrink: 0, fontSize: 12, fontWeight: 600, color: '#575b5a', fontVariantNumeric: 'tabular-nums'}}>CI {player.ci}</span>
+                    <span style={{flexShrink: 0, fontSize: 12, fontWeight: 600, color: 'var(--cc-story-muted, #575b5a)', fontVariantNumeric: 'tabular-nums'}}>CI {player.ci}</span>
                   </div>
                   <p style={{fontFamily: 'var(--cc-font-body)', fontSize: 14, lineHeight: 1.5, margin: 0}}>{renderInline(player.description)}</p>
                 </article>
@@ -209,7 +209,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       }
     }
     if (preview && paragraph.trim().startsWith('**What to watch:**')) {
-      nodes.push(<aside key={key} style={{background: '#dad7cf', color: '#252727', borderRadius: 9, padding: '14px 16px', margin: '20px 0 30px', fontSize: 16, lineHeight: 1.5}}>
+      nodes.push(<aside key={key} style={{background: 'var(--cc-story-emphasis, #dad7cf)', color: 'var(--cc-story-text, #252727)', borderRadius: 9, padding: '14px 16px', margin: '20px 0 30px', fontSize: 16, lineHeight: 1.5}}>
         <strong style={{display: 'block', fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', marginBottom: 5}}>What to watch</strong>
         {renderInline(paragraph.trim().slice('**What to watch:**'.length).trim())}
       </aside>);
