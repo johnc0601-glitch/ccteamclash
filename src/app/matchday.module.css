@@ -232,7 +232,7 @@
   gap: 8px 14px;
   margin-bottom: 12px;
 }
-.editionBar:empty { display: none; }
+.editionBar:not(:has(:global(.cc-appearance-switch))) { display: none; }
 .editionBar :global(.cc-appearance-switch) { color: #f5f5f2; min-height: 40px; }
 :global(html[data-cc-theme="clash86"]) .editionBar .clash86Wordmark {
   margin: 0;
@@ -258,4 +258,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-cc-theme="clash86"]) .challengeCompact { transition: none; }
+}
+
+/* Keep the edition mark visually distinct without replacing editorial photos. */
+:global(html[data-cc-theme="clash86"]) .banner {
+  border-top: 3px solid var(--cc-accent-secondary);
+}
+:global(html[data-cc-theme="clash86"]) .editionBar .clash86Wordmark {
+  background: linear-gradient(110deg, #39234b, #191a30 72%);
+  text-shadow: 2px 2px 0 #3e386b;
 }
