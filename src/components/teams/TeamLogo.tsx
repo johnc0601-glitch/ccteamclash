@@ -23,6 +23,7 @@ export function TeamLogo({team, large = false}: TeamLogoProps) {
     <span
       className={large ? `${styles.teamLogo} ${styles.teamLogoLarge}` : styles.teamLogo}
       style={logoStyle}
+      data-cc-team-logo={team.id}
       role="img"
       aria-label={`${team.name} logo`}
     >

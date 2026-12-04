@@ -166,6 +166,7 @@ function TeamSide({team, side}: {team: FinalMatchTeam; side: 'away' | 'home'}) {
       {team.logo
         ? <img
             src={team.logo}
+            data-cc-team-logo={team.id}
             alt={`${team.name} logo`}
             className={`${heroStyles.heroLogo} ${side === 'home' ? styles.finalHomeLogo : ''}`}
           />

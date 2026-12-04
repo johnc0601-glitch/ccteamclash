@@ -53,6 +53,7 @@ export function StandingsTable({
                         <img
                           className={styles.teamLogo}
                           src={entry.team.logo}
+                          data-cc-team-logo={entry.team.id}
                           alt=""
                           aria-hidden="true"
                           loading="lazy"
@@ -93,6 +94,7 @@ export function StandingsTable({
                     <img
                       className={styles.mobileLogo}
                       src={entry.team.logo}
+                          data-cc-team-logo={entry.team.id}
                       alt=""
                       aria-hidden="true"
                       loading="lazy"

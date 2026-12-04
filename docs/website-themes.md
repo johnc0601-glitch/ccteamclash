@@ -34,3 +34,7 @@ The shared optional-theme defaults live in `appearance-tokens.css`. Existing Cla
 - Check homepage, schedule, Matchday (including fractional results), Challenge, standings, stats and articles at narrow phone, tablet and desktop widths.
 - Check keyboard focus, contrast, native inputs, selected/disabled controls, cross-tab changes, refresh, switching back to Classic and navigation into/out of management views.
 - Verify Classic and PWA against their existing appearance. Use a separate branch; do not deploy or merge without release approval.
+
+## 86 Clash team badges
+
+The eight pixel-art assets live in `public/themes/clash86/teams/`. The `clash86-team-logos.css` mapping is scoped to the active retro theme and uses team identifiers, known logo source paths and accessible logo names. Original logo records and PWA styling are unchanged.

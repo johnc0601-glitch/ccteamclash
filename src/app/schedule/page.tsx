@@ -81,6 +81,7 @@ export default async function SchedulePage() {
                                   <img
                                     className={styles.teamLogo}
                                     src={awayStanding.team.logo}
+                                    data-cc-team-logo={match.awayTeamId}
                                     alt={`${match.away} logo`}
                                     loading="lazy"
                                   />
@@ -102,6 +103,7 @@ export default async function SchedulePage() {
                                   <img
                                     className={styles.teamLogo}
                                     src={homeStanding.team.logo}
+                                    data-cc-team-logo={match.homeTeamId}
                                     alt={`${match.home} logo`}
                                     loading="lazy"
                                   />

@@ -1,0 +1,156 @@
+/* Approved 86 Clash team badges. Classic/PWA URLs and database records remain untouched. */
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="beast-mode"],
+  img[alt="Beast Mode logo" i],
+  span[role="img"][aria-label="Beast Mode logo" i],
+  img[src*="/team-logos/teams/beast-mode/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fbeast-mode%2F" i],
+  img[src*="/team-logos/beast-mode."],
+  img[src*="%2Fteam-logos%2Fbeast-mode." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/beast-mode.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="cougar-country"],
+  img[alt="Cougar Country logo" i],
+  span[role="img"][aria-label="Cougar Country logo" i],
+  img[src*="/team-logos/teams/cougar-country/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fcougar-country%2F" i],
+  img[src*="/team-logos/cougar-country."],
+  img[src*="%2Fteam-logos%2Fcougar-country." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/cougar-country.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="dark-knights"],
+  img[alt="Dark Knights logo" i],
+  span[role="img"][aria-label="Dark Knights logo" i],
+  img[src*="/team-logos/teams/dark-knights/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fdark-knights%2F" i],
+  img[src*="/team-logos/dark-knights."],
+  img[src*="%2Fteam-logos%2Fdark-knights." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/dark-knights.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="hayneous-og-s"],
+  img[alt="Hayneous OG's logo" i],
+  span[role="img"][aria-label="Hayneous OG's logo" i],
+  img[alt="Hayneous OG’s logo" i],
+  span[role="img"][aria-label="Hayneous OG’s logo" i],
+  img[alt="Hayneous OGs logo" i],
+  span[role="img"][aria-label="Hayneous OGs logo" i],
+  img[src*="/team-logos/teams/hayneous-og-s/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fhayneous-og-s%2F" i],
+  img[src*="/team-logos/hayneous-ogs."],
+  img[src*="%2Fteam-logos%2Fhayneous-ogs." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/hayneous-og-s.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="kb"],
+  img[alt="Kure Beach logo" i],
+  span[role="img"][aria-label="Kure Beach logo" i],
+  img[alt="KB logo" i],
+  span[role="img"][aria-label="KB logo" i],
+  img[src*="/team-logos/teams/kb/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fkb%2F" i],
+  img[src*="/team-logos/kb."],
+  img[src*="%2Fteam-logos%2Fkb." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/kb.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="ninjas"],
+  img[alt="Ninjas logo" i],
+  span[role="img"][aria-label="Ninjas logo" i],
+  img[src*="/team-logos/teams/ninjas/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fninjas%2F" i],
+  img[src*="/team-logos/ninjas."],
+  img[src*="%2Fteam-logos%2Fninjas." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/ninjas.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="riptide"],
+  img[alt="Riptide logo" i],
+  span[role="img"][aria-label="Riptide logo" i],
+  img[src*="/team-logos/teams/riptide/"],
+  img[src*="%2Fteam-logos%2Fteams%2Friptide%2F" i],
+  img[src*="/team-logos/riptide."],
+  img[src*="%2Fteam-logos%2Friptide." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/riptide.webp");
+}
+
+html[data-cc-theme="clash86"] :is([data-cc-team-logo="wild-turkey"],
+  img[alt="Wild Turkey logo" i],
+  span[role="img"][aria-label="Wild Turkey logo" i],
+  img[src*="/team-logos/teams/wild-turkey/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fwild-turkey%2F" i],
+  img[src*="/team-logos/wild-turkey."],
+  img[src*="%2Fteam-logos%2Fwild-turkey." i]) {
+  --cc-pixel-logo: url("/themes/clash86/teams/wild-turkey.webp");
+}
+
+html[data-cc-theme="clash86"] :is(img[data-cc-team-logo="beast-mode"],
+  img[alt="Beast Mode logo" i],
+  img[src*="/team-logos/teams/beast-mode/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fbeast-mode%2F" i],
+  img[src*="/team-logos/beast-mode."],
+  img[src*="%2Fteam-logos%2Fbeast-mode." i],
+  img[data-cc-team-logo="cougar-country"],
+  img[alt="Cougar Country logo" i],
+  img[src*="/team-logos/teams/cougar-country/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fcougar-country%2F" i],
+  img[src*="/team-logos/cougar-country."],
+  img[src*="%2Fteam-logos%2Fcougar-country." i],
+  img[data-cc-team-logo="dark-knights"],
+  img[alt="Dark Knights logo" i],
+  img[src*="/team-logos/teams/dark-knights/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fdark-knights%2F" i],
+  img[src*="/team-logos/dark-knights."],
+  img[src*="%2Fteam-logos%2Fdark-knights." i],
+  img[data-cc-team-logo="hayneous-og-s"],
+  img[alt="Hayneous OG's logo" i],
+  img[alt="Hayneous OG’s logo" i],
+  img[alt="Hayneous OGs logo" i],
+  img[src*="/team-logos/teams/hayneous-og-s/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fhayneous-og-s%2F" i],
+  img[src*="/team-logos/hayneous-ogs."],
+  img[src*="%2Fteam-logos%2Fhayneous-ogs." i],
+  img[data-cc-team-logo="kb"],
+  img[alt="Kure Beach logo" i],
+  img[alt="KB logo" i],
+  img[src*="/team-logos/teams/kb/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fkb%2F" i],
+  img[src*="/team-logos/kb."],
+  img[src*="%2Fteam-logos%2Fkb." i],
+  img[data-cc-team-logo="ninjas"],
+  img[alt="Ninjas logo" i],
+  img[src*="/team-logos/teams/ninjas/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fninjas%2F" i],
+  img[src*="/team-logos/ninjas."],
+  img[src*="%2Fteam-logos%2Fninjas." i],
+  img[data-cc-team-logo="riptide"],
+  img[alt="Riptide logo" i],
+  img[src*="/team-logos/teams/riptide/"],
+  img[src*="%2Fteam-logos%2Fteams%2Friptide%2F" i],
+  img[src*="/team-logos/riptide."],
+  img[src*="%2Fteam-logos%2Friptide." i],
+  img[data-cc-team-logo="wild-turkey"],
+  img[alt="Wild Turkey logo" i],
+  img[src*="/team-logos/teams/wild-turkey/"],
+  img[src*="%2Fteam-logos%2Fteams%2Fwild-turkey%2F" i],
+  img[src*="/team-logos/wild-turkey."],
+  img[src*="%2Fteam-logos%2Fwild-turkey." i]) {
+  content: var(--cc-pixel-logo);
+  object-fit: contain !important;
+  image-rendering: pixelated;
+  border-radius: 2px !important;
+  background: #050505 !important;
+  padding: 0 !important;
+}
+
+html[data-cc-theme="clash86"] span:is([data-cc-team-logo="beast-mode"], [data-cc-team-logo="cougar-country"], [data-cc-team-logo="dark-knights"], [data-cc-team-logo="hayneous-og-s"], [data-cc-team-logo="kb"], [data-cc-team-logo="ninjas"], [data-cc-team-logo="riptide"], [data-cc-team-logo="wild-turkey"]) {
+  background-image: var(--cc-pixel-logo) !important;
+  background-color: #050505 !important;
+  background-size: contain !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 2px !important;
+  image-rendering: pixelated;
+  color: transparent !important;
+}
