@@ -116,7 +116,7 @@ async function ScoutingContent({params}: {params: Params}) {
         return <><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null||!Number.isFinite(delta)?'—':delta>0?'+'+delta:delta}</td></>;
       };
       if (!printable) {
-        const printUrl = '/captain/scouting?' + new URLSearchParams({team:opposingId,match:matchId,locked:'1',print:'1'}).toString();
+        const printUrl = '/captain/scouting?' + new URLSearchParams({team:opposingRoster.teamId,match:matchId,locked:'1',print:'1'}).toString();
         return <section className={styles.lockedScreen}>
           <div className={styles.lockedScreenHeader}><div><strong>Official locked rosters</strong><p>{match.date} · Read-only match preparation</p></div><Link href={printUrl} prefetch={false}>Print Locked Rosters</Link></div>
           <div className={styles.lockedScreenGrid}>
