@@ -637,3 +637,19 @@
     padding: 8px 12px;
   }
 }
+
+/* 86 Clash: pre-publication and legacy public scoreboard. */
+:global(html[data-cc-theme="clash86"]) .scoreCard {
+  border-radius: 3px;
+  border-color: var(--cc-retro-cyan);
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .scoreValue {
+  color: var(--cc-gold);
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-cc-theme="clash86"]) .scoreMiddle { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme="clash86"]) .contestHeading {
+  border-top: 2px solid var(--cc-retro-pink);
+}
+:global(html[data-cc-theme="clash86"]) .finalBand { border-radius: 2px; }
