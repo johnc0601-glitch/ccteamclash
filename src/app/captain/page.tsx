@@ -78,7 +78,16 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           </div>
           <nav className={styles.captainActions} aria-label={'Match preparation against '+event.opponent}>
             <Link className={styles.matchAction} href={event.href + '?manage=roster'}>Manage Matchday Roster</Link>
-            {event.lockedRostersReady ? <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&print=1&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>Print Locked Rosters</Link> : <span className={styles.lockedPrintPending}>Locked roster printout available after both official rosters are saved.</span>}
+            <div className={styles.lockedRosterActions}>
+              {event.lockedRostersReady ? <>
+                <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>View Locked Rosters</Link>
+                <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&print=1&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>Print Locked Rosters</Link>
+              </> : <>
+                <button type="button" className={styles.lockedPrintAction} disabled>View Locked Rosters</button>
+                <button type="button" className={styles.lockedPrintAction} disabled>Print Locked Rosters</button>
+                <span className={styles.lockedPrintPending}>Available after both official rosters are locked and saved.</span>
+              </>}
+            </div>
             <Link className={styles.scoutingAction} href={scoutHref(event)}>Scout Opponent</Link>
           </nav>
           <Link className={styles.worksheetAction} href={scoutHref(event)+'&print=1&match='+encodeURIComponent(event.id)} prefetch={false}>
