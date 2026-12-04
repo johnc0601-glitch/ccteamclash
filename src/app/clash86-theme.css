@@ -112,3 +112,33 @@ html[data-cc-theme="clash86"] footer {
 @media (prefers-reduced-motion: reduce) {
   html[data-cc-theme="clash86"] { scroll-behavior: auto; }
 }
+
+/* Article blocks retain their Classic fallbacks outside this theme. */
+html[data-cc-theme="clash86"] {
+  --cc-story-muted: var(--cc-text-muted);
+  --cc-story-text: var(--cc-text);
+  --cc-story-border: var(--cc-retro-cyan);
+  --cc-story-panel: var(--cc-surface);
+  --cc-story-emphasis: var(--cc-surface-raised);
+}
+html[data-cc-theme="clash86"] .story-archive-filter :is(input, select) {
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--cc-panel-border);
+  border-radius: 2px;
+  background: var(--cc-surface);
+  color: var(--cc-text);
+  color-scheme: dark;
+}
+html[data-cc-theme="clash86"] .story-archive-filter input::placeholder { color: var(--cc-text-muted); }
+html[data-cc-theme="clash86"] .story-archive-filter button {
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--cc-gold);
+  border-radius: 2px;
+  background: var(--cc-gold);
+  color: var(--cc-on-accent);
+  font-weight: 850;
+}
+html[data-cc-theme="clash86"] .story-archive-filter a,
+html[data-cc-theme="clash86"] .article .back { color: var(--cc-retro-cyan); }
