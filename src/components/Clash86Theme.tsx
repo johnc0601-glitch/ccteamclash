@@ -2,49 +2,45 @@
 
 import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
+import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, type ClashAppearance} from './clash86Appearance';
 
 const KEY = 'cc-appearance';
 const EVENT = 'cc-appearance-change';
-type Appearance = 'classic' | 'clash86';
-let fallback: Appearance = 'classic';
+let fallback: ClashAppearance | null = null;
 
-function readAppearance(): Appearance {
-  try {
-    const stored = window.localStorage.getItem(KEY);
-    return stored === 'clash86' ? 'clash86' : stored === 'classic' ? 'classic' : fallback;
-  } catch {
-    return fallback;
-  }
+function readAppearance(): ClashAppearance {
+  if (fallback !== null) return fallback;
+  try { return resolveAppearance(window.localStorage.getItem(KEY)); }
+  catch { return 'classic'; }
 }
 
-function serverAppearance(): Appearance { return 'classic'; }
+function serverAppearance(): ClashAppearance { return 'classic'; }
 
 function subscribe(callback: () => void) {
   window.addEventListener(EVENT, callback);
-  window.addEventListener('storage', callback);
+  const syncStorage = (event: StorageEvent) => {
+    if (event.key === KEY || event.key === null) {
+      fallback = null;
+      callback();
+    }
+  };
+  window.addEventListener('storage', syncStorage);
   return () => {
     window.removeEventListener(EVENT, callback);
-    window.removeEventListener('storage', callback);
+    window.removeEventListener('storage', syncStorage);
   };
 }
 
-function saveAppearance(value: Appearance) {
-  fallback = value;
-  try { window.localStorage.setItem(KEY, value); } catch { /* Session-only fallback. */ }
+function saveAppearance(value: ClashAppearance) {
+  try {
+    window.localStorage.setItem(KEY, value);
+    fallback = null;
+  } catch { fallback = value; }
   window.dispatchEvent(new Event(EVENT));
 }
 
 function useAppearance() {
   return useSyncExternalStore(subscribe, readAppearance, serverAppearance);
-}
-
-// Opt in only on public routes. Unknown routes, account and league operations
-// stay Classic, even when a visitor has saved a retro preference.
-function isPublicThemeRoute(path: string | null): boolean {
-  if (!path) return false;
-  const normalized = path.replace(/\/$/, '') || '/';
-  if (['/', '/schedule', '/matchday', '/standings', '/stats', '/teams', '/stories', '/history', '/courses', '/clash-challenge', '/bring-the-clash'].includes(normalized)) return true;
-  return /^\/(matches|matchday|stories|teams|courses)\/[^/]+$/.test(normalized);
 }
 
 export function Clash86ThemeController() {
@@ -56,14 +52,15 @@ export function Clash86ThemeController() {
       delete root.dataset.ccTheme;
       return;
     }
+    const isMatch = isMatchThemeRoute(pathname);
     const apply = () => {
-      if (document.querySelector('main[data-cc-classic-only="true"]')) delete root.dataset.ccTheme;
-      else root.dataset.ccTheme = 'clash86';
+      const classicOnly = isMatch && Boolean(document.querySelector('main[data-cc-classic-only="true"]'));
+      if (shouldApplyClash86(pathname, appearance, classicOnly)) root.dataset.ccTheme = 'clash86';
+      else delete root.dataset.ccTheme;
     };
     apply();
     // Matchday can render private controls after a query-only navigation or
     // streamed server response. Recheck the marker without modifying any data.
-    const isMatch = /^\/(matches|matchday)\/[^/]+\/?$/.test(pathname ?? '');
     const observer = isMatch ? new MutationObserver(apply) : null;
     observer?.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-cc-classic-only']});
     return () => {
