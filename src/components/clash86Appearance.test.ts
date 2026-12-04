@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86} from './clash86Appearance';
+
+test('retro theme supports existing public pages and detail routes', () => {
+  for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash']) {
+    assert.equal(isPublicThemeRoute(path), true, path);
+    assert.equal(shouldApplyClash86(path, 'clash86', false), true, path);
+    assert.equal(shouldApplyClash86(path, 'classic', false), false, path);
+  }
+});
+
+test('private pages and player lookup remain Classic', () => {
+  for (const path of [null, '/account', '/office', '/admin', '/captain', '/captain/scouting', '/clubhouse', '/clash-pulse', '/players', '/rules', '/matches/round-3/preparation', '/unknown']) {
+    assert.equal(isPublicThemeRoute(path), false, String(path));
+    assert.equal(shouldApplyClash86(path, 'clash86', false), false, String(path));
+  }
+});
+
+test('private Matchday controls suppress retro without changing preference', () => {
+  assert.equal(isMatchThemeRoute('/matches/round-3/'), true);
+  assert.equal(isMatchThemeRoute('/schedule'), false);
+  assert.equal(shouldApplyClash86('/matches/round-3', 'clash86', true), false);
+  assert.equal(shouldApplyClash86('/matches/round-3', 'clash86', false), true);
+  assert.equal(shouldApplyClash86('/schedule', 'clash86', true), true);
+});
+
+test('only an explicit retro preference opts in', () => {
+  for (const value of [null, '', 'classic', 'invalid']) assert.equal(resolveAppearance(value), 'classic');
+  assert.equal(resolveAppearance('clash86'), 'clash86');
+});
