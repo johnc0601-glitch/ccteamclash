@@ -143,3 +143,11 @@
 .lockedScreenTable .lockedScreenAbsent th{padding-top:12px;border-top:3px solid var(--cc-muted);background:var(--cc-surface-deep);text-align:left}
 @media(max-width:1000px){.lockedScreenGrid{grid-template-columns:1fr;gap:0}}
 @media(max-width:380px){.lockedScreenTable{font-size:11px}.lockedScreenTable th,.lockedScreenTable td{padding:8px 2px}}
+
+/* 86 Clash: presentation only. */
+:global(html[data-cc-theme="clash86"]) :is(.panel,.playerCard,.playerCardExpanded,.lockedScreenGrid .panel){border-radius:0;box-shadow:var(--cc-card-shadow)}
+:global(html[data-cc-theme="clash86"]) :is(.header h1,.rosterHeading){font-family:var(--cc-font-display);font-style:normal;font-weight:400;letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) :is(.playerRating,.playerMetric strong,.table td:last-child,.lockedScreenTable td){font-family:var(--cc-font-score);font-size:18px;font-weight:400;font-variant-numeric:tabular-nums}
+:global(html[data-cc-theme="clash86"]) :is(.tabs button,.tabs a,.controls select,.lockedScreenHeader a){border-radius:0}
+:global(html[data-cc-theme="clash86"]) :is(.rosterLogo,.resultLogo,.comparisonLogo){border-radius:0}
+@media print{:global(html[data-cc-theme="clash86"]) .printPage{background:white!important;color:#111!important;font-family:Arial,sans-serif!important}:global(html[data-cc-theme="clash86"]) .printPage :is(h1,h2,h3){font-family:Arial,sans-serif!important;text-shadow:none!important}:global(html[data-cc-theme="clash86"]) .printPage img{content:normal!important;background:transparent!important}}

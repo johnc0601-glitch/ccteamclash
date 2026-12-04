@@ -59,7 +59,7 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
         <Link href="/account/notifications"><span><b>Notifications</b><small>Matchday and team alerts</small></span><i aria-hidden="true">›</i></Link>
         <Link href="/account?manage=1"><span><b>Account settings</b><small>{email}</small></span><i aria-hidden="true">›</i></Link>
       </nav>
-      <div className={styles.appearanceSetting}><div><b>Theme</b><small>Choose the look of Home, Team, Matchday and League. Account and management screens stay Classic.</small></div><ThemeSwitcher allowAccount /></div>
+      <div className={styles.appearanceSetting}><div><b>Theme</b><small>Choose the look of Home, Team, Matchday, Captain and League. Account and Office stay Classic.</small></div><ThemeSwitcher allowAccount /></div>
       <div style={{padding:'0 14px 12px'}}><InstallTeamClashCard/></div>
       <DeviceSignOutForm action={signOutAction} className={styles.signOut}/>
     </section>

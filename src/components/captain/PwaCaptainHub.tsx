@@ -39,7 +39,7 @@ export function PwaCaptainHub({
       <header className={styles.hero}>
         <div className={styles.identity}>
           <div className={styles.logo}>
-            {team.logo ? <img src={team.logo} alt="" /> : <span>{team.shortName.slice(0, 2)}</span>}
+            {team.logo ? <img src={team.logo} alt="" data-cc-team-logo={team.id} /> : <span data-cc-team-logo={team.id}>{team.shortName.slice(0, 2)}</span>}
           </div>
           <div>
             <span>Captain tools</span>

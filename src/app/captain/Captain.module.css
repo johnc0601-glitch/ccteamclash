@@ -182,3 +182,14 @@
 .lockedRosterActions .lockedPrintAction{padding:6px;text-align:center;font-size:12px}
 .lockedPrintAction:disabled{font:inherit;font-size:12px;font-weight:800;opacity:.48;cursor:not-allowed;filter:grayscale(1)}
 .lockedRosterActions .lockedPrintPending{grid-column:1/-1;padding:0}
+
+/* 86 Clash: presentation only. */
+:global(html[data-cc-theme="clash86"]) :is(.nextMatch,.panel,.quickCard,.alert,.notice,.error,.adminDetails,.adminSummary){border-radius:0;box-shadow:var(--cc-card-shadow)}
+:global(html[data-cc-theme="clash86"]) :is(.compactHeader h1,.header h1,.panelHeader h2,.matchIdentity h2,.quickCard strong){font-family:var(--cc-font-display);font-weight:400;font-style:normal;letter-spacing:0;line-height:1}
+:global(html[data-cc-theme="clash86"]) :is(.nextMatchLabel,.matchVenue,.panelHeader span,.rosterMeta,.sideLabel){font-family:var(--cc-font-score);font-size:17px;font-weight:400;line-height:1.2;letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) :is(.matchAction,.scoutingAction,.worksheetAction,.lockedPrintAction,.primaryButton,.registrationForm input,.registrationForm select,.approvalControls select){border-radius:0}
+:global(html[data-cc-theme="clash86"]) :is(.matchAction,.scoutingAction,.worksheetAction,.lockedPrintAction){font-family:var(--cc-font-score);font-size:20px;line-height:1.15;font-weight:400}
+:global(html[data-cc-theme="clash86"]) .lockedPrintAction:disabled{opacity:.55;cursor:not-allowed}
+:global(html[data-cc-theme="clash86"]) :is(.captainTeamLogo,.opponentLogo){border-radius:0}
+:global(html[data-cc-theme="clash86"]) .row form .removeButton{color:var(--cc-status-loss)}
+:global(html[data-cc-theme="clash86"]) .row form .removeButton:hover{color:white}

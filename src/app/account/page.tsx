@@ -495,7 +495,7 @@ function MemberProfile({
       <article className={`${styles.panel} ${styles.themePanel}`}>
         <span className={styles.eyebrow}>Display</span>
         <h2>Theme</h2>
-        <p>Choose how public Team Clash pages look on this device. Your account and management tools retain the Classic theme.</p>
+        <p>Choose how Team Clash pages, Matchday and captain tools look on this device. Account settings and the Office retain Classic.</p>
         <div className={styles.themeAction}><ThemeToggle /></div>
       </article>
     </section>

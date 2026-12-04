@@ -118,3 +118,11 @@
     font-size: 9px;
   }
 }
+
+/* 86 Clash: presentation only. */
+:global(html[data-cc-theme="clash86"]) .strip{border-radius:0;border:2px solid var(--cc-score-border);box-shadow:3px 3px 0 var(--cc-retro-pink)}
+:global(html[data-cc-theme="clash86"]) .label{font-family:var(--cc-font-label);font-size:9px;font-weight:400;letter-spacing:0;line-height:1.5;color:var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"]) :is(.weatherItems,.attendanceTotals,.pending){font-family:var(--cc-font-score);font-size:20px;color:var(--cc-text);white-space:normal;flex-wrap:wrap;gap:5px 9px}
+:global(html[data-cc-theme="clash86"]) :is(.weatherItems,.attendanceTotals) strong{font-weight:400}
+:global(html[data-cc-theme="clash86"]) .weatherItem svg{width:22px;height:22px}
+@media(max-width:720px){:global(html[data-cc-theme="clash86"]) :is(.weather,.attendance){flex-wrap:wrap;gap:5px 10px}:global(html[data-cc-theme="clash86"]) :is(.weatherItems,.attendanceTotals){font-size:17px;gap:5px 7px}:global(html[data-cc-theme="clash86"]) .weatherItem svg{width:18px;height:18px}}

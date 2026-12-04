@@ -338,3 +338,13 @@
   color: var(--cc-heading);
   font-weight: 850;
 }
+
+/* 86 Clash: presentation only. */
+:global(html[data-cc-theme="clash86"]) .card{border-radius:0;border-left-color:var(--cc-retro-cyan);box-shadow:3px 3px 0 var(--cc-retro-pink)}
+:global(html[data-cc-theme="clash86"]) :is(.synopsis,.previewWatch,.editor summary,.form textarea,.form input,.form button){border-radius:0}
+:global(html[data-cc-theme="clash86"]) .title{font-family:var(--cc-font-display);font-weight:400;font-style:normal;font-size:clamp(28px,6vw,40px);letter-spacing:0;line-height:1}
+:global(html[data-cc-theme="clash86"]) :is(.kicker,.stat span,.previewWatch span){font-family:var(--cc-font-label);font-size:9px;font-weight:400;letter-spacing:0;line-height:1.5;color:var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"]) .stat strong{font-family:var(--cc-font-score);font-size:22px;font-weight:400}
+:global(html[data-cc-theme="clash86"]) .previewLead{font-family:var(--cc-font-body);font-style:normal}
+:global(html[data-cc-theme="clash86"]) .form button{background:var(--cc-retro-cyan);color:var(--cc-on-accent)}
+:global(html[data-cc-theme="clash86"]) :is(.editor summary,.fullPreview summary){font-family:var(--cc-font-score);font-size:19px;font-weight:400;letter-spacing:0;min-height:44px}
