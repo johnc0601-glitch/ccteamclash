@@ -164,20 +164,20 @@
 
 /* Read-only story scoreboards use the same broadcast treatment. */
 :global(html[data-cc-theme="clash86"]) .recapHeader {
-  border: 1px solid var(--cc-retro-cyan);
-  border-top: 2px solid var(--cc-retro-pink);
+  border: 1px solid var(--cc-score-label);
+  border-top: 2px solid var(--cc-accent-decoration);
   border-radius: 3px !important;
-  box-shadow: 3px 3px 0 #090a14;
+  box-shadow: var(--cc-score-frame-shadow);
 }
 :global(html[data-cc-theme="clash86"]) .scoreboard {
   background: var(--cc-surface-deep);
-  border: 1px solid var(--cc-retro-cyan);
+  border: 1px solid var(--cc-score-label);
   border-radius: 3px;
 }
 :global(html[data-cc-theme="clash86"]) .scores strong {
   font-family: var(--cc-font-score);
   font-style: normal;
-  color: var(--cc-gold);
+  color: var(--cc-score-value);
 }
-:global(html[data-cc-theme="clash86"]) .final { color: var(--cc-retro-cyan); font-family: var(--cc-font-label); }
+:global(html[data-cc-theme="clash86"]) .final { color: var(--cc-score-label); font-family: var(--cc-font-label); }
 :global(html[data-cc-theme="clash86"]) .meta { background: var(--cc-surface); }
