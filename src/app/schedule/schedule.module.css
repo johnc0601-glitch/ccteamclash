@@ -450,3 +450,18 @@ a.courseLink:hover {
 @media (max-width: 480px) {
   :global(html[data-cc-theme="clash86"]) .roundKicker { font-size: 10px; }
 }
+
+
+/* 86 Clash: sharpen the round/date hierarchy while preserving fixture links. */
+:global(html[data-cc-theme="clash86"]) .roundRail h2 { overflow-wrap: anywhere; }
+:global(html[data-cc-theme="clash86"]) .matchMeta {
+  font-family: var(--cc-font-label);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-cc-theme="clash86"]) .roundCard:focus-within { border-color: var(--cc-retro-cyan); }
+@media (max-width: 480px) {
+  :global(html[data-cc-theme="clash86"]) .roundRail h2 { white-space: normal; }
+  :global(html[data-cc-theme="clash86"]) .matchMeta { flex-wrap: wrap; gap: 4px 8px; }
+  :global(html[data-cc-theme="clash86"]) .matchFooter { min-height: 34px; }
+}
