@@ -2,3 +2,7 @@
 .item { display: inline-flex; align-items: center; gap: 5px; }
 .item svg { flex-shrink: 0; width: 18px; height: 18px; }
 .item:first-child svg { color: var(--cc-gold-ink, #b38b32); }
+
+:global(html[data-cc-theme="clash86"]) .weather {border:2px solid var(--cc-score-border);border-radius:0;background:var(--cc-score-panel);color:var(--cc-text);font-family:var(--cc-font-score);font-size:clamp(17px,4.6vw,22px);gap:clamp(8px,2.8vw,20px);flex-wrap:wrap}
+:global(html[data-cc-theme="clash86"]) .item strong {font-weight:400}
+:global(html[data-cc-theme="clash86"]) .item svg {width:22px;height:22px}

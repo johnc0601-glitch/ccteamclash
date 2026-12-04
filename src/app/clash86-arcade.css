@@ -54,3 +54,8 @@ html[data-cc-theme="clash86"] .article-copy :is(p,li) {font-family:var(--cc-font
  html[data-cc-theme="clash86"] .mobile-sign-in {font-size:14px!important}
  html[data-cc-theme="clash86"] .primary-header .primary-nav-wrap {gap:5px}
 }
+
+/* Theme-selective icon pairs keep Classic SVGs and emoji exactly as before. */
+.cc-pixel-icon {display:none!important}
+html[data-cc-theme="clash86"] .cc-classic-icon {display:none!important}
+html[data-cc-theme="clash86"] .cc-pixel-icon {display:block!important;flex-shrink:0;image-rendering:pixelated;shape-rendering:crispEdges}

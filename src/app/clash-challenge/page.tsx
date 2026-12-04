@@ -1,3 +1,4 @@
+import {PixelIcon} from '@/components/PixelIcon';
 import Link from 'next/link';
 import {SiteHeader,Footer} from '@/components/SiteHeader';
 import {createClient} from '@/lib/supabase/server';
@@ -38,7 +39,7 @@ export default async function ClashChallengePage({
     <SiteHeader/>
     <main className={styles.page}>
       <header className={styles.hero}>
-        <div className={styles.heroIcon} aria-hidden="true">🏆</div>
+        <div className={styles.heroIcon} aria-hidden="true"><span className="cc-classic-icon">🏆</span><PixelIcon name="trophy" size={40}/></div>
         <h1>Clash Challenge</h1>
         <p>Think you know the Clash? Each matchup has one fixed projection. Pick the team you think will outperform it — even if that team doesn’t win the match. Save your picks before tee-off and play for bragging rights!</p>
         {season.selectedRound!=null?<span className={styles.round}>

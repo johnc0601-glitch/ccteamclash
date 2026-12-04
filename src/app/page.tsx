@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {ThemeTrophy} from '@/components/PixelIcon';
 import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {PwaHomeDashboard} from '@/components/PwaHomeDashboard';
 import {createPublicStandingsService} from '@/core/createPublicStandingsService';
@@ -99,9 +100,7 @@ export default async function Home() {
             </Link>
           </div>
           <Link href="/clash-challenge" aria-label="Play Clash Challenge — Do you know the Clash?" className={styles.challengeCompact}>
-            <svg className={styles.challengeCompactIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4ZM17 6h4v3a4 4 0 0 1-4 4M7 6H3v3a4 4 0 0 0 4 4" />
-            </svg>
+            <ThemeTrophy className={styles.challengeCompactIcon} />
             <span className={styles.challengeCompactCopy}>
               <strong>Clash Challenge</strong>
               <span>Do you know the Clash?</span>
