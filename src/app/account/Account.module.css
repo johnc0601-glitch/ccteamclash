@@ -100,3 +100,5 @@
 @media(max-width:760px){:global(html[data-app-surface='true']) .shell{padding-top:24px;padding-bottom:32px}:global(html[data-app-surface='true']) .header{margin-bottom:18px}:global(html[data-app-surface='true']) .header h1,:global(html[data-app-surface='true']) .narrowShell .header h1{font-size:clamp(30px,8vw,44px);overflow-wrap:anywhere}:global(html[data-app-surface='true']) .form input:not([type=checkbox]):not([type=radio]),:global(html[data-app-surface='true']) .form select{font-size:16px;min-width:0;box-sizing:border-box}:global(html[data-app-surface='true']) .accountBar>div{min-width:0;overflow-wrap:anywhere}:global(html[data-app-surface='true']) .panel{min-width:0;overflow-wrap:anywhere}:global(html[data-app-surface='true']) .notificationOption{gap:12px}}
 
 .themeAction :global(.cc-appearance-switch) { display:block; appearance:auto; width:100%; min-height:48px; }
+.themePreviewLink { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; color:var(--cc-gold-ink,#806000); font-size:13px; font-weight:750; }
+.themePreviewLink:focus-visible { outline:2px solid var(--cc-gold); outline-offset:2px; }

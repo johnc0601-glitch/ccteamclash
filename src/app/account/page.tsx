@@ -331,8 +331,9 @@ function AccountThemePanel() {
       <article className={`${styles.panel} ${styles.themePanel}`}>
         <span className={styles.eyebrow}>Display</span>
         <h2>Theme</h2>
-        <p>Choose how Team Clash pages look on this device. No sign-in is needed to change the theme.</p>
+        <p>Choose your theme on this device. Account settings stay Classic; open Home to see the selected theme. No sign-in is needed.</p>
         <div className={styles.themeAction}><ThemeToggle /></div>
+        <Link className={styles.themePreviewLink} href="/">View theme on Home →</Link>
       </article>
   );
 }

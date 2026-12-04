@@ -30,7 +30,7 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
         <div><span>PDGA</span><strong>{pdgaRating??'—'}</strong></div>
       </div>
     </header>
-    <section className={styles.appearanceSetting} aria-label="Display theme"><div><b>Theme</b><small>Choose your Team Clash theme on this device.</small></div><ThemeSwitcher allowAccount /></section>
+    <section className={styles.appearanceSetting} aria-label="Display theme"><div><b>Theme</b><small>Choose your theme, then open Home, Team or Matchday to see it. Me stays in Classic.</small></div><ThemeSwitcher allowAccount /><Link className={styles.themePreviewLink} href="/">View theme on Home →</Link></section>
     {performance?<PersonalPerformance data={performance}/>:<section className={styles.stats} aria-label="Player statistics">
       <header><span>This season</span><h2>Season record</h2></header>
       {stats?<div className={styles.statGrid}>

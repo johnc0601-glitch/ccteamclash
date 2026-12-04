@@ -73,8 +73,9 @@ export function ThemeController() {
 export function ThemeSwitcher({allowAccount = false, inMenu = false}: {allowAccount?: boolean; inMenu?: boolean} = {}) {
   const pathname = usePathname();
   const appearance = useAppearance();
-  const isAccount = allowAccount && (pathname === '/account' || pathname === '/account/');
-  if (!isPublicThemeRoute(pathname) && !isAccount && !inMenu) return null;
+  // Explicit settings/menu mounts must not disappear while App Router resolves
+  // the pathname. ThemeController still enforces which routes can be themed.
+  if (!allowAccount && !inMenu && !isPublicThemeRoute(pathname)) return null;
   return (
     <select
       className="cc-appearance-switch"
