@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Clash86ThemeController } from "@/components/Clash86Theme";
+import { ThemeController } from "@/components/Clash86Theme";
 import { PwaLifecycle } from "@/components/PwaLifecycle";
 import { AppBottomNav } from "@/components/AppBottomNav";
 import { AppConnectivityBanner } from "@/components/AppConnectivityBanner";
@@ -14,6 +14,7 @@ import "./canonical-theme.css";
 import "./matchday-theme.css";
 import "./responsive-header-fix.css";
 import "./clash-cast-player.css";
+import "./appearance-tokens.css";
 import "./clash86-theme.css";
 import pilotStyles from "./PilotPreview.module.css";
 
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-app-surface={IS_APP_SURFACE ? "true" : undefined} data-app-preview={IS_APP_SURFACE ? "true" : undefined}>
       <body>
-        {!IS_APP_SURFACE ? <Clash86ThemeController /> : null}
+        {!IS_APP_SURFACE ? <ThemeController /> : null}
         {IS_PILOT_PREVIEW ? <aside className={pilotStyles.banner} aria-label="Test environment"><strong>TEST PREVIEW</strong><span>Staging data · Not official league results</span></aside> : null}
         {IS_APP_SURFACE ? <PwaLifecycle /> : null}
         <HeaderAccessProvider>
