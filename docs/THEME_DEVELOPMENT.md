@@ -11,7 +11,7 @@ Read this before adding, editing, or reviewing any CCTeamClash theme. The theme 
 
 ## 2. Design specification before programming
 
-Record theme ID/name, era or visual references, palette (surface/text/accents/semantic states), headline/UI/numeric/body font roles, header treatment, corners/borders/shadows, scoreboards, official team logo policy, trophy/weather/navigation icon policy and mobile behavior. Use a readable body font and contrast-tested foreground/background pairs. Determine whether artwork is necessary; never silently replace team identity or use third-party assets without appropriate rights. Keep local font licenses with assets.
+Record theme ID/name, era or visual references, palette (surface/text/accents/semantic states), headline/UI/numeric/body font roles, header treatment, corners/borders/shadows, scoreboards, official team logo policy, trophy/weather/navigation icon policy and mobile behavior. Use a readable body font and contrast-tested foreground/background pairs. Keep a recognizable league logo and CCTEAMCLASH as the primary name in alternate headers; edition/year identifiers are secondary. Avoid duplicate edition wordmarks on the same screen. Determine whether artwork is necessary; never silently replace team identity or use third-party assets without appropriate rights. Keep local font licenses with assets.
 
 ## 3. Implementation sequence
 

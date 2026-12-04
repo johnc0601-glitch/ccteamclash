@@ -40,9 +40,9 @@ export async function SiteHeader() {
             <Link href="/" className="brand" aria-label="Team Clash home">
               <span className="brand-mark">
                 <img src={BRAND_LOGO} alt="Team Clash logo" width={48} height={48} />
-                <span className="clash86-header-mark" aria-hidden="true">86</span>
+                
               </span>
-              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">86 CLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">PIXEL EDITION</small></span>
+              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">CCTEAMCLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">’86 EDITION</small></span>
             </Link>
 
             <nav className="desktop-nav primary-nav" aria-label="Primary navigation">

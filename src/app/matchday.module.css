@@ -279,3 +279,7 @@
 :global(html[data-cc-theme="clash86"]) .challengeCompactLink {font-family:var(--cc-font-ui);font-size:9px;font-weight:400;border-radius:0;min-height:36px;padding:8px}
 @media(max-width:540px){:global(html[data-cc-theme="clash86"]) .content h1{font-size:clamp(39px,11vw,57px);line-height:.97;overflow-wrap:normal}:global(html[data-cc-theme="clash86"]) .content{padding:22px 18px 28px}:global(html[data-cc-theme="clash86"]) .editionBar{gap:9px 10px;align-items:center}:global(html[data-cc-theme="clash86"]) .challengeCompactCopy strong{font-size:21px}:global(html[data-cc-theme="clash86"]) .challengeCompactLink{font-size:8px}}
 @media(max-width:360px){:global(html[data-cc-theme="clash86"]) .content h1{font-size:37px}:global(html[data-cc-theme="clash86"]) .challengeCompactCopy strong{font-size:19px}}
+
+/* The header is now the edition wordmark; retain a compact theme picker. */
+:global(html[data-cc-theme="clash86"]) .editionBar {justify-content:flex-end;margin-bottom:8px}
+:global(html[data-cc-theme="clash86"]) .editionBar :global(.cc-appearance-switch) {font-size:17px;min-height:40px;padding:5px 8px}

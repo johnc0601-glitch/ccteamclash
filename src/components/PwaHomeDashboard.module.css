@@ -162,3 +162,5 @@
 :global(html[data-cc-theme="clash86"]) :is(.challenge strong,.story h2,.teamIdentity>strong){font-family:var(--cc-font-display);font-style:normal;font-weight:400;font-size:24px;line-height:1}
 :global(html[data-cc-theme="clash86"]) :is(.actions a,.challenge b){font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.55}
 :global(html[data-cc-theme="clash86"]) .pulse strong{font-family:var(--cc-font-score);font-size:20px;font-weight:400}
+
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .editionBar {justify-content:flex-end}
