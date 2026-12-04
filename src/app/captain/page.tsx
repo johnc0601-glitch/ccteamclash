@@ -82,7 +82,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
               {event.lockedRosterActionsOpen ? <>
                 <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>View Locked Rosters</Link>
                 <Link className={styles.lockedPrintAction} href={scoutHref(event)+'&print=1&locked=1&match='+encodeURIComponent(event.id)} prefetch={false}>Print Locked Rosters</Link>
-                {!event.lockedRostersReady && <span className={styles.lockedPrintPending}>Official rosters pending · Friday 3 PM ET lock</span>}
+                {!event.lockedRostersReady && <span className={styles.lockedPrintPending}>Preliminary rosters available · Final lock Friday 3 PM ET</span>}
               </> : <>
                 <button type="button" className={styles.lockedPrintAction} disabled>View Locked Rosters</button>
                 <button type="button" className={styles.lockedPrintAction} disabled>Print Locked Rosters</button>
