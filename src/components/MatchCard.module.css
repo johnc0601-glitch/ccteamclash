@@ -263,3 +263,26 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* 86 Clash: compact broadcast fixtures; winner and loser colors remain distinct. */
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) {
+  border-radius: 3px;
+  border-top: 2px solid var(--cc-retro-cyan);
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .finalScoreBoard {
+  border-radius: 2px;
+  border-color: var(--cc-panel-border);
+  background: #101020;
+}
+:global(html[data-cc-theme="clash86"]) .scoreLabel {
+  color: var(--cc-retro-cyan);
+  font-family: "Courier New", monospace;
+}
+:global(html[data-cc-theme="clash86"]) .finalScoreNumber {
+  text-shadow: 1px 1px 0 #090a14;
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) .liveFooter .matchdayAction {
+  border-radius: 2px;
+}
