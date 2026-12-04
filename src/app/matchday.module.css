@@ -176,3 +176,22 @@
   border-radius: 2px;
   font-family: "Courier New", monospace;
 }
+
+/* Visible only in the retro edition, including screen-reader visibility. */
+.clash86Wordmark { display: none; }
+:global(html[data-cc-theme="clash86"]) .clash86Wordmark {
+  display: block;
+  width: fit-content;
+  margin: 0 0 18px;
+  padding: 4px 10px 6px;
+  border-left: 4px solid var(--cc-retro-pink);
+  border-bottom: 2px solid var(--cc-retro-cyan);
+  color: var(--cc-gold);
+  font-family: var(--cc-font-display);
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.045em;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #3e386b;
+}
