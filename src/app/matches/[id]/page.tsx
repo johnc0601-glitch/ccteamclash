@@ -306,7 +306,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   return (
     <>
       <SiteHeader />
-      <main className={styles.page} style={pageBackground}>
+      <main className={styles.page} style={pageBackground} data-cc-classic-only={managedRosters.length || lockedControls.canUnlockRoster || lockedControls.rosterExport?.ok || (canViewPrediction && matchPrediction) || readParam(query.manage) === 'roster' ? 'true' : undefined}>
         {match.status === 'Scheduled' && !publishedResult ? <MatchdayRefresh date={match.date} followClashLine={Boolean(challengeWindow && Date.parse(challengeWindow.closesAt) > now.getTime())} /> : null}
         {appSurface ? <PwaMatchdayHub
           matchday={matchday}
