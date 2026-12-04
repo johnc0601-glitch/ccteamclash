@@ -514,61 +514,61 @@
 }
 
 /* 86 Clash compatibility: keep the existing compact sortable table and filters. */
-:global(html[data-cc-theme="clash86"]) .pageHeader h1 { color: var(--cc-text); }
-:global(html[data-cc-theme="clash86"]) :is(.pageHeader p, .tableMeta, .showControl, .qualifierNote, .emptyState) { color: var(--cc-text-muted); }
-:global(html[data-cc-theme="clash86"]) .tableMeta strong { color: var(--cc-text); }
-:global(html[data-cc-theme="clash86"]) :is(.seasonTabs, .divisionTabs) {
+:global(html[data-cc-theme]) .pageHeader h1 { color: var(--cc-text); }
+:global(html[data-cc-theme]) :is(.pageHeader p, .tableMeta, .showControl, .qualifierNote, .emptyState) { color: var(--cc-text-muted); }
+:global(html[data-cc-theme]) .tableMeta strong { color: var(--cc-text); }
+:global(html[data-cc-theme]) :is(.seasonTabs, .divisionTabs) {
   background: var(--cc-surface-deep);
   border-color: var(--cc-panel-border);
-  border-radius: 3px;
+  border-radius: var(--cc-radius-md);
 }
-:global(html[data-cc-theme="clash86"]) :is(.seasonTabs, .divisionTabs) button {
+:global(html[data-cc-theme]) :is(.seasonTabs, .divisionTabs) button {
   color: var(--cc-text-muted);
-  border-radius: 2px;
+  border-radius: var(--cc-radius-sm);
 }
-:global(html[data-cc-theme="clash86"]) .seasonTabs button.activeSeason {
+:global(html[data-cc-theme]) .seasonTabs button.activeSeason {
   background: var(--cc-surface-raised);
-  color: var(--cc-retro-cyan);
-  box-shadow: inset 0 0 0 1px var(--cc-retro-cyan);
+  color: var(--cc-accent-secondary);
+  box-shadow: inset 0 0 0 1px var(--cc-accent-secondary);
 }
-:global(html[data-cc-theme="clash86"]) .divisionTabs button.activeDivision {
+:global(html[data-cc-theme]) .divisionTabs button.activeDivision {
   background: var(--cc-gold);
   color: var(--cc-on-accent);
 }
-:global(html[data-cc-theme="clash86"]) :is(.secondaryControls select, .secondaryControls input, .mobileSortControl select, .showControl select) {
+:global(html[data-cc-theme]) :is(.secondaryControls select, .secondaryControls input, .mobileSortControl select, .showControl select) {
   background: var(--cc-surface);
   border-color: var(--cc-panel-border);
-  border-radius: 2px;
+  border-radius: var(--cc-radius-sm);
   color: var(--cc-text);
-  color-scheme: dark;
+  color-scheme: var(--cc-appearance-scheme);
 }
-:global(html[data-cc-theme="clash86"]) .secondaryControls input::placeholder { color: var(--cc-text-muted); }
-:global(html[data-cc-theme="clash86"]) .tableWrap {
+:global(html[data-cc-theme]) .secondaryControls input::placeholder { color: var(--cc-text-muted); }
+:global(html[data-cc-theme]) .tableWrap {
   background: var(--cc-surface);
   border-color: var(--cc-panel-border);
-  border-radius: 3px;
+  border-radius: var(--cc-radius-md);
   box-shadow: var(--cc-card-shadow);
 }
-:global(html[data-cc-theme="clash86"]) .statsTable { background: var(--cc-surface); }
-:global(html[data-cc-theme="clash86"]) :is(.statsTable th, .statsTable td) { border-bottom-color: var(--cc-panel-border); }
-:global(html[data-cc-theme="clash86"]) .statsTable th,
-:global(html[data-cc-theme="clash86"]) .statsTable th:first-child {
+:global(html[data-cc-theme]) .statsTable { background: var(--cc-surface); }
+:global(html[data-cc-theme]) :is(.statsTable th, .statsTable td) { border-bottom-color: var(--cc-panel-border); }
+:global(html[data-cc-theme]) .statsTable th,
+:global(html[data-cc-theme]) .statsTable th:first-child {
   background: var(--cc-table-head-bg);
-  color: var(--cc-retro-cyan);
+  color: var(--cc-accent-secondary);
 }
-:global(html[data-cc-theme="clash86"]) .statsTable td,
-:global(html[data-cc-theme="clash86"]) .statsTable tbody tr:nth-child(odd) td,
-:global(html[data-cc-theme="clash86"]) .statsTable tbody tr:nth-child(odd) td:first-child {
+:global(html[data-cc-theme]) .statsTable td,
+:global(html[data-cc-theme]) .statsTable tbody tr:nth-child(odd) td,
+:global(html[data-cc-theme]) .statsTable tbody tr:nth-child(odd) td:first-child {
   background: var(--cc-surface) !important;
   color: var(--cc-text);
 }
-:global(html[data-cc-theme="clash86"]) .statsTable tbody tr:nth-child(even) td,
-:global(html[data-cc-theme="clash86"]) .statsTable tbody tr:nth-child(even) td:first-child {
+:global(html[data-cc-theme]) .statsTable tbody tr:nth-child(even) td,
+:global(html[data-cc-theme]) .statsTable tbody tr:nth-child(even) td:first-child {
   background: var(--cc-surface-raised) !important;
   color: var(--cc-text);
 }
-:global(html[data-cc-theme="clash86"]) .playerLink:not(.teamPlayerLink) { color: var(--cc-text); }
-:global(html[data-cc-theme="clash86"]) .playerLink:not(.teamPlayerLink):hover { color: var(--cc-retro-cyan); }
-:global(html[data-cc-theme="clash86"]) .headerInfo > summary { color: var(--cc-text-muted); border-color: var(--cc-text-muted); }
-:global(html[data-cc-theme="clash86"]) .headerInfo > div { background: var(--cc-surface-deep); color: var(--cc-text); border-color: var(--cc-panel-border); }
-:global(html[data-cc-theme="clash86"]) .archiveNotice { background: var(--cc-surface); color: var(--cc-gold); border-color: var(--cc-gold); }
+:global(html[data-cc-theme]) .playerLink:not(.teamPlayerLink) { color: var(--cc-text); }
+:global(html[data-cc-theme]) .playerLink:not(.teamPlayerLink):hover { color: var(--cc-accent-secondary); }
+:global(html[data-cc-theme]) .headerInfo > summary { color: var(--cc-text-muted); border-color: var(--cc-text-muted); }
+:global(html[data-cc-theme]) .headerInfo > div { background: var(--cc-surface-deep); color: var(--cc-text); border-color: var(--cc-panel-border); }
+:global(html[data-cc-theme]) .archiveNotice { background: var(--cc-surface); color: var(--cc-gold); border-color: var(--cc-gold); }
