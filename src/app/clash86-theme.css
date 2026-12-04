@@ -142,3 +142,32 @@ html[data-cc-theme="clash86"] .story-archive-filter button {
 }
 html[data-cc-theme="clash86"] .story-archive-filter a,
 html[data-cc-theme="clash86"] .article .back { color: var(--cc-retro-cyan); }
+
+
+/* Broadcast typography: system fonts only, no external font requests. */
+html[data-cc-theme="clash86"] {
+  --cc-font-score: "Arial Narrow", "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+  --cc-font-label: "Courier New", monospace;
+}
+html[data-cc-theme="clash86"] .eyebrow {
+  font-family: var(--cc-font-label);
+  letter-spacing: .10em;
+}
+html[data-cc-theme="clash86"] .primary-header .brand small {
+  font-family: var(--cc-font-label);
+}
+html[data-cc-theme="clash86"] .primary-header .brand small::after {
+  content: " · 86 EDITION";
+  color: var(--cc-gold);
+}
+html[data-cc-theme="clash86"] .footer-links { flex-wrap: wrap; }
+html[data-cc-theme="clash86"] .mobile-nav-group > span { color: var(--cc-retro-cyan) !important; }
+html[data-cc-theme="clash86"] .article h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  html[data-cc-theme="clash86"] .primary-header .brand small::after { content: none; }
+  html[data-cc-theme="clash86"] .page-shell > h1 { font-size: clamp(30px, 8vw, 48px); overflow-wrap: anywhere; }
+  html[data-cc-theme="clash86"] .article h1 { font-size: clamp(30px, 7vw, 48px); }
+  html[data-cc-theme="clash86"] .season-archive-current { padding: 12px; }
+}
