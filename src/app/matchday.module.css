@@ -232,7 +232,7 @@
   gap: 8px 14px;
   margin-bottom: 12px;
 }
-.editionBar:not(:has(:global(.cc-appearance-switch))) { display: none; }
+.editionBar:empty { display: none; }
 .editionBar :global(.cc-appearance-switch) { color: #f5f5f2; min-height: 40px; }
 :global(html[data-cc-theme="clash86"]) .editionBar .clash86Wordmark {
   margin: 0;
