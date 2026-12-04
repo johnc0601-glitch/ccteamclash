@@ -125,11 +125,11 @@
 }
 
 /* 86 Clash compatibility for the existing CI explainer. */
-:global(html[data-cc-theme="clash86"]) :is(.hero h1, .content h2, .lead strong, .movementList strong) { color: var(--cc-text); }
-:global(html[data-cc-theme="clash86"]) :is(.hero p, .content p) { color: var(--cc-body-text); }
-:global(html[data-cc-theme="clash86"]) :is(.lead, .movementList li, .callout, .finish) {
+:global(html[data-cc-theme]) :is(.hero h1, .content h2, .lead strong, .movementList strong) { color: var(--cc-text); }
+:global(html[data-cc-theme]) :is(.hero p, .content p) { color: var(--cc-body-text); }
+:global(html[data-cc-theme]) :is(.lead, .movementList li, .callout, .finish) {
   background: var(--cc-surface);
   border-color: var(--cc-panel-border);
-  border-radius: 3px;
+  border-radius: var(--cc-radius-md);
 }
-:global(html[data-cc-theme="clash86"]) .lead { border-left-color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme]) .lead { border-left-color: var(--cc-accent-secondary); }
