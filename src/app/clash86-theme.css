@@ -1,0 +1,114 @@
+/* 86 Clash is opt-in and scoped to public web routes by Clash86ThemeController.
+   Classic remains the default. Team colors, images and league data are untouched. */
+
+html[data-cc-theme="clash86"] {
+  --cc-bg: #101020;
+  --cc-surface: #191a30;
+  --cc-surface-raised: #22243d;
+  --cc-surface-deep: #131426;
+  --cc-panel-border: #505577;
+  --cc-gold: #ffc568;
+  --cc-gold-soft: #ffd995;
+  --cc-gold-ink: #ffc568;
+  --cc-steel: #59dbe9;
+  --cc-text: #fff3dd;
+  --cc-text-muted: #c0c4dc;
+  --cc-body-text: #e2e3f1;
+  --cc-on-accent: #171426;
+  --cc-inverse: #fff;
+  --cc-header-bg: #101020;
+  --cc-header-surface: #191a30;
+  --cc-header-deep: #131426;
+  --cc-header-border: #505577;
+  --cc-header-text: #fff3dd;
+  --cc-header-muted: #c0c4dc;
+  --cc-card-shadow: 3px 3px 0 #090a14;
+  --cc-row-bg: #17182c;
+  --cc-table-head-bg: #22243d;
+  --cc-table-head-text: #c0c4dc;
+  --cc-font-body: "Segoe UI", Arial, sans-serif;
+  --cc-font-display: "Arial Black", "Segoe UI Black", Arial, sans-serif;
+  --cc-radius-sm: 2px;
+  --cc-radius-md: 3px;
+  --cc-radius-lg: 4px;
+  --cc-retro-cyan: #59dbe9;
+  --cc-retro-pink: #f04b92;
+  color-scheme: dark;
+}
+
+html[data-cc-theme="clash86"] body { color-scheme: dark; }
+html[data-cc-theme="clash86"] .site-header {
+  border-bottom: 2px solid var(--cc-retro-cyan);
+  box-shadow: 0 2px 0 var(--cc-retro-pink);
+}
+html[data-cc-theme="clash86"] .site-header .brand strong {
+  font-family: var(--cc-font-display);
+  font-style: italic;
+  letter-spacing: .02em;
+}
+html[data-cc-theme="clash86"] .site-header .brand small {
+  color: var(--cc-retro-cyan) !important;
+}
+html[data-cc-theme="clash86"] .site-header a:hover,
+html[data-cc-theme="clash86"] .footer-links a:hover {
+  color: var(--cc-retro-cyan) !important;
+}
+html[data-cc-theme="clash86"] .desktop-account,
+html[data-cc-theme="clash86"] .desktop-more > summary {
+  border-radius: 2px;
+  border-color: var(--cc-panel-border);
+}
+html[data-cc-theme="clash86"] .desktop-more-menu {
+  background: var(--cc-header-deep);
+  border-color: var(--cc-retro-cyan);
+  border-radius: 2px;
+}
+html[data-cc-theme="clash86"] :is(.page-shell > h1, .article h1, .home-matches-heading h2) {
+  font-family: var(--cc-font-display);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+}
+html[data-cc-theme="clash86"] :is(.story-card, .standings-card, .list-card, .team-card, .latest-panel, .compact-story, .dark-panel) {
+  border-radius: var(--cc-radius-md);
+}
+html[data-cc-theme="clash86"] .button {
+  border-radius: 2px;
+  font-weight: 900;
+}
+html[data-cc-theme="clash86"] .gold-button {
+  background: var(--cc-gold);
+  color: var(--cc-on-accent);
+}
+html[data-cc-theme="clash86"] :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--cc-retro-cyan);
+  outline-offset: 3px;
+}
+html[data-cc-theme="clash86"] footer {
+  border-top: 2px solid var(--cc-retro-pink) !important;
+}
+
+/* The opt-in control is available in the existing footer and mobile menu. */
+.cc-appearance-switch {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #aab1b3;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cc-header-text, #f5f5f2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cc-appearance-switch:focus-visible { outline: 2px solid #ffc568; outline-offset: 3px; }
+.cc-appearance-switch[aria-pressed="true"] {
+  border-color: #59dbe9;
+  color: #59dbe9;
+  border-radius: 2px;
+}
+.mobile-nav .cc-appearance-switch { width: 100%; min-height: 44px; text-align: left; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-cc-theme="clash86"] { scroll-behavior: auto; }
+}
