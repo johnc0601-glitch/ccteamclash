@@ -4,6 +4,7 @@ import {HeaderPodcastPlayer} from '@/components/HeaderPodcastPlayer';
 import {getPodcastStatus, isPodcastEpisodeNew} from '@/services/podcast/PodcastEpisodeStatus';
 import {MobileAccountLink} from '@/components/MobileAccountLink';
 import {MobileNav} from '@/components/MobileNav';
+import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {BRAND_LOGO, BRAND_NAME, BRAND_TAGLINE, FOOTER_COPY} from '@/shared/constants';
 
 const FACEBOOK_GROUP_URL = 'https://facebook.com/groups/780013754161635/';
@@ -50,13 +51,25 @@ export async function SiteHeader() {
               <Link href="/schedule" prefetch={false}>Schedule</Link>
               <Link href="/standings" prefetch={false}>Standings</Link>
               <Link href="/stats" prefetch={false}>Players</Link>
-              <Link href="/teams" prefetch={false}>Teams</Link>
-              <Link href="/stories" prefetch={false}>Stories</Link>
-              <Link href="/courses" prefetch={false}>Courses</Link>
-              <Link href="/history" prefetch={false}>History</Link>
-              <Link href="/rules" prefetch={false}>Rules</Link>
-              <FacebookLink size={20} />
+              <details className="desktop-more desktop-league" name="cc-desktop-navigation">
+                <summary>League <span aria-hidden="true">▾</span></summary>
+                <div className="desktop-more-menu">
+                  <Link href="/teams" prefetch={false}>Teams</Link>
+                  <Link href="/stories" prefetch={false}>Stories</Link>
+                  <Link href="/courses" prefetch={false}>Courses</Link>
+                  <Link href="/history" prefetch={false}>History</Link>
+                  <Link href="/rules" prefetch={false}>Rules</Link>
+                  <Link href="/bring-the-clash" prefetch={false}>Bring the Clash</Link>
+                  <div className="desktop-more-community"><FacebookLink size={20} /><span>Facebook</span></div>
+                </div>
+              </details>
               <DesktopRoleLinks />
+              <details className="desktop-more desktop-theme" name="cc-desktop-navigation">
+                <summary>Change Theme <span aria-hidden="true">▾</span></summary>
+                <div className="desktop-more-menu desktop-theme-menu">
+                  <label><span>Choose theme</span><ThemeSwitcher inMenu /></label>
+                </div>
+              </details>
               <Link className="desktop-account" href="/account" prefetch={false}>My Profile</Link>
             </nav>
 

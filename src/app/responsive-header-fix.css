@@ -131,3 +131,39 @@
     font-size: 12px !important;
   }
 }
+
+/* Desktop navigation: use the available viewport, not the narrower article
+   shell. Group secondary links instead of hiding overflow or clipping Profile. */
+@media (min-width:1081px) {
+  html:not([data-app-surface="true"]) .site-header .primary-header .primary-nav-wrap {
+    width: min(1600px, calc(100% - 40px));
+    max-width: 100%;
+    min-width: 0;
+    gap: clamp(12px, 1.3vw, 22px);
+    justify-content: space-between;
+  }
+  html:not([data-app-surface="true"]) .site-header .primary-header .primary-nav-wrap > .brand { flex: 0 0 auto; }
+  html:not([data-app-surface="true"]) .site-header .primary-header .desktop-nav.primary-nav {
+    flex: 0 1 auto; min-width: 0; margin-left: auto;
+    gap: clamp(8px, 1vw, 16px) !important;
+  }
+  .site-header .desktop-nav.primary-nav > :is(a,details,button) { flex: 0 0 auto; white-space: nowrap; }
+  .site-header .desktop-nav.primary-nav > a.desktop-account { min-height: 40px !important; padding: 0 10px; }
+  .site-header .desktop-more > summary { gap: 6px; min-height: 40px; white-space: nowrap; }
+  .site-header .desktop-more:not([open]) > .desktop-more-menu { display: none; }
+  .site-header .desktop-more-menu { width: 210px; max-height: calc(100dvh - 100px); overflow-y: auto; }
+  .site-header .desktop-more-menu > a { min-height: 40px; white-space: normal; }
+  .site-header .desktop-theme-menu label { display: grid; gap: 8px; padding: 5px; }
+  .site-header .desktop-theme-menu label > span { font-size: 11px; color: var(--cc-gold); }
+  .site-header .desktop-theme-menu .cc-appearance-switch {
+    display: block; width: 100%; min-height: 44px; appearance: auto;
+    background: var(--cc-header-bg,#101315); color: var(--cc-header-text,#fff); color-scheme: dark;
+  }
+  .site-header .desktop-more > summary:focus-visible { outline: 2px solid var(--cc-gold); outline-offset: 2px; }
+}
+@media (min-width:1081px) and (max-width:1350px) {
+  html:not([data-app-surface="true"]) .site-header .primary-header .primary-nav-wrap { width: calc(100% - 28px); gap: 10px; }
+  .site-header .desktop-nav .header-podcast-copy { display: none; }
+  .site-header .desktop-nav .header-podcast-trigger { padding: 0 10px; }
+  .site-header .desktop-more > summary { padding: 0 8px; }
+}

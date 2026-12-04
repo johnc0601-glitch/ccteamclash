@@ -126,8 +126,9 @@ export function DesktopRoleLinks() {
   if (!canOpenOffice && !canOpenCaptain && !hasClubhouse && !canReadClashPulse && !canManageClashCast) return null;
 
   return (
-    <>
-      <span className="primary-nav-separator" aria-hidden="true" />
+    <details className="desktop-more desktop-tools" name="cc-desktop-navigation">
+      <summary>Tools {clubhouseHasUnread && hasClubhouse ? <ClubhouseUnreadDisc /> : null}<span aria-hidden="true">▾</span></summary>
+      <div className="desktop-more-menu">
       {hasClubhouse ? (
         <Link className="desktop-role-link clubhouse-nav-link" href="/clubhouse">
           Clubhouse
@@ -139,6 +140,7 @@ export function DesktopRoleLinks() {
       {canOpenOffice ? <Link className="desktop-role-link" href="/admin">Create post</Link> : null}
       {canOpenOffice ? <Link className="desktop-role-link" href="/office">Office</Link> : null}
       {canOpenCaptain ? <Link className="desktop-role-link" href="/captain">Captain</Link> : null}
-    </>
+      </div>
+    </details>
   );
 }

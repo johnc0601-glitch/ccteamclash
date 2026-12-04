@@ -108,7 +108,8 @@
         "src/components/AppBottomNav.module.css",
         "src/app/loading.tsx",
         "src/app/RouteFeedback.module.css",
-        "src/app/error.tsx"
+        "src/app/error.tsx",
+        "src/components/HeaderAccessProvider.tsx"
       ],
       "review": [
         "brand and alternate artwork",
@@ -117,7 +118,8 @@
         "focus and safe areas",
         "mobile header overlap",
         "route loading artwork, readable status, reduced motion and Classic error feedback",
-        "theme selection under Bring the Clash in the mobile League menu and Me / My Profile; no homepage selector"
+        "theme selection under Bring the Clash in the mobile League menu and Me / My Profile; no homepage selector",
+        "desktop League and authorized Tools dropdowns, visible My Profile and Change Theme, no horizontal overflow at 1081/1280/1440/1920px"
       ]
     },
     {
@@ -146,7 +148,8 @@
         "Clash Challenge entry",
         "ticker and app action cards",
         "no floating theme selector",
-        "retro fixture date/time/course values, labels, live/final actions and story list metadata use compact pixel typography"
+        "retro fixture date/time/course values, labels, live/final actions and story list metadata use compact pixel typography",
+        "retro DATE/TIME/COURSE labels stay on one line"
       ]
     },
     {

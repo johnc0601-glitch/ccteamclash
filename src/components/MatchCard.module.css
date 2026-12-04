@@ -303,11 +303,11 @@
 :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) p {
   font-family:var(--cc-font-editorial);font-size:17px;font-weight:400;
   line-height:1.12;color:var(--cc-editorial-ink);letter-spacing:0;
-  grid-template-columns:46px minmax(0,1fr);align-items:baseline;overflow-wrap:anywhere;
+  grid-template-columns:max-content minmax(0,1fr);align-items:baseline;overflow-wrap:anywhere;
 }
 :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) span {
   font-family:var(--cc-font-label);font-size:8px;font-weight:400;
-  letter-spacing:0;line-height:1.5;color:var(--cc-retro-cyan);min-width:0;
+  letter-spacing:0;line-height:1.5;color:var(--cc-retro-cyan);min-width:54px;white-space:nowrap;overflow-wrap:normal;word-break:normal;
 }
 :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.story-matchup)>b {
   font-family:var(--cc-font-display);font-size:18px;font-weight:400;letter-spacing:0;
@@ -331,6 +331,6 @@
 :global(html[data-cc-theme="clash86"]) .finalScoreDivider {font-family:var(--cc-font-score);font-weight:400}
 :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card).finalCard .scoreLabel {font-size:9px;font-weight:400;letter-spacing:0}
 @media(max-width:360px){
-  :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) p {font-size:16px;grid-template-columns:43px minmax(0,1fr)}
-  :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) span {font-size:7px}
+  :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) p {font-size:16px;grid-template-columns:max-content minmax(0,1fr)}
+  :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) span {font-size:7px;min-width:48px}
 }

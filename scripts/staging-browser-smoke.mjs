@@ -89,6 +89,50 @@ for(const profile of profiles){
  }finally{await browser.close();}
 }
 
+// Desktop overflow regression: mock only the navigation access response on
+// localhost. This tests the longest menu, not authorization or real accounts.
+if(!app){
+ const browser=await chromium.launch();
+ try{
+  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+  try{
+   await context.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin===base&&url.pathname==='/api/header-access')return route.fulfill({json:{isSignedIn:true,role:'commissioner',canCaptainManage:true,canReadClashPulse:true,canManageClashCast:true,hasClubhouse:true,clubhouseHasUnread:true}});
+    return url.origin===base||url.origin===expected?route.continue():route.abort();
+   });
+   const page=await context.newPage();
+   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+   const tools=page.locator('.desktop-tools>summary');
+   await tools.waitFor({state:'visible'});
+   for(const preference of ['classic','clash86']){
+    await page.evaluate(value=>{localStorage.setItem('cc-appearance',value);window.dispatchEvent(new Event('cc-appearance-change'));},preference);
+    if(preference==='clash86')await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
+    else await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cc-theme'));
+    await page.evaluate(()=>document.fonts.ready);
+    for(const width of [1081,1280,1440,1920]){
+     await page.setViewportSize({width,height:900});
+     const result=await page.evaluate(()=>{
+      const profile=document.querySelector('.desktop-nav .desktop-account');
+      const theme=document.querySelector('.desktop-theme>summary');
+      const visible=el=>{const r=el?.getBoundingClientRect();return Boolean(r&&r.width&&r.height&&r.left>=0&&r.right<=document.documentElement.clientWidth+1)};
+      return {profile:visible(profile),theme:visible(theme),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+     });
+     assert.ok(result.profile&&result.theme&&result.overflow<=2,preference+' '+width+' desktop header '+JSON.stringify(result));
+    }
+   }
+   await tools.click();
+   assert.ok(await page.locator('.desktop-tools a[href="/office"]').isVisible());
+   await page.locator('.desktop-theme>summary').click();
+   const picker=page.locator('.desktop-theme select');
+   await picker.selectOption('classic');
+   await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cc-theme'));
+   assert.equal(await page.evaluate(()=>localStorage.getItem('cc-appearance')),'classic');
+   console.log('PASS desktop header, commissioner tools and theme switching');
+  }finally{await context.close();}
+ }finally{await browser.close();}
+}
+
  // Actual service-worker registration and offline response, separate from guest
  // layout tests. This is browser-level Chromium verification, not OS installation.
 if(app){

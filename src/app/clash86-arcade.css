@@ -189,3 +189,21 @@ html[data-cc-theme="clash86"] .home-page .story-home-bottom .compact-photo>span 
  font-family:var(--cc-font-label);font-size:8px;line-height:1.5;font-weight:400;
  color:#fff3dd;background:#101020;padding:5px 7px;letter-spacing:0;
 }
+
+/* Desktop dropdowns inherit the arcade navigation typography. */
+@media(min-width:1081px) {
+  html[data-cc-theme="clash86"] .site-header .desktop-more > summary {
+    font-family: var(--cc-font-score); font-size: 16px !important; font-weight:400;
+    letter-spacing:0; border-radius:0; border-color:var(--cc-score-border); color:var(--cc-header-text);
+  }
+  html[data-cc-theme="clash86"] .site-header .desktop-more-menu {
+    border-radius:0; border-top-color:var(--cc-retro-cyan); background:var(--cc-header-bg);
+    box-shadow:3px 3px 0 var(--cc-retro-pink);
+  }
+  html[data-cc-theme="clash86"] .site-header .desktop-more-menu > a {
+    font-family:var(--cc-font-score); font-size:18px; font-weight:400; border-radius:0; letter-spacing:0;
+  }
+  html[data-cc-theme="clash86"] .site-header .desktop-theme-menu label > span {
+    font-family:var(--cc-font-label); font-size:9px; font-weight:400; color:var(--cc-retro-cyan);
+  }
+}
