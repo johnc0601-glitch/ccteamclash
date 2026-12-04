@@ -298,3 +298,39 @@
 :global(html[data-cc-theme="clash86"]) .scoreLabel{font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.6;letter-spacing:0}
 :global(html[data-cc-theme="clash86"]) :is(.finalScoreNumber,.scoreValue){font-family:var(--cc-font-score);font-weight:400;font-style:normal}
 :global(html[data-cc-theme="clash86"]) .matchdayAction{font-family:var(--cc-font-score);font-size:20px;font-weight:400}
+
+/* Retro fixture labels and values, including shared PWA match cards. */
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) p {
+  font-family:var(--cc-font-editorial);font-size:17px;font-weight:400;
+  line-height:1.12;color:var(--cc-editorial-ink);letter-spacing:0;
+  grid-template-columns:46px minmax(0,1fr);align-items:baseline;overflow-wrap:anywhere;
+}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) span {
+  font-family:var(--cc-font-label);font-size:8px;font-weight:400;
+  letter-spacing:0;line-height:1.5;color:var(--cc-retro-cyan);min-width:0;
+}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.story-matchup)>b {
+  font-family:var(--cc-font-display);font-size:18px;font-weight:400;letter-spacing:0;
+}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-team-link) strong {
+  font-family:var(--cc-font-display);font-size:15px;font-weight:400;font-style:normal;
+  line-height:1.1;letter-spacing:0;overflow-wrap:anywhere;
+}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.gold-link) {
+  font-family:var(--cc-font-score);font-size:19px;font-weight:400;
+  text-transform:uppercase;letter-spacing:0;line-height:1.1;min-height:44px;
+}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) .liveFooter > :global(a) {
+  font-family:var(--cc-font-score);font-size:15px;font-weight:400;
+  letter-spacing:0;min-height:44px;white-space:normal;
+}
+:global(html[data-cc-theme="clash86"]) .finalMeta {
+  font-family:var(--cc-font-editorial);font-size:16px;line-height:1.15;font-weight:400;color:var(--cc-editorial-note);
+}
+:global(html[data-cc-theme="clash86"]) .pending {font-family:var(--cc-font-score);font-size:14px;font-weight:400;letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .finalScoreDivider {font-family:var(--cc-font-score);font-weight:400}
+:global(html[data-cc-theme="clash86"]) .card:global(.home-match-card).finalCard .scoreLabel {font-size:9px;font-weight:400;letter-spacing:0}
+@media(max-width:360px){
+  :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) p {font-size:16px;grid-template-columns:43px minmax(0,1fr)}
+  :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) :global(.match-details) span {font-size:7px}
+}

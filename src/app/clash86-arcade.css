@@ -166,3 +166,26 @@ html[data-cc-theme="clash86"] .article .article-paragraph strong {color:var(--cc
 html[data-cc-theme="clash86"] .article .article-link {color:var(--cc-retro-cyan)}
 html[data-cc-theme="clash86"] .article [data-editorial="watch"] {border-radius:0!important;border-left:3px solid var(--cc-retro-pink)}
 html[data-cc-theme="clash86"] .story-card .story-body small {font-family:var(--cc-font-editorial);font-size:16px;letter-spacing:0}
+
+/* Homepage story list: match the approved editorial text hierarchy. */
+html[data-cc-theme="clash86"] .home-page .story-home-bottom .panel-title {
+ font-family:var(--cc-font-display);font-size:22px;font-style:normal;font-weight:400;
+ letter-spacing:0;line-height:1.1;color:var(--cc-retro-cyan);
+}
+html[data-cc-theme="clash86"] .home-page .story-home-bottom .panel-heading>a,
+html[data-cc-theme="clash86"] .home-page .story-home-bottom .compact-story a {
+ font-family:var(--cc-font-score);font-size:18px;font-weight:400;
+ color:var(--cc-gold);text-transform:uppercase;letter-spacing:0;line-height:1.2;
+}
+html[data-cc-theme="clash86"] .home-page .story-home-bottom .compact-story small {
+ font-family:var(--cc-font-editorial);font-size:16px;font-weight:400;
+ color:var(--cc-editorial-note);letter-spacing:0;line-height:1.2;
+}
+html[data-cc-theme="clash86"] .home-page .story-home-bottom .compact-story h3 {
+ font-family:var(--cc-font-display);font-size:clamp(19px,3vw,24px);
+ font-weight:400;font-style:normal;line-height:1.12;letter-spacing:0;
+}
+html[data-cc-theme="clash86"] .home-page .story-home-bottom .compact-photo>span {
+ font-family:var(--cc-font-label);font-size:8px;line-height:1.5;font-weight:400;
+ color:#fff3dd;background:#101020;padding:5px 7px;letter-spacing:0;
+}

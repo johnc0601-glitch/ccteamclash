@@ -166,3 +166,8 @@
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .editionBar {justify-content:flex-end}
 
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .story p{font-family:var(--cc-font-editorial);font-size:var(--cc-editorial-size);line-height:var(--cc-editorial-leading);color:var(--cc-editorial-ink)}
+
+/* Match the website's compact retro fixture metadata and story actions. */
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .matchMeta {font-family:var(--cc-font-editorial);font-size:17px;font-weight:400;color:var(--cc-editorial-ink);line-height:1.2}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) .roundSection h2 {font-family:var(--cc-font-display);font-size:23px;font-weight:400;font-style:normal;line-height:1.1}
+:global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.roundSection>header a,.story>a) {font-family:var(--cc-font-score);font-size:18px;font-weight:400;letter-spacing:0;line-height:1.15}
