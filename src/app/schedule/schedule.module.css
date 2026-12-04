@@ -465,3 +465,36 @@ a.courseLink:hover {
   :global(html[data-cc-theme="clash86"]) .matchMeta { flex-wrap: wrap; gap: 4px 8px; }
   :global(html[data-cc-theme="clash86"]) .matchFooter { min-height: 34px; }
 }
+
+/* Retro fixture board: favor full team names over four compressed desktop cards. */
+:global(html[data-cc-theme="clash86"]) .teamCopy strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+:global(html[data-cc-theme="clash86"]) .courseLink {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1181px) {
+  :global(html[data-cc-theme="clash86"]) .matches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :global(html[data-cc-theme="clash86"]) .match {
+    min-height: 116px;
+    border-top: 1px solid var(--cc-panel-border);
+  }
+  :global(html[data-cc-theme="clash86"]) .match:nth-child(-n+2) {
+    border-top: 0;
+  }
+}
+@media (max-width: 760px) {
+  :global(html[data-cc-theme="clash86"]) .matchdayLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-cc-theme="clash86"]) .match { transition: none; }
+}
