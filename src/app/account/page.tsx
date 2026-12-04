@@ -73,6 +73,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
         title="Sign in"
       >
         <p className={styles.muted}>Add the Team Clash Supabase URL and publishable key before using league accounts.</p>
+        <AccountThemePanel />
       </AccountPageLayout>
     );
   }
@@ -109,6 +110,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           </div>
           <InstallTeamClashCard/>
         </article>
+        <AccountThemePanel />
       </AccountPageLayout>
     );
   }
@@ -319,7 +321,19 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
           <p className={styles.muted}>{profileSetupError ?? 'Your verified account does not have a league profile yet.'}</p>
         </article>
       )}
+      <AccountThemePanel />
     </AccountPageLayout>
+  );
+}
+
+function AccountThemePanel() {
+  return (
+      <article className={`${styles.panel} ${styles.themePanel}`}>
+        <span className={styles.eyebrow}>Display</span>
+        <h2>Theme</h2>
+        <p>Choose how Team Clash pages look on this device. No sign-in is needed to change the theme.</p>
+        <div className={styles.themeAction}><ThemeToggle /></div>
+      </article>
   );
 }
 
@@ -492,12 +506,7 @@ function MemberProfile({
         )}
       </article>
 
-      <article className={`${styles.panel} ${styles.themePanel}`}>
-        <span className={styles.eyebrow}>Display</span>
-        <h2>Theme</h2>
-        <p>Choose how Team Clash pages, Matchday and captain tools look on this device. Account settings and the Office retain Classic.</p>
-        <div className={styles.themeAction}><ThemeToggle /></div>
-      </article>
+
     </section>
   );
 }

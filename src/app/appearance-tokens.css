@@ -52,6 +52,3 @@ html[data-cc-theme] .cc-appearance-switch {
   border-radius: var(--cc-radius-sm);
 }
 .mobile-nav .cc-appearance-switch { width: 100%; min-height: 44px; text-align: left; }
-
-.mobile-nav .mobile-theme-setting {display:grid;gap:6px;padding:8px;min-width:0;color:var(--cc-header-text);font-size:12px;font-weight:700}
-.mobile-nav .mobile-theme-setting .cc-appearance-switch {width:100%;min-height:44px;margin:0}

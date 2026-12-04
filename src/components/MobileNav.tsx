@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {usePathname} from 'next/navigation';
 import {useCallback, useEffect, useRef} from 'react';
 import {ClubhouseUnreadDisc, useHeaderAccess} from '@/components/HeaderAccessProvider';
@@ -76,7 +75,6 @@ export function MobileNav() {
           <Link href="/history" onClick={closeMenu}>History</Link>
           <Link href="/rules" onClick={closeMenu}>Rules</Link>
           <Link href="/bring-the-clash" onClick={closeMenu}>Bring the Clash</Link>
-          <label className="mobile-theme-setting"><span>Theme</span><ThemeSwitcher inMenu /></label>
         </div>
         <div className="mobile-nav-group">
           <span>Community</span>

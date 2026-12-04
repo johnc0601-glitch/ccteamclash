@@ -375,6 +375,3 @@
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .card strong {font-family:var(--cc-font-display);font-style:italic}
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .standingList strong {font-family:var(--cc-font-score);color:var(--cc-score-value)}
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .more a {border-radius:var(--cc-radius-sm)}
-
-.themeSetting {display:grid;gap:6px;max-width:280px;margin-top:16px;color:var(--cc-text);font-size:13px;font-weight:750}
-.themeSetting :global(.cc-appearance-switch) {min-height:44px;width:100%}

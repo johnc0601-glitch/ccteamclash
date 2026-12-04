@@ -117,7 +117,7 @@
         "focus and safe areas",
         "mobile header overlap",
         "route loading artwork, readable status, reduced motion and Classic error feedback",
-        "primary theme selector in League menu, not homepage content"
+        "theme selection exclusively in Me / My Profile, not navigation or homepage"
       ]
     },
     {
@@ -335,8 +335,7 @@
       "review": [
         "league cards",
         "standings summary",
-        "round snapshot and shortcuts",
-        "theme selector available under More from Team Clash"
+        "round snapshot and shortcuts"
       ]
     },
     {
@@ -357,7 +356,8 @@
       "review": [
         "theme selector visible",
         "profile itself remains Classic",
-        "stored preference preserved on excluded routes"
+        "stored preference preserved on excluded routes",
+        "theme selector accessible on signed-out account page and incomplete registration"
       ]
     },
     {
