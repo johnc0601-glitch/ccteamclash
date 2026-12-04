@@ -91,17 +91,17 @@ async function ScoutingContent({params}: {params: Params}) {
         const admin = createAdminClient();
         const [{data:attendance,error:attendanceError},{data:memberships,error:membershipError},{data:loans,error:loanError}] = await Promise.all([
           (admin as any).from('launch_match_attendance').select('team_id,player_id,status').eq('match_id',matchId).in('team_id',teamIds).in('status',['Playing','NotPlaying']),
-          admin.from('launch_season_roster_memberships').select('team_id,player_id').eq('season_id',scheduledMatch.seasonId).eq('status','Active').in('team_id',teamIds),
+          (admin as any).from('launch_season_roster_memberships').select('team_id,player_id').eq('season_id',scheduledMatch.seasonId).eq('status','Active').in('team_id',teamIds),
           (admin as any).from('launch_match_roster_loans').select('borrowing_team_id,player_id').eq('match_id',matchId).is('removed_at',null).in('borrowing_team_id',teamIds),
         ]);
         if (attendanceError || membershipError || loanError || !attendance || !memberships || !loans) return <div className={printable?styles.printSheet:styles.panel}><p>Preliminary roster data could not load. Please try again.</p></div>;
-        const eligible = new Set<string>(memberships.map(p=>p.team_id+':'+p.player_id));
+        const eligible = new Set<string>((memberships as {team_id:string;player_id:string}[]).map(p=>p.team_id+':'+p.player_id));
         const borrowed = new Map<string,string>((loans as {borrowing_team_id:string;player_id:string}[]).map(p=>[p.player_id,p.borrowing_team_id]));
         const rows = (attendance as {team_id:string;player_id:string;status:string}[]).filter(p=>borrowed.has(p.player_id)?borrowed.get(p.player_id)===p.team_id:eligible.has(p.team_id+':'+p.player_id));
         const ids = [...new Set(rows.map(p=>p.player_id))];
         const {data:names,error:nameError} = ids.length ? await admin.from('launch_players').select('id,name').in('id',ids).eq('active',true) : {data:[],error:null};
         if (nameError || !names) return <div className={printable?styles.printSheet:styles.panel}><p>Preliminary player data could not load. Please try again.</p></div>;
-        const nameById = new Map(names.map(p=>[p.id,p.name]));
+        const nameById = new Map<string,string>((names as {id:string;name:string}[]).map(p=>[p.id,p.name]));
         previewAbsences = rows.filter(p=>p.status==='NotPlaying'&&nameById.has(p.player_id));
         rosters = teamIds.map(teamId=>({teamId,teamNameSnapshot:teamsRaw.find(t=>t.id===teamId)?.name??'',players:rows.filter(p=>p.team_id===teamId&&p.status==='Playing'&&nameById.has(p.player_id)).map(p=>({teamId,playerId:p.player_id,playerNameSnapshot:nameById.get(p.player_id)!}))}));
       } else {
