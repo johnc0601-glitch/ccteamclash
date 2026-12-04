@@ -286,3 +286,10 @@
 :global(html[data-cc-theme="clash86"]) .card:global(.home-match-card) .liveFooter .matchdayAction {
   border-radius: 2px;
 }
+
+
+:global(html[data-cc-theme="clash86"]) :is(.finalScoreNumber, .scoreValue) {
+  font-family: var(--cc-font-score);
+  font-style: normal;
+  letter-spacing: -.045em;
+}
