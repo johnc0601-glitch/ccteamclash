@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86} from './clash86Appearance';
+import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, effectiveAppearance, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
 
 test('retro theme supports existing public pages and detail routes', () => {
   for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash']) {
@@ -28,4 +28,18 @@ test('private Matchday controls suppress retro without changing preference', () 
 test('only an explicit retro preference opts in', () => {
   for (const value of [null, '', 'classic', 'invalid']) assert.equal(resolveAppearance(value), 'classic');
   assert.equal(resolveAppearance('clash86'), 'clash86');
+});
+
+
+test('theme registry entries have unique identifiers and resolve without special cases', () => {
+  assert.equal(DEFAULT_APPEARANCE, 'classic');
+  assert.equal(new Set(THEME_REGISTRY.map(theme => theme.id)).size, THEME_REGISTRY.length);
+  for (const theme of THEME_REGISTRY) {
+    assert.match(theme.id, /^[a-z][a-z0-9-]*$/);
+    assert.ok(theme.label.trim());
+    assert.equal(resolveAppearance(theme.id), theme.id);
+    assert.equal(effectiveAppearance('/schedule', theme.id, false), theme.id);
+    assert.equal(effectiveAppearance('/matches/round-3', theme.id, true), DEFAULT_APPEARANCE);
+    assert.equal(effectiveAppearance('/office', theme.id, false), DEFAULT_APPEARANCE);
+  }
 });
