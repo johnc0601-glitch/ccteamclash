@@ -45,6 +45,7 @@
 .connected strong { display: block; margin-bottom: 5px; color: var(--cc-light-text); }
 .themeAction { margin-top: 18px; }
 .themeAction :global(.theme-toggle) { min-width: 120px; }
+.themeAction :global(.cc-appearance-switch) { width: 100%; min-height: 48px; padding: 10px 14px; font-size: 16px; background: var(--cc-light-surface); color: var(--cc-light-text); border: 1px solid var(--cc-light-border); border-radius: var(--cc-radius-sm); color-scheme: light; }
 
 .profilePanel { grid-area: profile; }
 .registrationPanel { grid-area: registration; }
