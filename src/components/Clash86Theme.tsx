@@ -70,11 +70,11 @@ export function ThemeController() {
   return null;
 }
 
-export function ThemeSwitcher({allowAccount = false}: {allowAccount?: boolean} = {}) {
+export function ThemeSwitcher({allowAccount = false, inMenu = false}: {allowAccount?: boolean; inMenu?: boolean} = {}) {
   const pathname = usePathname();
   const appearance = useAppearance();
   const isAccount = allowAccount && (pathname === '/account' || pathname === '/account/');
-  if (!isPublicThemeRoute(pathname) && !isAccount) return null;
+  if (!isPublicThemeRoute(pathname) && !isAccount && !inMenu) return null;
   return (
     <select
       className="cc-appearance-switch"

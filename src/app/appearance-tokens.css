@@ -52,3 +52,10 @@ html[data-cc-theme] .cc-appearance-switch {
   border-radius: var(--cc-radius-sm);
 }
 .mobile-nav .cc-appearance-switch { width: 100%; min-height: 44px; text-align: left; }
+
+/* Theme preference is available under Bring the Clash in the mobile menu. */
+.mobile-nav .mobile-theme-setting { display:grid; gap:7px; padding:10px 8px 6px; min-width:0; color:var(--cc-header-text,#fff); }
+.mobile-nav .mobile-theme-setting > span { font-size:11px; font-weight:800; line-height:1.4; text-transform:uppercase; letter-spacing:.05em; color:var(--cc-gold); }
+.mobile-nav .mobile-theme-setting .cc-appearance-switch { display:block; appearance:auto; width:100%; min-height:44px; margin:0; padding:8px 10px; font-size:16px; box-sizing:border-box; color:var(--cc-header-text,#fff); background:var(--cc-header-bg,#101020); color-scheme:dark; }
+html[data-cc-theme="clash86"] .mobile-nav .mobile-theme-setting > span { font-family:var(--cc-font-label); font-size:9px; font-weight:400; letter-spacing:0; color:var(--cc-accent-secondary); }
+html[data-cc-theme="clash86"] .mobile-nav .mobile-theme-setting .cc-appearance-switch { font-family:var(--cc-font-score); font-size:19px; font-weight:400; }
