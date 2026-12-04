@@ -163,3 +163,103 @@
   .roundSelect{min-width:0;max-width:66%;font-size:.78rem}
   .roundSelectRow label{font-size:.78rem}
 }
+
+/* 86 Clash: arcade styling on the existing picker, results and saved-pick controls. */
+:global(html[data-cc-theme="clash86"]) .page {
+  background: radial-gradient(ellipse at top, #39234b 0%, transparent 48%), #101020;
+  color: var(--cc-text);
+}
+:global(html[data-cc-theme="clash86"]) .hero {
+  padding: 16px 14px 20px;
+  border: 1px solid var(--cc-retro-cyan);
+  border-top: 3px solid var(--cc-retro-pink);
+  background: #191a30;
+  box-shadow: 4px 4px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .heroIcon {
+  border-radius: 3px;
+  color: var(--cc-gold);
+  border-color: var(--cc-gold);
+  background: #22243d;
+  box-shadow: 2px 2px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .hero h1 {
+  font-family: var(--cc-font-display);
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--cc-gold);
+  text-shadow: 2px 2px 0 #3e386b;
+}
+:global(html[data-cc-theme="clash86"]) .hero p { color: var(--cc-body-text); }
+:global(html[data-cc-theme="clash86"]) .round {
+  border-radius: 2px;
+  background: #101020;
+  border-color: var(--cc-retro-cyan);
+  color: var(--cc-retro-cyan);
+  font-family: "Courier New", monospace;
+  box-shadow: none;
+}
+:global(html[data-cc-theme="clash86"]) :is(.roundSelectRow, .challengeRecords, .matchCard, .reviewCard, .empty, .signIn) {
+  border-radius: 3px;
+  background: var(--cc-surface);
+  border-color: var(--cc-panel-border);
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) .roundSelect {
+  border-radius: 2px;
+  background: #22243d;
+  border-color: var(--cc-retro-cyan);
+  color: var(--cc-text);
+}
+:global(html[data-cc-theme="clash86"]) .challengeRecords b {
+  font-family: "Courier New", monospace;
+  color: var(--cc-gold);
+}
+:global(html[data-cc-theme="clash86"]) .progressTrack { border-radius: 2px; background: #30334d; }
+:global(html[data-cc-theme="clash86"]) .progressTrack > div {
+  background: var(--cc-retro-cyan);
+}
+:global(html[data-cc-theme="clash86"]) .matchTop { color: var(--cc-retro-cyan); }
+:global(html[data-cc-theme="clash86"]) .matchCard[data-complete="true"] {
+  border-color: #9fe5ba;
+  background: #192a30;
+}
+:global(html[data-cc-theme="clash86"]) .projection {
+  border-radius: 2px;
+  background: #101020;
+  border-color: var(--cc-panel-border);
+}
+:global(html[data-cc-theme="clash86"]) .projection strong {
+  color: var(--cc-gold);
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-cc-theme="clash86"]) :is(.tile, .tileSelected) {
+  border-radius: 3px;
+  background: linear-gradient(155deg, color-mix(in srgb,var(--tile-color) 30%,#191a30), #15162a 85%);
+}
+:global(html[data-cc-theme="clash86"]) .tileSelected {
+  border-color: #9fe5ba;
+  box-shadow: inset 0 0 0 2px #9fe5ba;
+}
+:global(html[data-cc-theme="clash86"]) :is(.tileAction, .selectedCheck) { border-radius: 2px; }
+:global(html[data-cc-theme="clash86"]) :is(.insights, .insightTeam) {
+  border-radius: 2px;
+  background: #131426;
+  border-color: var(--cc-panel-border);
+}
+:global(html[data-cc-theme="clash86"]) .saveBar {
+  border-radius: 3px;
+  background: #191a30;
+  border-color: var(--cc-retro-cyan);
+  box-shadow: 3px 3px 0 #090a14;
+}
+:global(html[data-cc-theme="clash86"]) :is(.saveButton, .signIn a) {
+  background: var(--cc-gold);
+  color: var(--cc-on-accent);
+  border-radius: 2px;
+}
+:global(html[data-cc-theme="clash86"]) .reviewScore {
+  color: var(--cc-gold);
+  font-family: "Courier New", monospace;
+}
+:global(html[data-cc-theme="clash86"]) .matchLink { color: var(--cc-retro-cyan); }
