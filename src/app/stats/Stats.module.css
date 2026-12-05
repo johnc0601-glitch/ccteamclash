@@ -577,3 +577,37 @@
 :global(html[data-cc-theme="clash86"]) .pageHeader h1{font-family:var(--cc-font-display);font-style:normal;font-weight:400}
 :global(html[data-cc-theme="clash86"]) .statsTable td:not(:first-child){font-family:var(--cc-font-score);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
 :global(html[data-cc-theme="clash86"]) .statsTable th button{font-family:var(--cc-font-score);font-size:17px;font-weight:400}
+
+/* Complete arcade player rankings: preserve sorting, team colors and scrollable
+   columns, while using the same compact text hierarchy as Matchday. */
+:global(html[data-cc-theme="clash86"]) .pageHeader h1{font-family:var(--cc-font-display);font-style:normal;font-weight:400;letter-spacing:.01em;text-shadow:2px 2px 0 #493363}
+:global(html[data-cc-theme="clash86"]) .pageHeader p{font:400 var(--cc-editorial-size)/var(--cc-editorial-leading) var(--cc-font-editorial);color:var(--cc-editorial-ink)}
+:global(html[data-cc-theme="clash86"]) :is(.statsShell,.controls,.secondaryControls,.seasonTabs,.divisionTabs,.tableWrap){min-width:0}
+:global(html[data-cc-theme="clash86"]) :is(.seasonTabs,.divisionTabs){padding:4px;gap:4px;border-radius:0}
+:global(html[data-cc-theme="clash86"]) :is(.seasonTabs,.divisionTabs) button{font:400 17px/1.15 var(--cc-font-score);min-height:38px;letter-spacing:0;border-radius:0}
+:global(html[data-cc-theme="clash86"]) .seasonTabs button.activeSeason{box-shadow:inset 0 0 0 1px var(--cc-retro-cyan),inset 0 -2px var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"]) .divisionTabs button.activeDivision{background:var(--cc-gold);color:var(--cc-on-accent)}
+:global(html[data-cc-theme="clash86"]) :is(.secondaryControls select,.secondaryControls input,.mobileSortControl select,.showControl select){min-width:0;min-height:40px;font:400 17px/1.2 var(--cc-font-score);border-radius:0}
+:global(html[data-cc-theme="clash86"]) :is(.tableMeta,.showControl,.resetButton,.playerSearchLink,.qualifierNote,.emptyState,.archiveNotice){font:400 16px/1.3 var(--cc-font-editorial);letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .tableMeta strong{font:400 18px/1.2 var(--cc-font-display);color:var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"]) .qualifierNote{color:var(--cc-editorial-note)}
+:global(html[data-cc-theme="clash86"]) .playerSearchLink{color:var(--cc-gold);min-height:36px;display:inline-flex;align-items:center}
+:global(html[data-cc-theme="clash86"]) .captainPlayerSearchLink{color:var(--cc-on-accent);border-radius:0;background:var(--cc-gold);box-shadow:2px 2px 0 var(--cc-retro-pink)}
+:global(html[data-cc-theme="clash86"]) .tableWrap{border-radius:0;border-top:2px solid var(--cc-retro-cyan);box-shadow:var(--cc-card-shadow)}
+:global(html[data-cc-theme="clash86"]) .statsTable :is(th,td){padding-block:7px}
+:global(html[data-cc-theme="clash86"]) .statsTable th[aria-sort="ascending"],:global(html[data-cc-theme="clash86"]) .statsTable th[aria-sort="descending"]{box-shadow:inset 0 -2px var(--cc-retro-cyan);color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .statsTable td:nth-child(2) strong,:global(html[data-cc-theme="clash86"]) .statsTable td:nth-child(8) strong{font-weight:400;color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .statsTable .rank{font:400 17px/1 var(--cc-font-score);color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .statsTable .playerLink{font:400 18px/1.2 var(--cc-font-score);letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .statsTable .teamPlayerLink{border-radius:0;box-shadow:inset 0 0 0 1px currentColor;padding:2px 5px}
+:global(html[data-cc-theme="clash86"]) .statsTable td:not(:first-child){font-size:18px}
+:global(html[data-cc-theme="clash86"]) .statsTable td:not(:first-child) strong{font-weight:400}
+:global(html[data-cc-theme="clash86"]) :is(.controls,.statsTable,.tableActions) :is(button,input,select,a):focus-visible{outline:2px solid var(--cc-retro-cyan);outline-offset:2px}
+@media(max-width:760px){
+ :global(html[data-cc-theme="clash86"]) .secondaryControls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ :global(html[data-cc-theme="clash86"]) :is(.seasonTabs,.divisionTabs) button,:global(html[data-cc-theme="clash86"]) :is(.secondaryControls select,.secondaryControls input,.showControl select){min-height:44px}
+ :global(html[data-cc-theme="clash86"]) .statsTable td:not(:first-child){font-size:17px}
+ :global(html[data-cc-theme="clash86"]) .statsTable .playerLink{font-size:17px}
+ :global(html[data-cc-theme="clash86"]) .statsTable td:first-child .playerLink{max-width:116px}
+ :global(html[data-cc-theme="clash86"]) .pageTitleRow{flex-wrap:wrap;align-items:center}
+}

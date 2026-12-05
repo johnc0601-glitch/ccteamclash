@@ -54,3 +54,7 @@ Self-hosted Jersey 10 (headlines), Press Start 2P (short UI labels), and VT323 (
 ## Loading screen
 
 The shared `src/app/loading.tsx` uses an original local pixel-grid coastal sunset and disc golf target in 86 Clash. The scene is decorative, status remains live and the segmented bar is indeterminate. No minimum loading duration, network request blocking, or fake completion percentage is introduced. Classic loading and shared error feedback retain their original presentation. Review this surface when adding future themes.
+
+## Players
+
+Both `/stats` (rankings) and `/players` (lookup and expanded player card) inherit the selected theme on web and app. Preserve team-color contrast, sortable numeric columns, search, match history, loading/empty states and captain-only add-player permissions. `/office/players` remains Classic. No player data or rating logic is changed.

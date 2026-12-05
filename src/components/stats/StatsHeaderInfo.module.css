@@ -60,3 +60,5 @@
     line-height: 1.45;
   }
 }
+:global(html[data-cc-theme="clash86"]) .root .button{font:400 14px/1 var(--cc-font-score);color:var(--cc-retro-cyan);border-color:var(--cc-score-border);border-radius:0}
+:global(html[data-cc-theme="clash86"]) .popup{font:400 17px/1.3 var(--cc-font-editorial);border:1px solid var(--cc-retro-cyan);border-radius:0;background:var(--cc-surface-deep);color:var(--cc-editorial-ink);box-shadow:3px 3px 0 var(--cc-retro-pink)}

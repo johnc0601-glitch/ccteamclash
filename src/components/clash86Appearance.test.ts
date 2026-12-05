@@ -3,15 +3,15 @@ import test from 'node:test';
 import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, effectiveAppearance, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
 
 test('retro theme supports existing public pages and detail routes', () => {
-  for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash', '/league', '/league/']) {
+  for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/players', '/players/', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash', '/league', '/league/']) {
     assert.equal(isPublicThemeRoute(path), true, path);
     assert.equal(shouldApplyClash86(path, 'clash86', false), true, path);
     assert.equal(shouldApplyClash86(path, 'classic', false), false, path);
   }
 });
 
-test('private pages and player lookup remain Classic', () => {
-  for (const path of [null, '/account', '/office', '/admin', '/clubhouse', '/clash-pulse', '/players', '/rules', '/unknown']) {
+test('private pages remain Classic', () => {
+  for (const path of [null, '/account', '/office', '/admin', '/clubhouse', '/clash-pulse', '/office/players', '/rules', '/unknown']) {
     assert.equal(isPublicThemeRoute(path), false, String(path));
     assert.equal(shouldApplyClash86(path, 'clash86', false), false, String(path));
   }

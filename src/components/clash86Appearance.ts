@@ -10,7 +10,7 @@ export type ClashAppearance = typeof THEME_REGISTRY[number]['id'];
 export const DEFAULT_APPEARANCE: ClashAppearance = 'classic';
 
 const PUBLIC_ROUTES = new Set([
-  '/', '/schedule', '/matchday', '/standings', '/stats', '/teams',
+  '/', '/schedule', '/matchday', '/standings', '/stats', '/players', '/teams',
   '/stories', '/history', '/courses', '/clash-challenge', '/clash-index',
   '/bring-the-clash', '/league', '/captain', '/captain/scouting', '/captain/free-agents',
 ]);

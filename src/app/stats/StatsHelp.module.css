@@ -49,3 +49,6 @@
 }
 :global(html[data-cc-theme]) .explainer strong { color: var(--cc-text); }
 :global(html[data-cc-theme]) .explainer a { color: var(--cc-accent-secondary); }
+:global(html[data-cc-theme="clash86"]) .explainer{font:400 17px/1.3 var(--cc-font-editorial);border-radius:0;color:var(--cc-editorial-ink)}
+:global(html[data-cc-theme="clash86"]) .explainer strong{color:var(--cc-gold);font-weight:400}
+:global(html[data-cc-theme="clash86"]) .explainer a{font:400 17px/1.2 var(--cc-font-score);letter-spacing:0}

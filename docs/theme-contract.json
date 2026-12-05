@@ -245,7 +245,8 @@
       ],
       "routes": [
         "/standings",
-        "/stats"
+        "/stats",
+        "/players"
       ],
       "files": [
         "src/app/standings/page.tsx",
@@ -253,14 +254,25 @@
         "src/components/standings/StandingsTable.module.css",
         "src/app/stats/page.tsx",
         "src/app/stats/Stats.module.css",
-        "src/app/stats/compact.css"
+        "src/app/stats/compact.css",
+        "src/app/stats/StatsHelp.module.css",
+        "src/components/stats/StatsTable.tsx",
+        "src/components/stats/PlayerPortalLink.tsx",
+        "src/components/stats/StatsHeaderInfo.module.css",
+        "src/components/stats/StatsHeaderInfo.tsx",
+        "src/app/players/page.tsx",
+        "src/app/players/Players.module.css",
+        "src/components/players/LazyPublicPlayerDirectory.tsx",
+        "src/components/players/PublicPlayerDirectory.tsx",
+        "src/components/players/PublicPlayerProfileCard.tsx"
       ],
       "review": [
         "rank and team name",
         "wins losses ties and fractional points",
         "CI values",
         "tables, filters and mobile expanded rows",
-        "positive and negative states"
+        "positive and negative states",
+        "player lookup and expanded player cards retain theme; search, sortable rankings, team identity colors, CI, history and authorized captain actions remain intact"
       ]
     },
     {
@@ -453,7 +465,6 @@
     "/office/teams",
     "/offline",
     "/photos",
-    "/players",
     "/playoffs",
     "/rankings",
     "/rules"

@@ -25,7 +25,7 @@ Record theme ID/name, era or visual references, palette (surface/text/accents/se
 
 ## 4. Surface coverage
 
-Read groups in theme-contract.json. Inspect shell/header/menu/footer, Home/Clash Pulse, Schedule, Matchday (upcoming/live/final/postponed), Challenge (picks and results), Standings/Stats, Teams, editorial pages and League hub. Inspect captain tools, roster management, preparation, print worksheets, account theme selection and excluded-route fallback. For each group, report inherited/modified, files changed, and verification status. A theme is not complete merely because its homepage looks good.
+Read groups in theme-contract.json. Inspect shell/header/menu/footer, Home/Clash Pulse, Schedule, Matchday (upcoming/live/final/postponed), Challenge (picks and results), Standings/Stats, Player Search and expanded player cards, Teams, editorial pages and League hub. Inspect captain tools, roster management, preparation, print worksheets, account theme selection and excluded-route fallback. For each group, report inherited/modified, files changed, and verification status. A theme is not complete merely because its homepage looks good.
 
 ## 5. Non-negotiable boundaries
 

@@ -286,3 +286,48 @@
   .statSections section + section { padding-left: 0; border-top: 1px solid var(--cc-light-border); border-left: 0; }
   .historyHeading { align-items: flex-start; }
 }
+
+/* Public Player Search and expanded player card: only the approved retro
+   route opts in; Classic, permissions and server actions are unchanged. */
+:global(html[data-cc-theme="clash86"]) .page>h1{font-family:var(--cc-font-display);font-weight:400;font-style:normal;letter-spacing:.01em;text-shadow:2px 2px 0 #493363}
+:global(html[data-cc-theme="clash86"]) .page>:global(.intro){font:400 var(--cc-editorial-size)/var(--cc-editorial-leading) var(--cc-font-editorial);color:var(--cc-editorial-ink)}
+:global(html[data-cc-theme="clash86"]) .page :is(.filters,.directory){background:var(--cc-surface);border:1px solid var(--cc-score-border);border-radius:0;box-shadow:var(--cc-card-shadow);min-width:0}
+:global(html[data-cc-theme="clash86"]) .page .filters{margin:22px 0 16px;border-top:3px solid var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"]) .page .filters label>span{font:400 10px/1.5 var(--cc-font-label);color:var(--cc-retro-cyan);letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .page .filters :is(input,select){min-height:44px;min-width:0;font:400 19px/1.2 var(--cc-font-score);background:var(--cc-surface-deep);color:var(--cc-text);border-color:var(--cc-score-border);border-radius:0;color-scheme:dark}
+:global(html[data-cc-theme="clash86"]) .page .filters input::placeholder{color:var(--cc-text-muted)}
+:global(html[data-cc-theme="clash86"]) .page :is(.player,.identity,.profileStats,.statSections,.splitStats div,.matchHistoryList,.matchHistoryList li,.history th,.history td){border-color:var(--cc-score-border)}
+:global(html[data-cc-theme="clash86"]) .page .player summary{min-height:72px;gap:12px}
+:global(html[data-cc-theme="clash86"]) .page .player summary:hover,:global(html[data-cc-theme="clash86"]) .page .player[open] summary{background:var(--cc-surface-raised)}
+:global(html[data-cc-theme="clash86"]) .page .player[open] summary{box-shadow:inset 3px 0 var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"]) .page .player summary strong{font:400 23px/1.1 var(--cc-font-display);letter-spacing:0;color:var(--cc-gold);overflow-wrap:anywhere}
+:global(html[data-cc-theme="clash86"]) .page .player summary small{font:400 17px/1.2 var(--cc-font-score);color:var(--cc-editorial-note)}
+:global(html[data-cc-theme="clash86"]) .page .summaryStats b{font:400 24px/1 var(--cc-font-score);color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .page .expandLabel,:global(html[data-cc-theme="clash86"]) .page .historyHeading button{font:400 17px/1.2 var(--cc-font-score);color:var(--cc-retro-cyan);letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .page .player[open] .expandLabel{font-size:0}
+:global(html[data-cc-theme="clash86"]) .page .player[open] .expandLabel::after{font:400 17px/1.2 var(--cc-font-score)}
+:global(html[data-cc-theme="clash86"]) .page .identity{font:400 18px/1.2 var(--cc-font-score);color:var(--cc-editorial-ink)}
+:global(html[data-cc-theme="clash86"]) .page .identity span:nth-child(2){color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .page :is(.profileStats h3,.statSections h3,.history h3,.empty h2){font:400 25px/1.1 var(--cc-font-display);color:var(--cc-retro-cyan);letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .page :is(.profileStats>span,.statSections section>span,.profileStats dt,.statSections dt,.historySeason h4){font:400 15px/1.25 var(--cc-font-score);color:var(--cc-retro-cyan);letter-spacing:0}
+:global(html[data-cc-theme="clash86"]) .page :is(.profileStats dd,.statSections dd){font:400 26px/1.1 var(--cc-font-score);color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .page :is(.profileStats dl,.statSections dl){gap:10px}
+:global(html[data-cc-theme="clash86"]) .page :is(.profileStats dl>div,.statSections dl>div){min-width:0;padding:10px;background:var(--cc-score-panel);border:1px solid var(--cc-score-border)}
+:global(html[data-cc-theme="clash86"]) .page :is(.splitStats small,.matchHistoryList small,.statSections p,.history>p,.empty){font:400 17px/1.3 var(--cc-font-editorial);color:var(--cc-editorial-note)}
+:global(html[data-cc-theme="clash86"]) .page :is(.historyResult strong,.matchHistoryList span,.matchHistoryList .partner){font:400 18px/1.2 var(--cc-font-score);color:var(--cc-editorial-ink)}
+:global(html[data-cc-theme="clash86"]) .page .historyResult strong{color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .page .historyHeading{flex-wrap:wrap;gap:8px}
+:global(html[data-cc-theme="clash86"]) .page .historyHeading button{min-height:44px}
+:global(html[data-cc-theme="clash86"]) .page .captainAction{background:var(--cc-score-panel);border-color:var(--cc-retro-cyan);border-radius:0}
+:global(html[data-cc-theme="clash86"]) .page .captainAction strong{font:400 21px/1.2 var(--cc-font-display);color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"]) .page .captainAction span{font:400 17px/1.3 var(--cc-font-editorial);color:var(--cc-editorial-ink)}
+:global(html[data-cc-theme="clash86"]) .page .captainAction button{min-height:44px;font:400 17px/1.2 var(--cc-font-score);color:var(--cc-on-accent);border-radius:0}
+:global(html[data-cc-theme="clash86"]) .page .notice{color:var(--cc-status-win);background:var(--cc-status-win-bg)}
+:global(html[data-cc-theme="clash86"]) .page .error{color:var(--cc-status-loss);background:var(--cc-status-loss-bg)}
+:global(html[data-cc-theme="clash86"]) .page :is(summary,button,input,select,a):focus-visible{outline:2px solid var(--cc-retro-cyan);outline-offset:-2px}
+@media(max-width:700px){
+ :global(html[data-cc-theme="clash86"]) .page .player summary{padding:12px;gap:8px}
+ :global(html[data-cc-theme="clash86"]) .page .details{padding:4px 12px 20px}
+ :global(html[data-cc-theme="clash86"]) .page .player summary strong{font-size:21px}
+ :global(html[data-cc-theme="clash86"]) .page .historyResult{gap:8px}
+}

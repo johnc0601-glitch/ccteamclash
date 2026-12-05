@@ -61,6 +61,16 @@ for(const profile of profiles){
   await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
+  for(const route of ['/stats','/players']){
+   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+   assert.ok(response?.ok(),profile.name+' '+route);
+   await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
+   const search=route==='/stats'?page.getByRole('textbox',{name:'Search players'}):page.getByPlaceholder('Search by player name');
+   await search.waitFor({state:'visible'});
+   await page.evaluate(()=>document.fonts.ready);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth<=2),profile.name+' '+route+' themed overflow');
+   assert.match(await search.evaluate(el=>getComputedStyle(el).fontFamily),/Clash Terminal/);
+  }
   await page.goto(base+'/account',{waitUntil:'domcontentloaded'});
   await theme.waitFor({state:'visible'});
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('main select.cc-appearance-switch')).some(el=>el.getClientRects().length&&el.value==='clash86'));
