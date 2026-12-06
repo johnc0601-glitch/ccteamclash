@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
+import {hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
 
 const match: WhiteboardImportMatch = {
   id:'beast-at-riptide',date:'2026-10-17',
@@ -306,4 +306,47 @@ test('a vacant player slot must be explicitly confirmed before publication', () 
   const allMissing = {...contest,players:contest.players.map(p=>({...p,playerId:''}))};
   assert.equal(resultSlotsReviewed([allMissing],new Set([...reviewed,resultVacancyKey(contest.id,'Away',1)])),false);
   assert.equal(resultSlotsReviewed([contest],new Set()),true);
+});
+
+
+test('unmatched source slots retain names and all rows while fixture errors are distinct',()=>{
+  const source=fixture();
+  source.rounds[0].matchups[0].home.players[0].name='Unknown player';
+  const review=prepareWhiteboardImport(source,match,players);
+  assert.equal(review.matchVerified,true);
+  assert.deepEqual(review.sourceErrors,[]);
+  assert.equal(review.contests.length,3);
+  const slot=review.sourceSlots.find(s=>s.name==='Unknown player')!;
+  assert.ok(slot);
+  const rows=hydrateImportRows(review,match);
+  assert.equal(rows[0].players.length,2);
+  assert.equal(rows[0].players.find(p=>p.side==='Home')?.playerId,'');
+  assert.equal(resultSlotsReviewed(rows,new Set()),false);
+  const wrong=prepareWhiteboardImport(source,{...match,homeTeamName:'KB'},players);
+  assert.equal(wrong.matchVerified,false);
+  assert.ok(wrong.sourceErrors.length);
+});
+
+test('identity correction updates only its own slots without discarding an edited outcome or strokes',()=>{
+  const source=fixture();
+  source.rounds[0].matchups[0].home.players[0].name='Unknown player';
+  const review=prepareWhiteboardImport(source,match,players);
+  const key=review.sourceSlots.find(s=>s.name==='Unknown player')!.key;
+  const current=hydrateImportRows(review,match);
+  current[0]={...current[0],homeOutcome:'W',awayOutcome:'L',sourceDetails:{...current[0].sourceDetails!,resultText:'Commissioner corrected margin'}};
+  const resolved=prepareWhiteboardImport(source,match,players,{[key]:'justin-brady'});
+  const next=applyIdentityCorrection(current,resolved,key);
+  assert.equal(next[0].homeOutcome,'W');
+  assert.equal(next[0].sourceDetails?.resultText,'Commissioner corrected margin');
+  assert.equal(next[0].players.find(p=>p.side==='Home')?.playerId,'justin-brady');
+  assert.deepEqual(next[1],current[1]);
+  assert.deepEqual(editedBoardIssues(next),[]);
+});
+
+test('edited scoreboard checks duplicate participants per actual scoring round',()=>{
+  const rows=hydrateImportRows(prepareWhiteboardImport(fixture(),match,players),match);
+  assert.deepEqual(editedBoardIssues(rows),[]);
+  const secondSingles=rows.find(c=>c.sourceDetails?.sourceRound==='Doubles'&&c.format==='Singles')!;
+  secondSingles.players=secondSingles.players.map(p=>p.side==='Home'?{...p,playerId:'justin-brady'}:p);
+  assert.ok(editedBoardIssues(rows).some(e=>e.includes('doubles')));
 });
