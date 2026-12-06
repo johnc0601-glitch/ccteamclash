@@ -92,3 +92,30 @@ test('unexplained or negative difference blocks a balanced audit', () => {
   assert.equal(totals.unitemized.home,-.5);
   assert.equal(totals.balanced,false);
 });
+
+
+test('round-specific participation points contribute once to each displayed round',()=>{
+ const match=sample([{awardedTeamId:'ninjas',category:'WomenBonus',points:2,note:'[CCROUND Singles 1] Unopposed; [CCROUND Doubles 1] Unopposed'},{awardedTeamId:'ninjas',category:'NoShow',points:.5,note:'No-show'}]);
+ const totals=buildFinalScoreBreakdown(match);
+ assert.deepEqual(totals.singles,{away:3.5,home:14.5});
+ assert.deepEqual(totals.doubles,{away:4,home:15});
+ assert.deepEqual(totals.otherAdjustments,{away:0,home:.5});
+ assert.equal(totals.roundAwards.length,2);
+ assert.equal(totals.balanced,true);
+});
+
+test('do not guess split of a legacy grouped award across two rounds',()=>{
+ const totals=buildFinalScoreBreakdown(sample([{awardedTeamId:'ninjas',category:'Other',points:2.5,note:'Round 1: Short Player; Round 2: Short Player'}]));
+ assert.equal(totals.roundAwards.length,0);
+ assert.equal(totals.otherAdjustments.home,2.5);
+ assert.equal(totals.balanced,true);
+});
+
+test('special singles match in the doubles round contributes to doubles section not singles',()=>{
+ const match=sample([],27.5);
+ match.contests[0].sourceDetails={sourceMatchId:'test',sourceRound:'Doubles'};
+ const totals=buildFinalScoreBreakdown(match);
+ assert.equal(totals.singles.home,12.5);
+ assert.equal(totals.doubles.home,15);
+ assert.equal(totals.balanced,true);
+});
