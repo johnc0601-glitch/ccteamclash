@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultProcessingStatus,
@@ -85,6 +85,8 @@ export function ResultsManagement({
   const [whiteboardPreview, setWhiteboardPreview] = useState<WhiteboardReview | null>(null);
   const [importedAwards, setImportedAwards] = useState<WhiteboardAward[]>([]);
   const [savedAdjustments, setSavedAdjustments] = useState<ResultStructuralPointInput[]>([]);
+  const [penaltyEdits, setPenaltyEdits] = useState<PenaltyEditRow[] | null>(null);
+  const [penaltyEditError, setPenaltyEditError] = useState('');
   const [editorLoading, setEditorLoading] = useState(false);
   const [importAliasesReviewed, setImportAliasesReviewed] = useState(false);
   const [importAdjustmentsReviewed, setImportAdjustmentsReviewed] = useState(false);
@@ -127,6 +129,8 @@ export function ResultsManagement({
     setMatches(round.data);
     setEditor(null);
     setWhiteboardPreview(null);
+    setPenaltyEdits(null);
+    setPenaltyEditError('');
     setImportedAwards([]);
     setSavedAdjustments([]);
     setImportApplied(false);
@@ -142,6 +146,8 @@ export function ResultsManagement({
     setEditor({match, result});
     setEditorLoading(true);
     setWhiteboardPreview(null);
+    setPenaltyEdits(null);
+    setPenaltyEditError('');
     setImportedAwards([]);
     setSavedAdjustments([]);
     setImportApplied(false);
@@ -215,6 +221,7 @@ export function ResultsManagement({
 
   async function save(action: 'draft' | 'publish' | 'reopen') {
     if (!editor || editorLoading || importReading || saving || importFailed) return;
+    if (action !== 'reopen' && penaltyEdits !== null) {setMessage('Apply or cancel penalty edits before saving.');return;}
     if (action !== 'reopen' && whiteboardPreview && (!importApplied || whiteboardPreview.errors.length
       || (whiteboardPreview.aliasMatches.length > 0 && !importAliasesReviewed)
       || (needsAdjustmentReview(whiteboardPreview) && !importAdjustmentsReviewed))) {
@@ -239,7 +246,7 @@ export function ResultsManagement({
     }
     if (hasBreakdown && !breakdownMatches) {
       setSaving(false);
-      setMessage('The imported or saved penalty breakdown no longer matches the final score. Review or re-import the JSON before saving.');
+      setMessage('The imported or saved penalty breakdown no longer matches the final score. Edit the penalty breakdown or correct the score before saving.');
       return;
     }
     if (action === 'publish') {
@@ -324,6 +331,8 @@ export function ResultsManagement({
 
 
   function stageImport(preview: WhiteboardReview) {
+    setPenaltyEdits(null);
+    setPenaltyEditError('');
     setWhiteboardPreview(preview);
     setImportApplied(false);
     setImportAliasesReviewed(false);
@@ -366,6 +375,8 @@ export function ResultsManagement({
     const generation = ++editorGeneration.current;
     setImportReading(true);
     setWhiteboardPreview(null);
+    setPenaltyEdits(null);
+    setPenaltyEditError('');
     setImportApplied(false);
     setImportPayload(null);
     setImportFailed(false);
@@ -427,6 +438,38 @@ export function ResultsManagement({
     ? breakdownMatches
     : (audit.homeResidual <= 0 || Boolean(homeAdjustment.category))
       && (audit.awayResidual <= 0 || Boolean(awayAdjustment.category));
+
+  const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || importApplied) && contests.length > 0 && contests.every(c => c.players.length === (c.format === 'Singles' ? 2 : 4) && c.players.every(p => p.playerId.trim())));
+
+  function beginPenaltyEdits() {
+    if (!editor || !canEditPenalties) return;
+    const homeId = editor.match.homeTeamId || '', awayId = editor.match.awayTeamId || '';
+    const rows: PenaltyEditRow[] = importedAwards.length ? importedAwards.map(a => ({
+      awardedTeamId: a.side === 'Home' ? homeId : awayId, category:a.category, points:String(a.points), note:a.note,
+    })) : breakdown.map(p=>({...p,points:String(p.points),note:p.note || ''}));
+    if (!rows.length) {
+      if (audit.homeResidual > 0) rows.push({awardedTeamId:homeId,category:homeAdjustment.category || 'Other',points:String(audit.homeResidual),note:homeAdjustment.note});
+      if (audit.awayResidual > 0) rows.push({awardedTeamId:awayId,category:awayAdjustment.category || 'Other',points:String(audit.awayResidual),note:awayAdjustment.note});
+    }
+    setPenaltyEdits(rows);
+    setPenaltyEditError('');
+  }
+
+  function applyPenaltyEdits() {
+    if (!editor || !canEditPenalties || penaltyEdits === null || !editor.match.homeTeamId || !editor.match.awayTeamId) return;
+    const result = preparePenaltyEdits(penaltyEdits, editor.match.homeTeamId, editor.match.awayTeamId, audit.homeContestPoints, audit.awayContestPoints);
+    if (!result.ok) {setPenaltyEditError(result.message);return;}
+    setSavedAdjustments(result.ledger);
+    setImportedAwards([]);
+    setHomeScore(String(result.homeScore));
+    setAwayScore(String(result.awayScore));
+    setHomeAdjustment({category:'',note:''});
+    setAwayAdjustment({category:'',note:''});
+    setImportAdjustmentsReviewed(true);
+    setPenaltyEdits(null);
+    setPenaltyEditError('');
+    setMessage('Commissioner penalty edits applied to draft. Final scores recalculated; the original import and player contests are unchanged.');
+  }
 
   const teamNames = useMemo(() => new Map(teams.map((team) => [team.id, team.name])), [teams]);
   const courseNames = useMemo(() => new Map(courses.map((course) => [course.id, course.name])), [courses]);
@@ -608,6 +651,27 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
+          {canEditPenalties || penaltyEdits !== null ? <section className={styles.penaltyEditor}>
+            <h3>Commissioner penalties &amp; participation points</h3>
+            <p>Adjust the awarded team, category, points or explanation. Applying edits recalculates both final scores from the recorded contests. The original export remains unchanged.</p>
+            {penaltyEdits === null ? <button type="button" className={styles.secondary} onClick={beginPenaltyEdits}>Edit penalties</button> : <>
+              {penaltyEdits.map((row,index) => <div className={styles.penaltyEditRow} key={index}>
+                <label><span>Points awarded to</span><select value={row.awardedTeamId} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,awardedTeamId:e.target.value}:p) ?? null)}>
+                  <option value={editor.match.homeTeamId || ''}>{teamNames.get(editor.match.homeTeamId || '') || 'Home'}</option>
+                  <option value={editor.match.awayTeamId || ''}>{teamNames.get(editor.match.awayTeamId || '') || 'Away'}</option>
+                </select></label>
+                <label><span>Category</span><select value={row.category} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,category:e.target.value as ResultStructuralCategory}:p) ?? null)}>
+                  <option value="NoShow">Rostered no-show</option><option value="WomenBonus">Women's participation points</option><option value="Penalty">Penalty points</option><option value="Other">Other / short roster</option>
+                </select></label>
+                <label><span>Points</span><input type="number" min="0.5" step="0.5" value={row.points} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,points:e.target.value}:p) ?? null)} /></label>
+                <label><span>Explanation</span><input type="text" value={row.note} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,note:e.target.value}:p) ?? null)} /></label>
+                <button type="button" className={styles.secondary} onClick={()=>setPenaltyEdits(current=>current?.filter((_,i)=>i!==index) ?? null)}>Remove adjustment</button>
+              </div>)}
+              <button type="button" className={styles.secondary} onClick={()=>setPenaltyEdits(current=>[...(current ?? []),{awardedTeamId:editor.match.homeTeamId || '',category:'Penalty',points:'0.5',note:''}])}>Add adjustment</button>
+              {penaltyEditError ? <p role="alert" className={styles.importBlocker}>{penaltyEditError}</p> : null}
+              <div className={styles.penaltyEditActions}><button type="button" className={styles.primary} disabled={!canEditPenalties} onClick={applyPenaltyEdits}>Apply edits &amp; recalculate score</button><button type="button" className={styles.secondary} onClick={()=>{setPenaltyEdits(null);setPenaltyEditError('');}}>Cancel edits</button></div>
+            </>}
+          </section> : null}
           <div className={styles.scores}>
             <label>
               <span>{editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'TBD'} score</span>
@@ -688,15 +752,9 @@ export function ResultsManagement({
                     </span>
                   ))}
                   {!breakdownMatches ? (
-                    <strong role="alert">Saved penalty totals no longer match the scores. Re-import or correct the result before finalizing.</strong>
+                    <strong role="alert">Saved penalty totals no longer match the scores. Edit penalties or correct the result before finalizing.</strong>
                   ) : null}
-                  <button type="button" className={styles.secondary} onClick={() => {
-                    setImportedAwards([]);
-                    setSavedAdjustments([]);
-                    setHomeAdjustment({category:'',note:''});
-                    setAwayAdjustment({category:'',note:''});
-                    setMessage('Saved penalty categories cleared from this editor only. Enter replacement categories before saving; the database remains unchanged.');
-                  }}>Edit penalty categories manually</button>
+                  {canEditPenalties ? <button type="button" className={styles.secondary} onClick={beginPenaltyEdits}>Edit penalties above</button> : null}
                 </div>
               ) : null}
               {!hasBreakdown && audit.homeResidual > 0 ? (
@@ -782,11 +840,11 @@ export function ResultsManagement({
               <button type="button" className={styles.secondary} disabled={saving || previewReadOnly} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
-                <button type="button" className={styles.secondary} disabled={saving || editorLoading || importReading || importFailed || importBlocked || previewReadOnly || (hasBreakdown && !breakdownMatches)} onClick={() => void save('draft')}>Save draft</button>
+                <button type="button" className={styles.secondary} disabled={saving || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || (hasBreakdown && !breakdownMatches)} onClick={() => void save('draft')}>Save draft</button>
                 <button
                   type="button"
                   className={styles.primary}
-                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || previewReadOnly || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
+                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
                     || (importApplied && !hasBreakdown && ((audit.awayResidual>0 && awayAdjustment.note.trim().length<12) || (audit.homeResidual>0 && homeAdjustment.note.trim().length<12)))}
                   onClick={() => void save('publish')}
                 >
