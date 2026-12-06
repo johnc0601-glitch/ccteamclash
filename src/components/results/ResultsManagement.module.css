@@ -130,3 +130,10 @@
 .savedBreakdown > span { display: grid; gap: 2px; }
 .savedBreakdown small { font-size: 11px; color: #4c6053; overflow-wrap: anywhere; }
 .savedBreakdown button { justify-self: start; min-height: 38px; padding: 7px 12px; border: 1px solid #a3b3a3; border-radius: 5px; background: #fff; color: #304333; font-size: 12px; font-weight: 750; cursor: pointer; }
+
+/* Identity review controls must stack rather than squeeze into a three-column label. */
+.identityReview { display: grid; gap: 7px; min-width: 0; padding: 10px 0; border-bottom: 1px solid #e5e0d5; }
+.whiteboardReview .identityReview label { display: block; overflow-wrap: normal; }
+.identityReview select { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 44px; padding: 6px 9px; border: 1px solid #bbc2b7; border-radius: 4px; background: #fff; color: #171b19; font-size: 14px; }
+.identityReview small { font-size: 12px; font-weight: 400; overflow-wrap: break-word; }
+.rosterCorrection { display: grid; gap: 7px; padding: 10px; border: 1px solid #cbb36c; border-radius: 5px; background: #fffaf0; }
