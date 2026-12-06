@@ -178,3 +178,10 @@
   .editor .actions { padding-inline: 12px; flex-wrap: wrap; }
   .editor .actions > button { flex: 1 1 140px; }
 }
+
+.penaltyEditor { scroll-margin-top: 20px; }
+.penaltyEditor > .primary { justify-self: stretch; }
+.penaltyJump { display: inline-flex; align-items: center; justify-content: center; justify-self: start; min-height: 44px; padding: 10px 14px; border: 1.5px solid #75836d; border-radius: 6px; color: #354f24; background: #fff; font-weight: 850; text-decoration: none; cursor: pointer; }
+.penaltyJump:hover { background: #edf3e7; }
+.penaltyJump:focus-visible { outline: 3px solid #658c39; outline-offset: 2px; }
+@media(max-width:720px) { .penaltyJump { width: 100%; box-sizing: border-box; } }
