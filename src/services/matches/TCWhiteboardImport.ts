@@ -381,3 +381,37 @@ export function remainingScoreboardPositions(contests:readonly ResultContestInpu
   const used=contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===round).reduce((n,c)=>n+(c.format==='Doubles'?2:1),0);
   return Math.max(0,18-used);
 }
+
+
+/** A correction proposal can always be exported, even before review is complete.
+ * These issues are carried in the proposal, not silently discarded. Publication
+ * remains governed by the existing result and CI guards.
+ */
+export function correctionReviewIssues(
+  contests:readonly ResultContestInput[],
+  confirmedVacancies:ReadonlySet<string>,
+  pendingOutcomes:ReadonlySet<string>,
+  pointsReviewed:boolean,
+  penaltyEditing:boolean,
+  homeScore:number|null,
+  awayScore:number|null,
+  homeResidual:number,
+  awayResidual:number,
+):string[]{
+  const issues=editedBoardIssues(contests);
+  const validScore=(s:number|null)=>s!==null&&Number.isFinite(s)&&s>=0&&Number.isInteger(s*2);
+  if(!validScore(homeScore)||!validScore(awayScore))issues.push('Enter valid nonnegative half-point final scores.');
+  if(homeResidual<0||awayResidual<0)issues.push('Final score is below the recorded matchup points.');
+  if(!pointsReviewed)issues.push('Verify the additional team points and their categories.');
+  if(penaltyEditing)issues.push('Apply or cancel the open penalty edits.');
+  for(const contest of contests){
+    const label=(contest.sourceDetails?.sourceRound??contest.format)+' · '+(contest.sourceDetails?.startingHole?'hole '+contest.sourceDetails.startingHole+' · ':'')+'row '+contest.position;
+    if(pendingOutcomes.has(contest.id))issues.push(label+': choose the official winner or tie.');
+    if(!contest.players.some(p=>p.playerId.trim()))issues.push(label+': no players recorded; remove the empty row or complete it.');
+    if(contest.players.length!==(contest.format==='Singles'?2:4))issues.push(label+': incorrect number of player slots.');
+    for(const p of contest.players){
+      if(!p.playerId.trim()&&!confirmedVacancies.has(resultVacancyKey(contest.id,p.side,p.slot)))issues.push(label+': '+p.side+' player '+p.slot+' needs selection or explicit No player.');
+    }
+  }
+  return issues;
+}
