@@ -131,7 +131,8 @@ export function prepareWhiteboardImport(
   const source=object(payload), match=object(source.match);
   const home=object(match.home), away=object(match.away);
   const sourceMatchId=string(match.id);
-  if(source.schema!=='tcwhiteboard.match/v1') errors.push('Not a supported TC Whiteboard match/v1 results file.');
+  const photoSource=source.schema==='ccteamclash.photo/v1';
+  if(source.schema!=='tcwhiteboard.match/v1' && !photoSource) errors.push('Not a supported scoreboard results file.');
   if (string(match.status).toLowerCase()!=='final') errors.push('TC Whiteboard match is not finalized.');
   if (!sourceMatchId) errors.push('TC Whiteboard match ID is missing.');
   if (!expected.homeTeamId || !expected.awayTeamId) errors.push('Select a scheduled match with both assigned teams.');
@@ -196,7 +197,7 @@ export function prepareWhiteboardImport(
       if(currentFormat==='Doubles'&&oneOnOne)
         warnings.push('Round 2 card '+(index+1)+' is 1v1. Imported as Singles for player W/L and CI.');
       const pos=format==='Singles'?nextSingles++:nextDoubles++;
-      const id=expected.id+'-tcwhiteboard-'+format.toLowerCase()+'-'+pos;
+      const id=expected.id+(photoSource?'-photo-':'-tcwhiteboard-')+format.toLowerCase()+'-'+pos;
       const players: ResultContestInput['players'] = [];
       for(const [side, sourcePlayers, teamId] of [
         ['Home',homePlayers,expected.homeTeamId],
@@ -278,7 +279,9 @@ export function prepareWhiteboardImport(
       // If an exporter changes its language, default to Other rather than
       // silently manufacturing a women's or no-show penalty.
       const n=note.toLowerCase().replace(/\s+/g,' ').trim();
-      if(n==='short female' && approx(amount,1)){
+      if(photoSource && ['WomenBonus','NoShow','Penalty','Other'].includes(string(penalty.category))){
+        awards.push({side:credited,category:string(penalty.category) as WhiteboardAward['category'],points:amount,note:'Round '+(roundIndex+1)+': '+note});
+      } else if(n==='short female' && approx(amount,1)){
         awards.push({side:credited, category:'WomenBonus',points:1,note:'Round '+(roundIndex+1)+': '+note});
       } else if(n==='missing female and rostered player' && approx(amount,1.5)){
         awards.push({side:credited, category:'WomenBonus',points:1,note:'Round '+(roundIndex+1)+': '+note+' (missing female portion)'});
