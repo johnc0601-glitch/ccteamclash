@@ -305,3 +305,25 @@ export function prepareWhiteboardImport(
   return {identities: [...new Map(identities.map(item => [item.key, item])).values()],sourceMatchId,homeScore:officialHome??0,awayScore:officialAway??0,
     contests,errors:[...new Set(errors)],warnings:[...new Set(warnings)],aliasMatches:[...new Set(aliasMatches)],penalties,awards,roundAdjustments};
 }
+
+
+// Editable commissioner accounting is distinct from the original source export.
+export type PenaltyEditRow = {awardedTeamId: string; category: WhiteboardAward['category']; points: string; note: string};
+export function preparePenaltyEdits(rows: readonly PenaltyEditRow[], homeTeamId: string, awayTeamId: string, homeContestPoints: number, awayContestPoints: number) {
+  const grouped = new Map<string, {awardedTeamId:string; category:WhiteboardAward['category']; points:number; note:string}>();
+  for (const row of rows) {
+    const points = Number(row.points);
+    if (![homeTeamId, awayTeamId].includes(row.awardedTeamId) || !['NoShow','WomenBonus','Penalty','Other'].includes(row.category) ||
+        !row.points.trim() || !Number.isFinite(points) || points <= 0 || !Number.isInteger(points * 2) || !row.note.trim()) {
+      return {ok:false as const, message:'Every adjustment needs a team, category, positive half-point amount and explanation.'};
+    }
+    const key = row.awardedTeamId + '|' + row.category;
+    const existing = grouped.get(key);
+    grouped.set(key, existing ? {...existing, points:existing.points+points, note:existing.note+'; '+row.note.trim()} :
+      {awardedTeamId:row.awardedTeamId,category:row.category,points,note:row.note.trim()});
+  }
+  const ledger = [...grouped.values()];
+  return {ok:true as const, ledger,
+    homeScore:homeContestPoints+ledger.filter(p=>p.awardedTeamId===homeTeamId).reduce((sum,p)=>sum+p.points,0),
+    awayScore:awayContestPoints+ledger.filter(p=>p.awardedTeamId===awayTeamId).reduce((sum,p)=>sum+p.points,0)};
+}
