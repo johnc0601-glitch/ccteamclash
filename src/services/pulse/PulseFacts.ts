@@ -89,7 +89,7 @@ function analyzeRound(source: PulseSource, roundId: string): PulseReport & {elig
       awardedTeamId: a.awarded_team_id, category: a.category as FinalMatchdayV2Snapshot['adjustments'][number]['category'],
       points: a.points, note: a.note,
     }))});
-    add(`breakdown:${match.id}`, 'Match', `${match.away_name} / ${match.home_name}: played singles ${breakdown.playedSingles.away}–${breakdown.playedSingles.home}; doubles ${breakdown.doubles.away}–${breakdown.doubles.home}; additional team points ${result.away_score - breakdown.playedSingles.away - breakdown.doubles.away}–${result.home_score - breakdown.playedSingles.home - breakdown.doubles.home}.`,
+    add(`breakdown:${match.id}`, 'Match', `${match.away_name} / ${match.home_name}: played singles ${breakdown.playedSingles.away}–${breakdown.playedSingles.home}; doubles ${breakdown.playedDoubles.away}–${breakdown.playedDoubles.home}; additional team points ${result.away_score - breakdown.playedSingles.away - breakdown.playedDoubles.away}–${result.home_score - breakdown.playedSingles.home - breakdown.playedDoubles.home}.`,
       [...refs, ref('launch_match_final_snapshots', [match.id]), ref('launch_match_structural_points', adjustments.map(a => String(a.id)))],
       'Singles W=1, T=0.5; doubles W=2, T=1. Unplayed slots excluded from played totals. Additional points = published total minus played contest points.',
       {match_id: match.id, team_ids: [match.away_team_id, match.home_team_id]});
@@ -142,7 +142,7 @@ function analyzeRound(source: PulseSource, roundId: string): PulseReport & {elig
       && p.side === 'Home' && p.team_id === match.home_team_id && p.opponent_team_id === match.away_team_id
       && p.model_version === TEAM_STRENGTH_VERSION && p.prediction_readiness !== 'Unavailable' && finite(p.expected_score) && finite(p.chance_of_victory)
       && p.chance_of_victory >= 0 && p.chance_of_victory <= 1);
-    if (prediction) add(`projection:${match.id}`, 'Match', `${match.home_name}: saved roster-lock projection ${prediction.expected_score.toFixed(1)} points and ${(100 * prediction.chance_of_victory).toFixed(1)}% win chance; official result ${result.home_score}–${result.away_score}; played contest points ${breakdown.playedSingles.home + breakdown.doubles.home}.`,
+    if (prediction) add(`projection:${match.id}`, 'Match', `${match.home_name}: saved roster-lock projection ${prediction.expected_score.toFixed(1)} points and ${(100 * prediction.chance_of_victory).toFixed(1)}% win chance; official result ${result.home_score}–${result.away_score}; played contest points ${breakdown.playedSingles.home + breakdown.playedDoubles.home}.`,
       [...refs, ref('team_strength_prediction_snapshots', [prediction.id ?? `${match.id}:Home:matchLineup`])],
       `Saved forecast (${prediction.model_version}); separately awarded team points do not inflate played performance.`, {match_id: match.id});
     else {
@@ -154,7 +154,7 @@ function analyzeRound(source: PulseSource, roundId: string): PulseReport & {elig
           rosterPlayers: source.rosterPlayers?.filter(r => r.match_id === match.id) ?? [],
           frozenRatings: source.frozenRatings?.filter(r => r.match_id === match.id) ?? [], venue}) : undefined;
       if (reconstructed) add(`projection:${match.id}`, 'Match',
-        `${match.home_name}: reconstructed roster-lock projection ${reconstructed.homeExpectedScore.toFixed(1)} points and ${(100 * reconstructed.homeChanceOfVictory).toFixed(1)}% win chance; official result ${result.home_score}–${result.away_score}; played contest points ${breakdown.playedSingles.home + breakdown.doubles.home}.`,
+        `${match.home_name}: reconstructed roster-lock projection ${reconstructed.homeExpectedScore.toFixed(1)} points and ${(100 * reconstructed.homeChanceOfVictory).toFixed(1)}% win chance; official result ${result.home_score}–${result.away_score}; played contest points ${breakdown.playedSingles.home + breakdown.playedDoubles.home}.`,
         [...refs, ref('launch_match_roster_snapshot_players', [match.id]), ref('clash_match_rating_snapshots', [match.id])],
         `Historical reconstruction using complete locked roster IDs, frozen pre-result CI, venue and ${TEAM_STRENGTH_VERSION}. It is an estimate, not a saved forecast. Extra team points excluded from played performance.`, {match_id: match.id});
       else warnings.push(`${match.home_name} vs ${match.away_name}: no complete roster-lock forecast; team win probability withheld.`);
