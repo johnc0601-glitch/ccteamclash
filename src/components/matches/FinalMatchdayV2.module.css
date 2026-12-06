@@ -1056,3 +1056,6 @@
  :global(html[data-cc-theme="clash86"] body [data-matchday-root]) .finalContent .mobileSectionTotals small{font-size:12px}
  :global(html[data-cc-theme="clash86"] body [data-matchday-root]) .finalContent .adjustmentRow{padding:10px 12px;gap:3px 10px}
 }
+
+/* Awarded team points are informational rows, never player contests. */
+.roundAwardRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,.65fr) minmax(0,1fr);gap:6px;align-items:center;padding:10px 6px;border-top:1px dashed currentColor;text-align:center;font-size:12px;color:inherit;background:rgba(127,127,127,.07)}.roundAwardRow strong{display:grid;gap:2px;font-size:18px;font-variant-numeric:tabular-nums}.roundAwardRow small{font-size:10px;font-weight:600;line-height:1.25}.roundAwardRow>span{overflow-wrap:anywhere}
