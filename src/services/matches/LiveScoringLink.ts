@@ -8,6 +8,7 @@ const LIVE_SCORING_FEEDS: Record<string, {
   awayTeamId: string;
   homeTeamId: string;
   url: string;
+  additionalLiveDate?: string;
 }> = {
   // October 17 — established provider live-feed link.
   'beast-mode-vs-riptide-3ed22cf9-623e-4c11-96a2-b0e6c42b7e0d': {
@@ -44,6 +45,8 @@ const LIVE_SCORING_FEEDS: Record<string, {
     awayTeamId: 'hayneous-og-s',
     homeTeamId: 'beast-mode',
     url: 'https://tcwhiteboard.com/l/cctc/matches/c6igh6wv187xeooduhoad8rv/live',
+    // Commissioner requested a live link on December 6; do not change the official fixture date.
+    additionalLiveDate: '2026-12-06',
   },
   'wild-turkey-vs-beast-mode-fc304831-bb4f-4eb3-bd60-b171254f6b4c': {
     date: '2026-12-05',
@@ -86,7 +89,7 @@ export function getLiveScoringHref(
   match: Pick<PublicScheduleEvent, 'id' | 'scheduledDate' | 'awayTeamId' | 'homeTeamId'>,
   options: {today: string; hasPublishedResult: boolean},
 ): string | undefined {
-  if (options.hasPublishedResult || !match.scheduledDate || match.scheduledDate !== options.today) {
+  if (options.hasPublishedResult || !match.scheduledDate || (match.scheduledDate !== options.today && LIVE_SCORING_FEEDS[match.id]?.additionalLiveDate !== options.today)) {
     return undefined;
   }
 
