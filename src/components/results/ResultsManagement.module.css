@@ -130,3 +130,7 @@
 .savedBreakdown > span { display: grid; gap: 2px; }
 .savedBreakdown small { font-size: 11px; color: #4c6053; overflow-wrap: anywhere; }
 .savedBreakdown button { justify-self: start; min-height: 38px; padding: 7px 12px; border: 1px solid #a3b3a3; border-radius: 5px; background: #fff; color: #304333; font-size: 12px; font-weight: 750; cursor: pointer; }
+
+.whiteboardReview label.identityPicker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
+.identityPicker select { width: 100%; min-width: 0; max-width: 100%; min-height: 40px; }
+.identityPicker small { font-weight: 500; overflow-wrap: normal; }
