@@ -134,3 +134,13 @@
 .whiteboardReview label.identityPicker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
 .identityPicker select { width: 100%; min-width: 0; max-width: 100%; min-height: 40px; }
 .identityPicker small { font-weight: 500; overflow-wrap: normal; }
+
+.penaltyEditor { margin: 0 24px 20px; padding: 14px; border: 1px solid #dfd9ca; border-radius: 7px; display: grid; gap: 10px; min-width: 0; }
+.penaltyEditor h3 { margin: 0; font-size: 15px; }
+.penaltyEditor p { margin: 0; font-size: 12px; line-height: 1.5; }
+.penaltyEditRow { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; border: 1px solid #dfd9ca; border-radius: 5px; padding: 10px; min-width: 0; }
+.penaltyEditRow label { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+.penaltyEditRow input, .penaltyEditRow select { width: 100%; min-width: 0; box-sizing: border-box; }
+.penaltyEditRow > button { justify-self: start; grid-column: 1/-1; }
+.penaltyEditActions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .penaltyEditRow { grid-template-columns: minmax(0,1fr); } .penaltyEditor { margin-inline: 12px; } }
