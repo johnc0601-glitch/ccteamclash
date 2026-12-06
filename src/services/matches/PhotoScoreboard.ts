@@ -54,6 +54,11 @@ export function reconcilePhotoBoard(board:PhotoBoard, expected:WhiteboardImportM
         if(!format||left.some(n=>!n)||right.some(n=>!n)||(round==='Singles'&&format!=='Singles')||r.winner==='unknown'){
           errors.push(label+' has incomplete players or result.');continue;
         }
+        if([r.leftStrokes,r.rightStrokes].some(s=>s!==null&&(!Number.isInteger(s)||s<0||s>1000))){errors.push(label+' has invalid strokes.');continue;}
+        if(round==='Doubles'&&format==='Doubles'&&r.leftStrokes!==null&&r.rightStrokes!==null&&r.leftStrokes!==r.rightStrokes){
+          const lower=r.leftStrokes<r.rightStrokes?'left':'right';
+          if(r.winner!==lower){errors.push(label+' winner disagrees with the lower stroke score.');continue;}
+        }
         const max=format==='Singles'?1:2;
         const winner=r.winner==='tie'?null:side(r.winner);
         const home=winner===null?max/2:winner==='home'?max:0,away=max-home;
