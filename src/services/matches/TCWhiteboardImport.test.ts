@@ -341,3 +341,31 @@ test('photo extraction never defaults an absent winner or category to a tie or a
  assert.equal(row.winner,'unknown');
  assert.equal(row.category,'unknown');
 });
+
+
+test('photo scoreboard distinguishes tied strokes with a declared playoff winner from an incorrect winner',()=>{
+ const board:PhotoBoard={leftLabel:'Away',rightLabel:'Home',writtenTotals:'1–2',warnings:[],rows:[
+   {...emptyPhotoRow('Singles'),left:['Ben Grubbs'],right:['Justin Brady'],kind:'played',winner:'left',uncertain:false},
+   {...emptyPhotoRow('Doubles'),left:['Ben Grubbs','Luke Hahn'],right:['Justin Brady','Dillon Blunier'],kind:'played',winner:'right',leftStrokes:51,rightStrokes:51,resultText:'Playoff',uncertain:false}
+ ]};
+ const orientation={Singles:'away',Doubles:'away'} as const;
+ assert.ok(reconcilePhotoBoard(board,match,orientation,2,1).payload);
+ const incorrect={...board,rows:board.rows.map((r,i)=>i===1?{...r,leftStrokes:50}:r)};
+ assert.ok(reconcilePhotoBoard(incorrect,match,orientation,2,1).errors.some(e=>e.includes('lower stroke score')));
+});
+
+test('reference match arithmetic: 16 singles, eight doubles, four unopposed participation points',()=>{
+ const row=(round:PhotoRow['round'],i:number,winner:'left'|'right'):PhotoRow=>({...emptyPhotoRow(round),kind:'played',winner,uncertain:false,left:round==='Singles'?['RIP '+i]:['RIP '+(2*i),'RIP '+(2*i+1)],right:round==='Singles'?['KB '+i]:['KB '+(2*i),'KB '+(2*i+1)]});
+ const board:PhotoBoard={leftLabel:'Riptide',rightLabel:'KB',writtenTotals:'12–24',warnings:[],rows:[
+   ...Array.from({length:16},(_,i)=>row('Singles',i,i<8?'left':'right')),
+   ...Array.from({length:8},(_,i)=>row('Doubles',i,i<2?'left':'right')),
+   {...emptyPhotoRow('Singles'),kind:'award',winner:'right',points:1,category:'WomenBonus',right:['KB woman A'],note:'Unopposed',uncertain:false},
+   {...emptyPhotoRow('Singles'),kind:'award',winner:'right',points:1,category:'WomenBonus',right:['KB woman B'],note:'Unopposed',uncertain:false},
+   {...emptyPhotoRow('Doubles'),kind:'award',winner:'right',points:2,category:'WomenBonus',right:['KB woman A','KB woman B'],note:'Unopposed',uncertain:false}
+ ]};
+ const result=reconcilePhotoBoard(board,{...match,homeTeamId:'kb',awayTeamId:'riptide',homeTeamName:'KB',awayTeamName:'Riptide'},{Singles:'away',Doubles:'away'},24,12);
+ assert.deepEqual(result.errors,[]);
+ assert.deepEqual(result.rounds.map(r=>r.points),[{home:10,away:8},{home:14,away:4}]);
+ assert.equal(result.rounds.reduce((s,r)=>s+r.matchups.length,0),24);
+ assert.equal(result.rounds.reduce((s,r)=>s+r.penalties.length,0),3);
+});
