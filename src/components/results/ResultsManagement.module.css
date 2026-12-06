@@ -185,3 +185,7 @@
 .penaltyJump:hover { background: #edf3e7; }
 .penaltyJump:focus-visible { outline: 3px solid #658c39; outline-offset: 2px; }
 @media(max-width:720px) { .penaltyJump { width: 100%; box-sizing: border-box; } }
+
+.editor .penaltyJump { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 14px; border: 1.5px solid #354f24; border-radius: 6px; background: #354f24; color: #fff; font-size: 13px; font-weight: 850; text-decoration: none; cursor: pointer; }
+.editor .penaltyJump:focus-visible { outline: 3px solid #658c39; outline-offset: 2px; }
+.slotHelp { margin: 0; padding: 12px 18px; background: #f4f7ef; border-top: 1px solid #d3d9cf; font-size: 12px; color: #303a30; line-height: 1.5; }
