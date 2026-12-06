@@ -539,6 +539,7 @@ export function ResultsManagement({
       id,
       format,
       position,
+      sourceDetails:{sourceMatchId:'manual-'+editor.match.id,sourceRound:format},
       homeOutcome: 'T',
       awayOutcome: 'T',
       homeScore: null,
@@ -604,7 +605,7 @@ export function ResultsManagement({
 
   function exportCorrection(){
     if(!editor||!correctionMode)return;
-    if(pendingOutcomes.size||boardIssues.length||!allSlotsReviewed||!adjustmentReasonsComplete||penaltyEdits!==null){setMessage('Complete all outcomes, player slots and point adjustments before exporting the correction.');return;}
+    if(pendingOutcomes.size||boardIssues.length||!allSlotsReviewed||!adjustmentReasonsComplete||penaltyEdits!==null||audit.homeResidual<0||audit.awayResidual<0||parseScore(homeScore)===null||parseScore(awayScore)===null){setMessage('Complete all outcomes, player slots and point adjustments before exporting the correction.');return;}
     const data={schema:'ccteamclash.correction-proposal/v1',matchId:editor.match.id,seasonId:editor.match.seasonId,originalUpdatedAt:editor.result?.updatedAt,originalHomeScore:editor.result?.homeScore,originalAwayScore:editor.result?.awayScore,homeScore:parseScore(homeScore),awayScore:parseScore(awayScore),contests,adjustments:hasBreakdown?breakdown:[...(audit.homeResidual>0&&homeAdjustment.category?[{awardedTeamId:editor.match.homeTeamId,category:homeAdjustment.category,points:audit.homeResidual,note:homeAdjustment.note}]:[]),...(audit.awayResidual>0&&awayAdjustment.category?[{awardedTeamId:editor.match.awayTeamId,category:awayAdjustment.category,points:audit.awayResidual,note:awayAdjustment.note}]:[])],createdAt:new Date().toISOString()};
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ccteamclash-correction-'+editor.match.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     setMessage('Correction proposal exported. Official result and CI remain unchanged.');
@@ -737,7 +738,7 @@ export function ResultsManagement({
             </label>
           </div>
           {boardTab!=='Points' ? <section className={styles.contests}>
-            <header><div><span>Player results</span><h3>{boardTab} scoreboard</h3></div>{(editor.result?.status!=='Published'||correctionMode) && <button type="button" className={styles.secondary} disabled={Boolean(whiteboardPreview&&!importApplied)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}>+ Add {boardTab.toLowerCase()}</button>}</header>
+            <header><div><span>Player results</span><h3>{boardTab} scoreboard</h3></div>{(editor.result?.status!=='Published'||correctionMode) && <button type="button" className={styles.secondary} disabled={editorLoading||saving||Boolean(whiteboardPreview&&!importApplied)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}>+ Add {boardTab.toLowerCase()}</button>}</header>
             <div className={styles.scoreboardRow}><span className={styles.holeLabel}>H#</span><b>{teamNames.get(editor.match.awayTeamId||'')||'Away'}</b><b>Result</b><b>{teamNames.get(editor.match.homeTeamId||'')||'Home'}</b><span/></div>
             {whiteboardPreview&&!importApplied ? <p className={styles.emptyContest}>Wrong match or invalid file. Existing draft is unchanged.</p> : contests.map((contest,contestIndex)=>({contest,contestIndex})).filter(({contest})=>(contest.sourceDetails?.sourceRound??contest.format)===boardTab).map(({contest,contestIndex})=>{
               const expanded=expandedRows.has(contest.id);
