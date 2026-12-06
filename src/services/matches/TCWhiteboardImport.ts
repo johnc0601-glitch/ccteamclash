@@ -374,3 +374,10 @@ export function editedBoardIssues(contests:readonly ResultContestInput[]):string
   }
   return [...new Set(errors)];
 }
+
+
+/** A blank scoreboard position is display capacity only: it is not a contest, point, or CI result. */
+export function remainingScoreboardPositions(contests:readonly ResultContestInput[],round:'Singles'|'Doubles'):number {
+  const used=contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===round).reduce((n,c)=>n+(c.format==='Doubles'?2:1),0);
+  return Math.max(0,18-used);
+}
