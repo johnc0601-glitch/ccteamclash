@@ -67,3 +67,13 @@ test('verified source remains available after publication, but moved dates still
   assert.equal(getWhiteboardHref(beastAtRiptide), 'https://tcwhiteboard.com/l/cctc/matches/f4m09qxvri1hredzcoafzbst/live');
   assert.equal(getWhiteboardHref({...beastAtRiptide, scheduledDate: '2026-11-22'}), undefined);
 });
+
+test('OGs at Beast Mode keeps its exact feed available on December 6 only as an exception', () => {
+  const {tcId, ...match} = upcomingFeeds[3];
+  const options = {today: '2026-12-06', hasPublishedResult: false};
+  assert.equal(getLiveScoringHref(match, options), `https://tcwhiteboard.com/l/cctc/matches/${tcId}/live`);
+  assert.equal(getLiveScoringHref(match, {...options, hasPublishedResult: true}), undefined);
+  assert.equal(getLiveScoringHref(match, {...options, today: '2026-12-07'}), undefined);
+  assert.equal(getLiveScoringHref({...match, scheduledDate: '2026-12-06'}, options), undefined);
+  assert.equal(getLiveScoringHref(upcomingFeeds[4], options), undefined);
+});
