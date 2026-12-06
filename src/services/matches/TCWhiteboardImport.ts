@@ -23,7 +23,11 @@ export type WhiteboardAward = {
   note: string;
 };
 export type WhiteboardIdentity = {key: string; name: string; teamId: string; playerId: string};
+export type WhiteboardSourceSlot = {contestId:string; side:'Home'|'Away'; slot:1|2; key:string; name:string; teamId:string};
 export type WhiteboardReview = {
+  sourceSlots: WhiteboardSourceSlot[];
+  sourceErrors: string[];
+  matchVerified: boolean;
   identities: WhiteboardIdentity[];
   sourceMatchId: string;
   homeScore: number;
@@ -127,7 +131,8 @@ export function prepareWhiteboardImport(
   overrides: Record<string, string> = {},
 ): WhiteboardReview {
   const identities: WhiteboardIdentity[] = [];
-  const errors: string[] = [], warnings: string[] = [], aliasMatches: string[] = [];
+  const errors: string[] = [], identityErrors:string[] = [], warnings: string[] = [], aliasMatches: string[] = [];
+  const sourceSlots:WhiteboardSourceSlot[]=[];
   const source=object(payload), match=object(source.match);
   const home=object(match.home), away=object(match.away);
   const sourceMatchId=string(match.id);
@@ -144,6 +149,7 @@ export function prepareWhiteboardImport(
   const officialHome=score(home.points), officialAway=score(away.points);
   if (officialHome===null || officialAway===null) errors.push('Official final totals must be valid half-point scores.');
 
+  const matchVerified = errors.length===0;
   const rounds=list(source.rounds);
   if (rounds.length!==2 || new Set(rounds.map(row => string(object(row).name).toLowerCase())).size !== 2) errors.push('Expected both completed singles and doubles rounds.');
   const contests: ResultContestInput[]=[];
@@ -209,8 +215,10 @@ export function prepareWhiteboardImport(
           const parsed=typeof number==='string'&&/^\d+$/.test(number.trim())?Number(number.trim()):number;
           const pdga=typeof parsed==='number'&&Number.isSafeInteger(parsed)&&parsed>0?parsed:null;
           if(number!==null&&number!==undefined&&number!==''&&number!==0&&pdga===null){errors.push('Invalid PDGA number for '+name);continue;}
+          const sourcePlayerId=string(sourcePlayer.id);
+          sourceSlots.push({contestId:id,side,slot:(slot+1) as 1|2,key:sourcePlayerId?teamId+'|source:'+sourcePlayerId:whiteboardIdentityKey(teamId||'',name),name,teamId:teamId||''});
           const previousCount=warnings.length;
-          const resolvedId=identity(name,pdga,side,teamId||'',candidates,warnings,errors,overrides,identities,string(sourcePlayer.id));
+          const resolvedId=identity(name,pdga,side,teamId||'',candidates,warnings,identityErrors,overrides,identities,string(sourcePlayer.id));
           if(warnings.length>previousCount) aliasMatches.push(warnings[warnings.length-1]);
           const sourceId = string(sourcePlayer.id);
           if (sourceId) {
@@ -227,7 +235,7 @@ export function prepareWhiteboardImport(
           // special 1v1 is used during the doubles round.
           const encounterKey=side+'|round-'+roundIndex+'|'+resolvedId;
           if(knownPlayers.has(encounterKey)){
-            errors.push('Player repeated in '+format+': '+name);
+            identityErrors.push('Player repeated in '+format+': '+name);
           }
           knownPlayers.set(encounterKey,{side,format});
           players.push({playerId:resolvedId,teamId:teamId||'',side,slot:(slot+1) as 1|2});
@@ -303,7 +311,7 @@ export function prepareWhiteboardImport(
   if(officialAway!==null&&!approx(summedAway,officialAway)) errors.push('Rounds do not sum to official away final.');
   if(contests.length===0)errors.push('No supported played matchups.');
   return {identities: [...new Map(identities.map(item => [item.key, item])).values()],sourceMatchId,homeScore:officialHome??0,awayScore:officialAway??0,
-    contests,errors:[...new Set(errors)],warnings:[...new Set(warnings)],aliasMatches:[...new Set(aliasMatches)],penalties,awards,roundAdjustments};
+    contests,sourceSlots,matchVerified,sourceErrors:[...new Set(errors)],errors:[...new Set([...errors,...identityErrors])],warnings:[...new Set(warnings)],aliasMatches:[...new Set(aliasMatches)],penalties,awards,roundAdjustments};
 }
 
 
@@ -334,4 +342,35 @@ export function resultSlotsReviewed(contests: readonly ResultContestInput[], con
   return contests.every(c => c.players.length === (c.format === 'Singles' ? 2 : 4)
     && c.players.some(p => p.playerId.trim())
     && c.players.every(p => p.playerId.trim() || confirmedVacancies.has(resultVacancyKey(c.id,p.side,p.slot))));
+}
+
+
+/** Fill missing slots for review only. Unresolved source players are not vacancies. */
+export function hydrateImportRows(review:WhiteboardReview, match:WhiteboardImportMatch):ResultContestInput[]{
+  return review.contests.map(c=>({...c,players:(['Home','Away'] as const).flatMap(side=>(c.format==='Singles'?[1] as const:[1,2] as const).map(slot=>
+    c.players.find(p=>p.side===side&&p.slot===slot)??{playerId:'',teamId:(side==='Home'?match.homeTeamId:match.awayTeamId)||'',side,slot}))}));
+}
+
+/** Re-resolving one source identity must not reset previous commissioner corrections. */
+export function applyIdentityCorrection(current:ResultContestInput[], next:WhiteboardReview, key:string):ResultContestInput[]{
+  const slots=next.sourceSlots.filter(s=>s.key===key);
+  return current.map(c=>({...c,players:c.players.map(p=>{
+    const slot=slots.find(s=>s.contestId===c.id&&s.side===p.side&&s.slot===p.slot);
+    if(!slot)return p;
+    const resolved=next.contests.find(r=>r.id===c.id)?.players.find(x=>x.side===p.side&&x.slot===p.slot);
+    return {...p,playerId:resolved?.playerId||''};
+  })}));
+}
+export function editedBoardIssues(contests:readonly ResultContestInput[]):string[]{
+  const seen=new Set<string>(),errors:string[]=[];
+  for(const c of contests){
+    const round=c.sourceDetails?.sourceRound??c.format;
+    for(const p of c.players){
+      if(!p.playerId.trim())continue;
+      const key=round+'|'+p.playerId;
+      if(seen.has(key))errors.push('A player appears more than once in the '+round.toLowerCase()+' round.');
+      seen.add(key);
+    }
+  }
+  return [...new Set(errors)];
 }
