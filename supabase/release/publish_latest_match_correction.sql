@@ -11,6 +11,9 @@ create table public.launch_match_correction_history (
 alter table public.launch_match_correction_history enable row level security;
 revoke all on public.launch_match_correction_history from public, anon, authenticated;
 grant select on public.launch_match_correction_history to authenticated;
+grant select,insert on public.launch_match_correction_history to service_role;
+grant usage,select on sequence public.launch_match_correction_history_id_seq to service_role;
+grant select,delete on public.launch_match_correction_drafts to service_role;
 create policy "commissioners read correction history" on public.launch_match_correction_history for select to authenticated using ((select private.is_launch_commissioner()));
 create function public.publish_latest_match_correction(p_match_id text,p_draft_updated_at timestamptz,p_actor uuid)
 returns jsonb
@@ -42,20 +45,20 @@ begin
  if v_home is null or v_away is null or v_home<0 or v_away<0 or v_home>200 or v_away>200 or mod(v_home*2,1)<>0 or mod(v_away*2,1)<>0 then raise exception 'Invalid final score.'; end if;
  -- Require complete competitive rows. Team-only points belong in the separate ledger.
  for c in select value from jsonb_array_elements(d.payload->'contests') loop
-  if c->>'format' not in ('Singles','Doubles') or jsonb_typeof(c->'players') is distinct from 'array' or jsonb_array_length(c->'players')<>case when c->>'format'='Singles' then 2 else 4 end then raise exception 'Incomplete contest: use team-only points for unplayed positions.'; end if;
-  if (select count(*) from jsonb_array_elements(c->'players') x where x->>'side'='Home')<>case when c->>'format'='Singles' then 1 else 2 end or (select count(*) from jsonb_array_elements(c->'players') x where x->>'side'='Away')<>case when c->>'format'='Singles' then 1 else 2 end then raise exception 'Invalid contest side counts.'; end if;
+  if c->>'format' not in ('Singles','Doubles') or jsonb_typeof(c->'players') is distinct from 'array' or jsonb_array_length(c->'players')<>(case when c->>'format'='Singles' then 2 else 4 end) then raise exception 'Incomplete contest: use team-only points for unplayed positions.'; end if;
+  if (select count(*) from jsonb_array_elements(c->'players') x where x->>'side'='Home')<>(case when c->>'format'='Singles' then 1 else 2 end) or (select count(*) from jsonb_array_elements(c->'players') x where x->>'side'='Away')<>(case when c->>'format'='Singles' then 1 else 2 end) then raise exception 'Invalid contest side counts.'; end if;
   for p in select value from jsonb_array_elements(c->'players') loop
-   if nullif(trim(p->>'playerId'),'') is null or (p->>'teamId') is distinct from case p->>'side' when 'Home' then m.home_team_id when 'Away' then m.away_team_id end or not exists(select 1 from public.clash_match_rating_snapshots s where s.match_id=p_match_id and s.player_id=p->>'playerId' and s.team_id=p->>'teamId' and s.side=p->>'side' and s.algorithm_version=pub.algorithm_version) then raise exception 'Every competitive player must have a matching frozen CI snapshot and team.'; end if;
+   if nullif(trim(p->>'playerId'),'') is null or (p->>'teamId') is distinct from (case p->>'side' when 'Home' then m.home_team_id when 'Away' then m.away_team_id end) or not exists(select 1 from public.clash_match_rating_snapshots s where s.match_id=p_match_id and s.player_id=p->>'playerId' and s.team_id=p->>'teamId' and s.side=p->>'side' and s.algorithm_version=pub.algorithm_version) then raise exception 'Every competitive player must have a matching frozen CI snapshot and team.'; end if;
   end loop;
  end loop;
- if exists(select 1 from jsonb_array_elements(d.payload->'contests') c cross join lateral jsonb_array_elements(c->'players') p group by coalesce(c->'sourceDetails'->>'sourceRound',c->>'format'),p->>'playerId' having count(*)>1) then raise exception 'A player appears twice in the same scoring round.'; end if;
+ if exists(select 1 from jsonb_array_elements(d.payload->'contests') as cc(rowdata) cross join lateral jsonb_array_elements(cc.rowdata->'players') as pp(playerdata) group by coalesce(cc.rowdata->'sourceDetails'->>'sourceRound',cc.rowdata->>'format'),pp.playerdata->>'playerId' having count(*)>1) then raise exception 'A player appears twice in the same scoring round.'; end if;
  for a in select value from jsonb_array_elements(d.payload->'adjustments') loop
   if (a->>'awardedTeamId') is null or (a->>'awardedTeamId') not in (m.home_team_id,m.away_team_id) or (a->>'category') is null or (a->>'category') not in ('NoShow','WomenBonus','Penalty','Other') or nullif(trim(a->>'note'),'') is null then raise exception 'Review adjustment team, category and explanation.'; end if;
  end loop;
  select array_agg(distinct player_id order by player_id) into affected from (
  select player_id from public.clash_contest_rating_facts where match_id=p_match_id
  union
- select p->>'playerId' from jsonb_array_elements(d.payload->'contests') c cross join lateral jsonb_array_elements(c->'players') p
+ select pp.playerdata->>'playerId' from jsonb_array_elements(d.payload->'contests') as cc(rowdata) cross join lateral jsonb_array_elements(cc.rowdata->'players') as pp(playerdata)
  ) ids;
  perform id from public.launch_players where id=any(affected) order by id for update;
  -- Later dated or later-published matches and later roster locks are deliberately blocked.
