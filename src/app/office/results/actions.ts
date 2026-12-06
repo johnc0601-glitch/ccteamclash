@@ -531,3 +531,28 @@ export async function saveResultCorrectionDraft(matchId:string,payload:string,ex
     return {ok:true,data:{updatedAt:data.updated_at}};
   }catch{return {ok:false,message:'Correction draft could not be saved.'};}
 }
+
+
+/** Publish a saved, reviewed correction through one database transaction. */
+export async function publishResultCorrection(matchId:string,draftUpdatedAt:string):Promise<ResultsReadResult<MatchResult>>{
+ const access=await getCommissionerAccess();
+ if(!access.ok)return access;
+ if(process.env.VERCEL_ENV==='preview')return {ok:false,message:'Preview is read-only.'};
+ if(!matchId.trim()||matchId.length>200||!Number.isFinite(Date.parse(draftUpdatedAt)))return {ok:false,message:'Save a valid correction first.'};
+ const {data:{user}}=await access.supabase.auth.getUser();
+ if(!user)return {ok:false,message:'Commissioner sign-in required.'};
+ try{
+  const {error}=await (createAdminClient() as any).rpc('publish_latest_match_correction',{p_match_id:matchId,p_draft_updated_at:draftUpdatedAt,p_actor:user.id});
+  if(error)return {ok:false,message:cleanFinalizationError(error.message)};
+ }catch{return {ok:false,message:'Correction publication could not be confirmed. Reload the official match before retrying.'};}
+ revalidateResultSurfaces(matchId);
+ await runResultSupplement('corrected Pulse',async()=>{
+  const {data:match}=await (access.supabase as any).from('launch_schedule_matches').select('season_id,round_id').eq('id',matchId).single();
+  if(match)await regeneratePulseRound(access.supabase,match.season_id,match.round_id);
+ },logResultSupplement);
+ try{
+  const result=await (await createServerResultsService()).getResult(matchId);
+  if(result?.status==='Published')return {ok:true,data:result};
+ }catch{}
+ return {ok:false,message:'Correction was published, but confirmation could not be loaded. Refresh Matchday.'};
+}

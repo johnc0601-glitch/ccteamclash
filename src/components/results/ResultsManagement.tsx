@@ -1,11 +1,12 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {expandRoundPointLedger, encodeRoundPointNote, sourcePointRound, type PointRound, correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultCorrectionDraft,
   saveResultCorrectionDraft,
+  publishResultCorrection,
   loadResultProcessingStatus,
   loadResultRosterPlayers,
   loadResultStructuralPoints,
@@ -453,10 +454,11 @@ export function ResultsManagement({
     for (const award of importedAwards) {
       const awardedTeamId = award.side === 'Home' ? editor.match.homeTeamId : editor.match.awayTeamId;
       const key = awardedTeamId + '|' + award.category;
+      const note=encodeRoundPointNote(sourcePointRound(award.note),award.points,award.note);
       const previous = grouped.get(key);
       grouped.set(key, previous
-        ? {...previous, points: previous.points + award.points, note:(previous.note ?? '')+'; '+award.note}
-        : {awardedTeamId, category:award.category, points:award.points, note:award.note});
+        ? {...previous, points: previous.points + award.points, note:(previous.note ?? '')+'; '+note}
+        : {awardedTeamId, category:award.category, points:award.points, note});
     }
     return Array.from(grouped.values());
   }, [editor?.match.homeTeamId,editor?.match.awayTeamId,importedAwards,savedAdjustments]);
@@ -481,8 +483,8 @@ export function ResultsManagement({
     if (!editor || !canEditPenalties) return;
     const homeId = editor.match.homeTeamId || '', awayId = editor.match.awayTeamId || '';
     const rows: PenaltyEditRow[] = importedAwards.length ? importedAwards.map(a => ({
-      awardedTeamId: a.side === 'Home' ? homeId : awayId, category:a.category, points:String(a.points), note:a.note,
-    })) : breakdown.map(p=>({...p,points:String(p.points),note:p.note || ''}));
+      awardedTeamId: a.side === 'Home' ? homeId : awayId, category:a.category, points:String(a.points), note:a.note, round:sourcePointRound(a.note),
+    })) : expandRoundPointLedger(breakdown);
     if (!rows.length) {
       if (audit.homeResidual > 0) rows.push({awardedTeamId:homeId,category:homeAdjustment.category || 'Other',points:String(audit.homeResidual),note:homeAdjustment.note});
       if (audit.awayResidual > 0) rows.push({awardedTeamId:awayId,category:awayAdjustment.category || 'Other',points:String(audit.awayResidual),note:awayAdjustment.note});
@@ -651,6 +653,29 @@ export function ResultsManagement({
     finally{if(generation===editorGeneration.current)setSaving(false);}
   }
 
+  async function publishCorrection(){
+    if(!editor||saving||previewReadOnly||correctionIssues.length||!allSlotsReviewed||contests.some(c=>c.players.some(p=>!p.playerId.trim())))return;
+    if(!window.confirm('Publish this correction? The original result will be archived, ratings recalculated from frozen pre-match CI, and public Matchday updated. Later dependent ratings will block publication.'))return;
+    const json=buildCorrectionJson();if(!json)return;
+    const generation=editorGeneration.current;
+    const matchId=editor.match.id;
+    setSaving(true);
+    try{
+      const saved=await saveResultCorrectionDraft(matchId,json,correctionSavedAt);
+      if(generation!==editorGeneration.current)return;
+      if(!saved.ok){setMessage(saved.message);setCorrectionText(json);return;}
+      setStoredCorrection(json);setCorrectionSavedAt(saved.data.updatedAt);
+      const result=await publishResultCorrection(matchId,saved.data.updatedAt);
+      if(generation!==editorGeneration.current)return;
+      if(!result.ok){setMessage(result.message);return;}
+      setResults(current=>current.map(r=>r.matchId===matchId?result.data:r));
+      setEditor(current=>current?{...current,result:result.data}:current);
+      setStoredCorrection(null);setCorrectionSavedAt(null);setCorrectionMode(false);setCorrectionText('');
+      setMessage('Correction published. Matchday and CI have been updated.');
+    }catch{if(generation===editorGeneration.current){setMessage('Publication could not be confirmed. Reload the match before retrying.');setCorrectionText(json);}}
+    finally{if(generation===editorGeneration.current)setSaving(false);}
+  }
+
   return (
     <div className={`${styles.workspace} ${initialMatchId ? styles.directMatch : ""}`}>
       {previewReadOnly ? <p className={styles.directMatchWarning} role="status"><strong>READ-ONLY PREVIEW</strong> — JSON imports stay in this browser. Save, reopen and finalization are disabled to protect official results and CI.</p> : null}
@@ -741,7 +766,7 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
-          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Save your correction draft to the server. Publishing changes requires verified CI replay; official results remain locked.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Close worksheet</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p>{storedCorrection?<><p>Saved correction draft available.</p><button type="button" className={styles.primary} onClick={resumeCorrection}>Resume saved correction</button></>:<button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button>}</>}</div>:null}
+          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Save your correction draft or publish after review. Latest-match corrections recalculate CI atomically; later dependent matches require historical replay.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Close worksheet</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p>{storedCorrection?<><p>Saved correction draft available.</p><button type="button" className={styles.primary} onClick={resumeCorrection}>Resume saved correction</button></>:<button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button>}</>}</div>:null}
           <div className={styles.boardTabs} role="group" aria-label="Scoreboard section">{(['Singles','Doubles','Points'] as const).map(tab=><button type="button" key={tab} aria-pressed={boardTab===tab} onClick={()=>setBoardTab(tab)}>{tab}{tab!=='Points'?' ('+contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===tab).length+')':''}</button>)}</div>
           {boardTab==='Points' && (canEditPenalties || penaltyEdits !== null) ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
             <h3>Commissioner penalties &amp; participation points</h3>
@@ -755,6 +780,7 @@ export function ResultsManagement({
                 <label><span>Category</span><select value={row.category} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,category:e.target.value as ResultStructuralCategory}:p) ?? null)}>
                   <option value="NoShow">Rostered no-show</option><option value="WomenBonus">Women's participation points</option><option value="Penalty">Penalty points</option><option value="Other">Other / short roster</option>
                 </select></label>
+                <label><span>Scoring round</span><select value={row.round||''} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,round:(e.target.value||undefined) as PointRound|undefined}:p)??null)}><option value="">Additional / not assigned</option><option value="Singles">Singles</option><option value="Doubles">Doubles</option></select></label>
                 <label><span>Points</span><input type="number" min="0.5" step="0.5" value={row.points} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,points:e.target.value}:p) ?? null)} /></label>
                 <label><span>Explanation</span><input type="text" value={row.note} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,note:e.target.value}:p) ?? null)} /></label>
                 <button type="button" className={styles.secondary} onClick={()=>setPenaltyEdits(current=>current?.filter((_,i)=>i!==index) ?? null)}>Remove adjustment</button>
@@ -812,6 +838,7 @@ export function ResultsManagement({
             })}
             {(!whiteboardPreview||importApplied)&&Array.from({length:Math.ceil(remainingScoreboardPositions(contests,boardTab==='Doubles'?'Doubles':'Singles')/(boardTab==='Doubles'?2:1))},(_,i)=><button type="button" key={'blank-'+i} className={styles.blankScoreboardRow} disabled={editorLoading||(editor.result?.status==='Published'&&!correctionMode)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}><span>—</span><span>Empty position</span><span>—</span><span>Empty position</span><b>Add</b></button>)}
             {whiteboardPreview&&importApplied&&whiteboardPreview.roundAdjustments.filter(r=>r.round===(boardTab==='Singles'?1:2)).map(r=><p key={r.round} className={styles.slotHelp}>Original source team-only points: {teamNames.get(editor.match.awayTeamId||'')} +{r.away} · {teamNames.get(editor.match.homeTeamId||'')} +{r.home}. Edit on Points tab.</p>)}
+            {expandRoundPointLedger(breakdown).filter(p=>p.round===boardTab).map((p,i)=><div key={'award-'+i} className={styles.blankScoreboardRow}><span>—</span><span>{p.awardedTeamId===editor.match.awayTeamId?teamNames.get(p.awardedTeamId):'—'}</span><strong>+{p.points}</strong><span>{p.awardedTeamId===editor.match.homeTeamId?teamNames.get(p.awardedTeamId):'—'}</span><button type="button" disabled={editor.result?.status==='Published'&&!correctionMode} onClick={()=>{setBoardTab('Points');beginPenaltyEdits();}}>Edit</button></div>)}
             {boardIssues.map(issue=><p key={issue} className={styles.contestError}>{issue}</p>)}
             {fieldErrors.contests&&<p className={styles.contestError}>{fieldErrors.contests}</p>}
           </section>:null}
@@ -902,7 +929,7 @@ export function ResultsManagement({
             <p style={{marginBottom: 0}}>
               {editor.result?.status === 'Published'
                 ? processingStatus?.ciProcessed
-                  ? 'This result is final and CI-locked. Corrections require the CI replay workflow.'
+                  ? 'This result is final and CI-locked. Use Save & Publish Correction after reviewing the worksheet. Later dependent matches require historical replay.'
                   : 'This result is final. It can still be reopened because CI has not been published.'
                 : 'Finalizing publishes the scoreboard, updates CI, refreshes stats/standings, and makes verified Clash Pulse facts available.'}
             </p>
@@ -924,7 +951,7 @@ export function ResultsManagement({
           ) : null}
           {correctionMode&&correctionIssues.length>0?<div className={styles.correctionNotice} role="status"><strong>Review needed ({correctionIssues.length})</strong><p>You can still export the worksheet. The following items will be marked for review; nothing will be published.</p><ul>{correctionIssues.map((issue,i)=><li key={i}>{issue}</li>)}</ul></div>:null}
           <div className={styles.actions}>
-            {correctionMode ? <><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly} onClick={()=>void saveCorrection()}>{saving?'Saving…':'Save correction draft'}</button><button type="button" className={styles.secondary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button></> : editor.result?.status === 'Published' ? (
+            {correctionMode ? <><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly} onClick={()=>void saveCorrection()}>{saving?'Saving…':'Save correction draft'}</button><button type="button" className={styles.secondary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly||correctionIssues.length>0||!allSlotsReviewed||contests.some(c=>c.players.some(p=>!p.playerId.trim()))} onClick={()=>void publishCorrection()}>Save &amp; Publish Correction</button></> : editor.result?.status === 'Published' ? (
               <button type="button" className={styles.secondary} disabled={saving || previewReadOnly || processingStatus?.ciProcessed!==false} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
