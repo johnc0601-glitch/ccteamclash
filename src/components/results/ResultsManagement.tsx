@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultProcessingStatus,
@@ -33,7 +33,6 @@ import type {Team} from '@/models/Team';
 import styles from './ResultsManagement.module.css';
 
 const NO_PLAYER = '__confirmed_no_player__';
-const vacancyKey = (contestId: string, side: ResultContestSide, slot: 1 | 2) => contestId + '|' + side + '|' + slot;
 
 type EditorState = {
   match: Match;
@@ -448,7 +447,7 @@ export function ResultsManagement({
     : (audit.homeResidual <= 0 || Boolean(homeAdjustment.category))
       && (audit.awayResidual <= 0 || Boolean(awayAdjustment.category));
 
-  const allSlotsReviewed = contests.every(c => c.players.length === (c.format === 'Singles' ? 2 : 4) && c.players.some(p => p.playerId.trim()) && c.players.every(p => p.playerId.trim() || confirmedVacancies.has(vacancyKey(c.id,p.side,p.slot))));
+  const allSlotsReviewed = resultSlotsReviewed(contests, confirmedVacancies);
   const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || importApplied) && contests.length > 0 && allSlotsReviewed);
 
   function beginPenaltyEdits() {
@@ -776,9 +775,10 @@ export function ResultsManagement({
                   {!breakdownMatches ? (
                     <strong role="alert">Saved penalty totals no longer match the scores. Edit penalties or correct the result before finalizing.</strong>
                   ) : null}
-                  {canEditPenalties ? <a className={styles.penaltyJump} href="#commissioner-penalty-editor" onClick={beginPenaltyEdits}>Edit penalties</a> : null}
+
                 </div>
               ) : null}
+              {canEditPenalties ? <a className={styles.penaltyJump} href="#commissioner-penalty-editor" onClick={() => {if (penaltyEdits === null) beginPenaltyEdits();}}>Edit penalties / participation points</a> : null}
               {!hasBreakdown && audit.homeResidual > 0 ? (
                 <label>
                   <span>{editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'Home'} additional +{formatPoints(audit.homeResidual)}</span>
@@ -795,7 +795,7 @@ export function ResultsManagement({
                   </select>
                   <input
                     type="text"
-                    placeholder="Optional note"
+                    aria-label="Adjustment explanation" placeholder="Enter explanation"
                     disabled={editor.result?.status === 'Published'}
                     value={homeAdjustment.note}
                     onChange={(event) => setHomeAdjustment((current) => ({...current, note: event.target.value}))}
@@ -818,7 +818,7 @@ export function ResultsManagement({
                   </select>
                   <input
                     type="text"
-                    placeholder="Optional note"
+                    aria-label="Adjustment explanation" placeholder="Enter explanation"
                     disabled={editor.result?.status === 'Published'}
                     value={awayAdjustment.note}
                     onChange={(event) => setAwayAdjustment((current) => ({...current, note: event.target.value}))}
