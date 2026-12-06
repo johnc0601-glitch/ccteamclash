@@ -49,10 +49,11 @@ export const whiteboardIdentityKey = (teamId: string, name: string) => teamId + 
 const approx = (a: number, b: number) => Math.abs(a-b)<0.001;
 
 function identity(whiteboardName: string, pdgaNumber: number | null, side: 'Home'|'Away', teamId: string,
-  candidates: readonly WhiteboardImportPlayer[], warnings: string[], errors: string[], overrides: Record<string, string>, identities: WhiteboardIdentity[]): string {
+  candidates: readonly WhiteboardImportPlayer[], warnings: string[], errors: string[], overrides: Record<string, string>, identities: WhiteboardIdentity[], sourcePlayerId = ''): string {
   const teamPlayers = candidates.filter(p => p.teamId===teamId);
-  const key = whiteboardIdentityKey(teamId, whiteboardName);
-  const override = overrides[key];
+  const legacyKey = whiteboardIdentityKey(teamId, whiteboardName);
+  const key = sourcePlayerId ? teamId + '|source:' + sourcePlayerId : legacyKey;
+  const override = Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : overrides[legacyKey];
   const pdgaMatch = pdgaNumber ? teamPlayers.filter(p => p.pdgaNumber && Number(p.pdgaNumber) === pdgaNumber) : [];
   if (override && teamPlayers.some(p => p.id === override) && (pdgaMatch.length === 0 || (pdgaMatch.length === 1 && pdgaMatch[0].id === override))) {
     if(pdgaNumber&&pdgaMatch.length===0)warnings.push('Manually confirmed unmatched PDGA number '+pdgaNumber+': '+whiteboardName);
@@ -139,6 +140,7 @@ export function prepareWhiteboardImport(
   const roundAdjustments: WhiteboardReview['roundAdjustments']=[];
   let nextSingles=1, nextDoubles=1, summedHome=0, summedAway=0;
   const knownPlayers=new Map<string,{side:'Home'|'Away';format:string}>();
+  const sourceIdentities = new Map<string, {name: string; pdga: number | null; resolvedId: string}>();
 
   for(const [roundIndex, roundRaw] of rounds.entries()){
     const round=object(roundRaw), title=string(round.name).toLowerCase();
@@ -196,8 +198,18 @@ export function prepareWhiteboardImport(
           const pdga=typeof parsed==='number'&&Number.isSafeInteger(parsed)&&parsed>0?parsed:null;
           if(number!==null&&number!==undefined&&number!==''&&number!==0&&pdga===null){errors.push('Invalid PDGA number for '+name);continue;}
           const previousCount=warnings.length;
-          const resolvedId=identity(name,pdga,side,teamId||'',candidates,warnings,errors,overrides,identities);
+          const resolvedId=identity(name,pdga,side,teamId||'',candidates,warnings,errors,overrides,identities,string(sourcePlayer.id));
           if(warnings.length>previousCount) aliasMatches.push(warnings[warnings.length-1]);
+          const sourceId = string(sourcePlayer.id);
+          if (sourceId) {
+            const sourceKey = teamId + '|source:' + sourceId;
+            const prior = sourceIdentities.get(sourceKey);
+            if (prior && (simplify(prior.name) !== simplify(name) || prior.pdga !== pdga || prior.resolvedId !== resolvedId)) {
+              errors.push('Conflicting player records for source identity: ' + name);
+            } else {
+              sourceIdentities.set(sourceKey, {name, pdga, resolvedId});
+            }
+          }
           if(!resolvedId)continue;
           // A player may legitimately take singles in both rounds when a
           // special 1v1 is used during the doubles round.
@@ -279,5 +291,5 @@ export function prepareWhiteboardImport(
   if(officialAway!==null&&!approx(summedAway,officialAway)) errors.push('Rounds do not sum to official away final.');
   if(contests.length===0)errors.push('No supported played matchups.');
   return {identities: [...new Map(identities.map(item => [item.key, item])).values()],sourceMatchId,homeScore:officialHome??0,awayScore:officialAway??0,
-    contests,errors,warnings,aliasMatches,penalties,awards,roundAdjustments};
+    contests,errors:[...new Set(errors)],warnings:[...new Set(warnings)],aliasMatches:[...new Set(aliasMatches)],penalties,awards,roundAdjustments};
 }
