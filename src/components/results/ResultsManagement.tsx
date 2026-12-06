@@ -651,10 +651,10 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
-          {canEditPenalties || penaltyEdits !== null ? <section className={styles.penaltyEditor}>
+          {canEditPenalties || penaltyEdits !== null ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
             <h3>Commissioner penalties &amp; participation points</h3>
             <p>Adjust the awarded team, category, points or explanation. Applying edits recalculates both final scores from the recorded contests. The original export remains unchanged.</p>
-            {penaltyEdits === null ? <button type="button" className={styles.secondary} onClick={beginPenaltyEdits}>Edit penalties</button> : <>
+            {penaltyEdits === null ? <button type="button" className={styles.primary} onClick={beginPenaltyEdits}>Edit penalties / participation points</button> : <>
               {penaltyEdits.map((row,index) => <div className={styles.penaltyEditRow} key={index}>
                 <label><span>Points awarded to</span><select value={row.awardedTeamId} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,awardedTeamId:e.target.value}:p) ?? null)}>
                   <option value={editor.match.homeTeamId || ''}>{teamNames.get(editor.match.homeTeamId || '') || 'Home'}</option>
@@ -754,7 +754,7 @@ export function ResultsManagement({
                   {!breakdownMatches ? (
                     <strong role="alert">Saved penalty totals no longer match the scores. Edit penalties or correct the result before finalizing.</strong>
                   ) : null}
-                  {canEditPenalties ? <button type="button" className={styles.secondary} onClick={beginPenaltyEdits}>Edit penalties above</button> : null}
+                  {canEditPenalties ? <a className={styles.penaltyJump} href="#commissioner-penalty-editor" onClick={beginPenaltyEdits}>Edit penalties</a> : null}
                 </div>
               ) : null}
               {!hasBreakdown && audit.homeResidual > 0 ? (
