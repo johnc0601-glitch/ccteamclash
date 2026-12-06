@@ -3,6 +3,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward} from '@/services/matches/TCWhiteboardImport';
 import {
+  confirmImportedRosterPlayer,
   loadResultContests,
   loadResultProcessingStatus,
   loadResultRosterPlayers,
@@ -98,6 +99,8 @@ export function ResultsManagement({
   const [importFailed, setImportFailed] = useState(false);
   const [importPayload, setImportPayload] = useState<unknown>(null);
   const [identityOverrides, setIdentityOverrides] = useState<Record<string, string>>({});
+  const [rosterCorrection, setRosterCorrection] = useState<{key:string;teamId:string;playerId:string}|null>(null);
+  const [rosterCorrectionBusy, setRosterCorrectionBusy] = useState(false);
 
   async function load(preferredRoundId?: string) {
     const workspace = await loadResultsWorkspace(preferredRoundId || roundId);
@@ -137,6 +140,7 @@ export function ResultsManagement({
     const generation = ++editorGeneration.current;
     setImportReading(false);
     setImportPayload(null);
+    setRosterCorrection(null);
     setImportFailed(false);
     const result = results.find((candidate) => candidate.matchId === match.id);
     setEditor({match, result});
@@ -214,7 +218,7 @@ export function ResultsManagement({
   }, [initialMatchId]);
 
   async function save(action: 'draft' | 'publish' | 'reopen') {
-    if (!editor || editorLoading || importReading || saving || importFailed) return;
+    if (!editor || editorLoading || importReading || saving || importFailed || rosterCorrection || rosterCorrectionBusy) return;
     if (action !== 'reopen' && whiteboardPreview && (!importApplied || whiteboardPreview.errors.length
       || (whiteboardPreview.aliasMatches.length > 0 && !importAliasesReviewed)
       || (needsAdjustmentReview(whiteboardPreview) && !importAdjustmentsReviewed))) {
@@ -340,9 +344,9 @@ export function ResultsManagement({
     setMessage('Review the score and matchups below, then publish or save a draft.');
   }
 
-  function prepareImport(json: unknown, overrides: Record<string, string>) {
+  function prepareImport(json: unknown, overrides: Record<string, string>, roster = officialRosterPlayers) {
     if (!editor) return;
-    const candidates = officialRosterPlayers.map(row => ({...row, pdgaNumber: initialPlayers.find(p => p.id === row.id)?.pdgaNumber || ''}));
+    const candidates = roster.map(row => ({...row, pdgaNumber: initialPlayers.find(p => p.id === row.id)?.pdgaNumber || ''}));
     stageImport(prepareWhiteboardImport(json, {
       id: editor.match.id, date: editor.match.date, homeTeamId: editor.match.homeTeamId, awayTeamId: editor.match.awayTeamId,
       homeTeamName: teamNames.get(editor.match.homeTeamId || '') || '', awayTeamName: teamNames.get(editor.match.awayTeamId || '') || '',
@@ -356,6 +360,7 @@ export function ResultsManagement({
     setWhiteboardPreview(null);
     setImportApplied(false);
     setImportPayload(null);
+    setRosterCorrection(null);
     setImportFailed(false);
     try {
       if (file.size > 3_000_000) throw new Error('Export exceeds 3 MB.');
@@ -376,10 +381,36 @@ export function ResultsManagement({
     }
   }
 
-  function resolveIdentity(key: string, playerId: string) {
+  function resolveIdentity(key: string, teamId: string, playerId: string) {
+    if (playerId && !officialRosterPlayers.some(p=>p.id===playerId && p.teamId===teamId)) {
+      setRosterCorrection({key,teamId,playerId});
+      return;
+    }
+    setRosterCorrection(null);
     const next = {...identityOverrides, [key]: playerId};
     setIdentityOverrides(next);
     prepareImport(importPayload, next);
+  }
+
+  async function confirmRosterCorrection() {
+    if (!editor || !rosterCorrection || rosterCorrectionBusy || previewReadOnly) return;
+    const correction = rosterCorrection;
+    const generation = editorGeneration.current;
+    setRosterCorrectionBusy(true);
+    try {
+      const updated = await confirmImportedRosterPlayer(editor.match.id,correction.teamId,correction.playerId);
+      if (generation !== editorGeneration.current) return;
+      if (!updated.ok) {setMessage(updated.message); return;}
+      setOfficialRosterPlayers(updated.data);
+      const next = {...identityOverrides,[correction.key]:correction.playerId};
+      setIdentityOverrides(next);
+      setRosterCorrection(null);
+      prepareImport(importPayload,next,updated.data);
+    } catch {
+      if (generation === editorGeneration.current) setMessage('Roster correction could not be confirmed. Reload the match before retrying.');
+    } finally {
+      setRosterCorrectionBusy(false);
+    }
   }
 
   const audit = useMemo(
@@ -532,7 +563,7 @@ export function ResultsManagement({
             <section className={styles.whiteboardImport}>
               <h3>Import TCWhiteboard results</h3>
               <p>Choose the final export. Review the score and matchups below, resolve any highlighted items, then publish.</p>
-              <input type="file" accept=".json,application/json" disabled={editorLoading || saving || importReading}
+              <input type="file" accept=".json,application/json" disabled={editorLoading || saving || importReading || rosterCorrectionBusy}
                 aria-label="Select TC Whiteboard results JSON"
                 onChange={event => {const file=event.target.files?.[0]; if (file) void reviewWhiteboardFile(file);}} />
               {whiteboardPreview ? (
@@ -543,15 +574,23 @@ export function ResultsManagement({
                     const roster = officialRosterPlayers.filter(p => p.teamId === identity.teamId);
                     const suggested = roster.filter(p => p.name.trim().split(/\s+/)[0].toLowerCase() === first);
                     const others = roster.filter(p => !suggested.some(s => s.id === p.id));
-                    return <label key={identity.key}>
-                      Match {identity.name} · {teamNames.get(identity.teamId) || 'Official roster'}
-                      <select value={identity.playerId || ''} onChange={event => resolveIdentity(identity.key, event.target.value)}>
+                    const outside = (playersByTeam.get(identity.teamId) ?? []).filter(p=>!officialRosterPlayers.some(r=>r.id===p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+                    const pending = rosterCorrection?.key === identity.key ? rosterCorrection : null;
+                    return <div key={identity.key} className={styles.identityReview}>
+                      <label htmlFor={'identity-'+identity.key}>Match {identity.name} · {teamNames.get(identity.teamId) || 'Official roster'}</label>
+                      <select id={'identity-'+identity.key} disabled={rosterCorrectionBusy || saving} value={pending?.playerId || identity.playerId || ''} onChange={event => resolveIdentity(identity.key, identity.teamId, event.target.value)}>
                         <option value="">Choose player</option>
                         {suggested.length ? <optgroup label="Same first name — verify identity">{suggested.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
                         <optgroup label="Other official roster players">{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+                        {outside.length ? <optgroup label="Team players not on locked roster">{outside.map(p=><option key={p.id} value={p.id}>{p.name} (not locked)</option>)}</optgroup> : null}
                       </select>
-                      {identity.playerId ? <small>Matched to {roster.find(p => p.id === identity.playerId)?.name}. Applies to all appearances in this import.</small> : <small>One selection applies to all appearances in this import. Confirm the player before choosing.</small>}
-                    </label>;
+                      {pending ? <div role="alert" className={styles.rosterCorrection}>
+                        <strong>{outside.find(p=>p.id===pending.playerId)?.name} was not on the locked roster.</strong>
+                        <span>Confirm only if this player actually participated. This adds an audited official roster correction and captures their rating for result processing. It does not remove any rostered players or award penalties.</span>
+                        <button type="button" disabled={rosterCorrectionBusy || previewReadOnly} onClick={()=>void confirmRosterCorrection()}>{rosterCorrectionBusy?'Confirming…':'Confirm roster correction'}</button>
+                        <button type="button" disabled={rosterCorrectionBusy} onClick={()=>setRosterCorrection(null)}>Cancel</button>
+                      </div> : identity.playerId ? <small>Matched to {roster.find(p => p.id === identity.playerId)?.name}. Applies to all appearances in this import.</small> : <small>One selection applies to all appearances in this import. Confirm the player before choosing.</small>}
+                    </div>;
                   })}
                   <span>Source final (away–home): {whiteboardPreview.awayScore}–{whiteboardPreview.homeScore} · {whiteboardPreview.contests.length} parsed contests ({whiteboardPreview.contests.filter(x=>x.format==='Singles').length} singles, {whiteboardPreview.contests.filter(x=>x.format==='Doubles').length} doubles)</span>
                   {whiteboardPreview.roundAdjustments.map(x=>(
@@ -764,11 +803,11 @@ export function ResultsManagement({
               <button type="button" className={styles.secondary} disabled={saving || previewReadOnly} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
-                <button type="button" className={styles.secondary} disabled={saving || editorLoading || importReading || importFailed || importBlocked || previewReadOnly || (hasBreakdown && !breakdownMatches)} onClick={() => void save('draft')}>Save draft</button>
+                <button type="button" className={styles.secondary} disabled={saving || editorLoading || importReading || importFailed || importBlocked || Boolean(rosterCorrection) || rosterCorrectionBusy || previewReadOnly || (hasBreakdown && !breakdownMatches)} onClick={() => void save('draft')}>Save draft</button>
                 <button
                   type="button"
                   className={styles.primary}
-                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || previewReadOnly || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
+                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || Boolean(rosterCorrection) || rosterCorrectionBusy || previewReadOnly || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
                     || (importApplied && !hasBreakdown && ((audit.awayResidual>0 && awayAdjustment.note.trim().length<12) || (audit.homeResidual>0 && homeAdjustment.note.trim().length<12)))}
                   onClick={() => void save('publish')}
                 >
