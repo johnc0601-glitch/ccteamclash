@@ -713,7 +713,10 @@ export function ResultsManagement({
               <article className={styles.contest} key={contest.id}>
                 <div className={styles.contestHeading}>
                   <strong>{contest.format} {contest.position}</strong>
-                  {editor.result?.status !== 'Published' ? <button type="button" onClick={() => setContests(contests.filter((_, index) => index !== contestIndex))}>Remove</button> : null}
+                  {editor.result?.status !== 'Published' ? <button type="button" onClick={() => {
+                    setConfirmedVacancies(current => new Set([...current].filter(key => !key.startsWith(contest.id+'|'))));
+                    setContests(contests.filter((_, index) => index !== contestIndex));
+                  }}>Remove</button> : null}
                 </div>
                 <div className={styles.playerSides}>
                   {(['Home', 'Away'] as const).map((side) => {
