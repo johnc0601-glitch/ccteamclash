@@ -19,6 +19,24 @@ export async function requestMagicLink(formData: FormData) {
   redirect('/account?notice=Check your email for the sign-in link.');
 }
 
+// Passwordless entry for the isolated photo-scoreboard preview only.
+export async function requestPhotoPreviewSignIn(formData: FormData) {
+  if (process.env.VERCEL_ENV !== 'preview' || process.env.PHOTO_SCOREBOARD_ENABLED !== 'true') {
+    redirect('/account?error=Preview sign-in is unavailable.');
+  }
+  const email=readFormValue(formData,'email').toLowerCase();
+  if(!email || email.length>254 || !email.includes('@'))redirect('/account?error=Enter your existing account email.');
+  // Keep the PKCE verifier on the same stable branch host as the callback.
+  const origin='https://ccteamclash-git-feature-photo-scoreboard-review-cc-team-clash-2.vercel.app';
+  const supabase=await createClient();
+  const {error}=await supabase.auth.signInWithOtp({
+    email,
+    options:{shouldCreateUser:false,emailRedirectTo:origin+'/auth/callback?flow=photo-preview&next=%2Foffice%2Fresults'},
+  });
+  if(error)redirect('/account?error='+encodeURIComponent('Unable to send a preview sign-in link. Verify your existing email or use password reset.'));
+  redirect('/account?notice='+encodeURIComponent('Check your email for a sign-in link. Open it in the same browser you used to request it.'));
+}
+
 export async function createLeagueAccount(formData: FormData) {
   const email = readFormValue(formData, 'email');
   const password = readFormValue(formData, 'password');
