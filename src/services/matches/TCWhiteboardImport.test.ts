@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
+import {resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
 
 const match: WhiteboardImportMatch = {
   id:'beast-at-riptide',date:'2026-10-17',
@@ -293,4 +293,17 @@ test('penalty edits reject missing reasons, wrong teams and invalid point amount
   for(const row of [{...base,points:'0.25'},{...base,points:'0'},{...base,points:''},{...base,points:'-1'},{...base,note:' '},{...base,awardedTeamId:'unrelated'}]){
     assert.equal(preparePenaltyEdits([row],'kb','riptide',20,12).ok,false);
   }
+});
+
+
+test('a vacant player slot must be explicitly confirmed before publication', () => {
+  const contest = prepareWhiteboardImport(fixture(),match,players).contests[0];
+  const missing = {...contest, players:contest.players.map(p=>p.side==='Home'?{...p,playerId:''}:p)};
+  assert.equal(resultSlotsReviewed([missing],new Set()),false);
+  const reviewed = new Set([resultVacancyKey(contest.id,'Home',1)]);
+  assert.equal(resultSlotsReviewed([missing],reviewed),true);
+  assert.equal(missing.players.filter(p=>p.playerId).length,1);
+  const allMissing = {...contest,players:contest.players.map(p=>({...p,playerId:''}))};
+  assert.equal(resultSlotsReviewed([allMissing],new Set([...reviewed,resultVacancyKey(contest.id,'Away',1)])),false);
+  assert.equal(resultSlotsReviewed([contest],new Set()),true);
 });
