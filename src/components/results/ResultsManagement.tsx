@@ -32,6 +32,9 @@ import type {Schedule} from '@/domain/schedule/Schedule';
 import type {Team} from '@/models/Team';
 import styles from './ResultsManagement.module.css';
 
+const NO_PLAYER = '__confirmed_no_player__';
+const vacancyKey = (contestId: string, side: ResultContestSide, slot: 1 | 2) => contestId + '|' + side + '|' + slot;
+
 type EditorState = {
   match: Match;
   result?: MatchResult;
@@ -78,6 +81,7 @@ export function ResultsManagement({
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [contests, setContests] = useState<ResultContestInput[]>([]);
+  const [confirmedVacancies, setConfirmedVacancies] = useState<Set<string>>(new Set());
   const [officialRosterPlayers, setOfficialRosterPlayers] = useState<ResultRosterPlayer[]>([]);
   const [homeAdjustment, setHomeAdjustment] = useState<{category: ResultStructuralCategory | ''; note: string}>({category: '', note: ''});
   const [awayAdjustment, setAwayAdjustment] = useState<{category: ResultStructuralCategory | ''; note: string}>({category: '', note: ''});
@@ -129,6 +133,7 @@ export function ResultsManagement({
     setMatches(round.data);
     setEditor(null);
     setWhiteboardPreview(null);
+    setConfirmedVacancies(new Set());
     setPenaltyEdits(null);
     setPenaltyEditError('');
     setImportedAwards([]);
@@ -146,6 +151,7 @@ export function ResultsManagement({
     setEditor({match, result});
     setEditorLoading(true);
     setWhiteboardPreview(null);
+    setConfirmedVacancies(new Set());
     setPenaltyEdits(null);
     setPenaltyEditError('');
     setImportedAwards([]);
@@ -172,7 +178,7 @@ export function ResultsManagement({
       setEditorLoading(false);
       return;
     }
-    setContests(contestResult.data.map(toContestInput));
+    setContests(contestResult.data.map(contest => toContestInput(contest, match)));
     if (rosterResult.ok) {
       setOfficialRosterPlayers(rosterResult.data);
     } else {
@@ -221,6 +227,7 @@ export function ResultsManagement({
 
   async function save(action: 'draft' | 'publish' | 'reopen') {
     if (!editor || editorLoading || importReading || saving || importFailed) return;
+    if (action === 'publish' && !allSlotsReviewed) {setMessage('Select a player or explicitly choose No player for every slot. Remove completely empty matchups.');return;}
     if (action !== 'reopen' && penaltyEdits !== null) {setMessage('Apply or cancel penalty edits before saving.');return;}
     if (action !== 'reopen' && whiteboardPreview && (!importApplied || whiteboardPreview.errors.length
       || (whiteboardPreview.aliasMatches.length > 0 && !importAliasesReviewed)
@@ -331,6 +338,7 @@ export function ResultsManagement({
 
 
   function stageImport(preview: WhiteboardReview) {
+    setConfirmedVacancies(new Set());
     setPenaltyEdits(null);
     setPenaltyEditError('');
     setWhiteboardPreview(preview);
@@ -375,6 +383,7 @@ export function ResultsManagement({
     const generation = ++editorGeneration.current;
     setImportReading(true);
     setWhiteboardPreview(null);
+    setConfirmedVacancies(new Set());
     setPenaltyEdits(null);
     setPenaltyEditError('');
     setImportApplied(false);
@@ -439,7 +448,8 @@ export function ResultsManagement({
     : (audit.homeResidual <= 0 || Boolean(homeAdjustment.category))
       && (audit.awayResidual <= 0 || Boolean(awayAdjustment.category));
 
-  const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || importApplied) && contests.length > 0 && contests.every(c => c.players.length === (c.format === 'Singles' ? 2 : 4) && c.players.every(p => p.playerId.trim())));
+  const allSlotsReviewed = contests.every(c => c.players.length === (c.format === 'Singles' ? 2 : 4) && c.players.some(p => p.playerId.trim()) && c.players.every(p => p.playerId.trim() || confirmedVacancies.has(vacancyKey(c.id,p.side,p.slot))));
+  const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || importApplied) && contests.length > 0 && allSlotsReviewed);
 
   function beginPenaltyEdits() {
     if (!editor || !canEditPenalties) return;
@@ -537,9 +547,15 @@ export function ResultsManagement({
   }
 
   function updatePlayer(index: number, side: ResultContestSide, slot: 1 | 2, playerId: string) {
+    const key = vacancyKey(contests[index].id,side,slot);
+    setConfirmedVacancies(current => {
+      const next = new Set(current);
+      if (playerId === NO_PLAYER) next.add(key); else next.delete(key);
+      return next;
+    });
     updateContest(index, {
       players: contests[index].players.map((player) =>
-        player.side === side && player.slot === slot ? {...player, playerId} : player),
+        player.side === side && player.slot === slot ? {...player, playerId:playerId === NO_PLAYER ? '' : playerId} : player),
     });
   }
 
@@ -709,10 +725,11 @@ export function ResultsManagement({
                         <span>{contest.format === 'Doubles' ? `Player ${slot}` : 'Player'}</span>
                         <select
                           disabled={editor.result?.status === 'Published'}
-                          value={contest.players.find((player) => player.side === side && player.slot === slot)?.playerId ?? ''}
+                          value={contest.players.find((player) => player.side === side && player.slot === slot)?.playerId || (confirmedVacancies.has(vacancyKey(contest.id,side,slot)) || editor.result?.status === 'Published' ? NO_PLAYER : '')}
                           onChange={(event) => updatePlayer(contestIndex, side, slot, event.target.value)}
                         >
-                          <option value="">Select player</option>
+                          <option value="">Choose a player</option>
+                          <option value={NO_PLAYER}>No player — vacant slot</option>
                           {resultPlayersForTeam(teamId).map((player) => <option value={player.id} key={player.id}>{player.name}</option>)}
                         </select>
                       </label>)}
@@ -727,6 +744,8 @@ export function ResultsManagement({
                 </label>
               </article>
             )) : <p className={styles.emptyContest}>No player contests entered yet. Team-only results remain supported.</p>}
+            {contests.length && editor.result?.status !== 'Published' ? <p className={styles.slotHelp}>Use <strong>No player — vacant slot</strong> for an intentional vacancy. Incomplete contests do not generate Clash Index changes. Choose the official awarded outcome and review any separate penalties.</p> : null}
+            {!allSlotsReviewed && editor.result?.status !== 'Published' && contests.length > 0 ? <p className={styles.contestError}>Confirm each vacant slot or choose a player before finalizing. Completely empty matchups must be removed.</p> : null}
             {fieldErrors.contests ? <p className={styles.contestError}>{fieldErrors.contests}</p> : null}
           </section>
           <div className={styles.review}>
@@ -735,9 +754,9 @@ export function ResultsManagement({
               {whiteboardPreview && !importApplied ? <span>Import pending — the finalization audit will run on the imported contests once the blocking items are resolved.</span> : <span>Recorded matchups (home–away): {formatPoints(audit.homeContestPoints)}–{formatPoints(audit.awayContestPoints)}</span>}
               {audit.automaticHomePoints || audit.automaticAwayPoints ? (
                 <span>
-                  Automatic matchup slots: {editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'Home'} +{formatPoints(audit.automaticHomePoints)}
+                  Vacant or unset slots: {editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'Home'} {formatPoints(audit.automaticAwayPoints)}
                   {' · '}
-                  {editor.match.awayTeamId ? teamNames.get(editor.match.awayTeamId) : 'Away'} +{formatPoints(audit.automaticAwayPoints)}
+                  {editor.match.awayTeamId ? teamNames.get(editor.match.awayTeamId) : 'Away'} {formatPoints(audit.automaticHomePoints)}. No extra points are added here; verify the recorded outcome and avoid duplicating short-roster awards.
                 </span>
               ) : null}
               {hasBreakdown ? (
@@ -844,7 +863,7 @@ export function ResultsManagement({
                 <button
                   type="button"
                   className={styles.primary}
-                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
+                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || !allSlotsReviewed || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
                     || (importApplied && !hasBreakdown && ((audit.awayResidual>0 && awayAdjustment.note.trim().length<12) || (audit.homeResidual>0 && homeAdjustment.note.trim().length<12)))}
                   onClick={() => void save('publish')}
                 >
@@ -859,7 +878,7 @@ export function ResultsManagement({
   );
 }
 
-function toContestInput(contest: ResultContest): ResultContestInput {
+function toContestInput(contest: ResultContest, match: Match): ResultContestInput {
   return {
     id: contest.id,
     sourceDetails: contest.sourceDetails,
@@ -869,7 +888,10 @@ function toContestInput(contest: ResultContest): ResultContestInput {
     awayOutcome: contest.awayOutcome,
     homeScore: null,
     awayScore: null,
-    players: contest.players.map(({playerId, teamId, side, slot}) => ({playerId, teamId, side, slot})),
+    players: (['Home','Away'] as const).flatMap(side => (contest.format === 'Singles' ? [1] as const : [1,2] as const).map(slot => {
+      const player = contest.players.find(p=>p.side===side && p.slot===slot);
+      return {playerId:player?.playerId || '',teamId:player?.teamId || (side==='Home'?match.homeTeamId:match.awayTeamId) || '',side,slot};
+    })),
   };
 }
 
