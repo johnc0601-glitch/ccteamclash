@@ -327,3 +327,11 @@ export function preparePenaltyEdits(rows: readonly PenaltyEditRow[], homeTeamId:
     homeScore:homeContestPoints+ledger.filter(p=>p.awardedTeamId===homeTeamId).reduce((sum,p)=>sum+p.points,0),
     awayScore:awayContestPoints+ledger.filter(p=>p.awardedTeamId===awayTeamId).reduce((sum,p)=>sum+p.points,0)};
 }
+
+
+export const resultVacancyKey = (contestId: string, side: 'Home' | 'Away', slot: 1 | 2) => contestId + '|' + side + '|' + slot;
+export function resultSlotsReviewed(contests: readonly ResultContestInput[], confirmedVacancies: ReadonlySet<string>): boolean {
+  return contests.every(c => c.players.length === (c.format === 'Singles' ? 2 : 4)
+    && c.players.some(p => p.playerId.trim())
+    && c.players.every(p => p.playerId.trim() || confirmedVacancies.has(resultVacancyKey(c.id,p.side,p.slot))));
+}
