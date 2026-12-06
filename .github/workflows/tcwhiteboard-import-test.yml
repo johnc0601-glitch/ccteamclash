@@ -4,6 +4,9 @@ on:
     paths:
       - 'src/services/matches/TCWhiteboardImport*'
       - 'src/components/results/ResultsManagement*'
+      - 'src/components/results/PhotoScoreboard*'
+      - 'src/services/matches/PhotoScoreboard*'
+      - 'src/app/api/commissioner/scoreboard-photo/**'
       - '.github/workflows/tcwhiteboard-import-test.yml'
   push:
     branches:
@@ -11,6 +14,9 @@ on:
     paths:
       - 'src/services/matches/TCWhiteboardImport*'
       - 'src/components/results/ResultsManagement*'
+      - 'src/components/results/PhotoScoreboard*'
+      - 'src/services/matches/PhotoScoreboard*'
+      - 'src/app/api/commissioner/scoreboard-photo/**'
       - '.github/workflows/tcwhiteboard-import-test.yml'
 permissions:
   contents: read
@@ -24,5 +30,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Verify TC Whiteboard JSON aliases, singles and reconciliation
-        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/matches/TCWhiteboardImport.test.ts
+      - name: Verify JSON and photo scoreboard reconciliation
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/matches/TCWhiteboardImport.test.ts src/services/matches/PhotoScoreboard.test.ts
