@@ -101,7 +101,7 @@ export function buildRoundPulse(source: PulseSource, roundId: string): RoundPuls
     totalPoints.playedSingles += playedSingles;
     totalPoints.playedDoubles += playedDoubles;
     totalPoints.automatic += (breakdown.playedSingles.home + breakdown.playedSingles.away
-      + breakdown.doubles.home + breakdown.doubles.away) - playedSingles - playedDoubles;
+      + breakdown.playedDoubles.home + breakdown.playedDoubles.away) - playedSingles - playedDoubles;
     totalPoints.unitemized += breakdown.unitemized.home + breakdown.unitemized.away;
     for (const adjustment of adjustments) {
       totalPoints.awarded += adjustment.points;
