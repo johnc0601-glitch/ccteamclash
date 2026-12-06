@@ -15,6 +15,9 @@ import styles from './FinalMatchdayV2.module.css';
 import {
   buildFinalScoreBreakdown,
   displaySinglesRows,
+  scoringRound,
+  allocatePublishedPoints,
+  type RoundScoreAward,
   type FinalScoreBreakdown,
 } from '@/services/matches/FinalScoreBreakdown';
 
@@ -32,7 +35,9 @@ export function FinalMatchdayV2({
     .filter((point) => point.category === 'UnplayedSlot')
     .reduce((total, point) => total + point.points, 0);
   const singles = displaySinglesRows(snapshot.contests, unplayedSlotPoints);
-  const doubles = snapshot.contests.filter((contest) => contest.format === 'Doubles');
+  const doubles = snapshot.contests.filter(contest => scoringRound(contest)==='Doubles');
+  const singlesAwards=breakdown.roundAwards.filter(a=>a.round==='Singles');
+  const doublesAwards=breakdown.roundAwards.filter(a=>a.round==='Doubles');
   const upsets = getVerifiedUpsets(snapshot, publishedUpsets);
   const upsetCount = Object.keys(upsets).length;
   const doublesTotals = breakdown.doubles;
@@ -57,6 +62,7 @@ export function FinalMatchdayV2({
             contests={singles}
             upsets={upsets}
             totals={singlesTotals}
+            awards={singlesAwards}
             awayTeam={snapshot.awayTeam}
             homeTeam={snapshot.homeTeam}
           />
@@ -65,6 +71,7 @@ export function FinalMatchdayV2({
             contests={doubles}
             upsets={upsets}
             totals={doublesTotals}
+            awards={doublesAwards}
             awayTeam={snapshot.awayTeam}
             homeTeam={snapshot.homeTeam}
           />
@@ -75,6 +82,7 @@ export function FinalMatchdayV2({
             contests={singles}
             upsets={upsets}
             totals={singlesTotals}
+            awards={singlesAwards}
             awayTeam={snapshot.awayTeam}
             homeTeam={snapshot.homeTeam}
             initiallyOpen
@@ -84,6 +92,7 @@ export function FinalMatchdayV2({
             contests={doubles}
             upsets={upsets}
             totals={doublesTotals}
+            awards={doublesAwards}
             awayTeam={snapshot.awayTeam}
             homeTeam={snapshot.homeTeam}
           initiallyOpen
@@ -182,6 +191,7 @@ function DesktopResultBoard({
   contests,
   upsets,
   totals,
+  awards,
   awayTeam,
   homeTeam,
 }: {
@@ -189,6 +199,7 @@ function DesktopResultBoard({
   contests: FinalMatchContest[];
   upsets: ScoreboardUpsets;
   totals: {away: number; home: number};
+  awards:RoundScoreAward[];
   awayTeam: FinalMatchTeam;
   homeTeam: FinalMatchTeam;
 }) {
@@ -207,6 +218,7 @@ function DesktopResultBoard({
         {contests.length
           ? contests.map((contest) => <DesktopResultRow contest={contest} upset={upsets[matchupKey(contest)]} key={contest.id} />)
           : <p className={styles.empty}>No individual results were posted.</p>}
+        <RoundAwardRows awards={awards} awayTeam={awayTeam} homeTeam={homeTeam}/>
       </div>
       <div className={styles.desktopBoardTotals} aria-label={`${title} totals: ${awayTeam.name} ${formatPoint(totals.away)}, ${homeTeam.name} ${formatPoint(totals.home)}`}>
         <div className={styles.desktopTeamTotal}>
@@ -221,6 +233,17 @@ function DesktopResultBoard({
       </div>
     </section>
   );
+}
+
+function RoundAwardRows({awards,awayTeam,homeTeam}:{awards:RoundScoreAward[];awayTeam:FinalMatchTeam;homeTeam:FinalMatchTeam}){
+  return <>{awards.map((award,i)=>{
+    const away=award.awardedTeamId===awayTeam.id;
+    const vacancy=award.category==='UnplayedSlot'||award.category==='WomenBonus'||/short (?:player|roster)|missing female|unopposed/i.test(award.note||'');
+    const label=award.category==='WomenBonus'?"Participation points":award.category==='NoShow'?'No-show points':award.category==='UnplayedSlot'?'Unplayed slot points':'Penalty points';
+    return <div className={styles.roundAwardRow} key={i} aria-label={(away?awayTeam.name:homeTeam.name)+' +'+award.points+' '+label}>
+      <span>{away?shortTeam(awayTeam):vacancy?'No player':'—'}</span><strong>+{formatPoint(award.points)}<small>{label}</small></strong><span>{away?(vacancy?'No player':'—'):shortTeam(homeTeam)}</span>
+    </div>;
+  })}</>;
 }
 
 function DesktopResultRow({contest, upset}: {contest: FinalMatchContest; upset?: ScoreboardUpset}) {
@@ -261,6 +284,7 @@ function ResultDetails({
   contests,
   upsets,
   totals,
+  awards,
   awayTeam,
   homeTeam,
   initiallyOpen = false,
@@ -269,6 +293,7 @@ function ResultDetails({
   contests: FinalMatchContest[];
   upsets: ScoreboardUpsets;
   totals: {away: number; home: number};
+  awards:RoundScoreAward[];
   awayTeam: FinalMatchTeam;
   homeTeam: FinalMatchTeam;
   initiallyOpen?: boolean;
@@ -294,6 +319,7 @@ function ResultDetails({
         {contests.length
           ? contests.map((contest) => <ResultRow contest={contest} upset={upsets[matchupKey(contest)]} key={contest.id} />)
           : <p className={styles.empty}>No individual results were posted.</p>}
+        <RoundAwardRows awards={awards} awayTeam={awayTeam} homeTeam={homeTeam}/>
       </div>
       <div className={styles.mobileSectionTotals} aria-label={`${title} totals: ${awayTeam.name} ${formatPoint(totals.away)}, ${homeTeam.name} ${formatPoint(totals.home)}`}>
         <span><strong>{formatPoint(totals.away)}</strong> {shortTeam(awayTeam)}</span>
@@ -404,13 +430,16 @@ function FinalAdjustmentSummary({
     <section className={styles.adjustmentsSection} aria-label="Final scoring adjustments">
       <header><strong>Scoring adjustments</strong></header>
       <div className={styles.adjustmentRows}>
-        {snapshot.adjustments.map((adjustment, index) => (
+        {snapshot.adjustments.map((adjustment, index) => {
+          const allocation=allocatePublishedPoints(adjustment);
+          return (
           <div className={styles.adjustmentRow} key={`${adjustment.awardedTeamId}-${adjustment.category}-${index}`}>
             <span><strong>{teamName(adjustment.awardedTeamId)}</strong> · {descriptions[adjustment.category]}</span>
             <b>+{formatPoint(adjustment.points)}</b>
-            {adjustment.note ? <small>{adjustment.note}</small> : null}
+            {allocation.roundAwards.length?<small>{allocation.roundAwards.map(a=>a.round+' +'+formatPoint(a.points)).join(' · ')} — included in section totals{allocation.unallocated?' · '+formatPoint(allocation.unallocated)+' additional points':''}</small>:null}
+            {adjustment.note ? <small>{adjustment.note.replace(/\[CCROUND (?:Singles|Doubles|Unassigned) \d+(?:\.5)?\] /g,'')}</small> : null}
           </div>
-        ))}
+        );})}
         {!breakdown.balanced ? (
           <div className={styles.auditWarning} role="status">
             Unitemized score difference: {snapshot.awayTeam.name} {formatSigned(breakdown.unitemized.away)}
