@@ -237,3 +237,32 @@ test('previous browser name mappings remain usable with new source-ID keys', () 
   assert.deepEqual(resolved.errors,[]);
   assert.equal(resolved.identities.find(x=>x.key===key)?.playerId,'justin-brady');
 });
+
+test('outside locked roster requires explicit commissioner choice even for an exact name', () => {
+  const source:any = fixture();
+  const person = {id:'outside-source',name:'New Riptide Player',pdgaNumber:null};
+  source.rounds[0].matchups[0].home.players[0] = person;
+  source.rounds[1].matchups[0].home.players[0] = {...person};
+  const roster = [...players,{id:'new-riptide',name:person.name,teamId:'riptide',outsideLockedRoster:true}];
+  const pending = prepareWhiteboardImport(source,match,roster);
+  const identity = pending.identities.find(i=>i.name===person.name)!;
+  assert.equal(identity.playerId,'');
+  assert.ok(pending.errors.some(e=>e.includes('outside locked roster')));
+  const resolved = prepareWhiteboardImport(source,match,roster,{[identity.key]:'new-riptide'});
+  assert.deepEqual(resolved.errors,[]);
+  assert.equal(resolved.contests.flatMap(c=>c.players).filter(p=>p.playerId==='new-riptide').length,2);
+  assert.ok(resolved.aliasMatches.some(w=>w.includes('outside locked roster')));
+  assert.equal(prepareWhiteboardImport(source,match,roster,{[identity.key]:'ben-grubbs'}).identities.find(i=>i.key===identity.key)?.playerId,'');
+});
+
+test('exact PDGA outside locked roster also requires explicit choice', () => {
+  const source:any = fixture();
+  source.rounds[0].matchups[0].home.players[0] = {id:'outside-pdga',name:'New Riptide Player',pdgaNumber:98765};
+  const roster = [...players,{id:'new-riptide',name:'New Riptide Player',teamId:'riptide',pdgaNumber:'98765',outsideLockedRoster:true}];
+  const pending = prepareWhiteboardImport(source,match,roster);
+  const identity = pending.identities.find(i=>i.name==='New Riptide Player')!;
+  assert.equal(identity.playerId,'');
+  assert.ok(pending.errors.some(e=>e.includes('outside locked roster')));
+  assert.deepEqual(prepareWhiteboardImport(source,match,roster,{[identity.key]:'new-riptide'}).errors,[]);
+  assert.ok(prepareWhiteboardImport(source,match,roster,{[identity.key]:'justin-brady'}).errors.length);
+});
