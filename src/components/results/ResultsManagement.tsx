@@ -640,25 +640,7 @@ export function ResultsManagement({
               {whiteboardPreview ? (
                 <div className={styles.whiteboardReview} aria-live="polite">
                   <strong>{whiteboardPreview.identities.filter(x => x.playerId).length} of {whiteboardPreview.identities.length} player identities matched</strong>
-                  {whiteboardPreview.identities.filter(x => !x.playerId || Object.prototype.hasOwnProperty.call(identityOverrides, x.key)).map(identity => {
-                    const first = identity.name.trim().split(/\s+/)[0].toLowerCase();
-                    const roster = importCandidates().filter(p => p.teamId === identity.teamId);
-                    const locked = roster.filter(p => !p.outsideLockedRoster);
-                    const suggested = locked.filter(p => p.name.trim().split(/\s+/)[0].toLowerCase() === first);
-                    const others = locked.filter(p => !suggested.some(s => s.id === p.id));
-                    const outside = roster.filter(p => p.outsideLockedRoster).sort((a,b) => a.name.localeCompare(b.name));
-                    const selected = roster.find(p => p.id === identity.playerId);
-                    return <label className={styles.identityPicker} key={identity.key}>
-                      Match {identity.name} · {teamNames.get(identity.teamId) || 'Official roster'}
-                      <select value={identity.playerId || ''} onChange={event => resolveIdentity(identity.key, event.target.value)}>
-                        <option value="">Choose player</option>
-                        {suggested.length ? <optgroup label="Same first name — verify identity">{suggested.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
-                        {others.length ? <optgroup label="Other locked roster players">{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
-                        {outside.length ? <optgroup label="Team players — not on locked roster">{outside.map(p => <option key={p.id} value={p.id}>{p.name} (not locked)</option>)}</optgroup> : null}
-                      </select>
-                      {selected?.outsideLockedRoster ? <small role="status">Outside locked roster: {selected.name}. Confirm participation and eligibility. Finalization still requires a verified pre-match CI snapshot.</small> : identity.playerId ? <small>Matched to {selected?.name}. Applies to all appearances in this import.</small> : <small>One selection applies to all appearances. Team players outside the locked roster are listed separately.</small>}
-                    </label>;
-                  })}
+                  {importApplied && unresolvedSlots.length>0 ? <strong className={styles.importBlocker}>{unresolvedSlots.length} player slots need review. Open highlighted rows.</strong>:null}
                   <span>Source final (away–home): {whiteboardPreview.awayScore}–{whiteboardPreview.homeScore} · {whiteboardPreview.contests.length} parsed contests ({whiteboardPreview.contests.filter(x=>x.format==='Singles').length} singles, {whiteboardPreview.contests.filter(x=>x.format==='Doubles').length} doubles)</span>
                   {whiteboardPreview.roundAdjustments.map(x=>(
                     <span key={x.round}>Round {x.round}: source team points outside matchups — Away +{x.away}, Home +{x.home}</span>
@@ -675,15 +657,15 @@ export function ResultsManagement({
                       ))}
                     </div>
                   ) : null}
-                  {whiteboardPreview.errors.length ? <div role="alert">
+                  {whiteboardPreview.sourceErrors.length ? <div role="alert">
                     <b>Blocking errors</b>
-                    <ul>{whiteboardPreview.errors.map((x,i)=><li key={i}>{x}</li>)}</ul>
+                    <ul>{whiteboardPreview.sourceErrors.map((x,i)=><li key={i}>{x}</li>)}</ul>
                   </div> : null}
                   {whiteboardPreview.warnings.length ? <div>
                     <b>Review notes</b>
                     <ul>{whiteboardPreview.warnings.map((x,i)=><li key={i}>{x}</li>)}</ul>
                   </div> : null}
-                  {whiteboardPreview.aliasMatches.length ? <label>
+                  {importApplied ? <label>
                     <input type="checkbox" checked={importAliasesReviewed} onChange={e=>setImportAliasesReviewed(e.target.checked)} />
                     I verified the player identities and reviewed any selections outside the locked roster.
                   </label> : null}
@@ -696,7 +678,8 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
-          {canEditPenalties || penaltyEdits !== null ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
+          <div className={styles.boardTabs} role="group" aria-label="Scoreboard section">{(['Singles','Doubles','Points'] as const).map(tab=><button type="button" key={tab} aria-pressed={boardTab===tab} onClick={()=>setBoardTab(tab)}>{tab}{tab!=='Points'?' ('+contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===tab).length+')':''}</button>)}</div>
+          {boardTab==='Points' && (canEditPenalties || penaltyEdits !== null) ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
             <h3>Commissioner penalties &amp; participation points</h3>
             <p>Adjust the awarded team, category, points or explanation. Applying edits recalculates both final scores from the recorded contests. The original export remains unchanged.</p>
             {penaltyEdits === null ? <button type="button" className={styles.primary} onClick={beginPenaltyEdits}>Edit penalties / participation points</button> : <>
@@ -730,56 +713,43 @@ export function ResultsManagement({
               {fieldErrors.awayScore ? <small>{fieldErrors.awayScore}</small> : null}
             </label>
           </div>
-          <section className={styles.contests}>
-            <header>
-              <div><span>Player results</span><h3>Singles and doubles</h3></div>
-              {editor.result?.status !== 'Published' ? <div className={styles.contestButtons}>
-                <button type="button" disabled={Boolean(whiteboardPreview && !importApplied)} onClick={() => addContest('Singles')}>Add singles</button>
-                <button type="button" disabled={Boolean(whiteboardPreview && !importApplied)} onClick={() => addContest('Doubles')}>Add doubles</button>
-              </div> : null}
-            </header>
-            {whiteboardPreview && !importApplied ? <p className={styles.emptyContest}>{whiteboardPreview.contests.length} contests parsed from the export. Resolve the highlighted import items to load them into the editor. Existing draft results have not been replaced.</p> : contests.length ? contests.map((contest, contestIndex) => (
-              <article className={styles.contest} key={contest.id}>
-                <div className={styles.contestHeading}>
-                  <strong>{contest.format} {contest.position}</strong>
-                  {editor.result?.status !== 'Published' ? <button type="button" onClick={() => {
-                    setConfirmedVacancies(current => new Set([...current].filter(key => !key.startsWith(contest.id+'|'))));
-                    setContests(contests.filter((_, index) => index !== contestIndex));
-                  }}>Remove</button> : null}
-                </div>
-                <div className={styles.playerSides}>
-                  {(['Home', 'Away'] as const).map((side) => {
-                    const teamId = side === 'Home' ? editor.match.homeTeamId : editor.match.awayTeamId;
-                    const slots = contest.format === 'Singles' ? [1] as const : [1, 2] as const;
-                    return <div key={side}>
-                      <b>{side} · {teamId ? teamNames.get(teamId) : 'TBD'}</b>
-                      {slots.map((slot) => <label key={slot}>
-                        <span>{contest.format === 'Doubles' ? `Player ${slot}` : 'Player'}</span>
-                        <select
-                          disabled={editor.result?.status === 'Published'}
-                          value={contest.players.find((player) => player.side === side && player.slot === slot)?.playerId || (confirmedVacancies.has(vacancyKey(contest.id,side,slot)) || editor.result?.status === 'Published' ? NO_PLAYER : '')}
-                          onChange={(event) => updatePlayer(contestIndex, side, slot, event.target.value)}
-                        >
-                          <option value="">Choose a player</option>
-                          <option value={NO_PLAYER}>No player — vacant slot</option>
-                          {resultPlayersForTeam(teamId).map((player) => <option value={player.id} key={player.id}>{player.name}</option>)}
-                        </select>
-                      </label>)}
-                    </div>;
-                  })}
-                </div>
-                <label className={styles.outcome}>
-                  <span>Home outcome</span>
-                  <select disabled={editor.result?.status === 'Published'} value={contest.homeOutcome} onChange={(event) => updateOutcome(contestIndex, event.target.value as ResultContestOutcome)}>
-                    <option value="W">Win</option><option value="L">Loss</option><option value="T">Tie</option>
-                  </select>
-                </label>
-              </article>
-            )) : <p className={styles.emptyContest}>No player contests entered yet. Team-only results remain supported.</p>}
-            {contests.length && editor.result?.status !== 'Published' ? <p className={styles.slotHelp}>Use <strong>No player — vacant slot</strong> for an intentional vacancy. Incomplete contests do not generate Clash Index changes. Choose the official awarded outcome and review any separate penalties.</p> : null}
-            {!allSlotsReviewed && editor.result?.status !== 'Published' && contests.length > 0 ? <p className={styles.contestError}>Confirm each vacant slot or choose a player before finalizing. Completely empty matchups must be removed.</p> : null}
-            {fieldErrors.contests ? <p className={styles.contestError}>{fieldErrors.contests}</p> : null}
-          </section>
+          {boardTab!=='Points' ? <section className={styles.contests}>
+            <header><div><span>Player results</span><h3>{boardTab} scoreboard</h3></div>{editor.result?.status!=='Published' && <button type="button" className={styles.secondary} disabled={Boolean(whiteboardPreview&&!importApplied)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}>+ Add {boardTab.toLowerCase()}</button>}</header>
+            <div className={styles.scoreboardRow}><span>Hole</span><b>{teamNames.get(editor.match.awayTeamId||'')||'Away'}</b><b>Result</b><b>{teamNames.get(editor.match.homeTeamId||'')||'Home'}</b><span/></div>
+            {whiteboardPreview&&!importApplied ? <p className={styles.emptyContest}>Wrong match or invalid file. Existing draft is unchanged.</p> : contests.map((contest,contestIndex)=>({contest,contestIndex})).filter(({contest})=>(contest.sourceDetails?.sourceRound??contest.format)===boardTab).map(({contest,contestIndex})=>{
+              const expanded=expandedRows.has(contest.id);
+              const name=(side:ResultContestSide)=>contest.players.filter(p=>p.side===side).map(p=>p.playerId?(resultPlayersForTeam(p.teamId).find(x=>x.id===p.playerId)?.name||p.playerId):confirmedVacancies.has(vacancyKey(contest.id,p.side,p.slot))?'No player':(whiteboardPreview?.sourceSlots.find(s=>s.contestId===contest.id&&s.side===p.side&&s.slot===p.slot)?.name||'Choose player')+' ?').join(' / ');
+              const missing=contest.players.some(p=>!p.playerId.trim());
+              const detail=contest.sourceDetails;
+              const winner=contest.homeOutcome==='T'?'Tie':contest.homeOutcome==='W'?teamNames.get(editor.match.homeTeamId||'')||'Home':teamNames.get(editor.match.awayTeamId||'')||'Away';
+              return <article key={contest.id} className={styles.compactContest}>
+                <button type="button" className={styles.scoreboardRow} aria-expanded={expanded} onClick={()=>setExpandedRows(current=>{const next=new Set(current);if(next.has(contest.id))next.delete(contest.id);else next.add(contest.id);return next;})}>
+                  <span>{detail?.startingHole||contest.position}</span><span className={missing?styles.unresolvedPlayer:undefined}>{name('Away')}</span>
+                  <b className={styles.rowResult}>{detail?.awayStrokes!=null&&detail.homeStrokes!=null?detail.awayStrokes+'–'+detail.homeStrokes:detail?.resultText||winner}<small>{winner}</small></b>
+                  <span className={missing?styles.unresolvedPlayer:undefined}>{name('Home')}</span><span className={styles.rowEdit}>{expanded?'Close':missing?'Review':'Edit'}</span>
+                </button>
+                {expanded && <div className={styles.contest}>
+                  <div className={styles.playerSides}>{(['Away','Home'] as const).map(side=>{
+                    const teamId=side==='Home'?editor.match.homeTeamId:editor.match.awayTeamId;
+                    return <div key={side}><b>{teamNames.get(teamId||'')||side}</b>{(contest.format==='Singles'?[1] as const:[1,2] as const).map(slot=>{
+                      const p=contest.players.find(x=>x.side===side&&x.slot===slot);
+                      const key=vacancyKey(contest.id,side,slot);
+                      return <label key={slot}><span>Player {slot}</span><input type="search" disabled={editor.result?.status==='Published'} placeholder="Filter players" aria-label={'Filter '+side+' player '+slot} value={playerSearch[key]||''} onChange={e=>setPlayerSearch(old=>({...old,[key]:e.target.value}))}/><select disabled={editor.result?.status==='Published'} value={p?.playerId||(confirmedVacancies.has(key)?NO_PLAYER:'')} onChange={e=>updatePlayer(contestIndex,side,slot,e.target.value)}>
+                        <option value="">Choose player</option><option value={NO_PLAYER}>No player — vacant slot</option>{resultPlayersForTeam(teamId).filter(x=>x.id===p?.playerId||x.name.toLowerCase().includes((playerSearch[key]||'').toLowerCase())).map(x=><option key={x.id} value={x.id}>{x.name}{officialRosterPlayers.some(o=>o.id===x.id&&o.teamId===teamId)?'':' (not locked)'}</option>)}
+                      </select></label>;
+                    })}</div>;
+                  })}</div>
+                  <label className={styles.outcome}><span>Official winner</span><select disabled={editor.result?.status==='Published'} value={contest.homeOutcome} onChange={e=>updateOutcome(contestIndex,e.target.value as ResultContestOutcome)}><option value="W">{teamNames.get(editor.match.homeTeamId||'')||'Home'}</option><option value="L">{teamNames.get(editor.match.awayTeamId||'')||'Away'}</option><option value="T">Tie</option></select></label>
+                  {detail&&<div className={styles.contestScores}><label><span>Result / margin</span><input disabled={editor.result?.status==='Published'} value={detail.resultText||''} onChange={e=>updateContest(contestIndex,{sourceDetails:{...detail,resultText:e.target.value}})}/></label>{detail.sourceRound==='Doubles'&&(['awayStrokes','homeStrokes'] as const).map(key=><label key={key}><span>{key==='awayStrokes'?'Away':'Home'} strokes</span><input disabled={editor.result?.status==='Published'} type="number" min="0" step="1" value={detail[key]??''} onChange={e=>updateContest(contestIndex,{sourceDetails:{...detail,[key]:e.target.value===''?undefined:Number(e.target.value)}})}/></label>)}</div>}
+                  {editor.result?.status!=='Published'&&<div className={styles.contestButtons}><button type="button" onClick={()=>setExpandedRows(old=>new Set([...old].filter(id=>id!==contest.id)))}>Done editing</button><button type="button" onClick={()=>{setConfirmedVacancies(old=>new Set([...old].filter(k=>!k.startsWith(contest.id+'|'))));replaceBoard(contests.filter((_,i)=>i!==contestIndex),true);}}>Remove row</button></div>}
+                  {missing&&whiteboardPreview&&<small>For an unopposed position, remove the played row and record the awarded team points on the Points tab. Do not record a fictitious victory.</small>}
+                </div>}
+              </article>;
+            })}
+            {whiteboardPreview&&importApplied&&whiteboardPreview.roundAdjustments.filter(r=>r.round===(boardTab==='Singles'?1:2)).map(r=><p key={r.round} className={styles.slotHelp}>Original source team-only points: {teamNames.get(editor.match.awayTeamId||'')} +{r.away} · {teamNames.get(editor.match.homeTeamId||'')} +{r.home}. Edit on Points tab.</p>)}
+            {boardIssues.map(issue=><p key={issue} className={styles.contestError}>{issue}</p>)}
+            {fieldErrors.contests&&<p className={styles.contestError}>{fieldErrors.contests}</p>}
+          </section>:null}
           <div className={styles.review}>
             <strong>Finalize audit</strong>
             <div style={{display: 'grid', gap: 4, marginTop: 6}}>
@@ -808,7 +778,7 @@ export function ResultsManagement({
 
                 </div>
               ) : null}
-              {canEditPenalties ? <a className={styles.penaltyJump} href="#commissioner-penalty-editor" onClick={() => {if (penaltyEdits === null) beginPenaltyEdits();}}>Edit penalties / participation points</a> : null}
+              {canEditPenalties ? <a className={styles.penaltyJump} href="#commissioner-penalty-editor" onClick={()=>{setBoardTab('Points');if(penaltyEdits===null)beginPenaltyEdits();}}>Edit penalties / participation points</a> : null}
               {!hasBreakdown && audit.homeResidual > 0 ? (
                 <label>
                   <span>{editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'Home'} additional +{formatPoints(audit.homeResidual)}</span>
