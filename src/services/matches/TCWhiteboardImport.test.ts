@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
+import {preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
 
 const match: WhiteboardImportMatch = {
   id:'beast-at-riptide',date:'2026-10-17',
@@ -265,4 +265,32 @@ test('exact PDGA outside locked roster also requires explicit choice', () => {
   assert.ok(pending.errors.some(e=>e.includes('outside locked roster')));
   assert.deepEqual(prepareWhiteboardImport(source,match,roster,{[identity.key]:'new-riptide'}).errors,[]);
   assert.ok(prepareWhiteboardImport(source,match,roster,{[identity.key]:'justin-brady'}).errors.length);
+});
+
+
+test('commissioner can split, reclassify and change imported penalties, recalculating scores', () => {
+  const r=preparePenaltyEdits([
+    {awardedTeamId:'kb',category:'Other',points:'2',note:'Short roster'},
+    {awardedTeamId:'kb',category:'NoShow',points:'0.5',note:'Rostered absence'},
+    {awardedTeamId:'riptide',category:'Penalty',points:'1',note:'Confirmed infraction'},
+    {awardedTeamId:'kb',category:'Other',points:'1',note:'Additional short roster'},
+  ],'kb','riptide',20,12);
+  assert.ok(r.ok);
+  assert.equal(r.homeScore,23.5);
+  assert.equal(r.awayScore,13);
+  assert.equal(r.ledger.length,3);
+  assert.equal(r.ledger.find(p=>p.category==='Other')?.points,3);
+  assert.match(r.ledger.find(p=>p.category==='Other')!.note,/Additional short roster/);
+});
+
+test('commissioner can remove all penalties without changing contest points', () => {
+  const r=preparePenaltyEdits([],'kb','riptide',20,12);
+  assert.deepEqual(r,{ok:true,ledger:[],homeScore:20,awayScore:12});
+});
+
+test('penalty edits reject missing reasons, wrong teams and invalid point amounts', () => {
+  const base={awardedTeamId:'kb',category:'Penalty' as const,points:'0.5',note:'Confirmed'};
+  for(const row of [{...base,points:'0.25'},{...base,points:'0'},{...base,points:''},{...base,points:'-1'},{...base,note:' '},{...base,awardedTeamId:'unrelated'}]){
+    assert.equal(preparePenaltyEdits([row],'kb','riptide',20,12).ok,false);
+  }
 });
