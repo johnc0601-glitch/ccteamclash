@@ -1,6 +1,6 @@
 import type {ResultContestInput} from '@/domain/results/MatchResult';
 
-export type WhiteboardImportPlayer = {id: string; name: string; teamId: string; pdgaNumber?: string};
+export type WhiteboardImportPlayer = {id: string; name: string; teamId: string; pdgaNumber?: string; outsideLockedRoster?: boolean};
 export type WhiteboardImportMatch = {
   id: string;
   date: string | null;
@@ -51,12 +51,14 @@ const approx = (a: number, b: number) => Math.abs(a-b)<0.001;
 function identity(whiteboardName: string, pdgaNumber: number | null, side: 'Home'|'Away', teamId: string,
   candidates: readonly WhiteboardImportPlayer[], warnings: string[], errors: string[], overrides: Record<string, string>, identities: WhiteboardIdentity[], sourcePlayerId = ''): string {
   const teamPlayers = candidates.filter(p => p.teamId===teamId);
+  const lockedPlayers = teamPlayers.filter(p => !p.outsideLockedRoster);
   const legacyKey = whiteboardIdentityKey(teamId, whiteboardName);
   const key = sourcePlayerId ? teamId + '|source:' + sourcePlayerId : legacyKey;
   const override = Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : overrides[legacyKey];
   const pdgaMatch = pdgaNumber ? teamPlayers.filter(p => p.pdgaNumber && Number(p.pdgaNumber) === pdgaNumber) : [];
   if (override && teamPlayers.some(p => p.id === override) && (pdgaMatch.length === 0 || (pdgaMatch.length === 1 && pdgaMatch[0].id === override))) {
     if(pdgaNumber&&pdgaMatch.length===0)warnings.push('Manually confirmed unmatched PDGA number '+pdgaNumber+': '+whiteboardName);
+    if (teamPlayers.find(p => p.id === override)?.outsideLockedRoster) warnings.push('Commissioner-selected player outside locked roster: ' + whiteboardName + ' → ' + teamPlayers.find(p => p.id === override)!.name);
     identities.push({key, name: whiteboardName, teamId, playerId: override});
     return override;
   }
@@ -70,15 +72,25 @@ function identity(whiteboardName: string, pdgaNumber: number | null, side: 'Home
     identities.push({key,name:whiteboardName,teamId,playerId:''});
     return '';
   }
+  if (pdgaMatch.some(p => p.outsideLockedRoster)) {
+    errors.push('Player outside locked roster requires explicit selection: ' + whiteboardName);
+    identities.push({key,name:whiteboardName,teamId,playerId:''});
+    return '';
+  }
   let matches = pdgaMatch;
   if (matches.length===0) {
-    matches = teamPlayers.filter(p => simplify(p.name)===simplify(whiteboardName)
+    matches = lockedPlayers.filter(p => simplify(p.name)===simplify(whiteboardName)
       || coreName(p.name)===coreName(whiteboardName));
+  }
+  if (matches.length===0 && teamPlayers.some(p => p.outsideLockedRoster && (simplify(p.name)===simplify(whiteboardName) || coreName(p.name)===coreName(whiteboardName)))) {
+    errors.push('Player outside locked roster requires explicit selection: ' + whiteboardName);
+    identities.push({key,name:whiteboardName,teamId,playerId:''});
+    return '';
   }
   if (matches.length===0) {
     const parts=coreName(whiteboardName).split(' ');
     const first=parts[0]||'', surname=parts[parts.length-1]||'';
-    matches=teamPlayers.filter(p=>{
+    matches=lockedPlayers.filter(p=>{
       const candidate=coreName(p.name).split(' ');
       const candidateSurname=candidate[candidate.length-1] || '';
       const surnameMatches=surname.length===1
