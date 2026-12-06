@@ -495,3 +495,39 @@ async function captureFinalMatchdayWeather(
     });
   }
 }
+
+
+/** A correction worksheet is private evidence, never an official result. */
+export async function loadResultCorrectionDraft(matchId:string):Promise<ResultsReadResult<{payload:string;updatedAt:string}|null>> {
+  const access=await getCommissionerAccess();
+  if(!access.ok)return access;
+  if(!matchId.trim()||matchId.length>200)return {ok:false,message:'Invalid match.'};
+  try{
+    const {data,error}=await (access.supabase as any).from('launch_match_correction_drafts').select('payload,updated_at,source_updated_at').eq('match_id',matchId).maybeSingle();
+    if(error)throw error;
+    if(!data)return {ok:true,data:null};
+    const {data:official,error:readError}=await (access.supabase as any).from('launch_match_results').select('updated_at,status').eq('match_id',matchId).single();
+    if(readError||!official||official.status!=='Published'||Date.parse(official.updated_at)!==Date.parse(data.source_updated_at))return {ok:false,message:'A saved worksheet is based on an older official result; export or reconcile it before continuing.'};
+    return {ok:true,data:{payload:JSON.stringify(data.payload),updatedAt:data.updated_at}};
+  }catch{return {ok:false,message:'Correction draft could not be loaded.'};}
+}
+export async function saveResultCorrectionDraft(matchId:string,payload:string,expectedDraftUpdatedAt:string|null):Promise<ResultsReadResult<{updatedAt:string}>>{
+  const access=await getCommissionerAccess();
+  if(!access.ok)return access;
+  if(process.env.VERCEL_ENV==='preview')return {ok:false,message:'Preview is read-only.'};
+  if(!matchId.trim()||matchId.length>200||typeof payload!=='string'||Buffer.byteLength(payload)>200000)return {ok:false,message:'Invalid correction worksheet.'};
+  try{
+    const body=JSON.parse(payload);
+    if(!body||body.schema!=='ccteamclash.correction-proposal/v1'||body.matchId!==matchId||!Array.isArray(body.contests)||body.contests.length>80||!Array.isArray(body.adjustments))return {ok:false,message:'Invalid correction worksheet.'};
+    const db=access.supabase as any;
+    const {data:official,error:readError}=await db.from('launch_match_results').select('updated_at,status').eq('match_id',matchId).single();
+    if(readError||!official||official.status!=='Published'||Date.parse(official.updated_at)!==Date.parse(body.originalUpdatedAt))return {ok:false,message:'Official result changed. Reload before saving.'};
+    const {data:{user}}=await access.supabase.auth.getUser();
+    if(!user)return {ok:false,message:'Commissioner sign-in required.'};
+    const row={match_id:matchId,source_updated_at:official.updated_at,payload:body,saved_by:user.id,updated_at:new Date().toISOString()};
+    const query=expectedDraftUpdatedAt?db.from('launch_match_correction_drafts').update(row).eq('match_id',matchId).eq('updated_at',expectedDraftUpdatedAt):db.from('launch_match_correction_drafts').insert(row);
+    const {data,error}=await query.select('updated_at').maybeSingle();
+    if(error||!data)return {ok:false,message:'Correction draft could not be saved. A newer worksheet may already exist; reload or export your copy.'};
+    return {ok:true,data:{updatedAt:data.updated_at}};
+  }catch{return {ok:false,message:'Correction draft could not be saved.'};}
+}

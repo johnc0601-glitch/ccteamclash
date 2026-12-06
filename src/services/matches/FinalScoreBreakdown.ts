@@ -4,6 +4,7 @@ export type TeamPoints = {away: number; home: number};
 
 export type FinalScoreBreakdown = {
   playedSingles: TeamPoints;
+  playedDoubles: TeamPoints;
   roundAwards: RoundScoreAward[];
   singles: TeamPoints;
   doubles: TeamPoints;
@@ -39,10 +40,10 @@ export function allocatePublishedPoints(adjustment:FinalScoreAdjustment):{roundA
 export function buildFinalScoreBreakdown(
   snapshot: Pick<FinalMatchdayV2Snapshot, 'awayTeam' | 'homeTeam' | 'awayScore' | 'homeScore' | 'contests' | 'adjustments'>,
 ): FinalScoreBreakdown {
-  const playedSingles = contestPoints(snapshot.contests.filter(c=>scoringRound(c)==='Singles'));
-  const playedDoubles = contestPoints(snapshot.contests.filter(c=>scoringRound(c)==='Doubles'));
-  const singles:TeamPoints={...playedSingles};
-  const doubles:TeamPoints={...playedDoubles};
+  const playedSingles=contestPoints(snapshot.contests.filter(c=>c.format==='Singles'));
+  const playedDoubles=contestPoints(snapshot.contests.filter(c=>c.format==='Doubles'));
+  const singles=contestPoints(snapshot.contests.filter(c=>scoringRound(c)==='Singles'));
+  const doubles=contestPoints(snapshot.contests.filter(c=>scoringRound(c)==='Doubles'));
   const otherAdjustments:TeamPoints={away:0,home:0};
   const roundAwards:RoundScoreAward[]=[];
   for(const adjustment of snapshot.adjustments??[]){
@@ -60,6 +61,7 @@ export function buildFinalScoreBreakdown(
 
   return {
     playedSingles,
+    playedDoubles,
     roundAwards,
     singles,
     doubles,

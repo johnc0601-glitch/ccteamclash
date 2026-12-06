@@ -101,6 +101,8 @@ test('round-specific participation points contribute once to each displayed roun
  assert.deepEqual(totals.doubles,{away:4,home:15});
  assert.deepEqual(totals.otherAdjustments,{away:0,home:.5});
  assert.equal(totals.roundAwards.length,2);
+ assert.deepEqual(totals.playedDoubles,{away:4,home:14});
+ assert.deepEqual(totals.playedSingles,{away:3.5,home:13.5});
  assert.equal(totals.balanced,true);
 });
 
