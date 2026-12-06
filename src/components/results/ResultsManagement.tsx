@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {expandRoundPointLedger, encodeRoundPointNote, sourcePointRound, type PointRound, correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultCorrectionDraft,
@@ -454,10 +454,11 @@ export function ResultsManagement({
     for (const award of importedAwards) {
       const awardedTeamId = award.side === 'Home' ? editor.match.homeTeamId : editor.match.awayTeamId;
       const key = awardedTeamId + '|' + award.category;
+      const note=encodeRoundPointNote(sourcePointRound(award.note),award.points,award.note);
       const previous = grouped.get(key);
       grouped.set(key, previous
-        ? {...previous, points: previous.points + award.points, note:(previous.note ?? '')+'; '+award.note}
-        : {awardedTeamId, category:award.category, points:award.points, note:award.note});
+        ? {...previous, points: previous.points + award.points, note:(previous.note ?? '')+'; '+note}
+        : {awardedTeamId, category:award.category, points:award.points, note});
     }
     return Array.from(grouped.values());
   }, [editor?.match.homeTeamId,editor?.match.awayTeamId,importedAwards,savedAdjustments]);
@@ -482,8 +483,8 @@ export function ResultsManagement({
     if (!editor || !canEditPenalties) return;
     const homeId = editor.match.homeTeamId || '', awayId = editor.match.awayTeamId || '';
     const rows: PenaltyEditRow[] = importedAwards.length ? importedAwards.map(a => ({
-      awardedTeamId: a.side === 'Home' ? homeId : awayId, category:a.category, points:String(a.points), note:a.note,
-    })) : breakdown.map(p=>({...p,points:String(p.points),note:p.note || ''}));
+      awardedTeamId: a.side === 'Home' ? homeId : awayId, category:a.category, points:String(a.points), note:a.note, round:sourcePointRound(a.note),
+    })) : expandRoundPointLedger(breakdown);
     if (!rows.length) {
       if (audit.homeResidual > 0) rows.push({awardedTeamId:homeId,category:homeAdjustment.category || 'Other',points:String(audit.homeResidual),note:homeAdjustment.note});
       if (audit.awayResidual > 0) rows.push({awardedTeamId:awayId,category:awayAdjustment.category || 'Other',points:String(audit.awayResidual),note:awayAdjustment.note});
@@ -779,6 +780,7 @@ export function ResultsManagement({
                 <label><span>Category</span><select value={row.category} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,category:e.target.value as ResultStructuralCategory}:p) ?? null)}>
                   <option value="NoShow">Rostered no-show</option><option value="WomenBonus">Women's participation points</option><option value="Penalty">Penalty points</option><option value="Other">Other / short roster</option>
                 </select></label>
+                <label><span>Scoring round</span><select value={row.round||''} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,round:(e.target.value||undefined) as PointRound|undefined}:p)??null)}><option value="">Additional / not assigned</option><option value="Singles">Singles</option><option value="Doubles">Doubles</option></select></label>
                 <label><span>Points</span><input type="number" min="0.5" step="0.5" value={row.points} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,points:e.target.value}:p) ?? null)} /></label>
                 <label><span>Explanation</span><input type="text" value={row.note} onChange={e=>setPenaltyEdits(current=>current?.map((p,i)=>i===index?{...p,note:e.target.value}:p) ?? null)} /></label>
                 <button type="button" className={styles.secondary} onClick={()=>setPenaltyEdits(current=>current?.filter((_,i)=>i!==index) ?? null)}>Remove adjustment</button>
@@ -836,6 +838,7 @@ export function ResultsManagement({
             })}
             {(!whiteboardPreview||importApplied)&&Array.from({length:Math.ceil(remainingScoreboardPositions(contests,boardTab==='Doubles'?'Doubles':'Singles')/(boardTab==='Doubles'?2:1))},(_,i)=><button type="button" key={'blank-'+i} className={styles.blankScoreboardRow} disabled={editorLoading||(editor.result?.status==='Published'&&!correctionMode)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}><span>—</span><span>Empty position</span><span>—</span><span>Empty position</span><b>Add</b></button>)}
             {whiteboardPreview&&importApplied&&whiteboardPreview.roundAdjustments.filter(r=>r.round===(boardTab==='Singles'?1:2)).map(r=><p key={r.round} className={styles.slotHelp}>Original source team-only points: {teamNames.get(editor.match.awayTeamId||'')} +{r.away} · {teamNames.get(editor.match.homeTeamId||'')} +{r.home}. Edit on Points tab.</p>)}
+            {expandRoundPointLedger(breakdown).filter(p=>p.round===boardTab).map((p,i)=><div key={'award-'+i} className={styles.blankScoreboardRow}><span>—</span><span>{p.awardedTeamId===editor.match.awayTeamId?teamNames.get(p.awardedTeamId):'—'}</span><strong>+{p.points}</strong><span>{p.awardedTeamId===editor.match.homeTeamId?teamNames.get(p.awardedTeamId):'—'}</span><button type="button" disabled={editor.result?.status==='Published'&&!correctionMode} onClick={()=>{setBoardTab('Points');beginPenaltyEdits();}}>Edit</button></div>)}
             {boardIssues.map(issue=><p key={issue} className={styles.contestError}>{issue}</p>)}
             {fieldErrors.contests&&<p className={styles.contestError}>{fieldErrors.contests}</p>}
           </section>:null}
