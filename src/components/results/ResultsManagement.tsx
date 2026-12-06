@@ -31,6 +31,7 @@ import type {Round} from '@/domain/schedule/Round';
 import type {Schedule} from '@/domain/schedule/Schedule';
 import type {Team} from '@/models/Team';
 import styles from './ResultsManagement.module.css';
+import {PhotoScoreboardReview} from './PhotoScoreboardReview';
 
 const NO_PLAYER = '__confirmed_no_player__';
 
@@ -377,6 +378,15 @@ export function ResultsManagement({
     }, candidates, overrides));
   }
 
+  function reviewPhotoPayload(payload: unknown) {
+    if (!editor || editorLoading || saving || importReading || editor.result?.status === 'Published') return;
+    editorGeneration.current += 1;
+    setImportFailed(false);
+    setIdentityOverrides({});
+    setImportPayload(payload);
+    prepareImport(payload, {});
+  }
+
   async function reviewWhiteboardFile(file: File) {
     if (!editor || editorLoading || saving || editor.result?.status === 'Published') return;
     const generation = ++editorGeneration.current;
@@ -600,9 +610,12 @@ export function ResultsManagement({
             <button type="button" onClick={() => {editorGeneration.current += 1; setImportReading(false); setEditor(null);}}>Close</button>
           </header>
 
+          {previewReadOnly && editor.result?.status !== 'Published' ? <PhotoScoreboardReview key={editor.match.id}
+            match={{id:editor.match.id,date:editor.match.date,homeTeamId:editor.match.homeTeamId,awayTeamId:editor.match.awayTeamId,homeTeamName:teamNames.get(editor.match.homeTeamId || '') || '',awayTeamName:teamNames.get(editor.match.awayTeamId || '') || ''}}
+            players={importCandidates()} onApply={reviewPhotoPayload} disabled={editorLoading || saving || importReading}/> : null}
           {editor.result?.status !== 'Published' ? (
             <section className={styles.whiteboardImport}>
-              <h3>Import TCWhiteboard results</h3>
+              <h3>Import results · TCWhiteboard / reviewed photo</h3>
               <p>Choose the final export. Review the score and matchups below, resolve any highlighted items, then publish.</p>
               <input type="file" accept=".json,application/json" disabled={editorLoading || saving || importReading}
                 aria-label="Select TC Whiteboard results JSON"

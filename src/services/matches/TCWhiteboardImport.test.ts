@@ -307,3 +307,65 @@ test('a vacant player slot must be explicitly confirmed before publication', () 
   assert.equal(resultSlotsReviewed([allMissing],new Set([...reviewed,resultVacancyKey(contest.id,'Away',1)])),false);
   assert.equal(resultSlotsReviewed([contest],new Set()),true);
 });
+
+
+import {emptyPhotoRow,parsePhotoBoard,reconcilePhotoBoard,type PhotoBoard,type PhotoRow} from './PhotoScoreboard';
+
+test('photograph review preserves unopposed women as team points, not played victories',()=>{
+  const rows:PhotoRow[]=[
+    {...emptyPhotoRow('Singles'),left:['Ben Grubbs'],right:['Justin Brady'],kind:'played',winner:'left',uncertain:false},
+    {...emptyPhotoRow('Singles'),left:['Misti Lee'],kind:'award',winner:'left',points:1,category:'WomenBonus',note:'Unopposed',uncertain:false},
+    {...emptyPhotoRow('Doubles'),left:['Ben Grubbs','Luke Hahn'],right:['Justin Brady','Dillon Blunier'],kind:'played',winner:'right',leftStrokes:51,rightStrokes:47,uncertain:false},
+    {...emptyPhotoRow('Doubles'),left:['Misti Lee'],kind:'award',winner:'left',points:1,category:'WomenBonus',note:'Unopposed',uncertain:false}
+  ];
+  const board:PhotoBoard={leftLabel:'Beast Mode',rightLabel:'Riptide',writtenTotals:'3–2',warnings:[],rows};
+  const result=reconcilePhotoBoard(board,match,{Singles:'away',Doubles:'away'},2,3);
+  assert.deepEqual(result.errors,[]);
+  const review=prepareWhiteboardImport(result.payload,match,players);
+  assert.deepEqual(review.errors,[]);
+  assert.equal(review.contests.length,2);
+  assert.equal(review.contests.flatMap(c=>c.players).length,6);
+  assert.ok(review.contests.every(c=>c.players.every(p=>p.playerId!=='misti-lee')));
+  assert.equal(review.awards.filter(a=>a.category==='WomenBonus').reduce((s,a)=>s+a.points,0),2);
+  assert.equal(review.homeScore,2);
+  assert.equal(review.awayScore,3);
+  assert.equal(review.contests.find(c=>c.format==='Doubles')?.sourceDetails?.homeStrokes,47);
+  assert.equal(reconcilePhotoBoard(board,match,{Singles:'away',Doubles:'away'},2,4).payload,null);
+  assert.equal(reconcilePhotoBoard(board,match,{Singles:'',Doubles:'away'},2,3).payload,null);
+  assert.equal(reconcilePhotoBoard({...board,rows:rows.map((r,i)=>i===0?{...r,uncertain:true}:r)},match,{Singles:'away',Doubles:'away'},2,3).payload,null);
+});
+
+test('photo extraction never defaults an absent winner or category to a tie or award',()=>{
+ const row=parsePhotoBoard({rows:[{round:'Singles',left:['Ben Grubbs'],right:['Justin Brady'],kind:'played'}]}).rows[0];
+ assert.equal(row.uncertain,true);
+ assert.equal(row.winner,'unknown');
+ assert.equal(row.category,'unknown');
+});
+
+
+test('photo scoreboard distinguishes tied strokes with a declared playoff winner from an incorrect winner',()=>{
+ const board:PhotoBoard={leftLabel:'Away',rightLabel:'Home',writtenTotals:'1–2',warnings:[],rows:[
+   {...emptyPhotoRow('Singles'),left:['Ben Grubbs'],right:['Justin Brady'],kind:'played',winner:'left',uncertain:false},
+   {...emptyPhotoRow('Doubles'),left:['Ben Grubbs','Luke Hahn'],right:['Justin Brady','Dillon Blunier'],kind:'played',winner:'right',leftStrokes:51,rightStrokes:51,resultText:'Playoff',uncertain:false}
+ ]};
+ const orientation={Singles:'away',Doubles:'away'} as const;
+ assert.ok(reconcilePhotoBoard(board,match,orientation,2,1).payload);
+ const incorrect={...board,rows:board.rows.map((r,i)=>i===1?{...r,leftStrokes:50}:r)};
+ assert.ok(reconcilePhotoBoard(incorrect,match,orientation,2,1).errors.some(e=>e.includes('lower stroke score')));
+});
+
+test('reference match arithmetic: 16 singles, eight doubles, four unopposed participation points',()=>{
+ const row=(round:PhotoRow['round'],i:number,winner:'left'|'right'):PhotoRow=>({...emptyPhotoRow(round),kind:'played',winner,uncertain:false,left:round==='Singles'?['RIP '+i]:['RIP '+(2*i),'RIP '+(2*i+1)],right:round==='Singles'?['KB '+i]:['KB '+(2*i),'KB '+(2*i+1)]});
+ const board:PhotoBoard={leftLabel:'Riptide',rightLabel:'KB',writtenTotals:'12–24',warnings:[],rows:[
+   ...Array.from({length:16},(_,i)=>row('Singles',i,i<8?'left':'right')),
+   ...Array.from({length:8},(_,i)=>row('Doubles',i,i<2?'left':'right')),
+   {...emptyPhotoRow('Singles'),kind:'award',winner:'right',points:1,category:'WomenBonus',right:['KB woman A'],note:'Unopposed',uncertain:false},
+   {...emptyPhotoRow('Singles'),kind:'award',winner:'right',points:1,category:'WomenBonus',right:['KB woman B'],note:'Unopposed',uncertain:false},
+   {...emptyPhotoRow('Doubles'),kind:'award',winner:'right',points:2,category:'WomenBonus',right:['KB woman A','KB woman B'],note:'Unopposed',uncertain:false}
+ ]};
+ const result=reconcilePhotoBoard(board,{...match,homeTeamId:'kb',awayTeamId:'riptide',homeTeamName:'KB',awayTeamName:'Riptide'},{Singles:'away',Doubles:'away'},24,12);
+ assert.deepEqual(result.errors,[]);
+ assert.deepEqual(result.rounds.map(r=>r.points),[{home:10,away:8},{home:14,away:4}]);
+ assert.equal(result.rounds.reduce((s,r)=>s+r.matchups.length,0),24);
+ assert.equal(result.rounds.reduce((s,r)=>s+r.penalties.length,0),3);
+});

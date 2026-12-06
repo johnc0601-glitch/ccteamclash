@@ -18,6 +18,7 @@ import {createClient} from '@/lib/supabase/server';
 import {
   completePlayerSetup,
   signInWithPassword,
+  requestPhotoPreviewSignIn,
   signOut,
   submitSeasonApplication,
   updateProfileName,
@@ -92,6 +93,15 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
         title="Sign in"
       >
         <article className={styles.panel}>
+          {process.env.VERCEL_ENV === 'preview' && process.env.PHOTO_SCOREBOARD_ENABLED === 'true' ? <>
+            <form className={styles.form} action={requestPhotoPreviewSignIn}>
+              <label htmlFor="previewSigninEmail">Email address — passwordless test access</label>
+              <input id="previewSigninEmail" name="email" type="email" autoComplete="email" required />
+              <SubmitButton pendingLabel="Sending link...">Email me a sign-in link</SubmitButton>
+              <p className={styles.muted}>Use your existing account email. No password is required; open the link in the same browser.</p>
+            </form>
+            <hr />
+          </> : null}
           <form className={styles.form} action={signInWithPassword}>
             <label htmlFor="signinEmail">Email address</label>
             <input id="signinEmail" name="email" type="email" autoComplete="email" required />
