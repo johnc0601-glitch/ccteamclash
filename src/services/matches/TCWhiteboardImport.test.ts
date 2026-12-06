@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
+import {correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
 
 const match: WhiteboardImportMatch = {
   id:'beast-at-riptide',date:'2026-10-17',
@@ -365,4 +365,20 @@ test('scoreboard capacity reserves eighteen player slots per round without addin
  assert.equal(remainingScoreboardPositions(full,'Doubles'),2);
  assert.equal(full.length,24);
  assert.equal(remainingScoreboardPositions([...full,singles,singles,singles],'Singles'),0);
+});
+
+
+test('correction review identifies unfinished slots, outcomes and point accounting without discarding the worksheet',()=>{
+ const rows=hydrateImportRows(prepareWhiteboardImport(fixture(),match,players),match);
+ const row=rows[0];
+ const slot=row.players[0];
+ slot.playerId='';
+ const issues=correctionReviewIssues(rows,new Set(),new Set([row.id]),false,true,2,3.5,0,0);
+ assert.ok(issues.some(i=>i.includes(slot.side+' player '+slot.slot)));
+ assert.ok(issues.some(i=>i.includes('winner or tie')));
+ assert.ok(issues.some(i=>i.includes('additional team points')));
+ assert.ok(issues.some(i=>i.includes('open penalty edits')));
+ const confirmed=new Set([resultVacancyKey(row.id,slot.side,slot.slot)]);
+ assert.deepEqual(correctionReviewIssues(rows,confirmed,new Set(),true,false,2,3.5,0,0),[]);
+ assert.ok(correctionReviewIssues(rows,confirmed,new Set(),true,false,2.25,3.5,-1,0).length>=2);
 });
