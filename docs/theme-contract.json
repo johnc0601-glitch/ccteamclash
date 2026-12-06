@@ -201,7 +201,12 @@
         "src/components/matchday-intro/MatchdayIntro.module.css",
         "src/components/matches/MatchPreview.module.css",
         "src/components/matches/MatchPreview.tsx",
-        "src/app/matches/[id]/matchday-theme.css"
+        "src/app/matches/[id]/matchday-theme.css",
+        "src/components/matches/FinalMatchdayExtras.tsx",
+        "src/components/matches/MatchdaySection.tsx",
+        "src/components/matches/MatchdaySection.module.css",
+        "src/components/matches/MatchScoreboard.tsx",
+        "src/app/matches/[id]/MatchdayV1.module.css"
       ],
       "review": [
         "upcoming, live, postponed and final",
@@ -211,7 +216,8 @@
         "signed-in roster management and commissioner controls retain selected theme",
         "official results and intro",
         "retro preview paragraph readability, player/CI labels and team-watch headings",
-        "legacy route font cascade must not override retro editorial text"
+        "legacy route font cascade must not override retro editorial text",
+        "completed mobile and desktop results: compact terminal player names, square team-color winner treatments, ties and unplayed slots, fractional section totals, upset toggles, adjustment ledger and source link; verify route cascade and long doubles names"
       ]
     },
     {

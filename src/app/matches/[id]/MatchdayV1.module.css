@@ -653,3 +653,14 @@
   border-top: 2px solid var(--cc-retro-pink);
 }
 :global(html[data-cc-theme="clash86"]) .finalBand { border-radius: 2px; }
+
+/* Also theme the fallback public results renderer without changing its data. */
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard{border-radius:0}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .scoreValue{font-family:var(--cc-font-score);font-weight:400;font-style:normal;color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard :is(.teamName,.scoreMiddle,.contestHeading span,.contestResult,.finalBand span){font-family:var(--cc-font-score);font-weight:400;color:var(--cc-retro-cyan)}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .contestHeading strong{font-family:var(--cc-font-display);font-weight:400;font-style:normal;color:var(--cc-gold)}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .contestRow{font:400 17px/1.2 var(--cc-font-score)}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .contestRow :is(span,strong){font-family:var(--cc-font-score);font-weight:400;white-space:normal;overflow-wrap:anywhere}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .scoreDetails summary{font:400 20px/1.2 var(--cc-font-display);background:var(--cc-score-panel)!important;color:var(--cc-retro-cyan)!important}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .finalBand{border-radius:0;font-family:var(--cc-font-score)}
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .scoreCard .finalBand strong{font-family:var(--cc-font-score);font-weight:400;color:var(--cc-gold)}

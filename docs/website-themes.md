@@ -58,3 +58,7 @@ The shared `src/app/loading.tsx` uses an original local pixel-grid coastal sunse
 ## Players
 
 Both `/stats` (rankings) and `/players` (lookup and expanded player card) inherit the selected theme on web and app. Preserve team-color contrast, sortable numeric columns, search, match history, loading/empty states and captain-only add-player permissions. `/office/players` remains Classic. No player data or rating logic is changed.
+
+## Completed Matchday results
+
+`FinalMatchdayV2.module.css` uses the 86 terminal font for player names and result margins, square low-intensity team-color winner panels, distinct tie treatments, gold numeric totals, cyan section headings and a compact adjustment ledger. Selectors include the Matchday root to override its legacy Arial and panel rules. The fallback scoreboard has matching typography. Preserve official totals, adjustment categories, verified upset data, team colors, names and gender indicators; no results are recalculated by the theme. Check long doubles names, fractional scores and both mobile and desktop boards.
