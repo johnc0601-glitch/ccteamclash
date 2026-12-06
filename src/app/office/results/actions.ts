@@ -173,6 +173,45 @@ export async function loadResultRosterPlayers(
 }
 
 
+// Explicit commissioner correction, never invoked automatically by the importer.
+export async function confirmImportedRosterPlayer(
+  matchId: string, teamId: string, playerId: string,
+): Promise<ResultsReadResult<ResultRosterPlayer[]>> {
+  if ([matchId, teamId, playerId].some(value => !value.trim() || value.length > 200)) {
+    return {ok:false,message:'A valid match, team and player are required.'};
+  }
+  const access = await getCommissionerAccess();
+  if (!access.ok) return access;
+  if (process.env.VERCEL_ENV === 'preview') return {ok:false,message:'Read-only preview: roster correction is disabled.'};
+  try {
+    const resultsService = await createServerResultsService();
+    const result = await resultsService.getResult(matchId);
+    if (result?.status === 'Published') return {ok:false,message:'Reopen the published result before making roster corrections.'};
+    const {data: player, error: playerError} = await (access.supabase as any)
+      .from('launch_players').select('id,current_team_id,active').eq('id',playerId).maybeSingle();
+    if (playerError || !player?.active || player.current_team_id !== teamId) {
+      return {ok:false,message:'Select an active player on the scheduled team.'};
+    }
+    const roster = await loadResultRosterPlayers(matchId);
+    if (!roster.ok) return roster;
+    if (roster.data.some(p=>p.id===playerId && p.teamId!==teamId)) return {ok:false,message:'Player is already on the opposing official roster.'};
+    if (!roster.data.some(p=>p.id===playerId && p.teamId===teamId)) {
+      const {error} = await (access.supabase as any).rpc('commissioner_add_launch_match_roster_snapshot_player',{
+        target_match_id:matchId,target_team_id:teamId,target_player_id:playerId,
+      });
+      if (error) return {ok:false,message:'Official roster correction failed: '+error.message};
+    }
+    const updated = await loadResultRosterPlayers(matchId);
+    if (updated.ok) {
+      revalidatePath('/office/results');
+      revalidatePath('/matches/'+matchId);
+    }
+    return updated;
+  } catch {
+    return {ok:false,message:'Could not confirm the roster correction. Reload the match before retrying.'};
+  }
+}
+
 export async function loadResultStructuralPoints(
   matchId: string,
 ): Promise<ResultsReadResult<ResultStructuralPointInput[]>> {
