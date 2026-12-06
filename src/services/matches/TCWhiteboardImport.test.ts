@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
+import {expandRoundPointLedger, correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
 
 const match: WhiteboardImportMatch = {
   id:'beast-at-riptide',date:'2026-10-17',
@@ -381,4 +381,18 @@ test('correction review identifies unfinished slots, outcomes and point accounti
  const confirmed=new Set([resultVacancyKey(row.id,slot.side,slot.slot)]);
  assert.deepEqual(correctionReviewIssues(rows,confirmed,new Set(),true,false,2,3.5,0,0),[]);
  assert.ok(correctionReviewIssues(rows,confirmed,new Set(),true,false,2.25,3.5,-1,0).length>=2);
+});
+
+
+test('round-specific point edits survive ledger grouping and reload',()=>{
+ const rows=[{awardedTeamId:'kb',category:'WomenBonus' as const,points:'2',round:'Singles' as const,note:'Unopposed women'},{awardedTeamId:'kb',category:'WomenBonus' as const,points:'2',round:'Doubles' as const,note:'Unopposed women'}];
+ const r=preparePenaltyEdits(rows,'kb','riptide',20,12);
+ assert.equal(r.ok,true);
+ if(!r.ok)return;
+ assert.equal(r.homeScore,24);
+ assert.equal(r.ledger.length,1);
+ assert.deepEqual(expandRoundPointLedger(r.ledger),rows);
+ const legacy=expandRoundPointLedger([{awardedTeamId:'kb',category:'Other',points:5,note:'Round 1: Short Player; Round 2: Short Player'}]);
+ assert.equal(legacy[0].round,undefined);
+ assert.equal(legacy[0].points,'5');
 });
