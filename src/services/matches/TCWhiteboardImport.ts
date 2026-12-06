@@ -316,7 +316,25 @@ export function prepareWhiteboardImport(
 
 
 // Editable commissioner accounting is distinct from the original source export.
-export type PenaltyEditRow = {awardedTeamId: string; category: WhiteboardAward['category']; points: string; note: string};
+export type PointRound='Singles'|'Doubles';
+export type PenaltyEditRow = {awardedTeamId: string; category: WhiteboardAward['category']; points: string; note: string; round?:PointRound};
+export function sourcePointRound(note:string):PointRound|undefined{
+ const rounds=[...new Set([...note.matchAll(/\bRound ([12]):/gi)].map(m=>m[1]))];
+ return rounds.length===1?(rounds[0]==='1'?'Singles':'Doubles'):undefined;
+}
+export function encodeRoundPointNote(round:PointRound|undefined,points:number,note:string){
+ return '[CCROUND '+(round||'Unassigned')+' '+points+'] '+note.trim();
+}
+export function expandRoundPointLedger(ledger:readonly {awardedTeamId:string;category:WhiteboardAward['category'];points:number;note?:string|null}[]):PenaltyEditRow[]{
+ return ledger.flatMap(row=>{
+  const note=row.note||'';
+  const matches=[...note.matchAll(/\[CCROUND (Singles|Doubles|Unassigned) (\d+(?:\.5)?)\] /g)];
+  if(matches.length&&matches[0].index===0&&matches.every(m=>Number(m[2])>0)&&Math.abs(matches.reduce((s,m)=>s+Number(m[2]),0)-row.points)<.001){
+   return matches.map((m,i)=>({awardedTeamId:row.awardedTeamId,category:row.category,points:m[2],round:m[1]==='Unassigned'?undefined:m[1] as PointRound,note:note.slice(m.index!+m[0].length,matches[i+1]?.index??note.length).replace(/;\s*$/,'').trim()}));
+  }
+  return [{awardedTeamId:row.awardedTeamId,category:row.category,points:String(row.points),note,round:sourcePointRound(note)}];
+ });
+}
 export function preparePenaltyEdits(rows: readonly PenaltyEditRow[], homeTeamId: string, awayTeamId: string, homeContestPoints: number, awayContestPoints: number) {
   const grouped = new Map<string, {awardedTeamId:string; category:WhiteboardAward['category']; points:number; note:string}>();
   for (const row of rows) {
@@ -325,10 +343,12 @@ export function preparePenaltyEdits(rows: readonly PenaltyEditRow[], homeTeamId:
         !row.points.trim() || !Number.isFinite(points) || points <= 0 || !Number.isInteger(points * 2) || !row.note.trim()) {
       return {ok:false as const, message:'Every adjustment needs a team, category, positive half-point amount and explanation.'};
     }
+    if(row.round!==undefined&&row.round!=='Singles'&&row.round!=='Doubles')return {ok:false as const,message:'Invalid scoring round.'};
+    const note=encodeRoundPointNote(row.round,points,row.note);
     const key = row.awardedTeamId + '|' + row.category;
     const existing = grouped.get(key);
-    grouped.set(key, existing ? {...existing, points:existing.points+points, note:existing.note+'; '+row.note.trim()} :
-      {awardedTeamId:row.awardedTeamId,category:row.category,points,note:row.note.trim()});
+    grouped.set(key, existing ? {...existing, points:existing.points+points, note:existing.note+'; '+note} :
+      {awardedTeamId:row.awardedTeamId,category:row.category,points,note});
   }
   const ledger = [...grouped.values()];
   return {ok:true as const, ledger,
