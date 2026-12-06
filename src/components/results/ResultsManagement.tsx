@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultProcessingStatus,
@@ -81,6 +81,7 @@ export function ResultsManagement({
   const [saving, setSaving] = useState(false);
   const [contests, setContests] = useState<ResultContestInput[]>([]);
   const [correctionMode,setCorrectionMode]=useState(false);
+  const [correctionText,setCorrectionText]=useState('');
   const [pendingOutcomes,setPendingOutcomes]=useState<Set<string>>(new Set());
   const [boardTab,setBoardTab]=useState<'Singles'|'Doubles'|'Points'>('Singles');
   const [expandedRows,setExpandedRows]=useState<Set<string>>(new Set());
@@ -149,7 +150,7 @@ export function ResultsManagement({
   }
 
   async function openEditor(match: Match) {
-    setCorrectionMode(false);setPendingOutcomes(new Set());setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
+    setCorrectionMode(false);setCorrectionText('');setPendingOutcomes(new Set());setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
     const generation = ++editorGeneration.current;
     setImportReading(false);
     setImportPayload(null);
@@ -466,6 +467,7 @@ export function ResultsManagement({
       && (audit.awayResidual <= 0 || Boolean(awayAdjustment.category));
 
   const allSlotsReviewed = resultSlotsReviewed(contests, confirmedVacancies);
+  const correctionIssues=correctionMode?correctionReviewIssues(contests,confirmedVacancies,pendingOutcomes,adjustmentReasonsComplete,penaltyEdits!==null,parseScore(homeScore),parseScore(awayScore),audit.homeResidual,audit.awayResidual):[];
   const canEditPenalties = Boolean(editor && (editor.result?.status !== 'Published'||correctionMode) && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || (importApplied && !whiteboardPreview.sourceErrors.length)) && contests.length > 0);
 
   function beginPenaltyEdits() {
@@ -605,10 +607,14 @@ export function ResultsManagement({
 
   function exportCorrection(){
     if(!editor||!correctionMode)return;
-    if(pendingOutcomes.size||boardIssues.length||!allSlotsReviewed||!adjustmentReasonsComplete||penaltyEdits!==null||audit.homeResidual<0||audit.awayResidual<0||parseScore(homeScore)===null||parseScore(awayScore)===null){setMessage('Complete all outcomes, player slots and point adjustments before exporting the correction.');return;}
-    const data={schema:'ccteamclash.correction-proposal/v1',matchId:editor.match.id,seasonId:editor.match.seasonId,originalUpdatedAt:editor.result?.updatedAt,originalHomeScore:editor.result?.homeScore,originalAwayScore:editor.result?.awayScore,homeScore:parseScore(homeScore),awayScore:parseScore(awayScore),contests,adjustments:hasBreakdown?breakdown:[...(audit.homeResidual>0&&homeAdjustment.category?[{awardedTeamId:editor.match.homeTeamId,category:homeAdjustment.category,points:audit.homeResidual,note:homeAdjustment.note}]:[]),...(audit.awayResidual>0&&awayAdjustment.category?[{awardedTeamId:editor.match.awayTeamId,category:awayAdjustment.category,points:audit.awayResidual,note:awayAdjustment.note}]:[])],createdAt:new Date().toISOString()};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ccteamclash-correction-'+editor.match.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setMessage('Correction proposal exported. Official result and CI remain unchanged.');
+    // Export is evidence only, not publication. Incomplete worksheets must be recoverable too.
+    const data={schema:'ccteamclash.correction-proposal/v1',matchId:editor.match.id,seasonId:editor.match.seasonId,originalUpdatedAt:editor.result?.updatedAt,originalHomeScore:editor.result?.homeScore,originalAwayScore:editor.result?.awayScore,homeScore:parseScore(homeScore),awayScore:parseScore(awayScore),contests,adjustments:hasBreakdown?breakdown:[...(audit.homeResidual>0&&homeAdjustment.category?[{awardedTeamId:editor.match.homeTeamId,category:homeAdjustment.category,points:audit.homeResidual,note:homeAdjustment.note}]:[]),...(audit.awayResidual>0&&awayAdjustment.category?[{awardedTeamId:editor.match.awayTeamId,category:awayAdjustment.category,points:audit.awayResidual,note:awayAdjustment.note}]:[])],createdAt:new Date().toISOString(),reviewStatus:correctionIssues.length?'NeedsReview':'Reviewed',reviewIssues:correctionIssues,pendingOutcomeIds:[...pendingOutcomes],confirmedVacancies:[...confirmedVacancies],unappliedPenaltyEdits:penaltyEdits};
+    const json=JSON.stringify(data,null,2);
+    setCorrectionText(json);
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='ccteamclash-correction-'+editor.match.id+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    setMessage('Correction file prepared. If your browser does not download it, copy the JSON below. Official results and CI remain unchanged.');
   }
 
   return (
@@ -882,8 +888,9 @@ export function ResultsManagement({
               {hasBreakdown ? 'Finalize is disabled because the recorded penalty categories do not add up to the final score.' : 'Choose and explain the additional team points before finalizing.'}
             </p>
           ) : null}
+          {correctionMode&&correctionIssues.length>0?<div className={styles.correctionNotice} role="status"><strong>Review needed ({correctionIssues.length})</strong><p>You can still export the worksheet. The following items will be marked for review; nothing will be published.</p><ul>{correctionIssues.map((issue,i)=><li key={i}>{issue}</li>)}</ul></div>:null}
           <div className={styles.actions}>
-            {correctionMode ? <button type="button" className={styles.primary} disabled={saving||editorLoading||pendingOutcomes.size>0||!allSlotsReviewed||boardIssues.length>0||!adjustmentReasonsComplete||penaltyEdits!==null} onClick={exportCorrection}>Export correction proposal</button> : editor.result?.status === 'Published' ? (
+            {correctionMode ? <button type="button" className={styles.primary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button> : editor.result?.status === 'Published' ? (
               <button type="button" className={styles.secondary} disabled={saving || previewReadOnly || processingStatus?.ciProcessed!==false} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
@@ -900,6 +907,7 @@ export function ResultsManagement({
               </>
             )}
           </div>
+          {correctionMode&&correctionText?<div className={styles.correctionNotice}><strong>Correction export backup</strong><p>If the download did not open, copy this JSON instead. Click Export again after further edits to refresh it.</p><button type="button" className={styles.secondary} onClick={async()=>{try{await navigator.clipboard.writeText(correctionText);setMessage('Correction JSON copied.');}catch{setMessage('Select and copy the JSON manually below.');}}}>Copy correction JSON</button><textarea aria-label="Correction JSON" readOnly rows={6} value={correctionText} style={{width:'100%',marginTop:8}} onFocus={e=>e.target.select()}/></div>:null}
         </section>
       ) : null}
     </div>
