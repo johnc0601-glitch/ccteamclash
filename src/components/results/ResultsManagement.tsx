@@ -31,6 +31,8 @@ import type {Round} from '@/domain/schedule/Round';
 import type {Schedule} from '@/domain/schedule/Schedule';
 import type {Team} from '@/models/Team';
 import styles from './ResultsManagement.module.css';
+import {PhotoScoreboardEditor} from './PhotoScoreboardEditor';
+import type {compilePhotoBoard} from '@/services/matches/PhotoScoreboard';
 
 const NO_PLAYER = '__confirmed_no_player__';
 
@@ -74,6 +76,7 @@ export function ResultsManagement({
   const [courses, setCourses] = useState(initialCourses);
   const [roundId, setRoundId] = useState(initialRoundId);
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [showPhotoScoreboard, setShowPhotoScoreboard] = useState(false);
   const [homeScore, setHomeScore] = useState('');
   const [awayScore, setAwayScore] = useState('');
   const [fieldErrors, setFieldErrors] = useState<ResultsFieldErrors>({});
@@ -148,6 +151,7 @@ export function ResultsManagement({
     setImportFailed(false);
     const result = results.find((candidate) => candidate.matchId === match.id);
     setEditor({match, result});
+    setShowPhotoScoreboard(!result);
     setEditorLoading(true);
     setWhiteboardPreview(null);
     setConfirmedVacancies(new Set());
@@ -335,6 +339,29 @@ export function ResultsManagement({
     }
   }
 
+
+  function applyPhotoScoreboard(result: ReturnType<typeof compilePhotoBoard>) {
+    if (!editor || editorLoading || saving || importReading || editor.result?.status === 'Published' || result.errors.length) return;
+    setWhiteboardPreview(null);
+    setImportPayload(null);
+    setImportFailed(false);
+    setIdentityOverrides({});
+    setImportApplied(false);
+    setImportAliasesReviewed(true);
+    setImportAdjustmentsReviewed(true);
+    setConfirmedVacancies(new Set());
+    setPenaltyEdits(null);
+    setPenaltyEditError('');
+    setContests(result.contests);
+    setHomeScore(String(result.homeScore));
+    setAwayScore(String(result.awayScore));
+    setImportedAwards(result.awards);
+    setSavedAdjustments([]);
+    setHomeAdjustment({category:'',note:''});
+    setAwayAdjustment({category:'',note:''});
+    setShowPhotoScoreboard(false);
+    setMessage('Scoreboard applied to the match draft. Review the final audit and save or finalize; no result has been published.');
+  }
 
   function stageImport(preview: WhiteboardReview) {
     setConfirmedVacancies(new Set());
@@ -600,8 +627,14 @@ export function ResultsManagement({
             <button type="button" onClick={() => {editorGeneration.current += 1; setImportReading(false); setEditor(null);}}>Close</button>
           </header>
 
+          {editor.result?.status !== 'Published' && !editorLoading && showPhotoScoreboard ? (
+            <PhotoScoreboardEditor key={editor.match.id} match={{id:editor.match.id,date:editor.match.date,homeTeamId:editor.match.homeTeamId,awayTeamId:editor.match.awayTeamId,homeTeamName:teamNames.get(editor.match.homeTeamId || '') || 'Home',awayTeamName:teamNames.get(editor.match.awayTeamId || '') || 'Away'}}
+              players={importCandidates()} onApply={applyPhotoScoreboard} onClose={()=>setShowPhotoScoreboard(false)} />
+          ) : null}
+          <div hidden={showPhotoScoreboard && editor.result?.status !== 'Published'}>
           {editor.result?.status !== 'Published' ? (
             <section className={styles.whiteboardImport}>
+              <button type="button" className={styles.primary} disabled={editorLoading||saving||importReading} onClick={()=>setShowPhotoScoreboard(true)}>Open photo / manual scoreboard</button>
               <h3>Import TCWhiteboard results</h3>
               <p>Choose the final export. Review the score and matchups below, resolve any highlighted items, then publish.</p>
               <input type="file" accept=".json,application/json" disabled={editorLoading || saving || importReading}
@@ -874,6 +907,7 @@ export function ResultsManagement({
                 </button>
               </>
             )}
+          </div>
           </div>
         </section>
       ) : null}
