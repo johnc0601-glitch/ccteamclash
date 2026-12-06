@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultProcessingStatus,
@@ -80,6 +80,8 @@ export function ResultsManagement({
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [contests, setContests] = useState<ResultContestInput[]>([]);
+  const [correctionMode,setCorrectionMode]=useState(false);
+  const [pendingOutcomes,setPendingOutcomes]=useState<Set<string>>(new Set());
   const [boardTab,setBoardTab]=useState<'Singles'|'Doubles'|'Points'>('Singles');
   const [expandedRows,setExpandedRows]=useState<Set<string>>(new Set());
   const [playerSearch,setPlayerSearch]=useState<Record<string,string>>({});
@@ -147,6 +149,7 @@ export function ResultsManagement({
   }
 
   async function openEditor(match: Match) {
+    setCorrectionMode(false);setPendingOutcomes(new Set());setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
     const generation = ++editorGeneration.current;
     setImportReading(false);
     setImportPayload(null);
@@ -230,6 +233,8 @@ export function ResultsManagement({
   }, [initialMatchId]);
 
   async function save(action: 'draft' | 'publish' | 'reopen') {
+    if(correctionMode){setMessage('Published correction worksheet only. Export the proposal for verified CI replay.');return;}
+    if(action!=='reopen'&&pendingOutcomes.size){setMessage('Choose the official outcome for every new row before saving.');return;}
     if (!editor || editorLoading || importReading || saving || importFailed) return;
     if (action === 'publish' && !allSlotsReviewed) {setMessage('Select a player or explicitly choose No player for every slot. Remove completely empty matchups.');return;}
     if (action !== 'reopen' && penaltyEdits !== null) {setMessage('Apply or cancel penalty edits before saving.');return;}
@@ -341,7 +346,7 @@ export function ResultsManagement({
 
   function stageImport(preview: WhiteboardReview) {
     if(!editor)return;
-    setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
+    setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});setPendingOutcomes(new Set());
     setConfirmedVacancies(new Set());
     setPenaltyEdits(null);
     setPenaltyEditError('');
@@ -427,8 +432,8 @@ export function ResultsManagement({
   }
 
   const audit = useMemo(
-    () => resultAudit(contests, parseScore(homeScore), parseScore(awayScore)),
-    [contests, homeScore, awayScore],
+    () => resultAudit(contests.filter(c=>!pendingOutcomes.has(c.id)), parseScore(homeScore), parseScore(awayScore)),
+    [contests, homeScore, awayScore,pendingOutcomes],
   );
 
   const breakdown = useMemo((): ResultStructuralPointInput[] => {
@@ -461,7 +466,7 @@ export function ResultsManagement({
       && (audit.awayResidual <= 0 || Boolean(awayAdjustment.category));
 
   const allSlotsReviewed = resultSlotsReviewed(contests, confirmedVacancies);
-  const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || (importApplied && !whiteboardPreview.sourceErrors.length)) && contests.length > 0);
+  const canEditPenalties = Boolean(editor && (editor.result?.status !== 'Published'||correctionMode) && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || (importApplied && !whiteboardPreview.sourceErrors.length)) && contests.length > 0);
 
   function beginPenaltyEdits() {
     if (!editor || !canEditPenalties) return;
@@ -529,10 +534,12 @@ export function ResultsManagement({
     const playerSlots = format === 'Singles' ? [1] as const : [1, 2] as const;
     const id = editor.match.id+'-'+format.toLowerCase()+'-'+position;
     setExpandedRows(current=>new Set([...current,id]));
+    setPendingOutcomes(current=>new Set([...current,id]));
     setContests([...contests, {
       id,
       format,
       position,
+      sourceDetails:{sourceMatchId:'manual-'+editor.match.id,sourceRound:format},
       homeOutcome: 'T',
       awayOutcome: 'T',
       homeScore: null,
@@ -549,8 +556,8 @@ export function ResultsManagement({
   function replaceBoard(next:ResultContestInput[],recalculate:boolean){
     setContests(next);
     if(recalculate){
-      const totals=resultAudit(next,null,null);
-      const previous=resultAudit(contests,parseScore(homeScore),parseScore(awayScore));
+      const totals=resultAudit(next.filter(c=>!pendingOutcomes.has(c.id)),null,null);
+      const previous=resultAudit(contests.filter(c=>!pendingOutcomes.has(c.id)),parseScore(homeScore),parseScore(awayScore));
       const homeExtras=hasBreakdown?breakdown.filter(p=>p.awardedTeamId===editor?.match.homeTeamId).reduce((s,p)=>s+p.points,0):Math.max(0,previous.homeResidual);
       const awayExtras=hasBreakdown?breakdown.filter(p=>p.awardedTeamId===editor?.match.awayTeamId).reduce((s,p)=>s+p.points,0):Math.max(0,previous.awayResidual);
       setHomeScore(String(totals.homeContestPoints+homeExtras));
@@ -563,6 +570,14 @@ export function ResultsManagement({
   }
 
   function updateOutcome(index: number, homeOutcome: ResultContestOutcome) {
+    if(pendingOutcomes.has(contests[index].id)){
+      const id=contests[index].id, next=contests.map((c,i)=>i===index?{...c,homeOutcome,awayOutcome:(homeOutcome==='W'?'L':homeOutcome==='L'?'W':'T') as ResultContestOutcome}:c);
+      const pending=new Set(pendingOutcomes);pending.delete(id);setPendingOutcomes(pending);
+      const totals=resultAudit(next.filter(c=>!pending.has(c.id)),null,null);
+      setHomeScore(String(totals.homeContestPoints+Math.max(0,audit.homeResidual)));
+      setAwayScore(String(totals.awayContestPoints+Math.max(0,audit.awayResidual)));
+      setContests(next);return;
+    }
     updateContest(index, {
       homeOutcome,
       awayOutcome: homeOutcome === 'W' ? 'L' : homeOutcome === 'L' ? 'W' : 'T',
@@ -586,6 +601,14 @@ export function ResultsManagement({
       players: contests[index].players.map((player) =>
         player.side === side && player.slot === slot ? {...player, playerId:playerId === NO_PLAYER ? '' : playerId} : player),
     });
+  }
+
+  function exportCorrection(){
+    if(!editor||!correctionMode)return;
+    if(pendingOutcomes.size||boardIssues.length||!allSlotsReviewed||!adjustmentReasonsComplete||penaltyEdits!==null||audit.homeResidual<0||audit.awayResidual<0||parseScore(homeScore)===null||parseScore(awayScore)===null){setMessage('Complete all outcomes, player slots and point adjustments before exporting the correction.');return;}
+    const data={schema:'ccteamclash.correction-proposal/v1',matchId:editor.match.id,seasonId:editor.match.seasonId,originalUpdatedAt:editor.result?.updatedAt,originalHomeScore:editor.result?.homeScore,originalAwayScore:editor.result?.awayScore,homeScore:parseScore(homeScore),awayScore:parseScore(awayScore),contests,adjustments:hasBreakdown?breakdown:[...(audit.homeResidual>0&&homeAdjustment.category?[{awardedTeamId:editor.match.homeTeamId,category:homeAdjustment.category,points:audit.homeResidual,note:homeAdjustment.note}]:[]),...(audit.awayResidual>0&&awayAdjustment.category?[{awardedTeamId:editor.match.awayTeamId,category:awayAdjustment.category,points:audit.awayResidual,note:awayAdjustment.note}]:[])],createdAt:new Date().toISOString()};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ccteamclash-correction-'+editor.match.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    setMessage('Correction proposal exported. Official result and CI remain unchanged.');
   }
 
   return (
@@ -678,6 +701,7 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
+          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Review changes locally, then export for verified correction and CI replay. Official results remain locked.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Discard changes</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p><button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button></>}</div>:null}
           <div className={styles.boardTabs} role="group" aria-label="Scoreboard section">{(['Singles','Doubles','Points'] as const).map(tab=><button type="button" key={tab} aria-pressed={boardTab===tab} onClick={()=>setBoardTab(tab)}>{tab}{tab!=='Points'?' ('+contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===tab).length+')':''}</button>)}</div>
           {boardTab==='Points' && (canEditPenalties || penaltyEdits !== null) ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
             <h3>Commissioner penalties &amp; participation points</h3>
@@ -703,25 +727,25 @@ export function ResultsManagement({
           <div className={styles.scores}>
             <label>
               <span>{editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'TBD'} score</span>
-              <input type="number" min="0" step="0.5" value={homeScore} disabled={editor.result?.status === 'Published'} onChange={(event) => setHomeScore(event.target.value)} />
+              <input type="number" min="0" step="0.5" value={homeScore} disabled={editor.result?.status === 'Published'&&!correctionMode} onChange={(event) => setHomeScore(event.target.value)} />
               {fieldErrors.homeScore ? <small>{fieldErrors.homeScore}</small> : null}
             </label>
             <b>–</b>
             <label>
               <span>{editor.match.awayTeamId ? teamNames.get(editor.match.awayTeamId) : 'TBD'} score</span>
-              <input type="number" min="0" step="0.5" value={awayScore} disabled={editor.result?.status === 'Published'} onChange={(event) => setAwayScore(event.target.value)} />
+              <input type="number" min="0" step="0.5" value={awayScore} disabled={editor.result?.status === 'Published'&&!correctionMode} onChange={(event) => setAwayScore(event.target.value)} />
               {fieldErrors.awayScore ? <small>{fieldErrors.awayScore}</small> : null}
             </label>
           </div>
           {boardTab!=='Points' ? <section className={styles.contests}>
-            <header><div><span>Player results</span><h3>{boardTab} scoreboard</h3></div>{editor.result?.status!=='Published' && <button type="button" className={styles.secondary} disabled={Boolean(whiteboardPreview&&!importApplied)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}>+ Add {boardTab.toLowerCase()}</button>}</header>
-            <div className={styles.scoreboardRow}><span>Hole</span><b>{teamNames.get(editor.match.awayTeamId||'')||'Away'}</b><b>Result</b><b>{teamNames.get(editor.match.homeTeamId||'')||'Home'}</b><span/></div>
+            <header><div><span>Player results</span><h3>{boardTab} scoreboard</h3></div>{(editor.result?.status!=='Published'||correctionMode) && <button type="button" className={styles.secondary} disabled={editorLoading||saving||Boolean(whiteboardPreview&&!importApplied)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}>+ Add {boardTab.toLowerCase()}</button>}</header>
+            <div className={styles.scoreboardRow}><span className={styles.holeLabel}>H#</span><b>{teamNames.get(editor.match.awayTeamId||'')||'Away'}</b><b>Result</b><b>{teamNames.get(editor.match.homeTeamId||'')||'Home'}</b><span/></div>
             {whiteboardPreview&&!importApplied ? <p className={styles.emptyContest}>Wrong match or invalid file. Existing draft is unchanged.</p> : contests.map((contest,contestIndex)=>({contest,contestIndex})).filter(({contest})=>(contest.sourceDetails?.sourceRound??contest.format)===boardTab).map(({contest,contestIndex})=>{
               const expanded=expandedRows.has(contest.id);
               const name=(side:ResultContestSide)=>contest.players.filter(p=>p.side===side).map(p=>p.playerId?(resultPlayersForTeam(p.teamId).find(x=>x.id===p.playerId)?.name||p.playerId):confirmedVacancies.has(vacancyKey(contest.id,p.side,p.slot))?'No player':(whiteboardPreview?.sourceSlots.find(s=>s.contestId===contest.id&&s.side===p.side&&s.slot===p.slot)?.name||'Choose player')+' ?').join(' / ');
               const missing=contest.players.some(p=>!p.playerId.trim());
               const detail=contest.sourceDetails;
-              const winner=contest.homeOutcome==='T'?'Tie':contest.homeOutcome==='W'?teamNames.get(editor.match.homeTeamId||'')||'Home':teamNames.get(editor.match.awayTeamId||'')||'Away';
+              const winner=pendingOutcomes.has(contest.id)?'Choose result':contest.homeOutcome==='T'?'Tie':contest.homeOutcome==='W'?teamNames.get(editor.match.homeTeamId||'')||'Home':teamNames.get(editor.match.awayTeamId||'')||'Away';
               return <article key={contest.id} className={styles.compactContest}>
                 <button type="button" className={styles.scoreboardRow} aria-expanded={expanded} onClick={()=>setExpandedRows(current=>{const next=new Set(current);if(next.has(contest.id))next.delete(contest.id);else next.add(contest.id);return next;})}>
                   <span>{detail?.startingHole||contest.position}</span><span className={missing?styles.unresolvedPlayer:undefined}>{name('Away')}</span>
@@ -734,18 +758,19 @@ export function ResultsManagement({
                     return <div key={side}><b>{teamNames.get(teamId||'')||side}</b>{(contest.format==='Singles'?[1] as const:[1,2] as const).map(slot=>{
                       const p=contest.players.find(x=>x.side===side&&x.slot===slot);
                       const key=vacancyKey(contest.id,side,slot);
-                      return <label key={slot}><span>Player {slot}</span><input type="search" disabled={editor.result?.status==='Published'} placeholder="Filter players" aria-label={'Filter '+side+' player '+slot} value={playerSearch[key]||''} onChange={e=>setPlayerSearch(old=>({...old,[key]:e.target.value}))}/><select disabled={editor.result?.status==='Published'} value={p?.playerId||(confirmedVacancies.has(key)?NO_PLAYER:'')} onChange={e=>updatePlayer(contestIndex,side,slot,e.target.value)}>
+                      return <label key={slot}><span>Player {slot}</span><input type="search" disabled={editor.result?.status==='Published'&&!correctionMode} placeholder="Filter players" aria-label={'Filter '+side+' player '+slot} value={playerSearch[key]||''} onChange={e=>setPlayerSearch(old=>({...old,[key]:e.target.value}))}/><select disabled={editor.result?.status==='Published'&&!correctionMode} value={p?.playerId||(confirmedVacancies.has(key)?NO_PLAYER:'')} onChange={e=>updatePlayer(contestIndex,side,slot,e.target.value)}>
                         <option value="">Choose player</option><option value={NO_PLAYER}>No player — vacant slot</option>{resultPlayersForTeam(teamId).filter(x=>x.id===p?.playerId||x.name.toLowerCase().includes((playerSearch[key]||'').toLowerCase())).map(x=><option key={x.id} value={x.id}>{x.name}{officialRosterPlayers.some(o=>o.id===x.id&&o.teamId===teamId)?'':' (not locked)'}</option>)}
                       </select></label>;
                     })}</div>;
                   })}</div>
-                  <label className={styles.outcome}><span>Official winner</span><select disabled={editor.result?.status==='Published'} value={contest.homeOutcome} onChange={e=>updateOutcome(contestIndex,e.target.value as ResultContestOutcome)}><option value="W">{teamNames.get(editor.match.homeTeamId||'')||'Home'}</option><option value="L">{teamNames.get(editor.match.awayTeamId||'')||'Away'}</option><option value="T">Tie</option></select></label>
-                  {detail&&<div className={styles.contestScores}><label><span>Result / margin</span><input disabled={editor.result?.status==='Published'} value={detail.resultText||''} onChange={e=>updateContest(contestIndex,{sourceDetails:{...detail,resultText:e.target.value}})}/></label>{detail.sourceRound==='Doubles'&&(['awayStrokes','homeStrokes'] as const).map(key=><label key={key}><span>{key==='awayStrokes'?'Away':'Home'} strokes</span><input disabled={editor.result?.status==='Published'} type="number" min="0" step="1" value={detail[key]??''} onChange={e=>updateContest(contestIndex,{sourceDetails:{...detail,[key]:e.target.value===''?undefined:Number(e.target.value)}})}/></label>)}</div>}
-                  {editor.result?.status!=='Published'&&<div className={styles.contestButtons}><button type="button" onClick={()=>setExpandedRows(old=>new Set([...old].filter(id=>id!==contest.id)))}>Done editing</button><button type="button" onClick={()=>{setConfirmedVacancies(old=>new Set([...old].filter(k=>!k.startsWith(contest.id+'|'))));replaceBoard(contests.filter((_,i)=>i!==contestIndex),true);}}>Remove row</button></div>}
+                  <label className={styles.outcome}><span>Official winner</span><select disabled={editor.result?.status==='Published'&&!correctionMode} value={pendingOutcomes.has(contest.id)?'':contest.homeOutcome} onChange={e=>{if(e.target.value)updateOutcome(contestIndex,e.target.value as ResultContestOutcome);}}><option value="" disabled>Choose winner or tie</option><option value="W">{teamNames.get(editor.match.homeTeamId||'')||'Home'}</option><option value="L">{teamNames.get(editor.match.awayTeamId||'')||'Away'}</option><option value="T">Tie</option></select></label>
+                  {detail&&<div className={styles.contestScores}><label><span>Result / margin</span><input disabled={editor.result?.status==='Published'&&!correctionMode} value={detail.resultText||''} onChange={e=>updateContest(contestIndex,{sourceDetails:{...detail,resultText:e.target.value}})}/></label>{detail.sourceRound==='Doubles'&&(['awayStrokes','homeStrokes'] as const).map(key=><label key={key}><span>{key==='awayStrokes'?'Away':'Home'} strokes</span><input disabled={editor.result?.status==='Published'&&!correctionMode} type="number" min="0" step="1" value={detail[key]??''} onChange={e=>updateContest(contestIndex,{sourceDetails:{...detail,[key]:e.target.value===''?undefined:Number(e.target.value)}})}/></label>)}</div>}
+                  {(editor.result?.status!=='Published'||correctionMode)&&<div className={styles.contestButtons}><button type="button" onClick={()=>setExpandedRows(old=>new Set([...old].filter(id=>id!==contest.id)))}>Done editing</button><button type="button" onClick={()=>{setConfirmedVacancies(old=>new Set([...old].filter(k=>!k.startsWith(contest.id+'|'))));setPendingOutcomes(old=>new Set([...old].filter(id=>id!==contest.id)));replaceBoard(contests.filter((_,i)=>i!==contestIndex),true);}}>Remove row</button></div>}
                   {missing&&whiteboardPreview&&<small>For an unopposed position, remove the played row and record the awarded team points on the Points tab. Do not record a fictitious victory.</small>}
                 </div>}
               </article>;
             })}
+            {(!whiteboardPreview||importApplied)&&Array.from({length:Math.ceil(remainingScoreboardPositions(contests,boardTab==='Doubles'?'Doubles':'Singles')/(boardTab==='Doubles'?2:1))},(_,i)=><button type="button" key={'blank-'+i} className={styles.blankScoreboardRow} disabled={editorLoading||(editor.result?.status==='Published'&&!correctionMode)} onClick={()=>addContest(boardTab==='Doubles'?'Doubles':'Singles')}><span>—</span><span>Empty position</span><span>—</span><span>Empty position</span><b>Add</b></button>)}
             {whiteboardPreview&&importApplied&&whiteboardPreview.roundAdjustments.filter(r=>r.round===(boardTab==='Singles'?1:2)).map(r=><p key={r.round} className={styles.slotHelp}>Original source team-only points: {teamNames.get(editor.match.awayTeamId||'')} +{r.away} · {teamNames.get(editor.match.homeTeamId||'')} +{r.home}. Edit on Points tab.</p>)}
             {boardIssues.map(issue=><p key={issue} className={styles.contestError}>{issue}</p>)}
             {fieldErrors.contests&&<p className={styles.contestError}>{fieldErrors.contests}</p>}
@@ -783,7 +808,7 @@ export function ResultsManagement({
                 <label>
                   <span>{editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'Home'} additional +{formatPoints(audit.homeResidual)}</span>
                   <select
-                    disabled={editor.result?.status === 'Published'}
+                    disabled={editor.result?.status === 'Published'&&!correctionMode}
                     value={homeAdjustment.category}
                     onChange={(event) => setHomeAdjustment((current) => ({...current, category: event.target.value as ResultStructuralCategory | ''}))}
                   >
@@ -796,7 +821,7 @@ export function ResultsManagement({
                   <input
                     type="text"
                     aria-label="Adjustment explanation" placeholder="Enter explanation"
-                    disabled={editor.result?.status === 'Published'}
+                    disabled={editor.result?.status === 'Published'&&!correctionMode}
                     value={homeAdjustment.note}
                     onChange={(event) => setHomeAdjustment((current) => ({...current, note: event.target.value}))}
                   />
@@ -806,7 +831,7 @@ export function ResultsManagement({
                 <label>
                   <span>{editor.match.awayTeamId ? teamNames.get(editor.match.awayTeamId) : 'Away'} additional +{formatPoints(audit.awayResidual)}</span>
                   <select
-                    disabled={editor.result?.status === 'Published'}
+                    disabled={editor.result?.status === 'Published'&&!correctionMode}
                     value={awayAdjustment.category}
                     onChange={(event) => setAwayAdjustment((current) => ({...current, category: event.target.value as ResultStructuralCategory | ''}))}
                   >
@@ -819,7 +844,7 @@ export function ResultsManagement({
                   <input
                     type="text"
                     aria-label="Adjustment explanation" placeholder="Enter explanation"
-                    disabled={editor.result?.status === 'Published'}
+                    disabled={editor.result?.status === 'Published'&&!correctionMode}
                     value={awayAdjustment.note}
                     onChange={(event) => setAwayAdjustment((current) => ({...current, note: event.target.value}))}
                   />
@@ -858,15 +883,15 @@ export function ResultsManagement({
             </p>
           ) : null}
           <div className={styles.actions}>
-            {editor.result?.status === 'Published' ? (
-              <button type="button" className={styles.secondary} disabled={saving || previewReadOnly} onClick={() => void save('reopen')}>Reopen result</button>
+            {correctionMode ? <button type="button" className={styles.primary} disabled={saving||editorLoading||pendingOutcomes.size>0||!allSlotsReviewed||boardIssues.length>0||!adjustmentReasonsComplete||penaltyEdits!==null} onClick={exportCorrection}>Export correction proposal</button> : editor.result?.status === 'Published' ? (
+              <button type="button" className={styles.secondary} disabled={saving || previewReadOnly || processingStatus?.ciProcessed!==false} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
-                <button type="button" className={styles.secondary} disabled={saving || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || (hasBreakdown && !breakdownMatches)} onClick={() => void save('draft')}>Save draft</button>
+                <button type="button" className={styles.secondary} disabled={saving || pendingOutcomes.size>0 || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || (hasBreakdown && !breakdownMatches)} onClick={() => void save('draft')}>Save draft</button>
                 <button
                   type="button"
                   className={styles.primary}
-                  disabled={saving || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || !allSlotsReviewed || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
+                  disabled={saving || pendingOutcomes.size>0 || editorLoading || importReading || importFailed || importBlocked || penaltyEdits !== null || previewReadOnly || !allSlotsReviewed || audit.homeResidual < 0 || audit.awayResidual < 0 || !adjustmentReasonsComplete
                     || (importApplied && !hasBreakdown && ((audit.awayResidual>0 && awayAdjustment.note.trim().length<12) || (audit.homeResidual>0 && homeAdjustment.note.trim().length<12)))}
                   onClick={() => void save('publish')}
                 >
