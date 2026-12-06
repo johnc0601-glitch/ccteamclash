@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
+import {hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultProcessingStatus,
@@ -80,6 +80,9 @@ export function ResultsManagement({
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [contests, setContests] = useState<ResultContestInput[]>([]);
+  const [boardTab,setBoardTab]=useState<'Singles'|'Doubles'|'Points'>('Singles');
+  const [expandedRows,setExpandedRows]=useState<Set<string>>(new Set());
+  const [playerSearch,setPlayerSearch]=useState<Record<string,string>>({});
   const [confirmedVacancies, setConfirmedVacancies] = useState<Set<string>>(new Set());
   const [officialRosterPlayers, setOfficialRosterPlayers] = useState<ResultRosterPlayer[]>([]);
   const [homeAdjustment, setHomeAdjustment] = useState<{category: ResultStructuralCategory | ''; note: string}>({category: '', note: ''});
@@ -94,8 +97,10 @@ export function ResultsManagement({
   const [importAliasesReviewed, setImportAliasesReviewed] = useState(false);
   const [importAdjustmentsReviewed, setImportAdjustmentsReviewed] = useState(false);
   const [importApplied, setImportApplied] = useState(false);
-  const importBlocked = Boolean(whiteboardPreview && (!importApplied || whiteboardPreview.errors.length
-    || (whiteboardPreview.aliasMatches.length > 0 && !importAliasesReviewed)
+  const boardIssues=editedBoardIssues(contests);
+  const unresolvedSlots=contests.flatMap(c=>c.players.filter(p=>!p.playerId.trim()).map(p=>({contestId:c.id,side:p.side,slot:p.slot}))).filter(p=>!confirmedVacancies.has(vacancyKey(p.contestId,p.side,p.slot)));
+  const importBlocked = Boolean(whiteboardPreview && (!importApplied || whiteboardPreview.sourceErrors.length || unresolvedSlots.length || boardIssues.length || contests.some(c=>c.players.some(p=>!p.playerId.trim()))
+    || (!importAliasesReviewed)
     || (needsAdjustmentReview(whiteboardPreview) && !importAdjustmentsReviewed)));
   const openedDirectMatch = useRef(false);
   const editorGeneration = useRef(0);
@@ -228,9 +233,7 @@ export function ResultsManagement({
     if (!editor || editorLoading || importReading || saving || importFailed) return;
     if (action === 'publish' && !allSlotsReviewed) {setMessage('Select a player or explicitly choose No player for every slot. Remove completely empty matchups.');return;}
     if (action !== 'reopen' && penaltyEdits !== null) {setMessage('Apply or cancel penalty edits before saving.');return;}
-    if (action !== 'reopen' && whiteboardPreview && (!importApplied || whiteboardPreview.errors.length
-      || (whiteboardPreview.aliasMatches.length > 0 && !importAliasesReviewed)
-      || (needsAdjustmentReview(whiteboardPreview) && !importAdjustmentsReviewed))) {
+    if (action !== 'reopen' && (importBlocked || boardIssues.length)) {
       setMessage('Resolve the highlighted import items before saving.');
       return;
     }
@@ -337,6 +340,8 @@ export function ResultsManagement({
 
 
   function stageImport(preview: WhiteboardReview) {
+    if(!editor)return;
+    setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
     setConfirmedVacancies(new Set());
     setPenaltyEdits(null);
     setPenaltyEditError('');
@@ -344,16 +349,16 @@ export function ResultsManagement({
     setImportApplied(false);
     setImportAliasesReviewed(false);
     setImportAdjustmentsReviewed(false);
-    if (preview.errors.length) {setMessage('Resolve the highlighted import items.'); return;}
+    if (!preview.matchVerified) {setMessage('File does not match this scheduled match. Existing draft has not been replaced.'); return;}
     setHomeScore(String(preview.homeScore));
     setAwayScore(String(preview.awayScore));
-    setContests(preview.contests);
+    setContests(hydrateImportRows(preview,{id:editor.match.id,date:editor.match.date,homeTeamId:editor.match.homeTeamId,awayTeamId:editor.match.awayTeamId,homeTeamName:'',awayTeamName:''}));
     setSavedAdjustments([]);
     setImportedAwards(preview.awards);
     setHomeAdjustment({category: '', note: ''});
     setAwayAdjustment({category: '', note: ''});
     setImportApplied(true);
-    setMessage('Review the score and matchups below, then publish or save a draft.');
+    setMessage('Scoreboard loaded. Correct highlighted players directly in their rows, review points, then finalize.');
   }
 
   function importCandidates(): WhiteboardImportPlayer[] {
@@ -408,9 +413,17 @@ export function ResultsManagement({
   }
 
   function resolveIdentity(key: string, playerId: string) {
+    if(!editor || !whiteboardPreview?.matchVerified)return;
     const next = {...identityOverrides, [key]: playerId};
+    const review=prepareWhiteboardImport(importPayload,{
+      id:editor.match.id,date:editor.match.date,homeTeamId:editor.match.homeTeamId,awayTeamId:editor.match.awayTeamId,
+      homeTeamName:teamNames.get(editor.match.homeTeamId||'')||'',awayTeamName:teamNames.get(editor.match.awayTeamId||'')||'',
+    },importCandidates(),next);
     setIdentityOverrides(next);
-    prepareImport(importPayload, next);
+    setWhiteboardPreview(review);
+    setContests(current=>applyIdentityCorrection(current,review,key));
+    setImportAliasesReviewed(false);
+    if(!review.identities.find(x=>x.key===key)?.playerId)setMessage('Identity could not be confirmed. Check the source PDGA number or choose the correct team player.');
   }
 
   const audit = useMemo(
@@ -448,7 +461,7 @@ export function ResultsManagement({
       && (audit.awayResidual <= 0 || Boolean(awayAdjustment.category));
 
   const allSlotsReviewed = resultSlotsReviewed(contests, confirmedVacancies);
-  const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || importApplied) && contests.length > 0 && allSlotsReviewed);
+  const canEditPenalties = Boolean(editor && editor.result?.status !== 'Published' && !editorLoading && !importReading && !saving && !importFailed && (!whiteboardPreview || (importApplied && !whiteboardPreview.sourceErrors.length)) && contests.length > 0);
 
   function beginPenaltyEdits() {
     if (!editor || !canEditPenalties) return;
@@ -507,16 +520,17 @@ export function ResultsManagement({
     if (!teamId) return [];
     const official = officialPlayersByTeam.get(teamId);
     if (!official?.length) return playersByTeam.get(teamId) ?? [];
-    const used = new Set(contests.flatMap(c => c.players.filter(p => p.teamId === teamId).map(p => p.playerId)));
-    return [...official, ...(playersByTeam.get(teamId) ?? []).filter(p => used.has(p.id) && !official.some(o => o.id === p.id))];
+    return [...official, ...(playersByTeam.get(teamId) ?? []).filter(p => !official.some(o => o.id === p.id))];
   }
 
   function addContest(format: ResultContestFormat) {
     if (!editor?.match.homeTeamId || !editor.match.awayTeamId) return;
     const position = Math.max(0, ...contests.filter((contest) => contest.format === format).map((contest) => contest.position)) + 1;
     const playerSlots = format === 'Singles' ? [1] as const : [1, 2] as const;
+    const id = editor.match.id+'-'+format.toLowerCase()+'-'+position;
+    setExpandedRows(current=>new Set([...current,id]));
     setContests([...contests, {
-      id: `${editor.match.id}-${format.toLowerCase()}-${position}`,
+      id,
       format,
       position,
       homeOutcome: 'T',
@@ -532,8 +546,20 @@ export function ResultsManagement({
     }]);
   }
 
+  function replaceBoard(next:ResultContestInput[],recalculate:boolean){
+    setContests(next);
+    if(recalculate){
+      const totals=resultAudit(next,null,null);
+      const previous=resultAudit(contests,parseScore(homeScore),parseScore(awayScore));
+      const homeExtras=hasBreakdown?breakdown.filter(p=>p.awardedTeamId===editor?.match.homeTeamId).reduce((s,p)=>s+p.points,0):Math.max(0,previous.homeResidual);
+      const awayExtras=hasBreakdown?breakdown.filter(p=>p.awardedTeamId===editor?.match.awayTeamId).reduce((s,p)=>s+p.points,0):Math.max(0,previous.awayResidual);
+      setHomeScore(String(totals.homeContestPoints+homeExtras));
+      setAwayScore(String(totals.awayContestPoints+awayExtras));
+    }
+  }
+
   function updateContest(index: number, update: Partial<ResultContestInput>) {
-    setContests(contests.map((contest, contestIndex) => contestIndex === index ? {...contest, ...update} : contest));
+    replaceBoard(contests.map((contest, contestIndex) => contestIndex === index ? {...contest, ...update} : contest), 'homeOutcome' in update);
   }
 
   function updateOutcome(index: number, homeOutcome: ResultContestOutcome) {
@@ -546,12 +572,16 @@ export function ResultsManagement({
   }
 
   function updatePlayer(index: number, side: ResultContestSide, slot: 1 | 2, playerId: string) {
+    const source=whiteboardPreview?.sourceSlots.find(s=>s.contestId===contests[index].id&&s.side===side&&s.slot===slot);
+    const existing=contests[index].players.find(p=>p.side===side&&p.slot===slot);
+    if(source && !existing?.playerId && playerId && playerId!==NO_PLAYER){resolveIdentity(source.key,playerId);return;}
     const key = vacancyKey(contests[index].id,side,slot);
     setConfirmedVacancies(current => {
       const next = new Set(current);
       if (playerId === NO_PLAYER) next.add(key); else next.delete(key);
       return next;
     });
+    if (whiteboardPreview) setImportAliasesReviewed(false);
     updateContest(index, {
       players: contests[index].players.map((player) =>
         player.side === side && player.slot === slot ? {...player, playerId:playerId === NO_PLAYER ? '' : playerId} : player),
