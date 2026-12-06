@@ -198,3 +198,42 @@ test('missing winner is not assumed to be a tie',()=>{
  delete source.rounds[0].matchups[0].result.winner;
  assert.ok(prepareWhiteboardImport(source,match,players).errors.some(e=>e.includes('Invalid winner')));
 });
+
+test('one unresolved source player in singles and doubles needs one selection', () => {
+  const source:any = fixture();
+  const unknown = {id:'whiteboard-shannon-example',name:'Shannon T',pdgaNumber:null};
+  source.rounds[0].matchups[0].home.players[0] = unknown;
+  source.rounds[1].matchups[0].home.players[0] = {...unknown};
+  const roster = [...players, {id:'shannon-example',name:'Shannon Example',teamId:'riptide'}];
+  const pending = prepareWhiteboardImport(source,match,roster);
+  assert.equal(pending.errors.filter(x=>x.includes('Unmatched Home player: Shannon T')).length,1);
+  assert.equal(pending.identities.filter(x=>x.name==='Shannon T').length,1);
+  assert.equal(pending.contests.length,3);
+  const key = pending.identities.find(x=>x.name==='Shannon T')!.key;
+  const resolved = prepareWhiteboardImport(source,match,roster,{[key]:'shannon-example'});
+  assert.deepEqual(resolved.errors,[]);
+  assert.equal(resolved.contests.flatMap(c=>c.players).filter(p=>p.playerId==='shannon-example').length,2);
+  assert.equal(resolved.homeScore,2);
+  assert.equal(resolved.awayScore,3.5);
+  assert.ok(resolved.contests.every(c=>c.players.length===(c.format==='Singles'?2:4)));
+  assert.equal(resolved.warnings.filter(x=>x.includes('Name alias: Benjamin Grubbs')).length,1);
+});
+
+test('conflicting records using the same source identity cannot be finalized', () => {
+  const source:any = fixture();
+  source.rounds[0].matchups[0].home.players[0] = {id:'same-id',name:'Justin B',pdgaNumber:null};
+  source.rounds[1].matchups[0].home.players[0] = {id:'same-id',name:'Currie Istre',pdgaNumber:null};
+  const review = prepareWhiteboardImport(source,match,players);
+  assert.ok(review.errors.some(e=>e.includes('Conflicting player records for source identity')));
+});
+
+test('previous browser name mappings remain usable with new source-ID keys', () => {
+  const source:any = fixture();
+  source.rounds[0].matchups[0].home.players[0] = {id:'existing-source-id',name:'Unknown name',pdgaNumber:null};
+  const pending = prepareWhiteboardImport(source,match,players);
+  const key = pending.identities.find(x=>x.name==='Unknown name')!.key;
+  assert.equal(key,'riptide|source:existing-source-id');
+  const resolved = prepareWhiteboardImport(source,match,players,{'riptide|unknown name':'justin-brady'});
+  assert.deepEqual(resolved.errors,[]);
+  assert.equal(resolved.identities.find(x=>x.key===key)?.playerId,'justin-brady');
+});

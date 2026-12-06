@@ -537,14 +537,23 @@ export function ResultsManagement({
                 onChange={event => {const file=event.target.files?.[0]; if (file) void reviewWhiteboardFile(file);}} />
               {whiteboardPreview ? (
                 <div className={styles.whiteboardReview} aria-live="polite">
-                  {whiteboardPreview.identities.filter(x => !x.playerId).map(identity => <label key={identity.key}>
-                    Match {identity.name} to the official roster
-                    <select value={identityOverrides[identity.key] || ''} onChange={event => resolveIdentity(identity.key, event.target.value)}>
-                      <option value="">Choose player</option>
-                      {officialRosterPlayers.filter(p => p.teamId === identity.teamId).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </select>
-                  </label>)}
-                  <span>Official final: {whiteboardPreview.awayScore}–{whiteboardPreview.homeScore} · {whiteboardPreview.contests.length} playable contests ({whiteboardPreview.contests.filter(x=>x.format==='Singles').length} singles, {whiteboardPreview.contests.filter(x=>x.format==='Doubles').length} doubles)</span>
+                  <strong>{whiteboardPreview.identities.filter(x => x.playerId).length} of {whiteboardPreview.identities.length} player identities matched</strong>
+                  {whiteboardPreview.identities.filter(x => !x.playerId || Object.prototype.hasOwnProperty.call(identityOverrides, x.key)).map(identity => {
+                    const first = identity.name.trim().split(/\s+/)[0].toLowerCase();
+                    const roster = officialRosterPlayers.filter(p => p.teamId === identity.teamId);
+                    const suggested = roster.filter(p => p.name.trim().split(/\s+/)[0].toLowerCase() === first);
+                    const others = roster.filter(p => !suggested.some(s => s.id === p.id));
+                    return <label key={identity.key}>
+                      Match {identity.name} · {teamNames.get(identity.teamId) || 'Official roster'}
+                      <select value={identity.playerId || ''} onChange={event => resolveIdentity(identity.key, event.target.value)}>
+                        <option value="">Choose player</option>
+                        {suggested.length ? <optgroup label="Same first name — verify identity">{suggested.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
+                        <optgroup label="Other official roster players">{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+                      </select>
+                      {identity.playerId ? <small>Matched to {roster.find(p => p.id === identity.playerId)?.name}. Applies to all appearances in this import.</small> : <small>One selection applies to all appearances in this import. Confirm the player before choosing.</small>}
+                    </label>;
+                  })}
+                  <span>Source final (away–home): {whiteboardPreview.awayScore}–{whiteboardPreview.homeScore} · {whiteboardPreview.contests.length} parsed contests ({whiteboardPreview.contests.filter(x=>x.format==='Singles').length} singles, {whiteboardPreview.contests.filter(x=>x.format==='Doubles').length} doubles)</span>
                   {whiteboardPreview.roundAdjustments.map(x=>(
                     <span key={x.round}>Round {x.round}: source team points outside matchups — Away +{x.away}, Home +{x.home}</span>
                   ))}
@@ -598,11 +607,11 @@ export function ResultsManagement({
             <header>
               <div><span>Player results</span><h3>Singles and doubles</h3></div>
               {editor.result?.status !== 'Published' ? <div className={styles.contestButtons}>
-                <button type="button" onClick={() => addContest('Singles')}>Add singles</button>
-                <button type="button" onClick={() => addContest('Doubles')}>Add doubles</button>
+                <button type="button" disabled={Boolean(whiteboardPreview && !importApplied)} onClick={() => addContest('Singles')}>Add singles</button>
+                <button type="button" disabled={Boolean(whiteboardPreview && !importApplied)} onClick={() => addContest('Doubles')}>Add doubles</button>
               </div> : null}
             </header>
-            {contests.length ? contests.map((contest, contestIndex) => (
+            {whiteboardPreview && !importApplied ? <p className={styles.emptyContest}>{whiteboardPreview.contests.length} contests parsed from the export. Resolve the highlighted import items to load them into the editor. Existing draft results have not been replaced.</p> : contests.length ? contests.map((contest, contestIndex) => (
               <article className={styles.contest} key={contest.id}>
                 <div className={styles.contestHeading}>
                   <strong>{contest.format} {contest.position}</strong>
@@ -641,7 +650,7 @@ export function ResultsManagement({
           <div className={styles.review}>
             <strong>Finalize audit</strong>
             <div style={{display: 'grid', gap: 4, marginTop: 6}}>
-              <span>Recorded matchups: {formatPoints(audit.homeContestPoints)}–{formatPoints(audit.awayContestPoints)}</span>
+              {whiteboardPreview && !importApplied ? <span>Import pending — the finalization audit will run on the imported contests once the blocking items are resolved.</span> : <span>Recorded matchups (home–away): {formatPoints(audit.homeContestPoints)}–{formatPoints(audit.awayContestPoints)}</span>}
               {audit.automaticHomePoints || audit.automaticAwayPoints ? (
                 <span>
                   Automatic matchup slots: {editor.match.homeTeamId ? teamNames.get(editor.match.homeTeamId) : 'Home'} +{formatPoints(audit.automaticHomePoints)}
