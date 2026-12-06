@@ -4,6 +4,8 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {correctionReviewIssues, remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey as vacancyKey, preparePenaltyEdits, type PenaltyEditRow, prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
+  loadResultCorrectionDraft,
+  saveResultCorrectionDraft,
   loadResultProcessingStatus,
   loadResultRosterPlayers,
   loadResultStructuralPoints,
@@ -82,6 +84,8 @@ export function ResultsManagement({
   const [contests, setContests] = useState<ResultContestInput[]>([]);
   const [correctionMode,setCorrectionMode]=useState(false);
   const [correctionText,setCorrectionText]=useState('');
+  const [correctionSavedAt,setCorrectionSavedAt]=useState<string|null>(null);
+  const [storedCorrection,setStoredCorrection]=useState<string|null>(null);
   const [pendingOutcomes,setPendingOutcomes]=useState<Set<string>>(new Set());
   const [boardTab,setBoardTab]=useState<'Singles'|'Doubles'|'Points'>('Singles');
   const [expandedRows,setExpandedRows]=useState<Set<string>>(new Set());
@@ -150,7 +154,7 @@ export function ResultsManagement({
   }
 
   async function openEditor(match: Match) {
-    setCorrectionMode(false);setCorrectionText('');setPendingOutcomes(new Set());setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
+    setCorrectionMode(false);setCorrectionText('');setCorrectionSavedAt(null);setStoredCorrection(null);setPendingOutcomes(new Set());setBoardTab('Singles');setExpandedRows(new Set());setPlayerSearch({});
     const generation = ++editorGeneration.current;
     setImportReading(false);
     setImportPayload(null);
@@ -171,11 +175,12 @@ export function ResultsManagement({
     setAwayScore(result?.awayScore === null || result?.awayScore === undefined ? '' : String(result.awayScore));
     setFieldErrors({});
     setMessage('');
-    const [contestResult, rosterResult, structuralResult, processingResult] = await Promise.all([
+    const [contestResult, rosterResult, structuralResult, processingResult, correctionResult] = await Promise.all([
       loadResultContests(match.id),
       loadResultRosterPlayers(match.id),
       loadResultStructuralPoints(match.id),
       loadResultProcessingStatus(match.id),
+      result?.status==='Published'?loadResultCorrectionDraft(match.id):Promise.resolve(null),
     ]);
     if (generation !== editorGeneration.current) return;
     if (!contestResult.ok) {
@@ -218,6 +223,8 @@ export function ResultsManagement({
       setAwayAdjustment({category: '', note: ''});
       setMessage(structuralResult.message || 'Could not load official scoring adjustments. Saving is disabled.');
     }
+    if(correctionResult?.ok&&correctionResult.data){setStoredCorrection(correctionResult.data.payload);setCorrectionSavedAt(correctionResult.data.updatedAt);}
+    else if(correctionResult&&!correctionResult.ok)setMessage(correctionResult.message);
     setProcessingStatus(processingResult.ok ? processingResult.data : null);
     setEditorLoading(false);
   }
@@ -605,16 +612,43 @@ export function ResultsManagement({
     });
   }
 
-  function exportCorrection(){
-    if(!editor||!correctionMode)return;
+  function buildCorrectionJson(){
+    if(!editor||!correctionMode)return null;
     // Export is evidence only, not publication. Incomplete worksheets must be recoverable too.
     const data={schema:'ccteamclash.correction-proposal/v1',matchId:editor.match.id,seasonId:editor.match.seasonId,originalUpdatedAt:editor.result?.updatedAt,originalHomeScore:editor.result?.homeScore,originalAwayScore:editor.result?.awayScore,homeScore:parseScore(homeScore),awayScore:parseScore(awayScore),contests,adjustments:hasBreakdown?breakdown:[...(audit.homeResidual>0&&homeAdjustment.category?[{awardedTeamId:editor.match.homeTeamId,category:homeAdjustment.category,points:audit.homeResidual,note:homeAdjustment.note}]:[]),...(audit.awayResidual>0&&awayAdjustment.category?[{awardedTeamId:editor.match.awayTeamId,category:awayAdjustment.category,points:audit.awayResidual,note:awayAdjustment.note}]:[])],createdAt:new Date().toISOString(),reviewStatus:correctionIssues.length?'NeedsReview':'Reviewed',reviewIssues:correctionIssues,pendingOutcomeIds:[...pendingOutcomes],confirmedVacancies:[...confirmedVacancies],unappliedPenaltyEdits:penaltyEdits};
-    const json=JSON.stringify(data,null,2);
+    return JSON.stringify(data,null,2);
+  }
+
+  function exportCorrection(){
+    const json=buildCorrectionJson();if(!json||!editor)return;
     setCorrectionText(json);
     const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='ccteamclash-correction-'+editor.match.id+'.json';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     setMessage('Correction file prepared. If your browser does not download it, copy the JSON below. Official results and CI remain unchanged.');
+  }
+
+  function resumeCorrection(){
+    if(!storedCorrection||!editor)return;
+    try{
+      const p=JSON.parse(storedCorrection);
+      if(p.schema!=='ccteamclash.correction-proposal/v1'||p.matchId!==editor.match.id||!Array.isArray(p.contests)||!Array.isArray(p.adjustments))throw new Error('Invalid worksheet');
+      setContests(p.contests);setHomeScore(p.homeScore===null?'':String(p.homeScore));setAwayScore(p.awayScore===null?'':String(p.awayScore));
+      setSavedAdjustments(p.adjustments);setImportedAwards([]);setConfirmedVacancies(new Set<string>(p.confirmedVacancies||[]));setPendingOutcomes(new Set<string>(p.pendingOutcomeIds||[]));setPenaltyEdits(p.unappliedPenaltyEdits||null);
+      setHomeAdjustment({category:'',note:''});setAwayAdjustment({category:'',note:''});setCorrectionMode(true);setMessage('Saved correction restored. Not yet published.');
+    }catch{setMessage('Saved worksheet could not be restored. Official result remains unchanged.');}
+  }
+  async function saveCorrection(){
+    const json=buildCorrectionJson();if(!json||!editor||saving||previewReadOnly)return;
+    const generation=editorGeneration.current;
+    setSaving(true);
+    try{
+      const response=await saveResultCorrectionDraft(editor.match.id,json,correctionSavedAt);
+      if(generation!==editorGeneration.current)return;
+      if(response.ok){setStoredCorrection(json);setCorrectionSavedAt(response.data.updatedAt);setMessage('Correction draft saved to the server. You can reopen it later. Public results remain unchanged pending CI replay.');}
+      else{setMessage(response.message);setCorrectionText(json);}
+    }catch{if(generation===editorGeneration.current){setMessage('Unable to save correction draft. Export your copy before leaving.');setCorrectionText(json);}}
+    finally{if(generation===editorGeneration.current)setSaving(false);}
   }
 
   return (
@@ -707,7 +741,7 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
-          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Review changes locally, then export for verified correction and CI replay. Official results remain locked.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Discard changes</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p><button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button></>}</div>:null}
+          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Save your correction draft to the server. Publishing changes requires verified CI replay; official results remain locked.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Close worksheet</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p>{storedCorrection?<><p>Saved correction draft available.</p><button type="button" className={styles.primary} onClick={resumeCorrection}>Resume saved correction</button></>:<button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button>}</>}</div>:null}
           <div className={styles.boardTabs} role="group" aria-label="Scoreboard section">{(['Singles','Doubles','Points'] as const).map(tab=><button type="button" key={tab} aria-pressed={boardTab===tab} onClick={()=>setBoardTab(tab)}>{tab}{tab!=='Points'?' ('+contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===tab).length+')':''}</button>)}</div>
           {boardTab==='Points' && (canEditPenalties || penaltyEdits !== null) ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
             <h3>Commissioner penalties &amp; participation points</h3>
@@ -890,7 +924,7 @@ export function ResultsManagement({
           ) : null}
           {correctionMode&&correctionIssues.length>0?<div className={styles.correctionNotice} role="status"><strong>Review needed ({correctionIssues.length})</strong><p>You can still export the worksheet. The following items will be marked for review; nothing will be published.</p><ul>{correctionIssues.map((issue,i)=><li key={i}>{issue}</li>)}</ul></div>:null}
           <div className={styles.actions}>
-            {correctionMode ? <button type="button" className={styles.primary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button> : editor.result?.status === 'Published' ? (
+            {correctionMode ? <><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly} onClick={()=>void saveCorrection()}>{saving?'Saving…':'Save correction draft'}</button><button type="button" className={styles.secondary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button></> : editor.result?.status === 'Published' ? (
               <button type="button" className={styles.secondary} disabled={saving || previewReadOnly || processingStatus?.ciProcessed!==false} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
