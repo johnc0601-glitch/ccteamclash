@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
+import {remainingScoreboardPositions, hydrateImportRows, applyIdentityCorrection, editedBoardIssues, resultSlotsReviewed, resultVacancyKey, preparePenaltyEdits, prepareWhiteboardImport, type WhiteboardImportMatch, type WhiteboardImportPlayer} from './TCWhiteboardImport';
 
 const match: WhiteboardImportMatch = {
   id:'beast-at-riptide',date:'2026-10-17',
@@ -349,4 +349,20 @@ test('edited scoreboard checks duplicate participants per actual scoring round',
   const secondSingles=rows.find(c=>c.sourceDetails?.sourceRound==='Doubles'&&c.format==='Singles')!;
   secondSingles.players=secondSingles.players.map(p=>p.side==='Home'?{...p,playerId:'justin-brady'}:p);
   assert.ok(editedBoardIssues(rows).some(e=>e.includes('doubles')));
+});
+
+
+test('scoreboard capacity reserves eighteen player slots per round without adding contests',()=>{
+ const rows=hydrateImportRows(prepareWhiteboardImport(fixture(),match,players),match);
+ assert.equal(remainingScoreboardPositions([], 'Singles'),18);
+ assert.equal(remainingScoreboardPositions([], 'Doubles'),18);
+ assert.equal(remainingScoreboardPositions(rows,'Singles'),17);
+ assert.equal(remainingScoreboardPositions(rows,'Doubles'),15);
+ const singles=rows.find(c=>c.sourceDetails?.sourceRound==='Singles')!;
+ const doubles=rows.find(c=>c.format==='Doubles')!;
+ const full=[...Array(16).fill(singles),...Array(8).fill(doubles)];
+ assert.equal(remainingScoreboardPositions(full,'Singles'),2);
+ assert.equal(remainingScoreboardPositions(full,'Doubles'),2);
+ assert.equal(full.length,24);
+ assert.equal(remainingScoreboardPositions([...full,singles,singles,singles],'Singles'),0);
 });
