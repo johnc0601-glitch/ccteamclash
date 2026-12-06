@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward} from '@/services/matches/TCWhiteboardImport';
+import {prepareWhiteboardImport, type WhiteboardReview, type WhiteboardAward, type WhiteboardImportPlayer} from '@/services/matches/TCWhiteboardImport';
 import {
   loadResultContests,
   loadResultProcessingStatus,
@@ -340,9 +340,21 @@ export function ResultsManagement({
     setMessage('Review the score and matchups below, then publish or save a draft.');
   }
 
+  function importCandidates(): WhiteboardImportPlayer[] {
+    if (!editor) return [];
+    const teamIds = new Set([editor.match.homeTeamId, editor.match.awayTeamId]);
+    const official: WhiteboardImportPlayer[] = officialRosterPlayers.map(row => ({
+      ...row, pdgaNumber: initialPlayers.find(p => p.id === row.id)?.pdgaNumber || '',
+    }));
+    const lockedIds = new Set(official.map(p => p.id));
+    return [...official, ...initialPlayers.filter(p => p.active && p.currentTeamId && teamIds.has(p.currentTeamId) && !lockedIds.has(p.id)).map(p => ({
+      id: p.id, name: p.name, teamId: p.currentTeamId!, pdgaNumber: p.pdgaNumber || '', outsideLockedRoster: true,
+    }))];
+  }
+
   function prepareImport(json: unknown, overrides: Record<string, string>) {
     if (!editor) return;
-    const candidates = officialRosterPlayers.map(row => ({...row, pdgaNumber: initialPlayers.find(p => p.id === row.id)?.pdgaNumber || ''}));
+    const candidates = importCandidates();
     stageImport(prepareWhiteboardImport(json, {
       id: editor.match.id, date: editor.match.date, homeTeamId: editor.match.homeTeamId, awayTeamId: editor.match.awayTeamId,
       homeTeamName: teamNames.get(editor.match.homeTeamId || '') || '', awayTeamName: teamNames.get(editor.match.awayTeamId || '') || '',
@@ -442,7 +454,9 @@ export function ResultsManagement({
   function resultPlayersForTeam(teamId: string | null): Array<{id: string; name: string}> {
     if (!teamId) return [];
     const official = officialPlayersByTeam.get(teamId);
-    return official?.length ? official : playersByTeam.get(teamId) ?? [];
+    if (!official?.length) return playersByTeam.get(teamId) ?? [];
+    const used = new Set(contests.flatMap(c => c.players.filter(p => p.teamId === teamId).map(p => p.playerId)));
+    return [...official, ...(playersByTeam.get(teamId) ?? []).filter(p => used.has(p.id) && !official.some(o => o.id === p.id))];
   }
 
   function addContest(format: ResultContestFormat) {
@@ -540,17 +554,21 @@ export function ResultsManagement({
                   <strong>{whiteboardPreview.identities.filter(x => x.playerId).length} of {whiteboardPreview.identities.length} player identities matched</strong>
                   {whiteboardPreview.identities.filter(x => !x.playerId || Object.prototype.hasOwnProperty.call(identityOverrides, x.key)).map(identity => {
                     const first = identity.name.trim().split(/\s+/)[0].toLowerCase();
-                    const roster = officialRosterPlayers.filter(p => p.teamId === identity.teamId);
-                    const suggested = roster.filter(p => p.name.trim().split(/\s+/)[0].toLowerCase() === first);
-                    const others = roster.filter(p => !suggested.some(s => s.id === p.id));
-                    return <label key={identity.key}>
+                    const roster = importCandidates().filter(p => p.teamId === identity.teamId);
+                    const locked = roster.filter(p => !p.outsideLockedRoster);
+                    const suggested = locked.filter(p => p.name.trim().split(/\s+/)[0].toLowerCase() === first);
+                    const others = locked.filter(p => !suggested.some(s => s.id === p.id));
+                    const outside = roster.filter(p => p.outsideLockedRoster).sort((a,b) => a.name.localeCompare(b.name));
+                    const selected = roster.find(p => p.id === identity.playerId);
+                    return <label className={styles.identityPicker} key={identity.key}>
                       Match {identity.name} · {teamNames.get(identity.teamId) || 'Official roster'}
                       <select value={identity.playerId || ''} onChange={event => resolveIdentity(identity.key, event.target.value)}>
                         <option value="">Choose player</option>
                         {suggested.length ? <optgroup label="Same first name — verify identity">{suggested.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
-                        <optgroup label="Other official roster players">{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+                        {others.length ? <optgroup label="Other locked roster players">{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null}
+                        {outside.length ? <optgroup label="Team players — not on locked roster">{outside.map(p => <option key={p.id} value={p.id}>{p.name} (not locked)</option>)}</optgroup> : null}
                       </select>
-                      {identity.playerId ? <small>Matched to {roster.find(p => p.id === identity.playerId)?.name}. Applies to all appearances in this import.</small> : <small>One selection applies to all appearances in this import. Confirm the player before choosing.</small>}
+                      {selected?.outsideLockedRoster ? <small role="status">Outside locked roster: {selected.name}. Confirm participation and eligibility. Finalization still requires a verified pre-match CI snapshot.</small> : identity.playerId ? <small>Matched to {selected?.name}. Applies to all appearances in this import.</small> : <small>One selection applies to all appearances. Team players outside the locked roster are listed separately.</small>}
                     </label>;
                   })}
                   <span>Source final (away–home): {whiteboardPreview.awayScore}–{whiteboardPreview.homeScore} · {whiteboardPreview.contests.length} parsed contests ({whiteboardPreview.contests.filter(x=>x.format==='Singles').length} singles, {whiteboardPreview.contests.filter(x=>x.format==='Doubles').length} doubles)</span>
@@ -579,7 +597,7 @@ export function ResultsManagement({
                   </div> : null}
                   {whiteboardPreview.aliasMatches.length ? <label>
                     <input type="checkbox" checked={importAliasesReviewed} onChange={e=>setImportAliasesReviewed(e.target.checked)} />
-                    I verified the player name aliases against the locked roster.
+                    I verified the player identities and reviewed any selections outside the locked roster.
                   </label> : null}
                   {needsAdjustmentReview(whiteboardPreview) ? <label>
                     <input type="checkbox" checked={importAdjustmentsReviewed} onChange={e=>setImportAdjustmentsReviewed(e.target.checked)} />
