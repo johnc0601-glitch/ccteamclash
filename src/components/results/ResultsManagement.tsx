@@ -6,6 +6,7 @@ import {
   loadResultContests,
   loadResultCorrectionDraft,
   saveResultCorrectionDraft,
+  publishResultCorrection,
   loadResultProcessingStatus,
   loadResultRosterPlayers,
   loadResultStructuralPoints,
@@ -651,6 +652,29 @@ export function ResultsManagement({
     finally{if(generation===editorGeneration.current)setSaving(false);}
   }
 
+  async function publishCorrection(){
+    if(!editor||saving||previewReadOnly||correctionIssues.length||!allSlotsReviewed||contests.some(c=>c.players.some(p=>!p.playerId.trim())))return;
+    if(!window.confirm('Publish this correction? The original result will be archived, ratings recalculated from frozen pre-match CI, and public Matchday updated. Later dependent ratings will block publication.'))return;
+    const json=buildCorrectionJson();if(!json)return;
+    const generation=editorGeneration.current;
+    const matchId=editor.match.id;
+    setSaving(true);
+    try{
+      const saved=await saveResultCorrectionDraft(matchId,json,correctionSavedAt);
+      if(generation!==editorGeneration.current)return;
+      if(!saved.ok){setMessage(saved.message);setCorrectionText(json);return;}
+      setStoredCorrection(json);setCorrectionSavedAt(saved.data.updatedAt);
+      const result=await publishResultCorrection(matchId,saved.data.updatedAt);
+      if(generation!==editorGeneration.current)return;
+      if(!result.ok){setMessage(result.message);return;}
+      setResults(current=>current.map(r=>r.matchId===matchId?result.data:r));
+      setEditor(current=>current?{...current,result:result.data}:current);
+      setStoredCorrection(null);setCorrectionSavedAt(null);setCorrectionMode(false);setCorrectionText('');
+      setMessage('Correction published. Matchday and CI have been updated.');
+    }catch{if(generation===editorGeneration.current){setMessage('Publication could not be confirmed. Reload the match before retrying.');setCorrectionText(json);}}
+    finally{if(generation===editorGeneration.current)setSaving(false);}
+  }
+
   return (
     <div className={`${styles.workspace} ${initialMatchId ? styles.directMatch : ""}`}>
       {previewReadOnly ? <p className={styles.directMatchWarning} role="status"><strong>READ-ONLY PREVIEW</strong> — JSON imports stay in this browser. Save, reopen and finalization are disabled to protect official results and CI.</p> : null}
@@ -741,7 +765,7 @@ export function ResultsManagement({
               ) : null}
             </section>
           ) : null}
-          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Save your correction draft to the server. Publishing changes requires verified CI replay; official results remain locked.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Close worksheet</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p>{storedCorrection?<><p>Saved correction draft available.</p><button type="button" className={styles.primary} onClick={resumeCorrection}>Resume saved correction</button></>:<button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button>}</>}</div>:null}
+          {editor.result?.status==='Published'&&!editorLoading?<div className={styles.correctionNotice}>{correctionMode?<><strong>Correction worksheet — not published</strong><p>Save your correction draft or publish after review. Latest-match corrections recalculate CI atomically; later dependent matches require historical replay.</p><button type="button" className={styles.secondary} onClick={()=>void openEditor(editor.match)}>Close worksheet</button></>:<><strong>Published result</strong><p>Correct a copy without changing official results or CI.</p>{storedCorrection?<><p>Saved correction draft available.</p><button type="button" className={styles.primary} onClick={resumeCorrection}>Resume saved correction</button></>:<button type="button" className={styles.primary} onClick={()=>setCorrectionMode(true)}>Start correction</button>}</>}</div>:null}
           <div className={styles.boardTabs} role="group" aria-label="Scoreboard section">{(['Singles','Doubles','Points'] as const).map(tab=><button type="button" key={tab} aria-pressed={boardTab===tab} onClick={()=>setBoardTab(tab)}>{tab}{tab!=='Points'?' ('+contests.filter(c=>(c.sourceDetails?.sourceRound??c.format)===tab).length+')':''}</button>)}</div>
           {boardTab==='Points' && (canEditPenalties || penaltyEdits !== null) ? <section id="commissioner-penalty-editor" className={styles.penaltyEditor}>
             <h3>Commissioner penalties &amp; participation points</h3>
@@ -902,7 +926,7 @@ export function ResultsManagement({
             <p style={{marginBottom: 0}}>
               {editor.result?.status === 'Published'
                 ? processingStatus?.ciProcessed
-                  ? 'This result is final and CI-locked. Corrections require the CI replay workflow.'
+                  ? 'This result is final and CI-locked. Use Save & Publish Correction after reviewing the worksheet. Later dependent matches require historical replay.'
                   : 'This result is final. It can still be reopened because CI has not been published.'
                 : 'Finalizing publishes the scoreboard, updates CI, refreshes stats/standings, and makes verified Clash Pulse facts available.'}
             </p>
@@ -924,7 +948,7 @@ export function ResultsManagement({
           ) : null}
           {correctionMode&&correctionIssues.length>0?<div className={styles.correctionNotice} role="status"><strong>Review needed ({correctionIssues.length})</strong><p>You can still export the worksheet. The following items will be marked for review; nothing will be published.</p><ul>{correctionIssues.map((issue,i)=><li key={i}>{issue}</li>)}</ul></div>:null}
           <div className={styles.actions}>
-            {correctionMode ? <><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly} onClick={()=>void saveCorrection()}>{saving?'Saving…':'Save correction draft'}</button><button type="button" className={styles.secondary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button></> : editor.result?.status === 'Published' ? (
+            {correctionMode ? <><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly} onClick={()=>void saveCorrection()}>{saving?'Saving…':'Save correction draft'}</button><button type="button" className={styles.secondary} disabled={saving||editorLoading} onClick={exportCorrection}>Export correction proposal</button><button type="button" className={styles.primary} disabled={saving||editorLoading||previewReadOnly||correctionIssues.length>0||!allSlotsReviewed||contests.some(c=>c.players.some(p=>!p.playerId.trim()))} onClick={()=>void publishCorrection()}>Save &amp; Publish Correction</button></> : editor.result?.status === 'Published' ? (
               <button type="button" className={styles.secondary} disabled={saving || previewReadOnly || processingStatus?.ciProcessed!==false} onClick={() => void save('reopen')}>Reopen result</button>
             ) : (
               <>
