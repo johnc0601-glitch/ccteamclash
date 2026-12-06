@@ -144,3 +144,37 @@
 .penaltyEditRow > button { justify-self: start; grid-column: 1/-1; }
 .penaltyEditActions { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 600px) { .penaltyEditRow { grid-template-columns: minmax(0,1fr); } .penaltyEditor { margin-inline: 12px; } }
+
+
+/* Commissioner form affordances: override the global reset with visible control boundaries. */
+.editor select, .editor input:not([type="file"]):not([type="checkbox"]):not([type="radio"]) {
+  box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 44px;
+  border: 1.5px solid #818d79; border-radius: 6px; background: #fff; color: #202820;
+  padding: 10px 12px; font-size: 14px; font-weight: 600;
+}
+.editor select { appearance: auto; cursor: pointer; width: 100%; padding-right: 8px; }
+.editor input::placeholder { color: #68736a; opacity: 1; }
+.editor input[type="checkbox"] { appearance: auto; accent-color: #48652d; width: 20px; height: 20px; flex: 0 0 20px; cursor: pointer; }
+.editor button:focus-visible, .editor select:focus-visible, .editor input:focus-visible { outline: 3px solid #658c39; outline-offset: 2px; }
+.editor button:disabled, .editor select:disabled, .editor input:disabled { opacity: .55; cursor: not-allowed; }
+.editor .primary, .editor .secondary { min-height: 44px; border-radius: 6px; padding: 10px 14px; font-size: 13px; font-weight: 850; cursor: pointer; }
+.editor .primary { background: #354f24; border: 1.5px solid #354f24; color: #fff; }
+.editor .secondary { background: #fff; border: 1.5px solid #75836d; color: #354f24; }
+.editor .primary:not(:disabled):hover { background: #283d1b; }
+.editor .secondary:not(:disabled):hover { background: #edf3e7; }
+.review label { display: grid; gap: 7px; padding: 12px; border: 1px solid #d3d9cf; border-radius: 6px; background: #f7f8f5; }
+.review label > span, .penaltyEditRow label > span { font-size: 13px; color: #303a30; font-weight: 800; }
+.penaltyEditor { background: #f4f7ef; border: 1.5px solid #a3b395; padding: 16px; }
+.penaltyEditor h3 { color: #283b23; font-size: 16px; }
+.penaltyEditRow { background: #fff; border-color: #aab6a1; padding: 14px; gap: 12px; }
+.penaltyEditor > .secondary { justify-self: start; }
+.penaltyEditRow > .secondary { color: #8e3026; border-color: #b98f88; }
+.penaltyEditActions { align-items: stretch; }
+@media (max-width: 720px) {
+  .editor .review { padding-inline: 12px; }
+  .editor select, .editor input:not([type="file"]):not([type="checkbox"]):not([type="radio"]) { font-size: 16px; }
+  .penaltyEditor > .secondary, .penaltyEditActions > button, .penaltyEditRow > button { width: 100%; }
+  .penaltyEditActions { display: grid; grid-template-columns: minmax(0,1fr); }
+  .editor .actions { padding-inline: 12px; flex-wrap: wrap; }
+  .editor .actions > button { flex: 1 1 140px; }
+}
