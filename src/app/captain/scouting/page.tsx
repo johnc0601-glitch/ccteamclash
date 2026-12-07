@@ -1,3 +1,4 @@
+import {formatCiMovement, formatCiRating} from '@/domain/story-engine/ClashIndexSource';
 import {SupabaseMatchRosterRepository} from '@/domain/match-roster/SupabaseMatchRosterRepository';
 import {getPlayerAttendanceLockAt, isMatchRosterLocked} from '@/domain/match-roster/MatchRosterLock';
 import {PlayerName} from '@/components/players/PlayerName';
@@ -144,7 +145,7 @@ async function ScoutingContent({params}: {params: Params}) {
         const ci = hasSaved ? saved : current;
         const st = playerStats.get(id);
         const delta = statsSnapshot?.ciMovements.get(id)?.ciGain;
-        return <><td>{ci!=null&&Number.isFinite(ci)?ci:'—'}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null||!Number.isFinite(delta)?'—':delta>0?'+'+delta:delta}</td></>;
+        return <><td>{formatCiRating(ci)}{!hasSaved&&ci!=null?'†':''}{!hasSaved&&ci!=null&&player?.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{formatCiMovement(delta)}</td></>;
       };
       if (!printable) {
         const printUrl = '/captain/scouting?' + new URLSearchParams({team:opposingRoster.teamId,match:matchId,locked:'1',print:'1'}).toString();
@@ -233,7 +234,7 @@ async function ScoutingContent({params}: {params: Params}) {
         const playerCells = (p:typeof roster[number]|undefined, cats:Map<string,string>) => {
           if (!p) return <><td/><td/><td/><td/><td/><td/><td/></>;
           const st=stats.get(p.id),delta=snapshot.ciMovements.get(p.id)?.ciGain;
-          return <><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.name}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.name}/></td><td className={styles.printName}>{p.name}{p.gender==='Female'?<sup className={styles.printMarker}> W</sup>:null}{cats.get(p.id)==='Junior'?<sup className={styles.printMarker}> J</sup>:null}</td><td>{ci(p)??'—'}{ci(p)!=null&&p.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null?'—':delta>0?'+'+delta:delta}</td></>;
+          return <><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.name}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.name}/></td><td className={styles.printName}>{p.name}{p.gender==='Female'?<sup className={styles.printMarker}> W</sup>:null}{cats.get(p.id)==='Junior'?<sup className={styles.printMarker}> J</sup>:null}</td><td>{formatCiRating(ci(p))}{ci(p)!=null&&p.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{formatCiMovement(delta)}</td></>;
         };
         return <div className={styles.printSheet}>
           <div className={styles.printToolbar}><Link href="/captain">← Captain Home</Link><PrintScoutingButton/></div>
@@ -267,7 +268,7 @@ async function ScoutingContent({params}: {params: Params}) {
           <table className={styles.printTable}>
             <colgroup>{[5,5,30,10,12,12,8,18].map((w,i)=><col key={i} style={{width:w+'%'}}/>)}</colgroup>
             <thead><tr><th>S</th><th>D</th><th>Player</th><th>CI</th><th>Singles</th><th>Doubles</th><th>CI ±</th><th>Notes</th></tr></thead>
-            <tbody>{rows.map(p=>{const st=stats.get(p.id);const delta=snapshot.ciMovements.get(p.id)?.ciGain;return <tr key={p.id}><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.name}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.name}/></td><td className={styles.printName}>{p.name}{p.gender==='Female'?<sup className={styles.printMarker}> W</sup>:null}{categories.get(p.id)==='Junior'?<sup className={styles.printMarker}> J</sup>:null}</td><td>{ci(p)??'—'}{ci(p)!=null&&p.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{delta==null?'—':delta>0?'+'+delta:delta}</td><td></td></tr>})}</tbody>
+            <tbody>{rows.map(p=>{const st=stats.get(p.id);const delta=snapshot.ciMovements.get(p.id)?.ciGain;return <tr key={p.id}><td><span className={styles.printCheck} aria-label={'Singles assigned: '+p.name}/></td><td><span className={styles.printCheck} aria-label={'Doubles assigned: '+p.name}/></td><td className={styles.printName}>{p.name}{p.gender==='Female'?<sup className={styles.printMarker}> W</sup>:null}{categories.get(p.id)==='Junior'?<sup className={styles.printMarker}> J</sup>:null}</td><td>{formatCiRating(ci(p))}{ci(p)!=null&&p.clashIndexProvisional?'*':''}</td><td>{record(st?.singlesRecord)}</td><td>{record(st?.doublesRecord)}</td><td>{formatCiMovement(delta)}</td><td></td></tr>})}</tbody>
           </table>
           {!rows.length&&<p>No roster players available.</p>}
           <p className={styles.printLegend}>S / D boxes = singles / doubles assigned · W = Woman · J = Junior · * = provisional CI · — = unavailable · Records W–L–T. Full season roster.</p>
@@ -312,18 +313,18 @@ async function ScoutingContent({params}: {params: Params}) {
           return <article key={p.id} id={cardId} className={`${styles.playerCard} ${expanded?styles.playerCardExpanded:''}`}>
             <Link className={styles.playerToggle} href={href} scroll={false} prefetch={false} aria-expanded={expanded} aria-controls={expanded?detailId:undefined}>
               <span className={styles.playerIdentity}><strong><PlayerName gender={p.gender}>{p.name}</PlayerName></strong>{categories.get(p.id)==='Junior'&&<small>Junior</small>}</span>
-              <span className={styles.playerRating}><small>CI</small><strong>{ci(p)??'—'}{ci(p)!=null&&p.clashIndexProvisional?'*':''}</strong></span>
+              <span className={styles.playerRating}><small>CI</small><strong>{formatCiRating(ci(p))}{ci(p)!=null&&p.clashIndexProvisional?'*':''}</strong></span>
               <span className={styles.playerChevron} aria-hidden="true">{expanded?'⌃':'⌄'}</span>
             </Link>
             {expanded&&<section className={styles.playerDetails} id={detailId} aria-label={p.name+' statistics'}>
               <dl className={styles.playerMetrics}>
                 <div className={styles.playerMetric}><dt>PDGA rating</dt><dd>{pdga(p)??'—'}</dd></div>
-                <div className={styles.playerMetric}><dt>Season CI change</dt><dd>{change==null?'—':change>0?'+'+change:change}</dd></div>
+                <div className={styles.playerMetric}><dt>Season CI change</dt><dd>{formatCiMovement(change)}</dd></div>
                 <div className={styles.playerMetric}><dt>Singles W–L–T</dt><dd>{record(summary?.singlesRecord)}</dd></div>
                 <div className={styles.playerMetric}><dt>Doubles W–L–T</dt><dd>{record(summary?.doublesRecord)}</dd></div>
               </dl>
               <p>{summary?.matchesPlayed??0} matches played · Selected season{p.pdgaNumber&&<> · <a href={'https://www.pdga.com/player/'+encodeURIComponent(p.pdgaNumber)} target="_blank" rel="noreferrer">PDGA profile</a></>}</p>
-              <h3>Published CI history</h3>{timeline.length?<table className={styles.table}><thead><tr><th>Match date</th><th>Before</th><th>After</th></tr></thead><tbody>{timeline.map(([id,p])=><tr key={id}><td>{p.date}</td><td>{p.before}</td><td>{p.after}</td></tr>)}</tbody></table>:<p>No verified rating snapshots available.</p>}<h3>Doubles partners · Selected season</h3>{partners.size?<table className={styles.table}><thead><tr><th>Partner</th><th>Played</th><th>W–L–T</th></tr></thead><tbody>{[...partners.entries()].sort((a,b)=>(b[1].wins+b[1].losses+b[1].ties)-(a[1].wins+a[1].losses+a[1].ties)).map(([id,p])=><tr key={id}><td>{p.name}</td><td>{p.wins+p.losses+p.ties}</td><td>{record(p)}</td></tr>)}</tbody></table>:<p>No recorded complete doubles partnerships.</p>}<h3>Contest history</h3>{history.length ? <table className={styles.table}><thead><tr><th>Date / Format</th><th>Opponents / Partner</th><th>Result</th></tr></thead><tbody>{history.map(h=><tr key={h.id}><td>{h.date}<br/>{h.format}</td><td>{h.opponentPlayerNames.join(', ')||'—'}{h.partnerPlayerNames.length>0&&<><br/><small>Partner: {h.partnerPlayerNames.join(', ')}</small></>}</td><td>{h.outcome}{facts.find(f=>f.match_id===h.challengeId&&h.id.startsWith(f.contest_id+':'))&&<><br/><small>Opp. CI: {number(facts.find(f=>f.match_id===h.challengeId&&h.id.startsWith(f.contest_id+':'))?.opponent_effective_ci)}</small></>}</td></tr>)}</tbody></table>:<p>No published contest history in this season.</p>}
+              <h3>Published CI history</h3>{timeline.length?<table className={styles.table}><thead><tr><th>Match date</th><th>Before</th><th>After</th><th>Δ CI</th></tr></thead><tbody>{timeline.map(([id,p])=><tr key={id}><td>{p.date}</td><td>{formatCiRating(p.before)}</td><td>{formatCiRating(p.after)}</td><td>{formatCiMovement(p.after-p.before)}</td></tr>)}</tbody></table>:<p>No verified rating snapshots available.</p>}<h3>Doubles partners · Selected season</h3>{partners.size?<table className={styles.table}><thead><tr><th>Partner</th><th>Played</th><th>W–L–T</th></tr></thead><tbody>{[...partners.entries()].sort((a,b)=>(b[1].wins+b[1].losses+b[1].ties)-(a[1].wins+a[1].losses+a[1].ties)).map(([id,p])=><tr key={id}><td>{p.name}</td><td>{p.wins+p.losses+p.ties}</td><td>{record(p)}</td></tr>)}</tbody></table>:<p>No recorded complete doubles partnerships.</p>}<h3>Contest history</h3>{history.length ? <table className={styles.table}><thead><tr><th>Date / Format</th><th>Opponents / Partner</th><th>Result</th></tr></thead><tbody>{history.map(h=><tr key={h.id}><td>{h.date}<br/>{h.format}</td><td>{h.opponentPlayerNames.join(', ')||'—'}{h.partnerPlayerNames.length>0&&<><br/><small>Partner: {h.partnerPlayerNames.join(', ')}</small></>}</td><td>{h.outcome}{facts.find(f=>f.match_id===h.challengeId&&h.id.startsWith(f.contest_id+':'))&&<><br/><small>Opp. CI: {number(facts.find(f=>f.match_id===h.challengeId&&h.id.startsWith(f.contest_id+':'))?.opponent_effective_ci)}</small></>}</td></tr>)}</tbody></table>:<p>No published contest history in this season.</p>}
             </section>}
           </article>;
         })}
