@@ -31,17 +31,17 @@ export default function ClashIndexPage() {
 
           <h2>Singles</h2>
           <p>
-            Singles has the strongest effect on your individual CI. The system compares your CI with your opponent&apos;s before the match and calculates an expected result. Your CI then moves based on the actual result.
+            Singles has the strongest effect on your individual CI. The system compares your CI with your opponent&apos;s before the match and calculates an expected result. Your CI then moves based on the difference between the actual and expected result. Under CI 2.0, singles uses an Elo movement coefficient of 16 and an expectation divisor of 95; there is no minimum movement.
           </p>
 
           <h2>Doubles</h2>
           <p>
-            Doubles counts toward CI too, but each player receives a smaller adjustment than they would in singles. The strength of the doubles team is based on both partners&apos; CI ratings.
+            Doubles counts toward CI too, but each player receives a smaller adjustment than they would in singles. The strength of the doubles team is weighted 75% toward the higher CI and 25% toward the lower CI. Both partners receive the same adjustment (Elo coefficient 6 per player, expectation divisor 80). A recorded doubles playoff win or loss counts as 0.75 or 0.25 for CI only; official match points do not change.
           </p>
 
           <h2>Home Matches</h2>
           <p>
-            In singles, the system also accounts for home-course advantage when calculating the expected result.
+            The system includes a 15-point singles and 10-point doubles home-course advantage when calculating expected results. Neutral venues receive no bonus. Ratings retain fractional changes internally; player ratings display as whole numbers, with signed fractional changes shown in history.
           </p>
 
           <h2>Starting CI</h2>
