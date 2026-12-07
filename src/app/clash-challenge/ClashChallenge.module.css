@@ -301,3 +301,31 @@
 :global(html[data-cc-theme="clash86"]) :is(.tile,.tileSelected) strong{font-family:var(--cc-font-display);font-weight:400;font-size:clamp(20px,3vw,28px);line-height:1}
 :global(html[data-cc-theme="clash86"]) .tileSelected{box-shadow:3px 3px 0 var(--cc-retro-pink)}
 :global(html[data-cc-theme="clash86"]) .saveButton{min-height:48px;border-radius:0;box-shadow:3px 3px 0 #a13f74}
+
+
+/* Results retain the game board's team artwork and make the pick grade explicit. */
+.reviewCard[data-grade="correct"]{border-color:var(--cc-status-win,#85d8a9);--result-accent:var(--cc-status-win,#85d8a9)}
+.reviewCard[data-grade="incorrect"]{border-color:var(--cc-status-loss,#ec999b);--result-accent:var(--cc-status-loss,#ec999b)}
+.reviewCard[data-grade="push"]{--result-accent:var(--cc-gold,#e9c67e)}
+.reviewTeamTile{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10px 5px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff08;text-align:center;align-self:stretch}
+.reviewTeamTile[data-outperformed="true"]{border-color:var(--cc-status-win,#85d8a9);background:linear-gradient(145deg,#46ab782a,#ffffff05)}
+.reviewTeamTile[data-selected="true"]{border-color:var(--result-accent,#9dcaff);box-shadow:inset 0 0 0 1px var(--result-accent,#9dcaff),0 0 14px color-mix(in srgb,var(--result-accent,#9dcaff) 20%,transparent)}
+.reviewTeamTile .logo,.reviewTeamTile .logoFallback{width:64px;height:64px;justify-content:center}
+.reviewTeamTile strong{font-size:.83rem;line-height:1.2}
+.reviewTeamScore{font-size:1.65rem;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1}
+.reviewTeamFlags{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:auto;width:100%;font-size:.62rem;font-weight:800;line-height:1.3}
+.reviewTeamFlags span{display:block;max-width:100%;overflow-wrap:anywhere}
+.reviewTeamFlags [data-flag="pick"]{color:var(--result-accent,#b9dfff);border:1px solid currentColor;padding:3px 5px;border-radius:4px}
+.reviewTeamFlags [data-flag="winner"]{color:var(--cc-gold,#e9c67e)}
+.reviewTeamFlags [data-flag="beat"]{color:var(--cc-status-win,#a4e8bb)}
+.reviewGrade{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border:1px solid #ffffff22;border-radius:8px;background:color-mix(in srgb,var(--result-accent,#839bb3) 12%,transparent);color:var(--result-accent,#cbd9e6);font-weight:850;font-size:.96rem;text-align:center}
+.reviewGradeIcon{display:grid;place-items:center;width:24px;height:24px;flex:none;border:1px solid currentColor;border-radius:50%;font-size:1rem}
+.reviewExplanation{margin:0;padding:0 12px 12px;font-size:.77rem;line-height:1.55;color:#d0dce8}
+.reviewCard .insights{margin-top:0}
+.reviewCard:only-child{grid-column:1/-1;width:min(100%,440px);box-sizing:border-box;justify-self:center}
+:global(html[data-cc-theme="clash86"]) .reviewTeamTile,:global(html[data-cc-theme="clash86"]) .reviewGrade{border-radius:2px}
+:global(html[data-cc-theme="clash86"]) .reviewTeamScore{font-family:var(--cc-font-score);color:var(--cc-gold);font-weight:400}
+:global(html[data-cc-theme="clash86"]) .reviewGradeIcon{border-radius:2px}
+:global(html[data-cc-theme="clash86"]) .reviewTeamTile[data-selected="true"]{box-shadow:2px 2px 0 var(--result-accent,var(--cc-retro-cyan))}
+:global(html[data-cc-theme="clash86"]) .reviewCard[data-grade="correct"],:global(html[data-cc-theme="clash86"]) .reviewCard[data-grade="incorrect"]{border-color:var(--result-accent)}
+@media(max-width:385px){.reviewTeamTile .logo,.reviewTeamTile .logoFallback{width:48px;height:48px}.reviewTeamScore{font-size:1.35rem}.reviewTeamFlags{font-size:.58rem}}
