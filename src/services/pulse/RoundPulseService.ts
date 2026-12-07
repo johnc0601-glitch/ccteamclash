@@ -1,5 +1,5 @@
 import type {PulseSource, PulseRating} from './PulseFacts';
-import {verifiedRoundRatings} from './PulseFacts';
+import {verifiedRoundRatings, roundReportingCoverage} from './PulseFacts';
 import {buildFinalScoreBreakdown} from '@/services/matches/FinalScoreBreakdown';
 import type {FinalMatchdayV2Snapshot} from '@/services/matches/FinalMatchdayCanary';
 import {TEAM_STRENGTH_VERSION} from '@/services/teamStrength/TeamStrength';
@@ -16,6 +16,7 @@ export type RoundPulseFormat = {format: 'Singles' | 'Doubles'; team: string;
 export type RoundPulseData = {
   roundId: string; roundNumber: number; seasonName: string;
   scheduled: number; finalized: number; complete: boolean; verified: boolean;
+  reportingClosed: boolean; canCloseReporting: boolean; outstanding: {matchId:string; label:string; status:string}[];
   matches: RoundPulseMatch[];
   biggest: RoundPulseMatch | null; closest: RoundPulseMatch | null;
   homeWins: number; awayWins: number; ties: number;
@@ -112,14 +113,16 @@ export function buildRoundPulse(source: PulseSource, roundId: string): RoundPuls
   }
 
   const finalized = matches.length;
-  const complete = scheduled.length > 0 && scheduled.length === finalized;
+  const coverage = roundReportingCoverage(round, scheduled, new Set(matches.map(m=>m.matchId)));
+  const {complete, reportingClosed, canClose} = coverage;
+  const reportingReady = complete || reportingClosed;
   const report = verifiedRoundRatings(source, roundId);
   const eligible = report.filter(p => eligibleMatches.has(p.match_id));
   const rawRows = source.ratings.filter(r => eligibleMatches.has(r.match_id));
   const eligibleRowKeys = new Set(eligible.map(p=>`${p.match_id}:${p.contest_id}:${p.player_id}`));
   // Every rated participant must reconcile to a played contest. This prevents
   // publishing incomplete CI/upset counts if even one roster was reimported.
-  const verified = complete && snapshotCount === finalized
+  const verified = reportingReady && snapshotCount === finalized
     && rawRows.length === eligible.length
     && rawRows.every(p => eligibleRowKeys.has(`${p.match_id}:${p.contest_id}:${p.player_id}`))
     && new Set(eligible.map(p=>key(p))).size === expectedPlayed.size
@@ -130,7 +133,8 @@ export function buildRoundPulse(source: PulseSource, roundId: string): RoundPuls
   const closest = [...matches].sort((a,b) => a.margin - b.margin || a.matchId.localeCompare(b.matchId))[0] ?? null;
   const base: RoundPulseData = {
     roundId, roundNumber: round.number, seasonName,
-    scheduled: scheduled.length, finalized, complete, verified,
+    scheduled: scheduled.length, finalized, complete, verified, reportingClosed, canCloseReporting: canClose,
+    outstanding: coverage.outstanding.map(m=>({matchId:m.id,label:m.away_name+' at '+m.home_name,status:m.status??'Scheduled'})),
     matches: [...matches].sort((a,b) => a.matchId.localeCompare(b.matchId)),
     biggest: sorted[0] ?? null, closest,
     homeWins: matches.filter(m=>m.winner === m.home).length,
@@ -145,9 +149,10 @@ export function buildRoundPulse(source: PulseSource, roundId: string): RoundPuls
     upsetCount: null, upsetRate: null, biggestUpset: null,
     teamUpsets: [], topGainers: [], topDecliners: [], positiveByTeam: [], formatLeaders: [], warnings,
   };
-  if (!complete) warnings.push(`Partial round: ${finalized} of ${scheduled.length} results published. Player and upset totals wait for the complete round.`);
+  if (reportingClosed) warnings.push(`Closed for reporting: ${finalized} of ${scheduled.length} results published. Outstanding fixtures excluded; statistics will update after late results.`);
+  else if (!complete) warnings.push(`Partial round: ${finalized} of ${scheduled.length} results published. Player and upset totals await completion or reporting closure.`);
   if (!verified) {
-    if (complete) warnings.push('Player and upset statistics withheld until every frozen contest rating reconciles with locked published results.');
+    if (reportingReady) warnings.push('Player and upset statistics withheld until every frozen contest rating reconciles with locked published results.');
     return base;
   }
 
@@ -240,7 +245,7 @@ export function copyRoundPulse(summary: RoundPulseData): string {
   const score=(n:number)=>Number.isInteger(n)?String(n):n.toFixed(1);
   const rows=[
     `ROUND PULSE — ${summary.seasonName} · Round ${summary.roundNumber}`,
-    `${summary.finalized} of ${summary.scheduled} matches published${summary.complete?' (complete)':' (partial)'}.`,
+    `${summary.finalized} of ${summary.scheduled} matches published${summary.complete?' (complete)':summary.reportingClosed?' (closed for reporting; late results pending)':' (partial)'}.`,
     ...summary.matches.map(m=>`${m.away} ${score(m.awayScore)} at ${m.home} ${score(m.homeScore)}.`),
     ...(summary.biggest?[`Biggest margin: ${summary.biggest.winner??'Tie'} by ${score(summary.biggest.margin)} vs ${summary.biggest.winner===summary.biggest.home?summary.biggest.away:summary.biggest.home}.`]:[]),
     ...(summary.closest?[`Closest: ${summary.closest.away} at ${summary.closest.home}, ${score(summary.closest.margin)} point margin.`]:[]),
