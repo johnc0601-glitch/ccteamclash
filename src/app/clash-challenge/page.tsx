@@ -44,7 +44,7 @@ export default async function ClashChallengePage({
         <p>Think you know the Clash? Each matchup has one fixed projection. Pick the team you think will outperform it — even if that team doesn’t win the match. Save your picks before tee-off and play for bragging rights!</p>
         {season.selectedRound!=null?<span className={styles.round}>
           Round {season.selectedRound}
-          {season.selectedState==='active'?' · Make your picks!'
+          {season.selectedState==='active'?(activeMatches.length?' · Make your picks!':finalized.length?' · Results':' · Awaiting matchups')
             :season.selectedState==='future'?' · Upcoming':' · Results'}
         </span>:null}
       </header>
