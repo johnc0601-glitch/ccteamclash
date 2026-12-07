@@ -10,53 +10,41 @@ export default function ClashIndexPage() {
         <header className={styles.hero}>
           <span className="eyebrow">Player ratings</span>
           <h1>Clash Index</h1>
-          <p>How CI works in Coastal Clash match play.</p>
+          <p>A measure of how you perform in Coastal Clash match play.</p>
         </header>
 
         <section className={styles.content}>
           <p className={styles.lead}>
-            <strong>Clash Index (CI) is Coastal Clash&apos;s match-play player rating.</strong>
+            <strong>Clash Index (CI) measures your performance against the competition you face, not simply how often you win.</strong>
           </p>
+          <p>Every rated singles and doubles result is compared with what was expected before the match. The more unexpected the result, the greater the potential change in CI.</p>
 
-          <p>CI reflects how you perform against the competition you face.</p>
-
+          <h2>How Your CI Changes</h2>
           <ul className={styles.movementList}>
-            <li><strong>Beat a stronger player</strong><span>Your CI may rise more because the result was less expected.</span></li>
-            <li><strong>Beat someone you were favored against</strong><span>Your CI may rise a little.</span></li>
-            <li><strong>Lose to a stronger player</strong><span>Your CI may drop only slightly.</span></li>
-            <li><strong>Lose as the favorite</strong><span>Your CI may drop more.</span></li>
+            <li><strong>Beat a stronger opponent</strong><span>Earn a larger increase for an unexpected win.</span></li>
+            <li><strong>Win as the favorite</strong><span>Earn a smaller increase for an expected win.</span></li>
+            <li><strong>Lose to a stronger opponent</strong><span>Lose very little CI when the matchup is heavily against you.</span></li>
+            <li><strong>Lose as the favorite</strong><span>Expect a larger decrease when the result falls short of expectations.</span></li>
           </ul>
+          <p className={styles.callout}><strong>Players should not feel heavily penalized simply because they face much stronger competition.</strong> There is no minimum CI change for a rated result.</p>
 
-          <p className={styles.callout}><strong>CI is meant to add context to match results — not become the focus of the match.</strong></p>
+          <h2>Singles and Doubles</h2>
+          <p>Singles has the greatest impact on your CI because the result reflects your individual performance.</p>
+          <p>In doubles, both partners contribute to the team&apos;s expected strength, with more weight given to the higher-rated player. Both partners receive the same, smaller CI adjustment. A win or loss decided in a doubles playoff carries less weight than an outright result, without changing the official match points.</p>
 
-          <h2>Singles</h2>
-          <p>
-            Singles has the strongest effect on your individual CI. The system compares your CI with your opponent&apos;s before the match and calculates an expected result. Your CI then moves based on the difference between the actual and expected result. Under CI 2.0, singles uses an Elo movement coefficient of 16 and an expectation divisor of 95; there is no minimum movement.
-          </p>
-
-          <h2>Doubles</h2>
-          <p>
-            Doubles counts toward CI too, but each player receives a smaller adjustment than they would in singles. The strength of the doubles team is weighted 75% toward the higher CI and 25% toward the lower CI. Both partners receive the same adjustment (Elo coefficient 6 per player, expectation divisor 80). A recorded doubles playoff win or loss counts as 0.75 or 0.25 for CI only; official match points do not change.
-          </p>
-
-          <h2>Home Matches</h2>
-          <p>
-            The system includes a 15-point singles and 10-point doubles home-course advantage when calculating expected results. Neutral venues receive no bonus. Ratings retain fractional changes internally; player ratings display as whole numbers, with signed fractional changes shown in history.
-          </p>
+          <h2>Home-Course Advantage</h2>
+          <p>Familiarity with a course matters. CI accounts for home-course advantage in both singles and doubles, so visiting players are not judged as though both sides have the same familiarity. Neither team receives a home advantage at a neutral venue.</p>
 
           <h2>Starting CI</h2>
-          <p>
-            New players start from their PDGA rating when one is available. Returning players use 50% of their prior final CI and 50% of their PDGA rating when its effective date is after their final Clash match of the previous season. Otherwise, the blend is 80% prior CI and 20% PDGA. Without a PDGA rating, their prior final CI carries forward.
-          </p>
-          <p>Season rollover is separate from CI earned through match results. If the rating date is unknown, the 80/20 blend applies.</p>
+          <p>New players normally start with their PDGA rating. Players without an established rating receive a provisional CI until more information is available.</p>
+          <p>Returning players begin with a blend of their previous season&apos;s final CI and PDGA rating. If their PDGA rating has been updated since their last Clash match, the blend is 50/50. Otherwise, the previous CI carries 80% of the weight. Players without a PDGA rating carry forward their previous CI.</p>
 
-          <h2>CI vs. PDGA Rating</h2>
-          <p>
-            <strong>PDGA rating</strong> measures performance in rated rounds. <strong>Clash Index</strong> measures performance in Coastal Clash match play.
-          </p>
-          <p>Once the season begins, your Clash results determine how your CI moves.</p>
+          <h2>Following Your Progress</h2>
+          <p>CI is updated after official results are published, using ratings from before the matchday. Player ratings are displayed as whole numbers, while smaller changes are retained and shown in match history.</p>
+          <p>The 2026–27 season has been recalculated using the updated CI system. Previous seasons and official team results remain unchanged.</p>
+          <p>Unlike a PDGA rating, which reflects scored rounds, CI measures performance within Coastal Clash match play.</p>
 
-          <p className={styles.finish}><strong>Win against good competition, outperform expectations, and your CI will rise.</strong></p>
+          <p className={styles.finish}><strong>CI adds context to the competition. It does not change official match points or league standings.</strong></p>
 
           <Link className={styles.backLink} href="/stats">← Back to Stats</Link>
         </section>
