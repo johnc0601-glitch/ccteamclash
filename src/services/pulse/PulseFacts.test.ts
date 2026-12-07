@@ -105,3 +105,23 @@ test('export includes all fifth-place ties, excludes hidden/retired facts, label
   assert.doesNotMatch(text, /mover-6\n|mover-13\n|HIDDEN FACT|RETIRED FACT/);
   assert.match(text, /\[Editorial\] \[Pending review\] Manual context/);
 });
+
+test('reporting closure generates scoped facts and late results replace scope',()=>{
+  const source=structuredClone(fixture);
+  const result=source.results.find(r=>source.matches.some(m=>m.id===r.match_id&&m.round_id===roundId))!;
+  const match=source.matches.find(m=>m.id===result.match_id)!;
+  source.rounds.find(r=>r.id===roundId)!.reporting_closed=true;
+  result.status='Draft';
+  match.status='Postponed';
+  const partial=generate(source);
+  assert.equal(partial.finalized,3);
+  assert.equal(partial.scheduled,4);
+  assert.match(partial.facts.find(f=>f.fact_key==='round:home-away')!.fact_text,/Through 3 of 4 matches:.*of 3 played matches/);
+  assert.ok(!partial.facts.some(f=>f.category==='Match'&&f.match_id===match.id));
+  assert.ok(partial.warnings.some(w=>w.includes('Closed for reporting')));
+  result.status='Published';
+  const final=generate(source);
+  assert.equal(final.finalized,4);
+  assert.equal(final.complete,true);
+  assert.doesNotMatch(final.facts.find(f=>f.fact_key==='round:home-away')!.fact_text,/Through 3/);
+});
