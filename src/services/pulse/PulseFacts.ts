@@ -3,9 +3,9 @@ import type {FinalMatchdayV2Snapshot} from '@/services/matches/FinalMatchdayCana
 import {calculateLockedRosterPrediction} from '@/services/teamStrength/LockedRosterPrediction';
 import {TEAM_STRENGTH_VERSION} from '@/services/teamStrength/TeamStrength';
 
-export type PulseRound = {id: string; season_id: string; number: number; name: string; date: string | null};
+export type PulseRound = {id: string; season_id: string; number: number; name: string; date: string | null; reporting_closed?: boolean};
 export type PulseMatch = {id: string; season_id: string; round_id: string; date: string | null;
-  home_team_id: string; away_team_id: string; home_name: string; away_name: string};
+  home_team_id: string; away_team_id: string; home_name: string; away_name: string; status?: string};
 export type PulseRating = {contest_id: string; match_id: string; player_id: string; player_name: string;
   team_id: string; team_name: string; side: 'Home' | 'Away'; format: 'Singles' | 'Doubles';
   outcome: 'W' | 'L' | 'T'; win_probability: number; ci_delta: number; clash_index_before: number;
@@ -42,6 +42,15 @@ const ref = (table: string, ids: string[]): PulseReference => ({table, ids: [...
 /** Pending streak work is excluded until its verification is complete.
  * Keep verifiedRoundRatings available for future research without publishing
  * any unfinished streak facts in the normal round report. */
+/** Reporting closure never changes a fixture or its result. Re-evaluate eligibility on every read. */
+export function roundReportingCoverage(round: PulseRound, matches: PulseMatch[], finalizedIds: Set<string>) {
+  const outstanding = matches.filter(m => !finalizedIds.has(m.id));
+  const complete = matches.length > 0 && outstanding.length === 0;
+  const canClose = finalizedIds.size > 0 && outstanding.length > 0
+    && outstanding.every(m => m.status === 'Postponed' || m.status === 'Cancelled' || m.status === 'Canceled');
+  return {complete, canClose, reportingClosed: !complete && canClose && round.reporting_closed === true, outstanding};
+}
+
 export function generateRoundFacts(source: PulseSource, roundId: string): PulseReport {
   const report = analyzeRound(source, roundId);
   return {facts: report.facts, complete: report.complete, finalized: report.finalized,
@@ -169,8 +178,10 @@ function analyzeRound(source: PulseSource, roundId: string): PulseReport & {elig
     for (const meeting of previous) add(`rematch:${match.id}:${meeting.id}`, 'History', `Recorded prior meeting: ${meeting.away_team_name} ${meeting.away_score} at ${meeting.home_team_name} ${meeting.home_score}, ${meeting.season_name}, ${meeting.event_label}${meeting.played_on ? ` (${meeting.played_on})` : ' (exact date not recorded)'}.`,
       [ref('historical_team_matches', [String(meeting.id)]), ...refs], 'Exact normalized team names and an earlier recorded date or earlier season. This is a recorded comparison, not an exhaustive series, streak or all-time record claim.', {match_id: match.id});
   }
-  const complete = matches.length === 4 && finalized.length === 4;
-  const statsComplete = complete && finalized.every(m => source.snapshots.some(s => s.match_id === m.id && s.locked))
+  const coverage = roundReportingCoverage(round, matches, new Set(finalized.map(m => m.id)));
+  const complete = coverage.complete;
+  const reportingReady = complete || coverage.reportingClosed;
+  const statsComplete = reportingReady && finalized.every(m => source.snapshots.some(s => s.match_id === m.id && s.locked))
     && !warnings.some(w => /snapshot|ratings/.test(w));
   const byPlayer = new Map<string, PulseRating[]>();
   for (const row of eligible) byPlayer.set(row.player_id, [...(byPlayer.get(row.player_id) ?? []), row]);
@@ -228,18 +239,25 @@ function analyzeRound(source: PulseSource, roundId: string): PulseReport & {elig
         {team_ids: leaders.map(p => p.teamId), metric: best});
     }
   }
-  if (complete) {
+  if (reportingReady) {
     const results = finalized.map(m => source.results.find(r => r.match_id === m.id)!);
     const homeWins = results.filter(r => r.home_score! > r.away_score!).length;
     const awayWins = results.filter(r => r.away_score! > r.home_score!).length;
-    add('round:home-away', 'Round', `Home teams won ${homeWins} of ${matches.length} matches; away wins ${awayWins}; ties ${matches.length - homeWins - awayWins}.`,
+    add('round:home-away', 'Round', `Home teams won ${homeWins} of ${finalized.length} played matches; away wins ${awayWins}; ties ${finalized.length - homeWins - awayWins}.`,
       [ref('launch_match_results', finalized.map(m => m.id))], 'Official published team scores.', {metric: homeWins});
   }
   const nextRound = source.rounds.filter(r => r.season_id === round.season_id && r.number > round.number).sort((a,b) => a.number - b.number)[0];
   if (nextRound) for (const match of source.matches.filter(m => m.round_id === nextRound.id)) add(`upcoming:${match.id}`, 'Upcoming',
     `Round ${nextRound.number}: ${match.away_name} at ${match.home_name}${match.date ? ` — ${match.date}` : ' — date TBD'}.`,
     [ref('launch_schedule_matches', [match.id])], 'Scheduled next round matchup; subject to schedule changes.', {match_id: match.id, team_ids: [match.away_team_id, match.home_team_id]});
-  if (!complete) warnings.push(`Partial round: ${finalized.length}/${matches.length} finalized. Complete round statistics require four finalized matches.`);
+  if (coverage.reportingClosed) {
+    const scope = `Through ${finalized.length} of ${matches.length} matches:`;
+    for (const fact of facts.filter(f => f.category === 'Round' || f.category === 'CI movement')) {
+      fact.fact_text = scope + ' ' + fact.fact_text;
+      fact.calculation += ' Reporting closed; outstanding fixtures excluded. Rankings may change after late results.';
+    }
+    warnings.push(`Closed for reporting: ${finalized.length}/${matches.length} results published. Outstanding: ${coverage.outstanding.map(m=>m.away_name+' at '+m.home_name).join('; ')}. Late results will revise totals.`);
+  } else if (!complete) warnings.push(`Partial round: ${finalized.length}/${matches.length} finalized. Round-wide totals await all results or commissioner reporting closure.`);
   return {facts: facts.sort((a,b) => a.fact_key.localeCompare(b.fact_key)), complete: statsComplete, finalized: finalized.length, scheduled: matches.length, warnings, eligible};
 }
 
