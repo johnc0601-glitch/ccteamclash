@@ -31,6 +31,7 @@ describe('story engine edge cases', () => {
     const facts = buildDoublesRatingFacts({contestId: 'd1', matchId: 'm1', players: [rated('star', 1000, 'Away'), rated('ghost', 800, 'Away')], opponents: [rated('o1', 910, 'Home'), rated('o2', 900, 'Home')], outcome: 'W', ciDeltas: [4, 7]});
     assert.equal(facts[0].winProbability, facts[1].winProbability);
     assert.equal(facts[0].opponentEffectiveCi, facts[1].opponentEffectiveCi);
+    assert.equal(facts[0].ciDelta, facts[1].ciDelta);
   });
 
   it('keeps ghost display provenance independent from the numeric CI', () => {
