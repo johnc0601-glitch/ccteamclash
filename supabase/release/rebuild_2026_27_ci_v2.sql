@@ -83,7 +83,7 @@ CREATE OR REPLACE FUNCTION private.current_clash_algorithm_version()
  SET search_path TO ''
 AS $function$
   select '2026-27-v2-elo16-6-d95-80-home15-10-doubles75-25-playoff75-25'::text
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.capture_clash_rating_snapshot_from_roster_player()
  RETURNS trigger
@@ -187,7 +187,7 @@ begin
 
   return new;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.finalize_clash_match_result(p_match_id text)
  RETURNS jsonb
@@ -683,7 +683,7 @@ exception when others then
   perform set_config('app.clash_rating_engine_write', 'off', true);
   raise;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.publish_clash_match_ratings(p_match_id text, p_algorithm_version text, p_facts jsonb)
  RETURNS jsonb
@@ -869,7 +869,7 @@ exception when others then
   perform set_config('app.clash_rating_engine_write', 'off', true);
   raise;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.captain_list_borrowable_females(target_match_id text, target_team_id text)
  RETURNS TABLE(player_id text, player_name text, original_team_id text, original_team_name text, clash_index integer, availability_status text)
@@ -970,7 +970,7 @@ begin
     )
   order by team.name, player.name;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.captain_list_launch_free_agents()
  RETURNS TABLE(application_id uuid, season_id text, player_id text, display_name text, player_name text, contact_email text, player_type text, gender text, pdga_number text, pdga_rating integer, clash_index integer, home_area text, created_at timestamp with time zone)
@@ -1026,7 +1026,7 @@ begin
   order by application.created_at asc,
            coalesce(nullif(linked_player.name, ''), nullif(profile.display_name, ''), nullif(pdga_player.name, ''), 'Free Agent') asc;
 end;
-$function$
+$function$;
 
 -- Seed each player from the first actual rated contest, never from their already-adjusted current CI.
 CREATE TEMP TABLE ci2_ratings ON COMMIT DROP AS
