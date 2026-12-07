@@ -6,7 +6,7 @@ import styles from './RoundPulsePanel.module.css';
 
 type Choice = {id:string;number:number;label:string;date:string|null;hasResults:boolean};
 type RoundOptions = {rounds:Choice[];defaultRoundId:string|null};
-type RoundResult = RoundPulseData & {briefing:string};
+type RoundResult = RoundPulseData & {briefing:string;canManageReporting?:boolean};
 
 const number = (n:number)=>Number.isInteger(n)?String(n):n.toFixed(1);
 const signed = (n:number)=>`${n>0?'+':''}${number(n)}`;
@@ -19,6 +19,9 @@ export function RoundPulsePanel() {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [copyState,setCopyState]=useState('');
+  const [saving,setSaving]=useState(false);
+  const [refresh,setRefresh]=useState(0);
+  const [reportingMessage,setReportingMessage]=useState('');
 
   useEffect(()=>{
     const controller=new AbortController();
@@ -39,7 +42,19 @@ export function RoundPulsePanel() {
       .catch(e=>{if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Round statistics unavailable');})
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return ()=>controller.abort();
-  },[roundId]);
+  },[roundId,refresh]);
+  async function changeReporting(closed:boolean){
+    if(saving||!roundId)return;
+    setSaving(true);setReportingMessage('');
+    try{
+      const response=await fetch('/api/clash-pulse/round-pulse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roundId,closed})});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.error??'Reporting status could not be saved.');
+      setReportingMessage(result.warning??(closed?'Closed for reporting. Late results remain eligible.':'Reporting reopened.'));
+      setRefresh(n=>n+1);
+    }catch(e){setReportingMessage(e instanceof Error?e.message:'Reporting status could not be saved.');}
+    finally{setSaving(false);}
+  }
   async function copy(){
     if(!data)return;
     try{await navigator.clipboard.writeText(data.briefing);setCopyState('Round summary copied for Clash Cast or a recap.');}
@@ -66,9 +81,15 @@ export function RoundPulsePanel() {
     {data&&<>
       <div className={styles.coverage} role="status">
         <strong>{data.finalized} of {data.scheduled} matches finalized</strong>
-        <span>{data.complete?'All team finals published':'Partial results — totals are not yet final'}</span>
-        {data.complete&&!data.verified&&<span>Player/CI facts awaiting full verification</span>}
+        <span>{data.complete?'Complete — all team finals published':data.reportingClosed?'Closed for reporting — late results pending':'Open — awaiting results'}</span>
+        {(data.complete||data.reportingClosed)&&!data.verified&&<span>Player/CI facts awaiting full verification</span>}
       </div>
+      {data.outstanding?.length>0&&<p>{data.outstanding.map(m=>m.label+' ('+m.status+')').join('; ')}. Scores may still be added later.</p>}
+      {data.canManageReporting&&!data.complete&&<div className={styles.actions}>
+        <button type="button" disabled={saving||(!data.canCloseReporting&&!data.reportingClosed)} onClick={()=>void changeReporting(!data.reportingClosed)}>{data.reportingClosed?'Reopen reporting':'Close for reporting'}</button>
+        <span>Reporting only. Standings, fixture status, score entry and CI are unchanged.</span>
+      </div>}
+      {reportingMessage&&<p role="status">{reportingMessage}</p>}
       <div className={styles.highlights}>
         <div className={styles.highlight}>
           <span>Biggest victory</span>
