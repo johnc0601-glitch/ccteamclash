@@ -83,7 +83,6 @@ export function ClashChallengeRoundReview({matches,state,canPlay,heading}:Props)
                   :<span className={styles.reviewVersus}>{team.side==='home'?'Home':'Away'}</span>}
                 <div className={styles.reviewTeamFlags}>
                   {selected?<span data-flag="pick">YOUR PICK {grade==='correct'?'✓':grade==='incorrect'?'×':''}</span>:null}
-                  {matchWinner===team.name?<span data-flag="winner">MATCH WINNER</span>:null}
                   {outperformer===team.name?<span data-flag="beat">BEAT PROJECTION</span>:null}
                 </div>
               </div>;
