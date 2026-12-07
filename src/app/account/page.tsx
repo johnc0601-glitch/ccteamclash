@@ -1,3 +1,4 @@
+import {formatCiRating} from '@/domain/story-engine/ClashIndexSource';
 import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
 import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import Link from 'next/link';
@@ -440,7 +441,7 @@ function MemberProfile({
         </div>
 
         <div className={styles.playerHeroStats}>
-          <div><span>Clash Index</span><strong>{linkedPlayer?.clashIndex ?? '—'}</strong></div>
+          <div><span>Clash Index</span><strong>{formatCiRating(linkedPlayer?.clashIndex)}</strong></div>
           <div><span>PDGA rating</span><strong>{linkedPlayer?.pdgaRating ?? '—'}</strong></div>
         </div>
 
