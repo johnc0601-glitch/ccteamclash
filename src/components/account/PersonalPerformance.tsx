@@ -1,10 +1,12 @@
 'use client';
 
+import {formatCiMovement} from '@/domain/story-engine/ClashIndexSource';
+
 import {useState} from 'react';
 import type {PersonalPerformance as Model} from '@/services/playerProfiles/PersonalPerformance';
 import styles from './PersonalPerformance.module.css';
 const record=(r:{wins:number;losses:number;ties:number})=>[r.wins,r.losses,r.ties].join('–');
-const signed=(n:number|null)=>n===null?'—':n>0?'+'+n:String(n);
+const signed=formatCiMovement;
 const date=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z')):v;
 const percent=(v:number|null)=>v===null?'—':Math.round(v)+'%';
 export function PersonalPerformance({data}:{data:Model}){
