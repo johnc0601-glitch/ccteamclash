@@ -1,4 +1,6 @@
 'use client';
+
+import {formatCiMovement, formatCiRating} from '@/domain/story-engine/ClashIndexSource';
 import {useId,useState} from 'react';
 import {searchComparisonPlayers} from '@/services/playerProfiles/TeamComparison';
 import type {TeamComparison,ComparisonPlayer} from '@/services/playerProfiles/TeamComparison';
@@ -12,8 +14,8 @@ const record=(r:RecordSummary)=>[r.wins,r.losses,r.ties].join('–');
 const total=(r:RecordSummary)=>r.wins+r.losses+r.ties;
 const rate=(r:RecordSummary)=>total(r)?(r.wins+r.ties/2)/total(r)*100:null;
 const percentage=(v:number|null)=>v===null?dash:v.toFixed(1)+'%';
-const rating=(p:ComparisonPlayer)=>p.ci===null?dash:String(p.ci)+(p.provisional?'*':'');
-const change=(p:ComparisonPlayer)=>p.ciGain===null?dash:(p.ciGain>0?'+':'')+p.ciGain;
+const rating=(p:ComparisonPlayer)=>p.ci===null?dash:formatCiRating(p.ci)+(p.provisional?'*':'');
+const change=(p:ComparisonPlayer)=>formatCiMovement(p.ciGain);
 const modes=[{id:'overall',label:'Overall'},{id:'singles',label:'Singles'},{id:'doubles',label:'Doubles'}] as const;
 const formatRecord=(p:ComparisonPlayer,mode:ComparisonMode)=>mode==='overall'?p.record:p[mode];
 
