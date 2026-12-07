@@ -8,7 +8,7 @@ export async function loadPulseOptions(client: SupabaseClient) {
   const db = client as any;
   const [seasons, rounds] = await Promise.all([
     db.from('launch_seasons').select('id,name,active').order('year', {ascending: false}),
-    db.from('launch_rounds').select('id,season_id,number,name,date').order('number'),
+    db.from('launch_rounds').select('id,season_id,number,name,date,reporting_closed').order('number'),
   ]);
   if (seasons.error) throw seasons.error;
   if (rounds.error) throw rounds.error;
