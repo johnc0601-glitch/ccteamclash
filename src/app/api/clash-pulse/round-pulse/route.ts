@@ -1,6 +1,6 @@
 import {requireClashPulseReader} from '@/services/pulse/PulseReaderAccess';
-import {StoryAccessError} from '@/services/stories/StoryEditorAccess';
-import {loadPulseOptions, loadPulseSource} from '@/services/pulse/PulseLibraryService';
+import {StoryAccessError, requireStoryCommissioner} from '@/services/stories/StoryEditorAccess';
+import {loadPulseOptions, loadPulseSource, regeneratePulseRound} from '@/services/pulse/PulseLibraryService';
 import {buildRoundPulse, copyRoundPulse} from '@/services/pulse/RoundPulseService';
 
 export const runtime = 'nodejs';
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       }
       const source = await loadPulseSource(supabase,active.id,roundId);
       const data = buildRoundPulse(source,roundId);
-      return Response.json({...data,briefing:copyRoundPulse(data)},{headers:{'Cache-Control':'private, no-store'}});
+      return Response.json({...data,canManageReporting:isCommissioner,briefing:copyRoundPulse(data)},{headers:{'Cache-Control':'private, no-store'}});
     }
 
     const {data: results,error} = await supabase.from('launch_match_results')
@@ -59,5 +59,32 @@ export async function GET(request: Request) {
     if (error instanceof StoryAccessError) return Response.json({error:error.message},{status:error.status});
     console.error('[round-pulse]', error);
     return Response.json({error:'Round Pulse data is temporarily unavailable.'},{status:500});
+  }
+}
+
+/** Only reporting is closed; the match result workflow remains untouched. */
+export async function POST(request: Request) {
+  try {
+    const {supabase} = await requireStoryCommissioner();
+    const body = await request.json().catch(()=>null) as {roundId?:unknown; closed?:unknown}|null;
+    if (!body || typeof body.roundId !== 'string' || body.roundId.length>200 || typeof body.closed !== 'boolean')
+      return Response.json({error:'Choose a round and reporting status.'},{status:400});
+    const options = await loadPulseOptions(supabase);
+    const active = options.seasons.find(s=>s.active);
+    const round = options.rounds.find(r=>r.id===body.roundId && r.season_id===active?.id);
+    if (!round) return Response.json({error:'Round not found in active season.'},{status:404});
+    const source = await loadPulseSource(supabase,round.season_id,round.id);
+    const data = buildRoundPulse(source,round.id);
+    if (body.closed && !data.canCloseReporting)
+      return Response.json({error:'At least one published match is required and every outstanding fixture must be postponed or cancelled.'},{status:409});
+    const {error} = await (supabase as any).from('launch_rounds').update({reporting_closed:body.closed}).eq('id',round.id);
+    if(error) throw error;
+    try { await regeneratePulseRound(supabase,round.season_id,round.id); }
+    catch { return Response.json({saved:true,warning:'Reporting status saved; regenerate the Fact Library manually.'}); }
+    return Response.json({saved:true});
+  } catch(error) {
+    if(error instanceof StoryAccessError) return Response.json({error:error.message},{status:error.status});
+    console.error('[round-pulse reporting]',error);
+    return Response.json({error:'Could not save reporting status.'},{status:500});
   }
 }
