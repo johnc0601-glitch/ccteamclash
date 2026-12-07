@@ -10,7 +10,7 @@ export type ClashSide = 'Home' | 'Away';
 export type ClashVenue = 'Home' | 'Neutral';
 export type ClashFormat = 'Singles' | 'Doubles';
 
-export function eloProbability(ratingA: number, ratingB: number, divisor = CLASH_EXPECTATION_DIVISOR): number {
+export function eloProbability(ratingA: number, ratingB: number, divisor: number = CLASH_EXPECTATION_DIVISOR): number {
   return 1 / (1 + 10 ** ((ratingB - ratingA) / divisor));
 }
 
