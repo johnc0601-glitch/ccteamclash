@@ -1,3 +1,4 @@
+import {formatCiMovement, formatCiRating} from '@/domain/story-engine/ClashIndexSource';
 import Link from 'next/link';
 import {ThemeSwitcher} from '@/components/Clash86Theme';
 import {DeviceSignOutForm} from './DeviceSignOutForm';
@@ -26,7 +27,7 @@ export function PwaMeHub({displayName,email,role,teamName,teamId,clashIndex,pdga
     <header className={styles.identity}>
       <div><span>My player profile</span><h1>{displayName}</h1><p>{teamName} · {role}</p></div>
       <div className={styles.ratings}>
-        <div><span>CI</span><strong>{clashIndex??'—'}</strong>{performance?.ciComplete&&performance.ciMovement!==null?<small>Earned {performance.ciMovement>0?'+':''}{performance.ciMovement}</small>:null}</div>
+        <div><span>CI</span><strong>{formatCiRating(clashIndex)}</strong>{performance?.ciComplete&&performance.ciMovement!==null?<small>Earned {formatCiMovement(performance.ciMovement)}</small>:null}</div>
         <div><span>PDGA</span><strong>{pdgaRating??'—'}</strong></div>
       </div>
     </header>
