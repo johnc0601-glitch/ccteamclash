@@ -1,14 +1,14 @@
 import type {HistoricalPlayerMatchup} from './HistoricalPlayerMatchup';
 import {
-  CLASH_MODEL_VERSION,
-  doublesPairCi,
-  eloProbability,
+  LEGACY_CLASH_MODEL_VERSION as CLASH_MODEL_VERSION,
+  legacyDoublesPairCi as doublesPairCi,
+  legacyEloProbability as eloProbability,
   SINGLES_HOME_BONUS,
   type ClashVenue,
 } from '@/domain/story-engine/ClashPrediction';
 import {
-  clashCiDelta,
-  clashDoublesCiDelta,
+  legacyClashCiDelta as clashCiDelta,
+  legacyClashDoublesCiDelta as clashDoublesCiDelta,
   type ClashActualScore,
 } from '@/domain/story-engine/ClashRatingDelta';
 
