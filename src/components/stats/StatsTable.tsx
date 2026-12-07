@@ -1,5 +1,7 @@
 'use client';
 
+import {formatCiMovement} from '@/domain/story-engine/ClashIndexSource';
+
 import {PlayerName} from '@/components/players/PlayerName';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
@@ -288,10 +290,7 @@ function formatCi(value: number | undefined): string {
 }
 
 function formatCiGain(value: number | undefined): string {
-  if (value === undefined) return '—';
-  if (value > 0) return `+${value}`;
-  if (value < 0) return `−${Math.abs(value)}`;
-  return '0';
+  return formatCiMovement(value);
 }
 
 function getTeamPillStyle(color: string | undefined): {backgroundColor: string; color: string} | undefined {
