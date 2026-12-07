@@ -83,3 +83,32 @@ test('clipped automatic slot and bonus team points never create additional playe
   assert.equal(pulse.points?.published,146);
   assert.ok(pulse.warnings.some(w=>w.includes('does not reconcile')));
 });
+
+test('reporting closure releases only played fixtures and accepts late results',()=>{
+  const source=structuredClone(fixture);
+  const result=source.results.find(r=>source.matches.some(m=>m.id===r.match_id&&m.round_id===roundId))!;
+  const match=source.matches.find(m=>m.id===result.match_id)!;
+  result.status='Draft';
+  const round=source.rounds.find(r=>r.id===roundId)!;
+  round.reporting_closed=true;
+  match.status='Scheduled';
+  assert.equal(run(source).verified,false);
+  assert.equal(run(source).canCloseReporting,false);
+  match.status='Postponed';
+  const partial=run(source);
+  assert.equal(partial.complete,false);
+  assert.equal(partial.reportingClosed,true);
+  assert.equal(partial.verified,true,JSON.stringify(partial.warnings));
+  assert.equal(partial.finalized,3);
+  assert.equal(partial.scheduled,4);
+  assert.equal(partial.outstanding[0].matchId,match.id);
+  assert.match(copyRoundPulse(partial),/closed for reporting/);
+  assert.ok(partial.players!<159);
+  result.status='Published';
+  const final=run(source);
+  assert.equal(final.complete,true);
+  assert.equal(final.reportingClosed,false);
+  assert.equal(final.verified,true);
+  assert.equal(final.players,159);
+  assert.equal(final.singles,70);
+});
