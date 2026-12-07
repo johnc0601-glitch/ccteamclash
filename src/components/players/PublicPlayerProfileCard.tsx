@@ -1,5 +1,7 @@
 'use client';
 
+import {formatCiMovement, formatCiRating} from '@/domain/story-engine/ClashIndexSource';
+
 import {useState} from 'react';
 import {loadPlayerMatchHistory} from '@/app/players/actions';
 import {
@@ -52,7 +54,7 @@ export function PublicPlayerProfileCard({
       <div className={styles.identity}>
         <span>{formatGender(profile.player.gender)}</span>
         {showClashIndex && profile.player.clashIndex != null
-          ? <span>Clash Index {profile.player.clashIndex}</span>
+          ? <span>Clash Index {formatCiRating(profile.player.clashIndex)}</span>
           : null}
       </div>
 
@@ -126,9 +128,7 @@ function formatOpponentPlayers(entry: PlayerProfileMatchHistoryItem): string {
 }
 
 function formatCiDelta(delta: number): string {
-  if (delta > 0) return `+${delta}`;
-  if (delta < 0) return `−${Math.abs(delta)}`;
-  return '0';
+  return formatCiMovement(delta);
 }
 
 function formatRecordSummary(record: {wins: number; losses: number; ties: number}): string {
