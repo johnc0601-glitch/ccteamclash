@@ -82,5 +82,5 @@ function formatClashIndex(player: LazyRosterPlayer): string {
     && ((player.gender === 'Female' && player.clashIndex === 725)
       || (player.gender === 'Male' && player.clashIndex === 850))
   );
-  return `${player.clashIndex}${ghost ? '*' : ''}`;
+  return `${Math.round(player.clashIndex)}${ghost ? '*' : ''}`;
 }
