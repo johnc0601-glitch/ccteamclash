@@ -85,7 +85,7 @@ export function PulseFactLibrary({readOnly = false}: {readOnly?: boolean}) {
     {error && <p role="alert" className={styles.notice}>{error}</p>}
     {library.queued && <p className={styles.notice}>Source results changed. Refresh facts before exporting or featuring new highlights.</p>}
     {!loading && library.generation && <div className={styles.notice}>
-      <strong>{library.generation.complete ? 'Complete round analysis' : 'Partial round analysis'}</strong> · {library.generation.finalized}/{library.generation.scheduled} finalized · Generated {new Date(library.generation.generated_at).toLocaleString()}
+      <strong>{library.generation.warnings.some(w=>w.startsWith('Closed for reporting:')) ? 'Closed for reporting — late results pending' : library.generation.complete ? 'Complete round analysis' : 'Partial round analysis'}</strong> · {library.generation.finalized}/{library.generation.scheduled} finalized · Generated {new Date(library.generation.generated_at).toLocaleString()}
       {library.generation.warnings.filter(w => !w.startsWith('Streaks use only the selected season')).map(w => <p key={w}>{w}</p>)}
     </div>}
     {!loading && !availableFacts.length && <p>No saved facts for this round. Generate facts when published results are available.</p>}
