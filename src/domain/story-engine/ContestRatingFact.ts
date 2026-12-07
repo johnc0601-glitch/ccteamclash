@@ -1,5 +1,6 @@
 import {
   CLASH_MODEL_VERSION,
+  DOUBLES_HOME_BONUS,
   doublesPairCi,
   eloProbability,
   performanceAboveExpectation,
@@ -8,6 +9,7 @@ import {
   type ClashSide,
   type ClashVenue,
 } from './ClashPrediction';
+import {CLASH_DOUBLES_EXPECTATION_DIVISOR, clashCiDelta, clashDoublesCiDelta, type ClashActualScore} from './ClashRatingDelta';
 
 export type ContestOutcome = 'W' | 'L' | 'T';
 
@@ -58,7 +60,7 @@ export function buildSinglesRatingFact(input: {
   const opponentEffectiveCi = effectiveSinglesCi(input.opponent, venue);
   const probability = eloProbability(playerEffectiveCi, opponentEffectiveCi);
 
-  return buildFact({...input, venue, format: 'Singles', opponentEffectiveCi, probability});
+  return buildFact({...input, ciDelta: clashCiDelta(outcomePoints(input.outcome) as ClashActualScore, probability), venue, format: 'Singles', opponentEffectiveCi, probability});
 }
 
 export function buildDoublesRatingFacts(input: {
@@ -68,20 +70,25 @@ export function buildDoublesRatingFacts(input: {
   opponents: readonly [RatedContestPlayer, RatedContestPlayer];
   outcome: ContestOutcome;
   ciDeltas: readonly [number, number];
+  playoffDecided?: boolean;
   venue?: ClashVenue;
   calculatedAt?: string;
 }): readonly [ContestRatingFact, ContestRatingFact] {
   const venue = input.venue ?? 'Home';
-  const opponentPairCi = doublesPairCi(input.opponents[0].clashIndexBefore, input.opponents[1].clashIndexBefore);
-  const playerPairCi = doublesPairCi(input.players[0].clashIndexBefore, input.players[1].clashIndexBefore);
-  const probability = eloProbability(playerPairCi, opponentPairCi);
+  const opponentPairCi = doublesPairCi(input.opponents[0].clashIndexBefore, input.opponents[1].clashIndexBefore)
+    + (venue === 'Home' && input.opponents[0].side === 'Home' ? DOUBLES_HOME_BONUS : 0);
+  const playerPairCi = doublesPairCi(input.players[0].clashIndexBefore, input.players[1].clashIndexBefore)
+    + (venue === 'Home' && input.players[0].side === 'Home' ? DOUBLES_HOME_BONUS : 0);
+  const probability = eloProbability(playerPairCi, opponentPairCi, CLASH_DOUBLES_EXPECTATION_DIVISOR);
+  const actual = input.playoffDecided && input.outcome !== 'T' ? (input.outcome === 'W' ? .75 : .25) : outcomePoints(input.outcome);
 
-  return input.players.map((player, index) => buildFact({
+  return input.players.map((player) => buildFact({
     contestId: input.contestId,
     matchId: input.matchId,
     player,
     outcome: input.outcome,
-    ciDelta: input.ciDeltas[index],
+    ciDelta: clashDoublesCiDelta(actual as ClashActualScore, probability),
+    ratingActual: actual,
     venue,
     calculatedAt: input.calculatedAt,
     format: 'Doubles',
@@ -105,8 +112,9 @@ function buildFact(input: {
   format: ClashFormat;
   opponentEffectiveCi: number;
   probability: number;
+  ratingActual?: number;
 }): ContestRatingFact {
-  const actual = outcomePoints(input.outcome);
+  const actual = input.ratingActual ?? outcomePoints(input.outcome);
   return {
     ...input.player,
     contestId: input.contestId,
