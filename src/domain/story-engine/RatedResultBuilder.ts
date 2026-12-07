@@ -78,7 +78,9 @@ function outcomeForSide(contest: ResultContest, side: ResultContestSide): Result
 }
 
 function subjectEffectiveCi(facts: ContestRatingFact[], format: ResultContest['format']): number {
-  if (format === 'Singles') return facts[0].clashIndexBefore;
+  const v2 = facts[0].algorithmVersion.startsWith('2026-27-v2-');
+  const home = v2 && facts[0].venue === 'Home' && facts[0].side === 'Home';
+  if (format === 'Singles') return facts[0].clashIndexBefore + (home ? 15 : 0);
   const values = facts.map((fact) => fact.clashIndexBefore).sort((a, b) => b - a);
-  return values[0] * 0.8 + values[1] * 0.2;
+  return values[0] * (v2 ? .75 : .8) + values[1] * (v2 ? .25 : .2) + (home ? 10 : 0);
 }
