@@ -193,7 +193,7 @@ export function CaptainRosterEditor({
                   <div style={{minWidth: 0}}>
                     <strong style={{display: 'block', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis'}}>{candidate.playerName}</strong>
                     <span style={{display: 'block', fontSize: 10, opacity: .72}}>
-                      {candidate.originalTeamName} · CI {candidate.clashIndex ?? '—'} · {candidate.availabilityStatus}
+                      {candidate.originalTeamName} · CI {candidate.clashIndex == null ? '—' : Math.round(candidate.clashIndex)} · {candidate.availabilityStatus}
                     </span>
                   </div>
                   <form action={borrowFemaleForMatch}>
