@@ -5,7 +5,7 @@ import {unstable_cache} from 'next/cache';
 import {createHistoricalStatsReadClient} from '@/core/createHistoricalStatsReadClient';
 import {HISTORICAL_STATS_CACHE_TAG} from '@/core/historicalStatsCacheTag';
 import {loadServerHistoricalCiArchiveReplay} from '@/core/loadServerHistoricalCiArchiveReplay';
-import {CLASH_MODEL_VERSION} from '@/domain/story-engine/ClashPrediction';
+import {LEGACY_CLASH_MODEL_VERSION as CLASH_MODEL_VERSION} from '@/domain/story-engine/ClashPrediction';
 import {formatHistoricalCiReplayFailure} from '@/services/statistics/HistoricalCiReplayDiagnostic';
 import {selectHistoricalCiReplaySummaries} from '@/services/statistics/HistoricalCiReplaySelection';
 import {
