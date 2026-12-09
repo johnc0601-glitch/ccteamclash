@@ -1,5 +1,6 @@
 import {OfficePage} from '@/components/commissioner/OfficePage';
 import {manageGateway} from '@/services/aiStats/GatewayOfficeService';
+import {PlayerReviewPanel} from './PlayerReviewPanel';
 import {changeGateway} from './actions';
 
 export const dynamic='force-dynamic';
@@ -11,7 +12,7 @@ const notices:Record<string,string>={
 };
 function time(value:string|null){return value?new Date(value).toLocaleString('en-US',{timeZone:'America/New_York',dateStyle:'medium',timeStyle:'short'})+' ET':'Not yet generated';}
 function mb(value:number){return (value/1000000).toFixed(2)+' MB';}
-export default async function GatewayOfficePage({searchParams}:{searchParams:Promise<{notice?:string}>}){
+export default async function GatewayOfficePage({searchParams}:{searchParams:Promise<{notice?:string;review_q?:string;review_status?:string;review_offset?:string;review_notice?:string}>}){
   const [state,query]=await Promise.all([manageGateway('status'),searchParams]);
   const apiEnv=process.env.AI_STATS_API_ENABLED==='true';
   const mcpEnv=process.env.AI_STATS_MCP_ENABLED==='true';
@@ -45,5 +46,6 @@ export default async function GatewayOfficePage({searchParams}:{searchParams:Pro
         <p>Limits apply across all users and both data transports. CDN cache hits, protocol discovery, denied requests and platform overhead are not included. Hosting-level abuse controls are still required.</p>
       </section>
     </>}
+    <PlayerReviewPanel query={query}/>
   </OfficePage>;
 }
