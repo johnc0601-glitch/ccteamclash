@@ -37,8 +37,10 @@ export async function GET(request: Request, context: {params: Promise<{resource?
     if(Buffer.byteLength(body,'utf8')>1500000) return failure(413,'Response too large. Use a smaller limit.');
     const headers: Record<string,string>={
       'Content-Type':'application/json; charset=utf-8',
-      // Short shared cache only; purge cached responses if withdrawing data.
-      'Cache-Control':'public, max-age=0, s-maxage=60, must-revalidate',
+      // Recheck disclosure and budget gates on every data request.
+      'Cache-Control':'private, no-store, max-age=0',
+      'Vercel-CDN-Cache-Control':'no-store',
+      'CDN-Cache-Control':'no-store',
       'X-Content-Type-Options':'nosniff',
       'Access-Control-Allow-Origin':'*',
       'X-Stats-Revision':data.revision,
