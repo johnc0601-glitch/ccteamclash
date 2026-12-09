@@ -70,6 +70,11 @@ export const OFFICE_SECTIONS = {
     description: 'Coordinate league stories, photos, and publishing assets.',
     href: '/office/media',
   },
+  aiStats: {
+    title: 'AI Stats Gateway',
+    description: 'Manage external AI statistics access, data freshness and request limits.',
+    href: '/office/ai-stats',
+  },
   settings: {
     title: 'Settings',
     description: 'Configure league-wide preferences and office access.',
