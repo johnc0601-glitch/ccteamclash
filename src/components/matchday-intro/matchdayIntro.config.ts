@@ -53,13 +53,20 @@ export const MATCHDAY_INTRO_TIMING = {
   loadTimeoutMs: 8000,
 } as const;
 
-export function findMatchdayIntro(href: string) {
+export function findMatchdayIntro(href: string, allowHolidayWelcome = false) {
   const reference = /^\/matches\/([^/?#]+)\/?$/.exec(href)?.[1];
   if (!reference) return undefined;
   let decoded: string;
   try { decoded = decodeURIComponent(reference); } catch { return undefined; }
   const entry = Object.entries(MATCHDAY_INTROS).find(([slug, art]) => slug === decoded || art.matchId === decoded);
-  return entry ? {slug: entry[0], art: entry[1]} : undefined;
+  if (entry) return {slug: entry[0], art: entry[1]};
+  // Only the seasonal theme opts into generic welcome art. The caller must
+  // still verify the official match date before showing any intro.
+  if (!allowHolidayWelcome || !/^[a-zA-Z0-9_-]+$/.test(decoded)) return undefined;
+  return {slug: decoded, art: {
+    matchId: decoded, label: 'Welcome to Matchday',
+    desktop: MATCHDAY_WELCOME_ART.desktop, mobile: MATCHDAY_WELCOME_ART.mobile,
+  } satisfies MatchdayIntroArt};
 }
 
 export function selectIntroImage(art: MatchdayIntroArt, mobile: boolean) {

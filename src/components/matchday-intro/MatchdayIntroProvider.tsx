@@ -4,8 +4,9 @@ import {createContext, useCallback, useContext, useEffect, useRef, useState, typ
 import {usePathname} from 'next/navigation';
 import {isMatchdayToday, findMatchdayIntro, selectIntroImage, MATCHDAY_INTRO_TIMING, type MatchdayIntroArt} from './matchdayIntro.config';
 import styles from './MatchdayIntro.module.css';
+import {BRAND_LOGO} from '@/shared/constants';
 
-type Run = {id: number; from: string; href: string; slug: string; art: MatchdayIntroArt; src: string; reduced: boolean};
+type Run = {id: number; from: string; href: string; slug: string; art: MatchdayIntroArt; src: string; reduced: boolean; holiday: boolean};
 const IntroContext = createContext<(href: string, matchDate?: string | null) => void>(() => {});
 export const useMatchdayIntro = () => useContext(IntroContext);
 
@@ -17,14 +18,15 @@ export function MatchdayIntroProvider({children}: {children: ReactNode}) {
   const [run, setRun] = useState<Run | null>(null);
   const start = useCallback((href: string, matchDate?: string | null) => {
     if (!isMatchdayToday(matchDate)) return;
-    const entry = findMatchdayIntro(href);
+    const holiday = document.documentElement.dataset.ccTheme === 'christmas';
+    const entry = findMatchdayIntro(href, holiday);
     if (!entry || pathname === href || pathname === `/matches/${entry.slug}`) return;
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     const src = selectIntroImage(entry.art, isMobile);
     const preload = new window.Image();
     preload.src = src;
     setRun({id: ++counter.current, from: pathname, href, ...entry, src,
-      reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches});
+      reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches, holiday});
   }, [pathname]);
   const finish = useCallback(() => setRun(null), []);
   const visible = run && [run.from, run.href, `/matches/${run.slug}`].includes(pathname);
@@ -88,9 +90,15 @@ function MatchdayIntro({run, onFinish}: {run: Run; onFinish: () => void}) {
   }, [onFinish]);
 
   return (
-    <div className={styles.intro} data-matchday-intro data-reduced={run.reduced} data-ready={ready} data-exiting={exiting}
+    <div className={styles.intro} data-matchday-intro data-holiday={run.holiday ? 'true' : undefined} data-reduced={run.reduced} data-ready={ready} data-exiting={exiting}
       style={{'--intro-zoom-ms': `${run.reduced ? MATCHDAY_INTRO_TIMING.reducedMs : MATCHDAY_INTRO_TIMING.zoomMs}ms`} as CSSProperties}
       role="dialog" aria-modal="true" aria-label={`Welcome to Matchday: ${run.art.label}`}>
+      {run.holiday ? <div className={styles.holidayTitle} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={BRAND_LOGO} alt="" width={80} height={80} />
+        <span>Christmas Clash</span>
+        <strong>Welcome to Matchday</strong>
+      </div> : null}
       <div className={styles.poster} data-has-mobile={src === run.art.mobile ? 'true' : 'false'}>
         {/* Native img shares the exact preloaded URL and supports optional art direction. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -101,6 +109,7 @@ function MatchdayIntro({run, onFinish}: {run: Run; onFinish: () => void}) {
             else onFinish();
           }} />
       </div>
+      {run.holiday ? <p className={styles.holidayMotto}>Fun. Fellowship. Disc Golf.</p> : null}
       <button ref={skip} type="button" className={styles.skip} onClick={onFinish}>Skip intro</button>
     </div>
   );
