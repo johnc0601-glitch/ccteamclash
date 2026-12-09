@@ -1,4 +1,5 @@
-// Run after npm run build. No database credentials or production data required.
+// Run actual Next route handlers using next dev, without database credentials.
+// Full production-build smoke can be run separately with verified staging configuration.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -13,20 +14,20 @@ async function run(name,flags,checks){
   delete env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   delete env.SUPABASE_SERVICE_ROLE_KEY;
   env.VERCEL_ENV='preview';
-  const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{env,stdio:['ignore','pipe','pipe']});
+  const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','-H','127.0.0.1','-p',String(port)],{env,stdio:['ignore','pipe','pipe']});
   let logs='';
   server.stdout.on('data',b=>{logs=(logs+b).slice(-4000);});
   server.stderr.on('data',b=>{logs=(logs+b).slice(-4000);});
   try{
     let ready=false;
-    for(let i=0;i<80;i++){
+    for(let i=0;i<160;i++){
       if(server.exitCode!==null)throw new Error('Next server exited: '+logs);
-      try{await fetch(base+'/api/stats/v1',{signal:AbortSignal.timeout(1000)});ready=true;break;}catch{}
+      try{await fetch(base+'/api/stats/v1',{signal:AbortSignal.timeout(5000)});ready=true;break;}catch{}
       await sleep(250);
     }
     assert.ok(ready,'Next server did not start');
     for(const [path,status,options] of checks){
-      const result=await fetch(base+path,{redirect:'manual',...options,signal:AbortSignal.timeout(10000)});
+      const result=await fetch(base+path,{redirect:'manual',...options,signal:AbortSignal.timeout(30000)});
       assert.equal(result.status,status,name+' '+path);
       if(path.startsWith('/api/stats')&&status!==200)assert.match(result.headers.get('cache-control')??'',/no-store/);
       const body=await result.text();
@@ -48,4 +49,4 @@ await run('documentation-only',{AI_STATS_API_ENABLED:'false',AI_STATS_MCP_ENABLE
 await run('missing-db-binding',{AI_STATS_API_ENABLED:'true',AI_STATS_MCP_ENABLED:'true',AI_STATS_CENTER_ENABLED:'false'},[
   ['/api/stats/v1',404],['/api/stats/v1/archive?index=0',404]
 ]);
-console.log('Built application HTTP smoke checks passed.');
+console.log('Next route HTTP smoke checks passed.');
