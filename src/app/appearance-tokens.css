@@ -82,6 +82,9 @@ html[data-cc-theme][data-cc-semantic-theme="true"] {
   --cc-semantic-table-head: var(--cc-table-head-bg);
   --cc-semantic-table-label: var(--cc-table-head-text);
   --cc-semantic-accent: var(--cc-gold);
+  --cc-semantic-accent-secondary: var(--cc-accent-secondary);
+  --cc-semantic-accent-hover: color-mix(in srgb, var(--cc-gold) 70%, white);
+  --cc-semantic-hero-glow: color-mix(in srgb, var(--cc-accent-secondary) 14%, transparent);
   --cc-semantic-on-accent: var(--cc-on-accent);
   --cc-semantic-shadow: var(--cc-card-shadow);
   --cc-semantic-focus: var(--cc-gold);

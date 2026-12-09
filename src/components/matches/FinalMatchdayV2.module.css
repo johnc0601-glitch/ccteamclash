@@ -1061,22 +1061,22 @@
 .roundAwardRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,.65fr) minmax(0,1fr);gap:6px;align-items:center;padding:10px 6px;border-top:1px dashed currentColor;text-align:center;font-size:12px;color:inherit;background:rgba(127,127,127,.07)}.roundAwardRow strong{display:grid;gap:2px;font-size:18px;font-variant-numeric:tabular-nums}.roundAwardRow small{font-size:10px;font-weight:600;line-height:1.25}.roundAwardRow>span{overflow-wrap:anywhere}
 
 
-/* Christmas Clash: published results retain their exact layout, team winner colors and totals. */
-:global(html[data-cc-theme="christmas"]) .heroScoreboard {background:var(--cc-score-panel);border-color:var(--cc-gold);box-shadow:var(--cc-score-frame-shadow);}
-:global(html[data-cc-theme="christmas"]) .finalTag {color:var(--cc-gold);border-bottom-color:var(--cc-score-border);}
-:global(html[data-cc-theme="christmas"]) .scoreCell {background:var(--cc-score-cell);}
-:global(html[data-cc-theme="christmas"]) .scoreDivider {background:var(--cc-score-border);}
-:global(html[data-cc-theme="christmas"]) :is(.scoreCell strong,.scoreBreakdown) {font-family:var(--cc-font-score);font-style:normal;font-variant-numeric:tabular-nums;}
-:global(html[data-cc-theme="christmas"]) .scoreCell strong {color:var(--cc-score-value);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopScoreboard,.mobileResultsCard) {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 12%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 12%, #10291f)) !important;border-color:var(--cc-score-border)!important;box-shadow:var(--cc-score-frame-shadow);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent .desktopBoard {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 10%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 10%, #10291f));border-color:var(--cc-score-border);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopBoardHeader,.resultDetails summary) {background:var(--cc-score-panel)!important;border-color:var(--cc-score-border)!important;}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopBoardHeader strong,.resultSummaryTitle) {color:var(--cc-gold);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopColumnHeader,.mobileColumnHeader,.desktopBoardTotals,.mobileSectionTotals) {background:var(--cc-score-cell);color:var(--cc-score-label);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopBoardTotals strong,.resultSummaryScore strong,.mobileSectionTotals strong) {font-family:var(--cc-font-score);font-style:normal;color:var(--cc-score-value);font-variant-numeric:tabular-nums;}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent .resultRows {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 7%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 7%, #10291f));}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.resultRow,.desktopResultRow) {border-color:var(--cc-score-border);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopTotalLabel,.mobileSectionTotals small,.resultSummaryScore .resultSummaryTeam,.scoreCell small) {color:var(--cc-text-muted);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.adjustmentsSection,.upsetToggleBar) {background:var(--cc-score-panel)!important;border-color:var(--cc-score-border)!important;color:var(--cc-text);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.adjustmentRow small,.upsetToggleBar small) {color:var(--cc-text-muted);}
-:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.auditWarning,.upsetBadge) {color:var(--cc-gold);}
+/* Shared semantic appearance: published results retain their exact layout, team winner colors and totals. */
+:global(html[data-cc-semantic-theme="true"]) .heroScoreboard {background:var(--cc-score-panel);border-color:var(--cc-gold);box-shadow:var(--cc-score-frame-shadow);}
+:global(html[data-cc-semantic-theme="true"]) .finalTag {color:var(--cc-gold);border-bottom-color:var(--cc-score-border);}
+:global(html[data-cc-semantic-theme="true"]) .scoreCell {background:var(--cc-score-cell);}
+:global(html[data-cc-semantic-theme="true"]) .scoreDivider {background:var(--cc-score-border);}
+:global(html[data-cc-semantic-theme="true"]) :is(.scoreCell strong,.scoreBreakdown) {font-family:var(--cc-font-score);font-style:normal;font-variant-numeric:tabular-nums;}
+:global(html[data-cc-semantic-theme="true"]) .scoreCell strong {color:var(--cc-score-value);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopScoreboard,.mobileResultsCard) {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 12%, var(--cc-semantic-bg)), var(--cc-semantic-deep) 46%, var(--cc-semantic-deep) 54%, color-mix(in srgb, var(--match-home) 12%, var(--cc-semantic-bg))) !important;border-color:var(--cc-score-border)!important;box-shadow:var(--cc-score-frame-shadow);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent .desktopBoard {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 10%, var(--cc-semantic-bg)), var(--cc-semantic-deep) 46%, var(--cc-semantic-deep) 54%, color-mix(in srgb, var(--match-home) 10%, var(--cc-semantic-bg)));border-color:var(--cc-score-border);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopBoardHeader,.resultDetails summary) {background:var(--cc-score-panel)!important;border-color:var(--cc-score-border)!important;}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopBoardHeader strong,.resultSummaryTitle) {color:var(--cc-gold);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopColumnHeader,.mobileColumnHeader,.desktopBoardTotals,.mobileSectionTotals) {background:var(--cc-score-cell);color:var(--cc-score-label);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopBoardTotals strong,.resultSummaryScore strong,.mobileSectionTotals strong) {font-family:var(--cc-semantic-numeric)!important;font-style:normal;color:var(--cc-score-value);font-variant-numeric:tabular-nums;}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent .resultRows {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 7%, var(--cc-semantic-bg)), var(--cc-semantic-deep) 46%, var(--cc-semantic-deep) 54%, color-mix(in srgb, var(--match-home) 7%, var(--cc-semantic-bg)));}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.resultRow,.desktopResultRow) {border-color:var(--cc-score-border);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopTotalLabel,.mobileSectionTotals small,.resultSummaryScore .resultSummaryTeam,.scoreCell small) {color:var(--cc-text-muted);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.adjustmentsSection,.upsetToggleBar) {background:var(--cc-score-panel)!important;border-color:var(--cc-score-border)!important;color:var(--cc-text);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.adjustmentRow small,.upsetToggleBar small) {color:var(--cc-text-muted);}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.auditWarning,.upsetBadge) {color:var(--cc-gold);}

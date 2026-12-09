@@ -2,12 +2,12 @@
 /* Matchday preview build trigger: 2026-10-01 */
 [data-matchday-root] {
   color-scheme: dark;
-  --match-surface: #11161b;
-  --match-surface-soft: #151b21;
-  --match-border: rgba(255, 255, 255, .1);
-  --match-text: #f5f7f8;
-  --match-body: #d0d6da;
-  --match-muted: #8f9aa2;
+  --match-surface: var(--cc-semantic-panel, #11161b);
+  --match-surface-soft: var(--cc-semantic-raised, #151b21);
+  --match-border: var(--cc-semantic-border, rgba(255, 255, 255, .1));
+  --match-text: var(--cc-semantic-text, #f5f7f8);
+  --match-body: var(--cc-semantic-copy, #d0d6da);
+  --match-muted: var(--cc-semantic-muted, #8f9aa2);
 }
 
 /* The page-level CSS module owns the Matchday backdrop so there is only one
@@ -61,7 +61,7 @@ html body [data-matchday-root] main > .shell :is(h1, h2, h3) { color: var(--matc
 html body [data-matchday-root] main > .shell :is(
   p, span, strong, b, label, input, textarea, select, button, summary, a, small
 ) {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--cc-semantic-body, Arial, Helvetica, sans-serif);
 }
 
 html body [data-matchday-root] main > .shell > *:has(textarea) {
@@ -93,3 +93,6 @@ html[data-cc-theme="clash86"] body [data-matchday-root] #match-preview [data-pre
  color:var(--cc-editorial-note)!important;font-size:17px!important;
  border-top:1px solid var(--cc-retro-cyan);padding-top:10px;
 }
+
+/* Semantic themes use the centrally assigned UI font even in legacy Matchday forms. */
+html[data-cc-semantic-theme="true"] body [data-matchday-root] main > .shell :is(label,input,textarea,select,button,summary) {font-family:var(--cc-semantic-ui);}

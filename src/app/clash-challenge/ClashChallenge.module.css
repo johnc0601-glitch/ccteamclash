@@ -331,29 +331,29 @@
 @media(max-width:385px){.reviewTeamTile .logo,.reviewTeamTile .logoFallback{width:48px;height:48px}.reviewTeamScore{font-size:1.35rem}.reviewTeamFlags{font-size:.58rem}}
 
 
-/* Christmas Clash: color and typography only. Picks, locks, logos, odds and grades are unchanged. */
-:global(html[data-cc-theme="christmas"]) .page {background:linear-gradient(155deg,var(--cc-surface),var(--cc-bg));color:var(--cc-text);}
-:global(html[data-cc-theme="christmas"]) .page :is(h1,h2) {color:var(--cc-text);}
-:global(html[data-cc-theme="christmas"]) .hero h1 {font-family:var(--cc-font-display);font-style:normal;}
-:global(html[data-cc-theme="christmas"]) .heroIcon {color:var(--cc-gold);border-color:var(--cc-gold);background:color-mix(in srgb,var(--cc-gold) 10%,transparent);box-shadow:none;}
-:global(html[data-cc-theme="christmas"]) .round {color:var(--cc-gold);border-color:var(--cc-gold);background:color-mix(in srgb,var(--cc-gold) 8%,transparent);box-shadow:none;}
-:global(html[data-cc-theme="christmas"]) :is(.roundSelectRow,.challengeRecords,.matchCard,.reviewCard,.empty,.signIn) {background:var(--cc-surface);border-color:var(--cc-panel-border);}
-:global(html[data-cc-theme="christmas"]) :is(.roundSelect,.projection,.insights,.insightTeam,.saveBar) {background:var(--cc-surface-deep);border-color:var(--cc-panel-border);color:var(--cc-text);}
-:global(html[data-cc-theme="christmas"]) :is(.hero p,.empty p,.progressHead span,.matchTop,.projection>span,.projection small,.description,.unavailable,.saveCopy>span,.footnote,.insightsChevron,.insightTeamHeading span,.insightRow>span,.insightOpponent,.insightPointMargin,.insightEmpty,.insightPrevious>span,.insightPrevious small,.insightNote,.challengeRecords>span,.reviewTop,.reviewVersus,.reviewProjection,.reviewUpcoming,.reviewExplanation) {color:var(--cc-text-muted);}
-:global(html[data-cc-theme="christmas"]) :is(.challengeRecords b,.projection strong,.reviewScore,.reviewTeamScore) {font-family:var(--cc-font-score);font-style:normal;color:var(--cc-gold);font-variant-numeric:tabular-nums;}
-:global(html[data-cc-theme="christmas"]) .progressTrack {background:var(--cc-surface-raised);}
-:global(html[data-cc-theme="christmas"]) .progressTrack>div {background:var(--cc-gold);}
-:global(html[data-cc-theme="christmas"]) .matchCard[data-complete="true"] {background:var(--cc-surface);border-color:var(--cc-status-win);}
-:global(html[data-cc-theme="christmas"]) :is(.tile,.tileSelected) {background:linear-gradient(155deg,color-mix(in srgb,var(--tile-color) 28%,#193a2d),#112e23 84%);}
-:global(html[data-cc-theme="christmas"]) .tileSelected {border-color:var(--cc-status-win);box-shadow:inset 0 0 0 2px var(--cc-status-win);}
-:global(html[data-cc-theme="christmas"]) .tileSelected .tileAction {background:var(--cc-status-win-bg);color:var(--cc-status-win);border-color:var(--cc-status-win);}
-:global(html[data-cc-theme="christmas"]) .selectedCheck {background:var(--cc-status-win);color:var(--cc-on-accent);}
-:global(html[data-cc-theme="christmas"]) :is(.saveButton,.signIn a) {background:var(--cc-gold);color:var(--cc-on-accent);}
-:global(html[data-cc-theme="christmas"]) .matchLink {color:var(--cc-accent-secondary);}
-:global(html[data-cc-theme="christmas"]) .page :is(a,button,select):focus-visible {outline-color:var(--cc-gold);}
-:global(html[data-cc-theme="christmas"]) .insightResultBadge[data-result="W"],:global(html[data-cc-theme="christmas"]) .reviewOutcome[data-outcome="correct"] {color:var(--cc-status-win);}
-:global(html[data-cc-theme="christmas"]) .insightResultBadge[data-result="L"],:global(html[data-cc-theme="christmas"]) .reviewOutcome[data-outcome="incorrect"] {color:var(--cc-status-loss);}
-:global(html[data-cc-theme="christmas"]) .reviewCard[data-grade="correct"],:global(html[data-cc-theme="christmas"]) .reviewCard[data-grade="incorrect"] {border-color:var(--result-accent);}
-:global(html[data-cc-theme="christmas"]) .reviewTeamTile {background:var(--cc-surface-deep);border-color:var(--cc-panel-border);}
-:global(html[data-cc-theme="christmas"]) .reviewTeamTile[data-outperformed="true"] {background:var(--cc-status-win-bg);border-color:var(--cc-status-win);}
-:global(html[data-cc-theme="christmas"]) .reviewTeamTile[data-selected="true"] {border-color:var(--result-accent,var(--cc-gold));}
+/* Shared semantic appearance: color and typography only. Picks, locks, logos, odds and grades are unchanged. */
+:global(html[data-cc-semantic-theme="true"]) .page {background:linear-gradient(155deg,var(--cc-surface),var(--cc-bg));color:var(--cc-text);}
+:global(html[data-cc-semantic-theme="true"]) .page :is(h1,h2) {color:var(--cc-text);}
+:global(html[data-cc-semantic-theme="true"]) .hero h1 {font-family:var(--cc-font-display);font-style:normal;}
+:global(html[data-cc-semantic-theme="true"]) .heroIcon {color:var(--cc-gold);border-color:var(--cc-gold);background:color-mix(in srgb,var(--cc-gold) 10%,transparent);box-shadow:none;}
+:global(html[data-cc-semantic-theme="true"]) .round {color:var(--cc-gold);border-color:var(--cc-gold);background:color-mix(in srgb,var(--cc-gold) 8%,transparent);box-shadow:none;}
+:global(html[data-cc-semantic-theme="true"]) :is(.roundSelectRow,.challengeRecords,.matchCard,.reviewCard,.empty,.signIn) {background:var(--cc-surface);border-color:var(--cc-panel-border);}
+:global(html[data-cc-semantic-theme="true"]) :is(.roundSelect,.projection,.insights,.insightTeam,.saveBar) {background:var(--cc-surface-deep);border-color:var(--cc-panel-border);color:var(--cc-text);}
+:global(html[data-cc-semantic-theme="true"]) :is(.hero p,.empty p,.progressHead span,.matchTop,.projection>span,.projection small,.description,.unavailable,.saveCopy>span,.footnote,.insightsChevron,.insightTeamHeading span,.insightRow>span,.insightOpponent,.insightPointMargin,.insightEmpty,.insightPrevious>span,.insightPrevious small,.insightNote,.challengeRecords>span,.reviewTop,.reviewVersus,.reviewProjection,.reviewUpcoming,.reviewExplanation) {color:var(--cc-text-muted);}
+:global(html[data-cc-semantic-theme="true"]) :is(.challengeRecords b,.projection strong,.reviewScore,.reviewTeamScore) {font-family:var(--cc-font-score);font-style:normal;color:var(--cc-gold);font-variant-numeric:tabular-nums;}
+:global(html[data-cc-semantic-theme="true"]) .progressTrack {background:var(--cc-surface-raised);}
+:global(html[data-cc-semantic-theme="true"]) .progressTrack>div {background:var(--cc-gold);}
+:global(html[data-cc-semantic-theme="true"]) .matchCard[data-complete="true"] {background:var(--cc-surface);border-color:var(--cc-status-win);}
+:global(html[data-cc-semantic-theme="true"]) :is(.tile,.tileSelected) {background:linear-gradient(155deg,color-mix(in srgb,var(--tile-color) 28%,var(--cc-semantic-panel)),var(--cc-semantic-deep) 84%);}
+:global(html[data-cc-semantic-theme="true"]) .tileSelected {border-color:var(--cc-status-win);box-shadow:inset 0 0 0 2px var(--cc-status-win);}
+:global(html[data-cc-semantic-theme="true"]) .tileSelected .tileAction {background:var(--cc-status-win-bg);color:var(--cc-status-win);border-color:var(--cc-status-win);}
+:global(html[data-cc-semantic-theme="true"]) .selectedCheck {background:var(--cc-status-win);color:var(--cc-on-accent);}
+:global(html[data-cc-semantic-theme="true"]) :is(.saveButton,.signIn a) {background:var(--cc-gold);color:var(--cc-on-accent);}
+:global(html[data-cc-semantic-theme="true"]) .matchLink {color:var(--cc-accent-secondary);}
+:global(html[data-cc-semantic-theme="true"]) .page :is(a,button,select):focus-visible {outline-color:var(--cc-gold);}
+:global(html[data-cc-semantic-theme="true"]) .insightResultBadge[data-result="W"],:global(html[data-cc-semantic-theme="true"]) .reviewOutcome[data-outcome="correct"] {color:var(--cc-status-win);}
+:global(html[data-cc-semantic-theme="true"]) .insightResultBadge[data-result="L"],:global(html[data-cc-semantic-theme="true"]) .reviewOutcome[data-outcome="incorrect"] {color:var(--cc-status-loss);}
+:global(html[data-cc-semantic-theme="true"]) .reviewCard[data-grade="correct"],:global(html[data-cc-semantic-theme="true"]) .reviewCard[data-grade="incorrect"] {border-color:var(--result-accent);}
+:global(html[data-cc-semantic-theme="true"]) .reviewTeamTile {background:var(--cc-surface-deep);border-color:var(--cc-panel-border);}
+:global(html[data-cc-semantic-theme="true"]) .reviewTeamTile[data-outperformed="true"] {background:var(--cc-status-win-bg);border-color:var(--cc-status-win);}
+:global(html[data-cc-semantic-theme="true"]) .reviewTeamTile[data-selected="true"] {border-color:var(--result-accent,var(--cc-gold));}

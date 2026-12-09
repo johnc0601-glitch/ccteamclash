@@ -173,18 +173,18 @@
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) :is(.roundSection>header a,.story>a) {font-family:var(--cc-font-score);font-size:18px;font-weight:400;letter-spacing:0;line-height:1.15}
 
 
-/* Christmas Clash: existing app dashboard, no changes to grid, dimensions or actions. */
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .dashboard { background: linear-gradient(180deg, var(--cc-header-deep), var(--cc-bg) 300px); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.card,.story,.emptyCard,.signIn,.roundSection,.taskCard) {
+/* Shared semantic appearance: existing app dashboard, no changes to grid, dimensions or actions. */
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .dashboard { background: linear-gradient(180deg, var(--cc-header-deep), var(--cc-bg) 300px); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) :is(.card,.story,.emptyCard,.signIn,.roundSection,.taskCard) {
   background: var(--cc-surface); border-color: var(--cc-panel-border); box-shadow: var(--cc-card-shadow);
 }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.card header span,.pulse strong,.preseason strong,.standings li,.story h2,.emptyCard strong,.signIn strong,.roundSection h2,.topline) { color: var(--cc-text); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.card p,.preseason span,.story p,.signIn span,.standings li b,.matchMeta,.availability span,.potluckShortcut small,.challenge small) { color: var(--cc-text-muted); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .matchHero { background: linear-gradient(145deg,var(--cc-surface-raised),var(--cc-score-panel)); color: var(--cc-text); box-shadow: var(--cc-card-shadow); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .logo { background: var(--cc-surface-deep); border-color: var(--cc-panel-border); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .challenge { background: var(--cc-surface-deep); border-color: var(--cc-gold); color: var(--cc-text); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.challenge svg,.challenge b,.card header a,.story>a,.roundSection>header a) { color: var(--cc-gold); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .primaryAction { color: var(--cc-on-accent); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .story h2 { font-style: normal; text-transform: none; }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .task { border-left-color: var(--cc-gold); }
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .taskCard header>b { background: var(--cc-gold); color: var(--cc-on-accent); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) :is(.card header span,.pulse strong,.preseason strong,.standings li,.story h2,.emptyCard strong,.signIn strong,.roundSection h2,.topline) { color: var(--cc-text); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) :is(.card p,.preseason span,.story p,.signIn span,.standings li b,.matchMeta,.availability span,.potluckShortcut small,.challenge small) { color: var(--cc-text-muted); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .matchHero { background: linear-gradient(145deg,var(--cc-surface-raised),var(--cc-score-panel)); color: var(--cc-text); box-shadow: var(--cc-card-shadow); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .logo { background: var(--cc-surface-deep); border-color: var(--cc-panel-border); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .challenge { background: var(--cc-surface-deep); border-color: var(--cc-gold); color: var(--cc-text); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) :is(.challenge svg,.challenge b,.card header a,.story>a,.roundSection>header a) { color: var(--cc-gold); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .primaryAction { color: var(--cc-on-accent); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .story h2 { font-style: normal; text-transform: none; }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .task { border-left-color: var(--cc-gold); }
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .taskCard header>b { background: var(--cc-gold); color: var(--cc-on-accent); }

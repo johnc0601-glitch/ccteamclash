@@ -287,20 +287,20 @@
 :global(html[data-cc-theme="clash86"]) .content p{font-family:var(--cc-font-editorial);font-size:var(--cc-editorial-size);line-height:var(--cc-editorial-leading);color:var(--cc-editorial-ink)}
 
 
-/* Christmas Clash: recolor the existing homepage banner; retain artwork, content and layout. */
-:global(html[data-cc-theme="christmas"]) .banner {
+/* Shared semantic appearance: recolor the existing homepage banner; retain artwork, content and layout. */
+:global(html[data-cc-semantic-theme="true"]) .banner {
   background: linear-gradient(120deg, var(--cc-surface-deep), var(--cc-surface));
   border-bottom-color: var(--cc-gold);
   color: var(--cc-text);
 }
-:global(html[data-cc-theme="christmas"]) .poster { background: var(--cc-surface-deep); }
-:global(html[data-cc-theme="christmas"]) .content h1 { color: var(--cc-text); font-style: normal; text-transform: none; }
-:global(html[data-cc-theme="christmas"]) .content p { color: var(--cc-body-text); }
-:global(html[data-cc-theme="christmas"]) .content strong { color: var(--cc-gold); }
-:global(html[data-cc-theme="christmas"]) .challengeCompact { border-color: var(--cc-gold); background: var(--cc-surface-deep); color: var(--cc-body-text); }
-:global(html[data-cc-theme="christmas"]) .challengeCompact:hover, :global(html[data-cc-theme="christmas"]) .challengeCompact:focus-visible { background: var(--cc-surface-raised); }
-:global(html[data-cc-theme="christmas"]) .challengeCompact:focus-visible { outline-color: var(--cc-gold); }
-:global(html[data-cc-theme="christmas"]) :is(.challengeCompactIcon,.challengeCompactCopy strong) { color: var(--cc-gold); }
-:global(html[data-cc-theme="christmas"]) .challengeCompactCopy span { color: var(--cc-text); }
-:global(html[data-cc-theme="christmas"]) .challengeCompactLink { background: var(--cc-gold); color: var(--cc-on-accent); }
-:global(html[data-cc-theme="christmas"]) .challengeCompact:hover .challengeCompactLink, :global(html[data-cc-theme="christmas"]) .challengeCompact:focus-visible .challengeCompactLink { background: #ffe3ad; }
+:global(html[data-cc-semantic-theme="true"]) .poster { background: var(--cc-surface-deep); }
+:global(html[data-cc-semantic-theme="true"]) .content h1 { color: var(--cc-text); font-style: normal; text-transform: none; }
+:global(html[data-cc-semantic-theme="true"]) .content p { color: var(--cc-body-text); }
+:global(html[data-cc-semantic-theme="true"]) .content strong { color: var(--cc-gold); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact { border-color: var(--cc-gold); background: var(--cc-surface-deep); color: var(--cc-body-text); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact:hover, :global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible { background: var(--cc-surface-raised); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible { outline-color: var(--cc-gold); }
+:global(html[data-cc-semantic-theme="true"]) :is(.challengeCompactIcon,.challengeCompactCopy strong) { color: var(--cc-gold); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompactCopy span { color: var(--cc-text); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompactLink { background: var(--cc-gold); color: var(--cc-on-accent); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact:hover .challengeCompactLink, :global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible .challengeCompactLink { background: var(--cc-semantic-accent-hover); }
