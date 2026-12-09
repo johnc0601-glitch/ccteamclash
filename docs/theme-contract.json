@@ -162,7 +162,8 @@
         "src/components/MatchCard.tsx",
         "src/components/MatchCard.module.css",
         "src/components/ClashPulse.tsx",
-        "src/components/ClashPulse.module.css"
+        "src/components/ClashPulse.module.css",
+        "src/components/HomeActionsPanel.module.css"
       ],
       "review": [
         "headline and readable excerpt",
@@ -229,7 +230,8 @@
         "src/components/matches/MatchdaySection.tsx",
         "src/components/matches/MatchdaySection.module.css",
         "src/components/matches/MatchScoreboard.tsx",
-        "src/app/matches/[id]/MatchdayV1.module.css"
+        "src/app/matches/[id]/MatchdayV1.module.css",
+        "src/components/matches/MatchdayPreparationForm.module.css"
       ],
       "review": [
         "upcoming, live, postponed and final",

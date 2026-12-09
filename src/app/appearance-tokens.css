@@ -112,3 +112,15 @@ html[data-cc-semantic-theme="true"] .story-archive-filter :is(input,select) {
   background: var(--cc-semantic-panel); color: var(--cc-semantic-text); border: 1px solid var(--cc-semantic-border); border-radius: var(--cc-radius-sm);
 }
 html[data-cc-semantic-theme="true"] .story-archive-filter input::placeholder { color: var(--cc-semantic-muted); }
+
+/* Shared primary controls must use a matched foreground/background pair.
+   Preserve special team buttons and text-only links. */
+html[data-cc-semantic-theme="true"] .button:not(.gold-button):not(.light-button) {
+  background:var(--cc-semantic-panel);
+  color:var(--cc-semantic-text);
+  border-color:var(--cc-semantic-border);
+}
+html[data-cc-semantic-theme="true"] :is(.gold-button,.light-button) {
+  background:var(--cc-semantic-accent);
+  color:var(--cc-semantic-on-accent);
+}

@@ -97,3 +97,18 @@ test('seasonal default configuration agrees with the runtime policy',()=>{
   assert.equal(seasonal.manualOverrides,true);
   assert.ok(read(runtime.controller).includes('value="automatic"'));
 });
+
+
+test('Christmas palette provides readable foreground/background pairs',()=>{
+  const css=read('src/app/christmas-theme.css');
+  const values=Object.fromEntries([...css.matchAll(/(--cc-[\w-]+):\s*(#[\da-f]{6});/gi)].map(([,role,value])=>[role,value]));
+  const luminance=value=>{
+    assert.match(value,/^#[\da-f]{6}$/i);
+    const rgb=value.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+  };
+  for(const [fg,bg] of [['--cc-text','--cc-bg'],['--cc-text','--cc-surface'],['--cc-text-muted','--cc-surface-raised'],['--cc-on-accent','--cc-gold'],['--cc-status-win','--cc-status-win-bg'],['--cc-status-loss','--cc-status-loss-bg'],['--cc-score-value','--cc-score-cell']]){
+    const a=luminance(values[fg]),b=luminance(values[bg]);
+    assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg+' / '+bg);
+  }
+});
