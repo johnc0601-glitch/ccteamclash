@@ -2,7 +2,7 @@
 
 import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
-import {isPublicThemeRoute, resolveAppearance, effectiveAppearance, DEFAULT_APPEARANCE, THEME_REGISTRY, type ClashAppearance} from './clash86Appearance';
+import {isPublicThemeRoute, resolveAppearance, effectiveAppearance, usesSemanticTheme, DEFAULT_APPEARANCE, THEME_REGISTRY, type ClashAppearance} from './clash86Appearance';
 
 const KEY = 'cc-appearance';
 const EVENT = 'cc-appearance-change';
@@ -50,6 +50,7 @@ export function ThemeController() {
     const root = document.documentElement;
     if (!isPublicThemeRoute(pathname) || appearance === DEFAULT_APPEARANCE) {
       delete root.dataset.ccTheme;
+      delete root.dataset.ccSemanticTheme;
       return;
     }
     const apply = () => {
@@ -57,6 +58,8 @@ export function ThemeController() {
       const active = effectiveAppearance(pathname, appearance, classicOnly);
       if (active === DEFAULT_APPEARANCE) delete root.dataset.ccTheme;
       else if (root.dataset.ccTheme !== active) root.dataset.ccTheme = active;
+      if (usesSemanticTheme(active)) root.dataset.ccSemanticTheme = 'true';
+      else delete root.dataset.ccSemanticTheme;
     };
     apply();
     // Print worksheets can appear after query-only navigation or streamed content.
@@ -65,6 +68,7 @@ export function ThemeController() {
     return () => {
       observer.disconnect();
       delete root.dataset.ccTheme;
+      delete root.dataset.ccSemanticTheme;
     };
   }, [pathname, appearance]);
   return null;

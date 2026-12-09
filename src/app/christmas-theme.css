@@ -27,6 +27,7 @@ html[data-cc-theme="christmas"] {
   --cc-table-head-text: #e6ebdf;
   --cc-font-body: "Segoe UI", Arial, sans-serif;
   --cc-font-display: Georgia, "Times New Roman", serif;
+  --cc-font-ui: var(--cc-font-body);
   --cc-font-score: "Segoe UI", Arial, sans-serif;
   --cc-font-label: "Segoe UI", Arial, sans-serif;
   --cc-radius-sm: 5px;
@@ -106,29 +107,9 @@ html[data-cc-theme="christmas"] :is(.page-shell > h1, .article h1, .home-matches
   color: var(--cc-text);
   overflow-wrap: anywhere;
 }
-html[data-cc-theme="christmas"] :is(.story-card, .standings-card, .list-card, .team-card, .latest-panel, .compact-story, .dark-panel) {
-  border-radius: var(--cc-radius-md);
-}
-html[data-cc-theme="christmas"] .gold-button {
-  background: var(--cc-gold);
-  color: var(--cc-on-accent);
-}
-html[data-cc-theme="christmas"] :is(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--cc-gold);
-  outline-offset: 3px;
-}
 html[data-cc-theme="christmas"] footer {
   border-top-color: var(--cc-gold) !important;
   background-image: linear-gradient(180deg, #173528, #0d251c) !important;
-}
-html[data-cc-theme="christmas"] .story-archive-filter :is(input, select) {
-  background: var(--cc-surface);
-  color: var(--cc-text);
-  border: 1px solid var(--cc-panel-border);
-  border-radius: var(--cc-radius-sm);
-}
-html[data-cc-theme="christmas"] .story-archive-filter input::placeholder {
-  color: var(--cc-text-muted);
 }
 html[data-cc-theme="christmas"] .cc-appearance-switch:hover {
   background: var(--cc-header-surface);

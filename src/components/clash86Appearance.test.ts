@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, effectiveAppearance, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
+import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, shouldApplyClash86, effectiveAppearance, usesSemanticTheme, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
 
 test('retro theme supports existing public pages and detail routes', () => {
   for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/players', '/players/', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash', '/league', '/league/']) {
@@ -69,4 +69,13 @@ test('Christmas Clash is opt-in, uses shared routes and preserves Classic safegu
     assert.equal(effectiveAppearance(route, 'christmas', false), 'classic', route);
   }
   assert.equal(shouldApplyClash86('/', 'christmas', false), false);
+});
+
+test('semantic styling follows the effective appearance and leaves legacy and print routes untouched', () => {
+  assert.equal(usesSemanticTheme('classic'), false);
+  assert.equal(usesSemanticTheme('clash86'), false);
+  assert.equal(usesSemanticTheme('christmas'), true);
+  assert.equal(usesSemanticTheme(effectiveAppearance('/players', 'christmas', false)), true);
+  assert.equal(usesSemanticTheme(effectiveAppearance('/office', 'christmas', false)), false);
+  assert.equal(usesSemanticTheme(effectiveAppearance('/matches/round-3', 'christmas', true)), false);
 });

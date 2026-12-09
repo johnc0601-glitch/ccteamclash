@@ -59,3 +59,53 @@ html[data-cc-theme] .cc-appearance-switch {
 .mobile-nav .mobile-theme-setting .cc-appearance-switch { display:block; appearance:auto; width:100%; min-height:44px; margin:0; padding:8px 10px; font-size:16px; box-sizing:border-box; color:var(--cc-header-text,#fff); background:var(--cc-header-bg,#101020); color-scheme:dark; }
 html[data-cc-theme="clash86"] .mobile-nav .mobile-theme-setting > span { font-family:var(--cc-font-label); font-size:9px; font-weight:400; letter-spacing:0; color:var(--cc-accent-secondary); }
 html[data-cc-theme="clash86"] .mobile-nav .mobile-theme-setting .cc-appearance-switch { font-family:var(--cc-font-score); font-size:19px; font-weight:400; }
+
+/* Semantic appearance layer. The registry opts in migrated themes only.
+   Optional aliases resolve on html, before legacy route roots can shadow core
+   variables. Components use var(--cc-semantic-ROLE, originalClassicValue).
+   Keep layout, team identity, images, status meaning and icons outside this layer. */
+html[data-cc-theme][data-cc-semantic-theme="true"] {
+  --cc-semantic-display: var(--cc-font-display);
+  --cc-semantic-body: var(--cc-font-body);
+  --cc-semantic-ui: var(--cc-font-ui, var(--cc-font-body));
+  --cc-semantic-label: var(--cc-font-label);
+  --cc-semantic-numeric: var(--cc-font-score);
+  --cc-semantic-bg: var(--cc-bg);
+  --cc-semantic-panel: var(--cc-surface);
+  --cc-semantic-raised: var(--cc-surface-raised);
+  --cc-semantic-deep: var(--cc-surface-deep);
+  --cc-semantic-text: var(--cc-text);
+  --cc-semantic-muted: var(--cc-text-muted);
+  --cc-semantic-copy: var(--cc-body-text);
+  --cc-semantic-border: var(--cc-panel-border);
+  --cc-semantic-row: var(--cc-row-bg);
+  --cc-semantic-table-head: var(--cc-table-head-bg);
+  --cc-semantic-table-label: var(--cc-table-head-text);
+  --cc-semantic-accent: var(--cc-gold);
+  --cc-semantic-on-accent: var(--cc-on-accent);
+  --cc-semantic-shadow: var(--cc-card-shadow);
+  --cc-semantic-focus: var(--cc-gold);
+  --cc-semantic-success: var(--cc-status-win);
+  --cc-semantic-success-bg: var(--cc-status-win-bg);
+  --cc-semantic-error: var(--cc-status-loss);
+  --cc-semantic-error-bg: var(--cc-status-loss-bg);
+}
+html[data-cc-semantic-theme="true"] body { font-family: var(--cc-semantic-body); }
+html[data-cc-semantic-theme="true"] :is(h1,h2,h3,h4,h5,h6,[data-cc-type="display"]) {
+  font-family: var(--cc-semantic-display) !important;
+  font-style: normal;
+}
+html[data-cc-semantic-theme="true"] :is(p,li,blockquote,[data-cc-type="body"]) { font-family: var(--cc-semantic-body); }
+html[data-cc-semantic-theme="true"] :is(button,input,select,textarea,summary,nav a,[data-cc-type="ui"]) { font-family: var(--cc-semantic-ui); }
+html[data-cc-semantic-theme="true"] :is(th,.eyebrow,[data-cc-type="label"]) { font-family: var(--cc-semantic-label); }
+html[data-cc-semantic-theme="true"] :is([data-cc-type="numeric"]) { font-family: var(--cc-semantic-numeric) !important; font-variant-numeric: tabular-nums; }
+html[data-cc-semantic-theme="true"] :is(.story-card,.standings-card,.list-card,.team-card,.latest-panel,.compact-story,.dark-panel,[data-cc-surface="card"]) {
+  border-radius: var(--cc-radius-md);
+}
+html[data-cc-semantic-theme="true"] [data-cc-surface="card"] { background: var(--cc-semantic-panel); border-color: var(--cc-semantic-border); color: var(--cc-semantic-text); box-shadow: var(--cc-semantic-shadow); }
+html[data-cc-semantic-theme="true"] .gold-button { background: var(--cc-semantic-accent); color: var(--cc-semantic-on-accent); }
+html[data-cc-semantic-theme="true"] :is(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--cc-semantic-focus); outline-offset: 3px; }
+html[data-cc-semantic-theme="true"] .story-archive-filter :is(input,select) {
+  background: var(--cc-semantic-panel); color: var(--cc-semantic-text); border: 1px solid var(--cc-semantic-border); border-radius: var(--cc-radius-sm);
+}
+html[data-cc-semantic-theme="true"] .story-archive-filter input::placeholder { color: var(--cc-semantic-muted); }

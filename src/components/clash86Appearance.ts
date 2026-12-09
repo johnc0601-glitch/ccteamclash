@@ -2,9 +2,9 @@
  * Add a theme here and import its token stylesheet in the root layout.
  */
 export const THEME_REGISTRY = [
-  {id: 'classic', label: 'Classic Clash'},
-  {id: 'clash86', label: '86 Clash'},
-  {id: 'christmas', label: 'Christmas Clash'},
+  {id: 'classic', label: 'Classic Clash', styleSystem: 'legacy'},
+  {id: 'clash86', label: '86 Clash', styleSystem: 'legacy'},
+  {id: 'christmas', label: 'Christmas Clash', styleSystem: 'semantic'},
 ] as const;
 
 export type ClashAppearance = typeof THEME_REGISTRY[number]['id'];
@@ -41,4 +41,9 @@ export function effectiveAppearance(path: string | null, appearance: ClashAppear
 
 export function shouldApplyClash86(path: string | null, appearance: ClashAppearance, classicOnly: boolean): boolean {
   return effectiveAppearance(path, appearance, classicOnly) === 'clash86';
+}
+
+/** Enable the new shared styling layer only for migrated themes. */
+export function usesSemanticTheme(appearance: ClashAppearance): boolean {
+  return THEME_REGISTRY.some(theme => theme.id === appearance && theme.styleSystem === 'semantic');
 }

@@ -11,14 +11,17 @@
     "selectorAttribute": "data-cc-theme",
     "managementMarker": "data-cc-classic-only",
     "appSurface": "NEXT_PUBLIC_APP_SURFACE",
-    "settingsRoute": "/account"
+    "settingsRoute": "/account",
+    "semanticMarker": "data-cc-semantic-theme",
+    "semanticLayer": "src/app/appearance-tokens.css"
   },
   "themes": [
     {
       "id": "classic",
       "label": "Classic Clash",
       "styles": [],
-      "assets": []
+      "assets": [],
+      "styleSystem": "legacy"
     },
     {
       "id": "clash86",
@@ -44,7 +47,8 @@
         "public/themes/clash86/fonts/vt323/VT323-Regular.ttf",
         "public/themes/clash86/fonts/vt323/OFL.txt",
         "public/themes/clash86/loading-sunset.svg"
-      ]
+      ],
+      "styleSystem": "legacy"
     },
     {
       "id": "christmas",
@@ -54,7 +58,8 @@
       ],
       "assets": [
         "public/themes/christmas/pine-sprig.svg"
-      ]
+      ],
+      "styleSystem": "semantic"
     }
   ],
   "requiredTokenRoles": [
@@ -514,5 +519,31 @@
     "weather/trophy/basket/navigation icons",
     "licensed local fonts",
     "decorative backgrounds"
+  ],
+  "semanticRoles": [
+    "--cc-semantic-display",
+    "--cc-semantic-body",
+    "--cc-semantic-ui",
+    "--cc-semantic-label",
+    "--cc-semantic-numeric",
+    "--cc-semantic-bg",
+    "--cc-semantic-panel",
+    "--cc-semantic-raised",
+    "--cc-semantic-deep",
+    "--cc-semantic-text",
+    "--cc-semantic-muted",
+    "--cc-semantic-copy",
+    "--cc-semantic-border",
+    "--cc-semantic-row",
+    "--cc-semantic-table-head",
+    "--cc-semantic-table-label",
+    "--cc-semantic-accent",
+    "--cc-semantic-on-accent",
+    "--cc-semantic-shadow",
+    "--cc-semantic-focus",
+    "--cc-semantic-success",
+    "--cc-semantic-success-bg",
+    "--cc-semantic-error",
+    "--cc-semantic-error-bg"
   ]
 }

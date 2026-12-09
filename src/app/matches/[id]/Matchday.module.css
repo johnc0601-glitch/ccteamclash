@@ -888,23 +888,23 @@
 
 /* Christmas Clash: route-local tokens; preserve the two-team color wash and existing controls. */
 :global(html[data-cc-theme="christmas"]) .page {
-  --cc-bg:#10291f;
-  --cc-surface:#193a2d;
-  --cc-surface-raised:#234738;
-  --cc-surface-deep:#112e23;
-  --cc-panel-border:#527260;
-  --cc-text:#fff3df;
-  --cc-text-muted:#c6d9ca;
-  --cc-body-text:#e6ebdf;
+  --cc-bg:var(--cc-semantic-bg, #10291f);
+  --cc-surface:var(--cc-semantic-panel, #193a2d);
+  --cc-surface-raised:var(--cc-semantic-raised, #234738);
+  --cc-surface-deep:var(--cc-semantic-deep, #112e23);
+  --cc-panel-border:var(--cc-semantic-border, #527260);
+  --cc-text:var(--cc-semantic-text, #fff3df);
+  --cc-text-muted:var(--cc-semantic-muted, #c6d9ca);
+  --cc-body-text:var(--cc-semantic-copy, #e6ebdf);
   --cc-card-bg:var(--cc-surface);
   --cc-card-bg-soft:var(--cc-surface-raised);
   --cc-card-border:var(--cc-panel-border);
-  --cc-card-shadow:0 6px 20px #081b1466;
+  --cc-card-shadow:var(--cc-semantic-shadow, 0 6px 20px #081b1466);
   --cc-heading:var(--cc-text);
   --cc-muted:var(--cc-text-muted);
-  --cc-row-bg:#18372a;
-  --cc-table-head-bg:#234738;
-  --cc-table-head-text:#e6ebdf;
+  --cc-row-bg:var(--cc-semantic-row, #18372a);
+  --cc-table-head-bg:var(--cc-semantic-table-head, #234738);
+  --cc-table-head-text:var(--cc-semantic-table-label, #e6ebdf);
   --cc-teal:#527b66;
   --match-surface:var(--cc-surface);
   --match-surface-soft:var(--cc-surface-raised);
