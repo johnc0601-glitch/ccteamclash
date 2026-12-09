@@ -128,3 +128,10 @@
 :global(html[data-cc-theme="clash86"]) .category {font-family:var(--cc-font-ui);font-size:8px;line-height:1.5;color:var(--cc-retro-cyan);font-weight:400}
 :global(html[data-cc-theme="clash86"]) .text {font-family:var(--cc-font-score);font-size:22px;font-weight:400;line-height:1}
 @media(max-width:640px){:global(html[data-cc-theme="clash86"]) .text{font-size:18px;line-height:1.05}:global(html[data-cc-theme="clash86"]) .brand{font-size:8px}:global(html[data-cc-theme="clash86"]) .spacer{height:calc(70px + env(safe-area-inset-bottom))}:global(html[data-cc-theme="clash86"]) .shell{min-height:70px}}
+
+
+/* Christmas Clash: ticker colors only; preserve its height and rotation behavior. */
+:global(html[data-cc-theme="christmas"]) .shell { background: var(--cc-header-deep); border-top-color: var(--cc-gold); }
+:global(html[data-cc-theme="christmas"]) .brand { background: var(--cc-gold); color: var(--cc-on-accent); }
+:global(html[data-cc-theme="christmas"]) .category { color: var(--cc-gold); }
+:global(html[data-cc-theme="christmas"]) .text { color: var(--cc-header-text); }

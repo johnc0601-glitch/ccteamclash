@@ -42,7 +42,7 @@ export async function SiteHeader() {
                 <img src={BRAND_LOGO} alt="Team Clash logo" width={48} height={48} />
                 
               </span>
-              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">CCTEAMCLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">’86 EDITION</small></span>
+              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">CCTEAMCLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">’86 EDITION</small><small className="christmas-header-tagline">Christmas Edition</small></span>
             </Link>
 
             <nav className="desktop-nav primary-nav" aria-label="Primary navigation">
@@ -92,7 +92,7 @@ export function Footer() {
           <span className="brand-mark">
             <img src={BRAND_LOGO} alt="Team Clash logo" width={48} height={48} />
           </span>
-          <span><strong>{BRAND_NAME}</strong><small>{BRAND_TAGLINE}</small></span>
+          <span><strong>{BRAND_NAME}</strong><small>{BRAND_TAGLINE}</small><small className="christmas-footer-greeting">Merry Christmas from the Clash</small></span>
         </div>
         <p>{FOOTER_COPY}</p>
         <div className="footer-links">

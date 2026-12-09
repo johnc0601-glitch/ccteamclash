@@ -52,7 +52,9 @@
       "styles": [
         "src/app/christmas-theme.css"
       ],
-      "assets": []
+      "assets": [
+        "public/themes/christmas/pine-sprig.svg"
+      ]
     }
   ],
   "requiredTokenRoles": [
