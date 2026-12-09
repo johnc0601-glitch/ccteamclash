@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {downloadArchive} from './StatsArchive';
 import {filtersByResource} from './StatsRequest';
 function fixture(){
-  const raw={schema_version:1,...Object.fromEntries(Object.keys(filtersByResource).map(name=>[name,name==='history'?[{name:'é'.repeat(400000)}]:[]]))};
+  const raw:Record<string,unknown>={schema_version:1,...Object.fromEntries(Object.keys(filtersByResource).map(name=>[name,name==='history'?[{name:'é'.repeat(400000)}]:[]]))};
   const bytes=Buffer.from(JSON.stringify(raw));
   const revision=createHash('sha256').update(bytes).digest('hex');
   const paths:string[]=[];
