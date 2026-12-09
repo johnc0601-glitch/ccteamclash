@@ -50,3 +50,5 @@ jobs:
           AI_STATS_MCP_TEST_PREFIX="$RUNNER_TEMP/cctc-mcp-sdk" node --loader ./scripts/ts-paths-loader.mjs scripts/ai-stats/mcp-sdk-smoke.mjs
       - name: Full application build with gateway disabled
         run: npm run build
+      - name: Built application HTTP smoke checks
+        run: node scripts/ai-stats/next-http-smoke.mjs
