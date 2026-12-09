@@ -1,5 +1,4 @@
-import type {SupabaseClient} from '@supabase/supabase-js';
-import {createAdminClient} from '@/lib/supabase/admin';
+import {readStatsSnapshot} from '@/services/aiStats/StatsSnapshotReader';
 import {parseStatsRequest} from '@/services/aiStats/StatsRequest';
 
 export const runtime='nodejs';
@@ -22,12 +21,7 @@ export async function GET(request: Request, context: {params: Promise<{resource?
     return failure(400,'Invalid resource, filter or pagination. See the API directory.');
   }
   try {
-    const db=createAdminClient() as unknown as SupabaseClient;
-    const {data,error}=await db.rpc('read_ai_stats_v1',{
-      p_resource:parsed.resource,p_filters:parsed.filters,p_limit:parsed.limit,
-      p_offset:parsed.offset,p_revision:parsed.revision,
-    });
-    if(error || !data || typeof data!=='object' || Array.isArray(data)) return failure(503,'Stats temporarily unavailable');
+    const data=await readStatsSnapshot(parsed);
     switch(data.status) {
       case 'disabled': return failure(404,'Stats gateway unavailable');
       case 'unavailable': return failure(503,'Stats temporarily unavailable');
