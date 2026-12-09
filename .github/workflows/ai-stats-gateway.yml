@@ -8,6 +8,7 @@ on:
       - 'src/services/aiStats/**'
       - 'src/app/api/stats/**'
       - 'src/app/mcp/**'
+      - 'src/proxy.ts'
       - 'src/app/stats/**'
       - 'src/app/office/ai-stats/**'
       - 'scripts/ai-stats/**'
