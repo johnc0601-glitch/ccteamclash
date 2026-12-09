@@ -5,6 +5,7 @@ import {Footer,SiteHeader} from '@/components/SiteHeader';
 import {analysisNotes,exampleQuestions,resourceDescriptions,researchPrompt,statsGuide} from '@/services/aiStats/StatsGuide';
 import {filtersByResource} from '@/services/aiStats/StatsRequest';
 import {CopyValue} from './CopyValue';
+import {DownloadDataset} from './DownloadDataset';
 import styles from './AiStats.module.css';
 
 export const dynamic='force-dynamic';
@@ -54,6 +55,7 @@ export default function AiStatsPage(){
       </section>
       <section className={styles.section}>
         <h2>Data directory</h2>
+        {apiConfigured&&<DownloadDataset/>}
         <p>These are the supported resource types. The live directory reports the actual snapshot revision, date and record counts.</p>
         <Link className={styles.link} href="/api/stats/guide">Machine-readable data guide (JSON) →</Link>
         <div className={styles.directory}>
@@ -64,7 +66,7 @@ export default function AiStatsPage(){
             {apiConfigured&&<Link className={styles.link} prefetch={false} href={`/api/stats/v1/${resource}?limit=100&download=1`}>Download first page →</Link>}
           </article>)}
         </div>
-        <p>For additional pages, use the returned <code>next_offset</code> and the same <code>revision</code>. Do not combine revisions. Downloads contain one page, not necessarily the complete dataset.</p>
+        <p>For additional pages, use the returned <code>next_offset</code> and the same <code>revision</code>. Do not combine revisions. Individual resource links download the first page. The complete dataset button combines every resource from the same revision.</p>
       </section>
       <section className={styles.section}>
         <h2>Understand the data</h2>
