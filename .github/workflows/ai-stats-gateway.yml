@@ -1,0 +1,45 @@
+name: AI Stats Gateway Checks
+
+on:
+  push:
+    branches:
+      - work/ai-stats-gateway
+    paths:
+      - 'src/services/aiStats/**'
+      - 'src/app/api/stats/**'
+      - 'src/app/mcp/**'
+      - 'src/app/stats/**'
+      - 'src/app/office/ai-stats/**'
+      - 'scripts/ai-stats/**'
+      - '.github/workflows/ai-stats-gateway.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-stats-gateway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AI_STATS_API_ENABLED: 'false'
+      AI_STATS_MCP_ENABLED: 'false'
+      AI_STATS_CENTER_ENABLED: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Gateway regression tests
+        run: |
+          node --test scripts/ai-stats/export.test.mjs
+          node --loader ./scripts/ts-paths-loader.mjs --test src/services/aiStats/*.test.ts
+      - name: Type check
+        run: npx tsc --noEmit
