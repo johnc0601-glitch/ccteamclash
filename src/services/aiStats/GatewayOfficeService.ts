@@ -1,4 +1,5 @@
 import 'server-only';
+import {gatewayDatabaseAllowed} from './GatewayEnvironment';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
@@ -11,6 +12,7 @@ export type GatewayState={
   usage_day:string;requests:number;api_requests:number;mcp_requests:number;bytes:number;daily_limit:number;minute_limit:number;byte_limit:number;
 };
 export async function manageGateway(action:GatewayAction):Promise<GatewayState|null>{
+  if(!gatewayDatabaseAllowed(process.env))return null;
   try{
     // Recheck authorization for every read and mutation; layout alone is insufficient.
     const supabase=await createClient();
