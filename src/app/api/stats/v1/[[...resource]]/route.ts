@@ -25,6 +25,7 @@ export async function GET(request: Request, context: {params: Promise<{resource?
     switch(data.status) {
       case 'disabled': return failure(404,'Stats gateway unavailable');
       case 'unavailable': return failure(503,'Stats temporarily unavailable');
+      case 'rate_limited': return Response.json({error:'Gateway request budget reached'},{status:429,headers:{'Cache-Control':'no-store','Retry-After':'60'}});
       case 'invalid': return failure(400,'Invalid request');
       case 'revision_changed': return failure(409,'Dataset changed. Restart pagination.',{revision:data.revision});
       case 'too_large': return failure(413,'Response too large. Use a smaller limit.');
