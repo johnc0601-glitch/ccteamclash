@@ -50,7 +50,7 @@ export async function POST(request:Request){
   let message:unknown;
   try{message=await readBody(request);}
   catch(error){return error instanceof RangeError?rpcError(413,-32600,'Request too large'):rpcError(400,-32700,'Parse error');}
-  const result=await handleMcpMessage(message,readStatsSnapshot,request.headers.get('mcp-protocol-version'));
+  const result=await handleMcpMessage(message,parsed=>readStatsSnapshot(parsed,'mcp'),request.headers.get('mcp-protocol-version'));
   return result.body===null?new Response(null,{status:result.status,headers}):Response.json(result.body,{status:result.status,headers});
 }
 export function GET(request:Request){return guard(request)??new Response(null,{status:405,headers:{...headers,Allow:'POST'}});}
