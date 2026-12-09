@@ -72,6 +72,12 @@ export default async function StatsPage({searchParams}: StatsPageProps) {
           <span><strong>CI — Clash Index</strong> is Coastal Clash&apos;s match-play player rating.</span>
           <Link href="/clash-index">How CI works →</Link>
         </div>
+        {process.env.AI_STATS_CENTER_ENABLED === 'true' && (
+          <div className={helpStyles.explainer}>
+            <span><strong>AI Stats Center</strong> — research the Clash with your own AI using official league records.</span>
+            <Link href="/stats/ai">Explore AI Stats →</Link>
+          </div>
+        )}
         {showProductionArchiveNotice ? (
           <p className={styles.archiveNotice} role="note">
             Player statistics are shown from the production archive. Live data on this preview deployment may differ.
