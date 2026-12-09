@@ -11,6 +11,10 @@ type CookieUpdate = {
 };
 
 export async function proxy(request: NextRequest) {
+  // Block the unpublished AI Center before streaming a page shell (which can otherwise return HTTP 200).
+  if (/^\/stats\/ai\/?$/.test(request.nextUrl.pathname) && process.env.AI_STATS_CENTER_ENABLED !== 'true') {
+    return new NextResponse('Not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
+  }
   if (!hasSupabaseConfig()) return NextResponse.next({request});
 
   const {url, publishableKey} = getSupabaseConfig();
@@ -127,6 +131,7 @@ function applySupabaseState(
 
 export const config = {
   matcher: [
+    '/stats/ai',
     '/account/:path*',
     '/admin/:path*',
     '/captain/:path*',
