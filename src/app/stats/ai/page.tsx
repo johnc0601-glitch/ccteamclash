@@ -41,14 +41,14 @@ export default function AiStatsPage(){
             <h3>Stats API</h3>
             <p>Open the directory to discover datasets, permitted filters and record counts. Requests return JSON. Save a page with <code>download=1</code>.</p>
             <CopyValue value={statsGuide.api_base} label="Copy API URL"/>
-            {apiConfigured?<Link className={styles.link} href="/api/stats/v1">Check API directory →</Link>:<small>API not enabled in this deployment.</small>}
+            {apiConfigured?<Link className={styles.link} prefetch={false} href="/api/stats/v1">Check API directory →</Link>:<small>API not enabled in this deployment.</small>}
           </article>
         </div>
         <p className={styles.note}>If the API is unavailable, the gateway may be disabled or at its shared request limit. A connection URL alone does not confirm access.</p>
       </section>
       <section className={styles.section}>
         <h2>What would you like to know?</h2>
-        <div className={styles.grid}>{exampleQuestions.map(question=><article className={styles.question} key={question}><p>{question}</p><CopyValue value={question} label="Copy question"/></article>)}</div>
+        <div className={styles.grid}>{exampleQuestions.map(question=><article className={styles.question} key={question}><CopyValue value={question} label="Copy question"/></article>)}</div>
         <h3>Suggested research instructions</h3>
         <CopyValue value={researchPrompt} label="Copy research prompt"/>
       </section>
@@ -61,7 +61,7 @@ export default function AiStatsPage(){
             <h3><code>{resource}</code></h3>
             <p>{resourceDescriptions[resource as keyof typeof filtersByResource]}</p>
             <small>Filters: {filters.join(', ')}</small>
-            {apiConfigured&&<Link className={styles.link} href={`/api/stats/v1/${resource}?limit=100&download=1`}>Download first page →</Link>}
+            {apiConfigured&&<Link className={styles.link} prefetch={false} href={`/api/stats/v1/${resource}?limit=100&download=1`}>Download first page →</Link>}
           </article>)}
         </div>
         <p>For additional pages, use the returned <code>next_offset</code> and the same <code>revision</code>. Do not combine revisions. Downloads contain one page, not necessarily the complete dataset.</p>
