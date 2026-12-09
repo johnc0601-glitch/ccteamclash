@@ -65,3 +65,25 @@ test('theme registry and manifest agree, and styles follow shared tokens',()=>{
     }
   }
 });
+
+
+test('semantic roles have definitions and the manifest matches the shared layer',()=>{
+  const css=read(runtime.semanticLayer);
+  const declared=new Set([...css.matchAll(/(--cc-semantic-[\\w-]+)\\s*:/g)].map(match=>match[1]));
+  assert.deepEqual([...manifest.semanticRoles].sort(),[...declared].sort());
+  for(const path of new Set(groups.flatMap(group=>group.files).filter(path=>path.endsWith('.css')))){
+    const content=read(path).replace(/\\/\\*[\\s\\S]*?\\*\\//g,'');
+    for(const match of content.matchAll(/var\\((--cc-semantic-[\\w-]+)/g)){
+      assert.ok(declared.has(match[1]),path+': undefined semantic role '+match[1]);
+    }
+  }
+});
+
+test('new theme style system is explicitly opted in by the registry',()=>{
+  const registry=read(runtime.registry);
+  const block=registry.match(/THEME_REGISTRY\\s*=\\s*\\[([\\s\\S]*?)\\] as const/)?.[1];
+  assert.ok(block);
+  const registered=[...block.matchAll(/id:\\s*['"]([^'"]+)['"]\\s*,\\s*label:\\s*['"]([^'"]+)['"]\\s*,\\s*styleSystem:\\s*['"]([^'"]+)['"]/g)].map(([,id,label,styleSystem])=>({id,label,styleSystem}));
+  assert.deepEqual(registered,themes.map(({id,label,styleSystem})=>({id,label,styleSystem})));
+  assert.equal(themes[0].styleSystem,'legacy');
+});

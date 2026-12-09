@@ -374,10 +374,10 @@
 :global(html[data-cc-theme="clash86"]) .previewWatch strong{font-family:var(--cc-font-editorial);font-size:var(--cc-editorial-size);color:var(--cc-editorial-ink)}
 
 
-/* Christmas Clash: existing editorial content; readable type and quiet gold accents. */
-:global(html[data-cc-theme="christmas"]) .card {border-left-color:var(--cc-gold);}
-:global(html[data-cc-theme="christmas"]) .title {font-style:normal;}
-:global(html[data-cc-theme="christmas"]) :is(.kicker,.storyLink) {color:var(--cc-accent-secondary);}
-:global(html[data-cc-theme="christmas"]) :is(.synopsis,.previewWatch) {background:var(--cc-surface-raised);border-color:var(--cc-panel-border);}
-:global(html[data-cc-theme="christmas"]) .stat strong {font-family:var(--cc-font-score);font-style:normal;}
-:global(html[data-cc-theme="christmas"]) .form button {background:var(--cc-gold);color:var(--cc-on-accent);}
+/* Shared semantic appearance: existing editorial content; readable type and quiet gold accents. */
+:global(html[data-cc-semantic-theme="true"]) .card {border-left-color:var(--cc-gold);}
+:global(html[data-cc-semantic-theme="true"]) .title {font-style:normal;}
+:global(html[data-cc-semantic-theme="true"]) :is(.kicker,.storyLink) {color:var(--cc-accent-secondary);}
+:global(html[data-cc-semantic-theme="true"]) :is(.synopsis,.previewWatch) {background:var(--cc-surface-raised);border-color:var(--cc-panel-border);}
+:global(html[data-cc-semantic-theme="true"]) .stat strong {font-family:var(--cc-font-score);font-style:normal;}
+:global(html[data-cc-semantic-theme="true"]) .form button {background:var(--cc-gold);color:var(--cc-on-accent);}

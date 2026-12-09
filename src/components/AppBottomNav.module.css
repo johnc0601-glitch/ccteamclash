@@ -242,9 +242,9 @@
 :global(html[data-cc-theme="clash86"]) .nav a.active{font-weight:400}
 :global(html[data-cc-theme="clash86"]) .nav svg{stroke-linecap:square;stroke-linejoin:miter}
 
-/* Christmas Clash: preserve existing app navigation and active semantics. */
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .nav {background:var(--cc-header-bg);border-top:2px solid var(--cc-gold);box-shadow:0 -3px 0 var(--cc-accent-decoration)}
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .nav a {color:var(--cc-header-muted)}
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .nav a.active {color:var(--cc-gold)}
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .nav a.active .iconWrap {border:1px solid var(--cc-panel-border);border-radius:var(--cc-radius-md);background:var(--cc-header-surface)}
-:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .nav a[data-tab='matchday'].active .iconWrap {background:var(--cc-gold);color:var(--cc-on-accent)}
+/* Shared semantic appearance: preserve existing app navigation and active semantics. */
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .nav {background:var(--cc-header-bg);border-top:2px solid var(--cc-gold);box-shadow:0 -3px 0 var(--cc-accent-decoration)}
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .nav a {color:var(--cc-header-muted)}
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .nav a.active {color:var(--cc-gold)}
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .nav a.active .iconWrap {border:1px solid var(--cc-panel-border);border-radius:var(--cc-radius-md);background:var(--cc-header-surface)}
+:global(html[data-app-surface="true"][data-cc-semantic-theme="true"]) .nav a[data-tab='matchday'].active .iconWrap {background:var(--cc-gold);color:var(--cc-on-accent)}

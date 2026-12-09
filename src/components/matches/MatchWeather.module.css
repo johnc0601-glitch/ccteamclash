@@ -8,5 +8,5 @@
 :global(html[data-cc-theme="clash86"]) .item svg {width:22px;height:22px}
 
 
-/* Christmas Clash: retain the actual forecast and original weather symbols. */
-:global(html[data-cc-theme="christmas"]) .weather {background:var(--cc-score-panel);border-color:var(--cc-score-border);color:var(--cc-text);}
+/* Shared semantic appearance: retain the actual forecast and original weather symbols. */
+:global(html[data-cc-semantic-theme="true"]) .weather {background:var(--cc-score-panel);border-color:var(--cc-score-border);color:var(--cc-text);}
