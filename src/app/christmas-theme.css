@@ -69,16 +69,16 @@ html[data-cc-theme="christmas"] .site-header .primary-header {
 html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline {
   color: var(--cc-gold) !important;
 }
-.christmas-header-tagline, .christmas-footer-greeting { display: none; }
+.site-header .brand .christmas-header-tagline,
+.footer-wrap .brand .christmas-footer-greeting { display: none !important; }
 html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline {
-  display: block;
+  display: block !important;
   color: var(--cc-gold) !important;
   letter-spacing: .07em;
 }
-html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline { display: none; }
+html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline { display: none !important; }
 @media (max-width: 380px) {
-  html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline { display: none; }
-  html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline { display: block; }
+  html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline { font-size: 8px; letter-spacing: .025em; }
 }
 @media (min-width: 1440px) {
   html[data-cc-theme="christmas"] .site-header .primary-header {
@@ -133,8 +133,8 @@ html[data-cc-theme="christmas"] .footer-wrap .brand strong {
   font-family: var(--cc-font-display);
   font-style: normal;
 }
-html[data-cc-theme="christmas"] .footer-wrap .christmas-footer-greeting {
-  display: block;
+html[data-cc-theme="christmas"] .footer-wrap .brand .christmas-footer-greeting {
+  display: block !important;
   color: var(--cc-gold) !important;
 }
 html[data-cc-theme="christmas"] .footer-wrap .footer-links a { color: var(--cc-header-text); }
