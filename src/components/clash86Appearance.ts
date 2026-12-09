@@ -9,6 +9,14 @@ export const THEME_REGISTRY = [
 
 export type ClashAppearance = typeof THEME_REGISTRY[number]['id'];
 export const DEFAULT_APPEARANCE: ClashAppearance = 'classic';
+export type AppearancePreference = ClashAppearance | 'automatic';
+export const SEASONAL_APPEARANCE = {
+  theme: 'christmas',
+  startsAt: '2026-12-12T00:00:00-05:00',
+  endsAt: '2027-01-06T00:00:00-05:00',
+} as const;
+const SEASON_START = Date.parse(SEASONAL_APPEARANCE.startsAt);
+const SEASON_END = Date.parse(SEASONAL_APPEARANCE.endsAt);
 
 const PUBLIC_ROUTES = new Set([
   '/', '/schedule', '/matchday', '/standings', '/stats', '/players', '/teams',
@@ -29,8 +37,42 @@ export function isMatchThemeRoute(path: string | null): boolean {
   return /^\/(matches|matchday)\/[^/]+\/?$/.test(path ?? '');
 }
 
-export function resolveAppearance(stored: string | null): ClashAppearance {
-  return THEME_REGISTRY.find(theme => theme.id === stored)?.id ?? DEFAULT_APPEARANCE;
+/** Unknown and missing values follow the seasonal default, not a saved choice. */
+export function resolvePreference(stored: string | null): AppearancePreference {
+  return THEME_REGISTRY.find(theme => theme.id === stored)?.id ?? 'automatic';
+}
+
+export function seasonalAppearance(now: number = Date.now()): ClashAppearance {
+  return now >= SEASON_START && now < SEASON_END
+    ? SEASONAL_APPEARANCE.theme : DEFAULT_APPEARANCE;
+}
+
+export function resolveAppearance(stored: string | null, now: number = Date.now()): ClashAppearance {
+  const preference = resolvePreference(stored);
+  return preference === 'automatic' ? seasonalAppearance(now) : preference;
+}
+
+/** A stable primitive snapshot distinguishes Automatic from an explicit choice. */
+export type AppearanceSnapshot = ClashAppearance | `automatic:${ClashAppearance}`;
+export function appearanceSnapshot(stored: string | null, now: number = Date.now()): AppearanceSnapshot {
+  const preference = resolvePreference(stored);
+  return preference === 'automatic' ? `automatic:${seasonalAppearance(now)}` : preference;
+}
+
+export function snapshotPreference(snapshot: AppearanceSnapshot): AppearancePreference {
+  return snapshot.startsWith('automatic:') ? 'automatic' : resolvePreference(snapshot);
+}
+
+export function snapshotAppearance(snapshot: AppearanceSnapshot): ClashAppearance {
+  const value = snapshot.startsWith('automatic:') ? snapshot.slice('automatic:'.length) : snapshot;
+  return THEME_REGISTRY.find(theme => theme.id === value)?.id ?? DEFAULT_APPEARANCE;
+}
+
+/** Re-evaluate at the next boundary; no deployment or recurring holiday schedule. */
+export function nextSeasonBoundary(now: number = Date.now()): number | null {
+  if (now < SEASON_START) return SEASON_START;
+  if (now < SEASON_END) return SEASON_END;
+  return null;
 }
 
 /** Classic is represented by no data attribute, preserving the original cascade. */

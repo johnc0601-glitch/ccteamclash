@@ -2,50 +2,73 @@
 
 import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
-import {isPublicThemeRoute, resolveAppearance, effectiveAppearance, usesSemanticTheme, DEFAULT_APPEARANCE, THEME_REGISTRY, type ClashAppearance} from './clash86Appearance';
+import {isPublicThemeRoute, resolvePreference, appearanceSnapshot, snapshotPreference, snapshotAppearance, nextSeasonBoundary, effectiveAppearance, usesSemanticTheme, DEFAULT_APPEARANCE, THEME_REGISTRY, type AppearancePreference, type AppearanceSnapshot} from './clash86Appearance';
 
 const KEY = 'cc-appearance';
 const EVENT = 'cc-appearance-change';
-let fallback: ClashAppearance | null = null;
+let fallback: AppearancePreference | null = null;
 
-function readAppearance(): ClashAppearance {
-  if (fallback !== null) return fallback;
-  try { return resolveAppearance(window.localStorage.getItem(KEY)); }
-  catch { return DEFAULT_APPEARANCE; }
+function readAppearance(): AppearanceSnapshot {
+  if (fallback !== null) return appearanceSnapshot(fallback);
+  try { return appearanceSnapshot(window.localStorage.getItem(KEY)); }
+  catch { return appearanceSnapshot(null); }
 }
 
-function serverAppearance(): ClashAppearance { return DEFAULT_APPEARANCE; }
+// Stable during hydration, including when prerendered before the season.
+function serverAppearance(): AppearanceSnapshot { return 'automatic:classic'; }
 
 function subscribe(callback: () => void) {
-  window.addEventListener(EVENT, callback);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    const now = Date.now();
+    const boundary = nextSeasonBoundary(now);
+    if (boundary !== null) {
+      // Browsers cap timers at roughly 24.8 days. Wake at most once a day.
+      timer = setTimeout(refresh, Math.max(1, Math.min(boundary - now, 86_400_000)));
+    }
+  };
+  const refresh = () => { callback(); schedule(); };
   const syncStorage = (event: StorageEvent) => {
     if (event.key === KEY || event.key === null) {
       fallback = null;
-      callback();
+      refresh();
     }
   };
+  const visible = () => { if (document.visibilityState === 'visible') refresh(); };
+  window.addEventListener(EVENT, refresh);
   window.addEventListener('storage', syncStorage);
+  window.addEventListener('focus', refresh);
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', visible);
+  schedule();
   return () => {
-    window.removeEventListener(EVENT, callback);
+    if (timer !== undefined) clearTimeout(timer);
+    window.removeEventListener(EVENT, refresh);
     window.removeEventListener('storage', syncStorage);
+    window.removeEventListener('focus', refresh);
+    window.removeEventListener('pageshow', refresh);
+    document.removeEventListener('visibilitychange', visible);
   };
 }
 
-function saveAppearance(value: ClashAppearance) {
+function saveAppearance(value: AppearancePreference) {
   try {
-    window.localStorage.setItem(KEY, value);
+    if (value === 'automatic') window.localStorage.removeItem(KEY);
+    else window.localStorage.setItem(KEY, value);
     fallback = null;
   } catch { fallback = value; }
   window.dispatchEvent(new Event(EVENT));
 }
 
 function useAppearance() {
-  return useSyncExternalStore(subscribe, readAppearance, serverAppearance);
+  const snapshot = useSyncExternalStore(subscribe, readAppearance, serverAppearance);
+  return {appearance: snapshotAppearance(snapshot), preference: snapshotPreference(snapshot)};
 }
 
 export function ThemeController() {
   const pathname = usePathname();
-  const appearance = useAppearance();
+  const {appearance} = useAppearance();
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (!isPublicThemeRoute(pathname) || appearance === DEFAULT_APPEARANCE) {
@@ -76,7 +99,7 @@ export function ThemeController() {
 
 export function ThemeSwitcher({allowAccount = false, inMenu = false}: {allowAccount?: boolean; inMenu?: boolean} = {}) {
   const pathname = usePathname();
-  const appearance = useAppearance();
+  const {appearance, preference} = useAppearance();
   // Explicit settings/menu mounts must not disappear while App Router resolves
   // the pathname. ThemeController still enforces which routes can be themed.
   if (!allowAccount && !inMenu && !isPublicThemeRoute(pathname)) return null;
@@ -84,11 +107,12 @@ export function ThemeSwitcher({allowAccount = false, inMenu = false}: {allowAcco
     <select
       className="cc-appearance-switch"
       aria-label="Team Clash appearance"
-      title="Choose a theme for supported Team Clash pages; account and Office stay Classic."
+      title="Automatic follows the seasonal theme. Manual choices are saved on this device; account and Office stay Classic."
       data-selected-theme={appearance}
-      value={appearance}
-      onChange={event => saveAppearance(resolveAppearance(event.target.value))}
+      value={preference}
+      onChange={event => saveAppearance(resolvePreference(event.target.value))}
     >
+      <option value="automatic">Automatic (seasonal)</option>
       {THEME_REGISTRY.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
     </select>
   );

@@ -13,7 +13,15 @@
     "appSurface": "NEXT_PUBLIC_APP_SURFACE",
     "settingsRoute": "/account",
     "semanticMarker": "data-cc-semantic-theme",
-    "semanticLayer": "src/app/appearance-tokens.css"
+    "semanticLayer": "src/app/appearance-tokens.css",
+    "seasonalDefault": {
+      "theme": "christmas",
+      "startsAt": "2026-12-12T00:00:00-05:00",
+      "endsAt": "2027-01-06T00:00:00-05:00",
+      "preference": "automatic",
+      "timeZone": "America/New_York",
+      "manualOverrides": true
+    }
   },
   "themes": [
     {
