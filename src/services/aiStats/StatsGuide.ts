@@ -19,6 +19,7 @@ export const resourceDescriptions:Record<keyof typeof filtersByResource,string>=
   season_rollovers:'Season starting rating inputs and rule versions.',
 };
 export const analysisNotes=[
+  {title:'Player disclosure and coverage',text:'Only individually reviewed players with recorded competitive participation are eligible for disclosure. A contest or historical matchup involving a withheld or unidentified player may be absent. Individual records and rating movement may therefore be incomplete; do not assume missing records indicate no participation or reconstruct withheld identities. Published team match totals remain authoritative.'},
   {title:'Published results only',text:'Join schedule.id to results.match_id. A scheduled or postponed match without a result is not a win, loss, or tie. Use the official published totals for team results.'},
   {title:'Singles and doubles',text:'For current team-level statistics, count each contests.id once. Join contest_players.contest_id to contests.id for individual performance and partnerships. Historical history is per player, not per contest; a doubles result can appear for multiple players. Use historical_matches for team totals.'},
   {title:'Participation and penalty points',text:'Structural points are separate from played outcomes and already reflected in official published totals. Do not add them a second time or classify them as played wins. WomenBonus and NoShow are stored category names; Other does not establish a specific reason.'},
