@@ -39,6 +39,8 @@ begin
     return jsonb_build_object('status','disabled');
   end if;
   select * into strict b from ai_stats_private.gateway_budget where singleton for update;
+  d:=(clock_timestamp() at time zone 'UTC')::date;
+  m:=date_trunc('minute',clock_timestamp());
   if b.day_utc<>d then
     b.day_utc:=d;b.day_requests:=0;b.api_requests:=0;b.mcp_requests:=0;b.response_bytes:=0;
   end if;
