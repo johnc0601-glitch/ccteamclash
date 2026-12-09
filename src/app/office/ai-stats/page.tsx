@@ -32,7 +32,7 @@ export default async function GatewayOfficePage({searchParams}:{searchParams:Pro
             <button name="action" value={state.refresh_enabled?'disable_refresh':'enable_refresh'}>{state.refresh_enabled?'Pause refresh':'Allow refresh'}</button></div>
           <button name="action" value="disable_all">Disable all gateway access and refresh</button>
         </form>
-        <p>Scheduled refresh also requires a separately installed scheduler. Cached API responses can remain available for up to 60 seconds; privacy withdrawals require cache purge.</p>
+        <p>Scheduled refresh also requires a separately installed scheduler. Gateway data responses are not cached. Previously downloaded records cannot be recalled.</p>
       </section>
       <section className="office-module-frame">
         <h2>Dataset</h2>
@@ -41,9 +41,9 @@ export default async function GatewayOfficePage({searchParams}:{searchParams:Pro
       </section>
       <section className="office-module-frame">
         <h2>Usage and cost protection</h2>
-        <p>UTC usage day: {state.usage_day}. Counts are uncached data reads, not all HTTP requests or hosting invoices.</p>
+        <p>UTC usage day: {state.usage_day}. Counts are gateway data reads, not all HTTP requests or hosting invoices.</p>
         <dl><dt>Daily requests</dt><dd>{state.requests} / {state.daily_limit}</dd><dt>REST reads</dt><dd>{state.api_requests}</dd><dt>MCP reads</dt><dd>{state.mcp_requests}</dd><dt>Response budget charged</dt><dd>{mb(state.bytes)} / {mb(state.byte_limit)}</dd><dt>Shared minute limit</dt><dd>{state.minute_limit} requests</dd></dl>
-        <p>Limits apply across all users and both data transports. CDN cache hits, protocol discovery, denied requests and platform overhead are not included. Hosting-level abuse controls are still required.</p>
+        <p>Limits apply across all users and both data transports. Protocol discovery, denied requests and platform overhead are not included. Hosting-level abuse controls are still required.</p>
       </section>
     </>}
     <PlayerReviewPanel query={query}/>
