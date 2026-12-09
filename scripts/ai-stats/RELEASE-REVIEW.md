@@ -1,0 +1,9 @@
+# Release review
+
+Staging-only privacy-guard.sql installed after archive-chunks.sql; rollback-only privacy-guard.test.sql passed. All snapshot fields are now checked against an independent explicit allowlist. Extra fields, missing fields, nested objects, and email-like strings are rejected. These checks are defense in depth, not proof of consent or complete anonymization. Existing public player service displays names, team, and gender; the gateway still needs commissioner approval for bulk disclosure, historical identity coverage, rating provenance, and any youth records. Do not set release_ready until that review is complete. The production query review found zero disallowed field-name matches, nested data, or email-like strings across 15 resources. No production DB changes.
+
+Gateway server operations now verify that previews use the staging Supabase URL and that production uses the intended production URL. No environment secrets are committed. All deployment switches remain disabled.
+
+Vercel project: ccteamclash, team CC Team Clash 2. Preview authentication was enabled (all_except_custom_domains). The current connector could not read the active firewall configuration (access denied), and billing/spend allowances and branch-specific staging credentials are not verified. Do not make a deployment publicly accessible or modify the team-wide spend cap without owner review. Configure rate limiting on /mcp and /api/stats/*, verify exact plan costs, review deployment exceptions and configure the branch's staging credentials. See https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting and https://vercel.com/docs/spend-management. A team-wide auto-pause could interrupt the live league website.
+
+Prior workflow 48340701963: 32 tests, type check and official MCP SDK smoke test passed. The independent client used fixture records; actual hosted AI compatibility is unverified. No preview deployment created or promoted.
