@@ -105,6 +105,7 @@ export async function handleMcpMessage(message:unknown,read:Reader,headerVersion
       const result=await read(parsed);
       if(result.status!=='ok'){
         if(result.status==='revision_changed') return ok(toolError('Dataset revision changed. Restart pagination at offset 0.'));
+        if(result.status==='rate_limited') return ok(toolError('Gateway request budget reached. Try later.'));
         if(result.status==='too_large') return ok(toolError('Response too large. Reduce limit.'));
         return ok(toolError('Stats are temporarily unavailable or disabled.'));
       }
