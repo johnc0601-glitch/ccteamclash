@@ -1,0 +1,122 @@
+/* Christmas Clash: opt-in holiday appearance, shared web and PWA routes.
+   Original logos, photos, team identity colors and league data remain intact. */
+html[data-cc-theme="christmas"] {
+  --cc-bg: #10291f;
+  --cc-surface: #193a2d;
+  --cc-surface-raised: #234738;
+  --cc-surface-deep: #112e23;
+  --cc-panel-border: #527260;
+  --cc-gold: #f2ce89;
+  --cc-gold-soft: #e5bd76;
+  --cc-gold-ink: #f2ce89;
+  --cc-steel: #a6d6b9;
+  --cc-text: #fff3df;
+  --cc-text-muted: #c6d9ca;
+  --cc-body-text: #e6ebdf;
+  --cc-on-accent: #182b20;
+  --cc-inverse: #fff;
+  --cc-header-bg: #0d251c;
+  --cc-header-surface: #193a2d;
+  --cc-header-deep: #10291f;
+  --cc-header-border: #527260;
+  --cc-header-text: #fff3df;
+  --cc-header-muted: #c6d9ca;
+  --cc-card-shadow: 0 6px 20px #081b1466;
+  --cc-row-bg: #18372a;
+  --cc-table-head-bg: #234738;
+  --cc-table-head-text: #e6ebdf;
+  --cc-font-body: "Segoe UI", Arial, sans-serif;
+  --cc-font-display: Georgia, "Times New Roman", serif;
+  --cc-font-score: "Segoe UI", Arial, sans-serif;
+  --cc-font-label: "Segoe UI", Arial, sans-serif;
+  --cc-radius-sm: 5px;
+  --cc-radius-md: 9px;
+  --cc-radius-lg: 14px;
+  --cc-accent-secondary: #a6d6b9;
+  --cc-accent-decoration: #a84451;
+  --cc-appearance-scheme: dark;
+  --cc-score-panel: #112e23;
+  --cc-score-cell: #234738;
+  --cc-score-border: #527260;
+  --cc-score-value: #f2ce89;
+  --cc-score-label: #c6d9ca;
+  --cc-score-frame-shadow: 0 4px 15px #081b1455;
+  --cc-score-text-shadow: none;
+  --cc-status-win: #b6ebc9;
+  --cc-status-loss: #ffc0c5;
+  --cc-status-win-bg: #254d39;
+  --cc-status-loss-bg: #652d38;
+  color-scheme: dark;
+}
+
+html[data-cc-theme="christmas"] .site-header {
+  border-bottom: 2px solid var(--cc-gold);
+  box-shadow: 0 3px 0 var(--cc-accent-decoration);
+}
+html[data-cc-theme="christmas"] .site-header .brand strong {
+  font-family: var(--cc-font-display);
+  letter-spacing: .025em;
+}
+html[data-cc-theme="christmas"] .site-header .brand small {
+  color: var(--cc-gold) !important;
+}
+@media (min-width: 1081px) {
+  html[data-cc-theme="christmas"] .primary-header .brand small::after {
+    content: " · Christmas Edition";
+  }
+}
+/* Stationary gold and cranberry lights: no overlay, network dependency or layout shift. */
+html[data-cc-theme="christmas"] .site-header {
+  background-image:
+    radial-gradient(ellipse at 12px 3px, #f2ce89 0 2px, transparent 3px),
+    radial-gradient(ellipse at 32px 3px, #d66d79 0 2px, transparent 3px),
+    radial-gradient(ellipse at 52px 3px, #a6d6b9 0 2px, transparent 3px) !important;
+  background-size: 60px 7px !important;
+  background-position: left bottom !important;
+  background-repeat: repeat-x !important;
+}
+html[data-cc-theme="christmas"] :is(.page-shell > h1, .article h1, .home-matches-heading h2) {
+  font-family: var(--cc-font-display);
+  color: var(--cc-text);
+  overflow-wrap: anywhere;
+}
+html[data-cc-theme="christmas"] :is(.story-card, .standings-card, .list-card, .team-card, .latest-panel, .compact-story, .dark-panel) {
+  border-radius: var(--cc-radius-md);
+}
+html[data-cc-theme="christmas"] .gold-button {
+  background: var(--cc-gold);
+  color: var(--cc-on-accent);
+}
+html[data-cc-theme="christmas"] :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--cc-gold);
+  outline-offset: 3px;
+}
+html[data-cc-theme="christmas"] footer {
+  border-top: 2px solid var(--cc-gold) !important;
+}
+html[data-cc-theme="christmas"] .story-archive-filter :is(input, select) {
+  background: var(--cc-surface);
+  color: var(--cc-text);
+  border: 1px solid var(--cc-panel-border);
+  border-radius: var(--cc-radius-sm);
+}
+html[data-cc-theme="christmas"] .story-archive-filter input::placeholder {
+  color: var(--cc-text-muted);
+}
+html[data-cc-theme="christmas"] .cc-appearance-switch:hover {
+  background: var(--cc-header-surface);
+}
+html[data-cc-theme="christmas"] [data-route-loading] [data-loading-card] {
+  border-top: 3px solid var(--cc-gold);
+  box-shadow: var(--cc-card-shadow);
+}
+html[data-cc-theme="christmas"] [data-loading-progress] span {
+  background: linear-gradient(90deg, var(--cc-gold), #d66d79, var(--cc-gold));
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-cc-theme="christmas"] { scroll-behavior: auto; }
+  html[data-cc-theme="christmas"] :is(.home-match-card, .story-card, .team-card) {
+    transition: none;
+    animation: none;
+  }
+}
