@@ -130,3 +130,21 @@ html[data-cc-semantic-theme="true"] .story-home-photo,
 html[data-cc-semantic-theme="true"] .story-home-bottom .compact-photo { background-color: var(--cc-semantic-deep); }
 html[data-cc-semantic-theme="true"] .story-home-content { background: linear-gradient(145deg,var(--cc-semantic-raised),var(--cc-semantic-bg)); }
 html[data-cc-semantic-theme="true"] .story-home-content h1 { font-style:normal; text-transform:none; }
+
+/* Optional theme finishing roles: depth and contrast without changing layout. */
+html[data-cc-semantic-theme="true"] .story-home-content {
+  background:radial-gradient(ellipse at 100% 0%,var(--cc-feature-glow,transparent),transparent 70%),linear-gradient(145deg,var(--cc-semantic-raised),var(--cc-semantic-bg));
+  box-shadow:inset 0 2px 0 var(--cc-feature-edge,transparent);
+}
+html[data-cc-semantic-theme="true"] :is(.gold-button,.light-button) {
+  background:var(--cc-button-finish,var(--cc-semantic-accent));
+  color:var(--cc-semantic-on-accent);
+  box-shadow:inset 0 1px 0 #ffffff40,0 3px 8px #0003;
+}
+html[data-cc-semantic-theme="true"] :is(.story-card,.standings-card,.list-card,.team-card,.latest-panel,.compact-story,.home-match-card,[data-cc-surface="card"]) {
+  box-shadow:inset 0 2px 0 var(--cc-card-edge,transparent),var(--cc-semantic-shadow);
+}
+html[data-cc-semantic-theme="true"] :is(.page-shell > h1,.article h1,.home-matches-heading h2) {
+  text-shadow:0 1px 2px #0003;
+}
+html[data-cc-semantic-theme="true"] .eyebrow {color:var(--cc-heading-accent,var(--cc-semantic-accent));}

@@ -65,7 +65,8 @@
         "src/app/christmas-theme.css"
       ],
       "assets": [
-        "public/themes/christmas/pine-sprig.svg"
+        "public/themes/christmas/pine-sprig.svg",
+        "public/themes/christmas/garland-trim.svg"
       ],
       "styleSystem": "semantic"
     }

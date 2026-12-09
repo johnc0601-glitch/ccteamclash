@@ -15,13 +15,13 @@ html[data-cc-theme="christmas"] {
   --cc-body-text: #e6ebdf;
   --cc-on-accent: #182b20;
   --cc-inverse: #fff;
-  --cc-header-bg: #0d251c;
-  --cc-header-surface: #193a2d;
+  --cc-header-bg: #09231a;
+  --cc-header-surface: #234738;
   --cc-header-deep: #10291f;
   --cc-header-border: #527260;
   --cc-header-text: #fff3df;
   --cc-header-muted: #c6d9ca;
-  --cc-card-shadow: 0 6px 20px #081b1466;
+  --cc-card-shadow: 0 8px 24px #061b1590;
   --cc-row-bg: #18372a;
   --cc-table-head-bg: #234738;
   --cc-table-head-text: #e6ebdf;
@@ -34,7 +34,12 @@ html[data-cc-theme="christmas"] {
   --cc-radius-md: 9px;
   --cc-radius-lg: 14px;
   --cc-accent-secondary: #a6d6b9;
-  --cc-accent-decoration: #a84451;
+  --cc-accent-decoration: #b65360;
+  --cc-feature-glow: #c9a66522;
+  --cc-feature-edge: #c69c56;
+  --cc-button-finish: linear-gradient(180deg,#ffe5ab,#d7ad65);
+  --cc-card-edge: #bd995d;
+  --cc-heading-accent: #f2ce89;
   --cc-appearance-scheme: dark;
   --cc-score-panel: #112e23;
   --cc-score-cell: #234738;
@@ -51,20 +56,21 @@ html[data-cc-theme="christmas"] {
 }
 
 html[data-cc-theme="christmas"] .site-header {
-  border-bottom-color: var(--cc-gold);
-  box-shadow: 0 2px 8px #081b1438;
+  border-bottom: 2px solid #c6a15f !important;
+  box-shadow: 0 3px 0 #6c2837, 0 6px 18px #071a1380;
 }
 html[data-cc-theme="christmas"] .site-header .brand strong {
   font-family: var(--cc-font-display);
   font-style: normal;
-  letter-spacing: .015em;
+  letter-spacing: .025em;
+  text-shadow: 0 1px 2px #07170f;
 }
 html[data-cc-theme="christmas"] .site-header .brand small {
   color: var(--cc-gold) !important;
 }
 /* Existing dimensions and menu stay intact. Artwork is confined to the chrome. */
 html[data-cc-theme="christmas"] .site-header .primary-header {
-  background-image: linear-gradient(90deg, #0d251c 0%, #18382b 48%, #0d251c 100%) !important;
+  background-image: radial-gradient(ellipse at 28% 0%, #31543d 0%, transparent 72%), linear-gradient(115deg,#071e16,#183c2b 55%,#0a251b) !important;
 }
 html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline {
   color: var(--cc-gold) !important;
@@ -74,19 +80,31 @@ html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline {
 html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline {
   display: block !important;
   color: var(--cc-gold) !important;
-  letter-spacing: .07em;
+  letter-spacing: .075em;
+  font-weight: 800;
+  text-shadow: 0 1px 1px #341019;
+  background: linear-gradient(180deg,#863745,#612331);
+  border: 1px solid #b88766;
+  border-radius: 3px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 6px;
+  line-height: 1.1;
 }
 html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline { display: none !important; }
 @media (max-width: 380px) {
   html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline { font-size: 8px; letter-spacing: .025em; }
 }
-@media (min-width: 1440px) {
-  html[data-cc-theme="christmas"] .site-header .primary-header {
-    background-image: url("/themes/christmas/pine-sprig.svg"), linear-gradient(90deg, #0d251c, #18382b 48%, #0d251c) !important;
-    background-position: right top, center !important;
-    background-size: 112px 42px, auto !important;
-    background-repeat: no-repeat !important;
-  }
+html[data-cc-theme="christmas"] .site-header .primary-header {
+  position: relative;
+}
+html[data-cc-theme="christmas"] .site-header .primary-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 10px;
+  pointer-events: none;
+  background: url("/themes/christmas/garland-trim.svg") repeat-x center bottom / 144px 10px;
 }
 html[data-cc-theme="christmas"] :is(.site-header .desktop-more > summary, .site-header .desktop-account) {
   border-color: var(--cc-header-border);
@@ -108,8 +126,11 @@ html[data-cc-theme="christmas"] :is(.page-shell > h1, .article h1, .home-matches
   overflow-wrap: anywhere;
 }
 html[data-cc-theme="christmas"] footer {
-  border-top-color: var(--cc-gold) !important;
-  background-image: linear-gradient(180deg, #173528, #0d251c) !important;
+  border-top: 2px solid #c6a15f !important;
+  box-shadow: 0 -3px 0 #6c2837;
+  background-image: radial-gradient(ellipse at 14% 5%, #31543d, transparent 68%),linear-gradient(180deg,#193a2d,#09231a) !important;
+  position: relative;
+  padding-top: 22px;
 }
 html[data-cc-theme="christmas"] .cc-appearance-switch:hover {
   background: var(--cc-header-surface);
@@ -142,14 +163,47 @@ html[data-cc-theme="christmas"] .footer-wrap {
   background-image: url("/themes/christmas/pine-sprig.svg");
   background-repeat: no-repeat;
   background-position: right top;
-  background-size: 112px 42px;
+  background-size: 148px 55px;
 }
 @media (max-width: 640px) {
-  html[data-cc-theme="christmas"] .footer-wrap { background-size: 78px 29px; }
+  html[data-cc-theme="christmas"] .footer-wrap { background-size: 104px 39px; }
 }
 html[data-cc-theme="christmas"] [data-route-loading] [data-loading-card] {
   background-image: url("/themes/christmas/pine-sprig.svg");
   background-position: right top;
   background-repeat: no-repeat;
   background-size: 84px 32px;
+}
+
+/* Seasonal chrome: preserve navigation, logo and footer links. */
+html[data-cc-theme="christmas"] footer::before {
+  content:""; position:absolute; top:0; left:0; right:0;
+  height:14px; pointer-events:none;
+  background:url("/themes/christmas/garland-trim.svg") repeat-x center top / 180px 14px;
+}
+html[data-cc-theme="christmas"] .site-header .brand-mark {
+  border-radius: 5px;
+  box-shadow:0 0 0 1px #c6a15f, 0 0 0 3px #142e22;
+}
+html[data-cc-theme="christmas"] .site-header :is(.header-podcast-trigger,.header-podcast-link,.mobile-nav > summary) {
+  background-color:#602532 !important;
+  border-color:#c6a15f !important;
+  color:var(--cc-gold) !important;
+  box-shadow:0 2px 4px #091b1366;
+}
+html[data-cc-theme="christmas"] .footer-wrap .brand .christmas-footer-greeting {
+  color:var(--cc-gold) !important;
+  font-family:var(--cc-font-display);
+  font-size:clamp(12px,2vw,17px);
+  line-height:1.4;
+  text-transform:none;
+  letter-spacing:.01em;
+  white-space:normal;
+  max-width:none;
+}
+html[data-cc-theme="christmas"] .footer-links a:hover { text-decoration:underline; text-underline-offset:3px; }
+@media (max-width: 480px) {
+  html[data-cc-theme="christmas"] .site-header .brand strong { font-size:clamp(14px,4.2vw,18px); }
+  html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline { font-size:8px; }
+  html[data-cc-theme="christmas"] .site-header .primary-header::after { height:8px; background-size:120px 8px; }
 }
