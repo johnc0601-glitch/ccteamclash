@@ -30,6 +30,6 @@ Run parser tests with:
 
 Run a Next build, and test 404 while disabled, successful pages in staging, invalid filters, revision conflict, and no private fields. SQL reader filter/pagination expressions were exercised read-only against production data (historical season returned 1500 rows, two pages of 100, teams 8 with 3 returned, unmatched name 0). These checks did not install the RPC or invoke the web route.
 
-Successful responses have a 60-second shared cache lifetime; errors are not cached. A shutdown or privacy withdrawal requires purging cached responses as well as disabling both switches; already downloaded records cannot be recalled. No rate limiter, global usage cap, or gateway telemetry is active yet. Before enabling public access, verify cost allowances, implement traffic controls, and test cache behavior. Do not assume cache alone prevents abuse.
+Current data responses are private, no-store, including explicit CDN no-store headers. Each data read passes the database release gate and shared budget; previously downloaded records cannot be recalled. The default shared budget is 500 requests/day, 30/minute, and 50 MB/day. Hosting-level request controls and actual plan allowances must still be verified before public activation. The separate static documentation guide may be cached because it contains no player data.
 
 Keep StatsRequest.ts and snapshot-reader.sql resource definitions aligned. A future MCP adapter should call this same bounded interface, not use Supabase directly.
