@@ -45,6 +45,14 @@
         "public/themes/clash86/fonts/vt323/OFL.txt",
         "public/themes/clash86/loading-sunset.svg"
       ]
+    },
+    {
+      "id": "christmas",
+      "label": "Christmas Clash",
+      "styles": [
+        "src/app/christmas-theme.css"
+      ],
+      "assets": []
     }
   ],
   "requiredTokenRoles": [
