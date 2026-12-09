@@ -66,7 +66,7 @@ export default function AiStatsPage(){
             {apiConfigured&&<Link className={styles.link} prefetch={false} href={`/api/stats/v1/${resource}?limit=100&download=1`}>Download first page →</Link>}
           </article>)}
         </div>
-        <p>For additional pages, use the returned <code>next_offset</code> and the same <code>revision</code>. Do not combine revisions. Individual resource links download the first page. The complete dataset button combines every resource from the same revision.</p>
+        <p>For additional pages, use the returned <code>next_offset</code> and the same <code>revision</code>. Do not combine revisions. Individual resource links download the first page. The complete dataset button retrieves a compact set of archive chunks from one revision and verifies the checksum before saving.</p>
       </section>
       <section className={styles.section}>
         <h2>Understand the data</h2>
