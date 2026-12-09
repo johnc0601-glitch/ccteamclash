@@ -58,3 +58,15 @@ test('signed-in Matchday and captain tools retain the theme; print marker opts o
   assert.equal(effectiveAppearance(route,'clash86',true),'classic',route);
  }
 });
+
+test('Christmas Clash is opt-in, uses shared routes and preserves Classic safeguards', () => {
+  assert.equal(resolveAppearance('christmas'), 'christmas');
+  for (const route of ['/', '/schedule', '/matchday', '/matches/round-3', '/players', '/league', '/captain', '/matches/round-3/preparation']) {
+    assert.equal(effectiveAppearance(route, 'christmas', false), 'christmas', route);
+    assert.equal(effectiveAppearance(route, 'christmas', true), 'classic', route);
+  }
+  for (const route of ['/account', '/office', '/clubhouse', '/unknown']) {
+    assert.equal(effectiveAppearance(route, 'christmas', false), 'classic', route);
+  }
+  assert.equal(shouldApplyClash86('/', 'christmas', false), false);
+});
