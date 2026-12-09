@@ -48,7 +48,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cctc-mcp-sdk"
           npm install --prefix "$RUNNER_TEMP/cctc-mcp-sdk" --ignore-scripts --no-package-lock --no-audit --no-fund @modelcontextprotocol/sdk@1.32.2
           AI_STATS_MCP_TEST_PREFIX="$RUNNER_TEMP/cctc-mcp-sdk" node --loader ./scripts/ts-paths-loader.mjs scripts/ai-stats/mcp-sdk-smoke.mjs
-      - name: Full application build with gateway disabled
-        run: npm run build
-      - name: Built application HTTP smoke checks
+      - name: Credential-free Next route HTTP smoke checks
         run: node scripts/ai-stats/next-http-smoke.mjs
+      # The full build prerenders the existing /league page against Supabase.
+      # It requires separately verified staging credentials; never inject production keys here.
