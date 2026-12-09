@@ -1,0 +1,22 @@
+.page{max-width:1080px;color:var(--cc-text,inherit);display:grid;gap:24px;min-width:0}
+.back,.link,.tags a{color:var(--cc-accent-secondary,var(--cc-gold,#a77900));font-weight:800;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.hero{padding:clamp(20px,4vw,40px);border:1px solid var(--cc-border,#b7a678);border-left:4px solid var(--cc-accent-secondary,var(--cc-gold,#b88900));border-radius:var(--cc-radius-md,12px);background:var(--cc-surface,#f3efe4);color:var(--cc-text,#25282a)}
+.hero h1{font-family:var(--cc-font-display,inherit);font-size:clamp(32px,6vw,56px);line-height:1.05;margin:8px 0 12px}
+.hero p{max-width:680px;line-height:1.55;margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span,.tags a{border:1px solid var(--cc-border,#b9aa7e);border-radius:var(--cc-radius-sm,6px);padding:6px 10px;font-size:12px}
+.section{display:grid;gap:12px;min-width:0}
+.section h2,.section h3,.section p{margin:0}
+.section p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card,.question,.resource{border:1px solid var(--cc-border,#b9b5a9);border-radius:var(--cc-radius-md,10px);background:var(--cc-surface,#f8f5ec);color:var(--cc-text,#25282a);padding:16px;display:grid;gap:10px;min-width:0}
+.card small,.resource small{color:var(--cc-text-muted,#5f6668);overflow-wrap:anywhere}
+.directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.copyBlock{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.copyBlock code{display:block;flex:1 1 200px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:10px;border:1px solid var(--cc-border,#b9b5a9);border-radius:var(--cc-radius-sm,6px)}
+.button{padding:9px 12px;border:1px solid var(--cc-border,#b69221);border-radius:var(--cc-radius-sm,6px);background:var(--cc-gold,#e7c24b);color:#17191a;cursor:pointer;font:inherit;font-size:12px;font-weight:800}
+.button:focus-visible,.link:focus-visible,.back:focus-visible{outline:2px solid var(--cc-accent-secondary,#b88900);outline-offset:3px}
+.copyStatus{font-size:12px;flex-basis:100%}
+.copyStatus:empty{display:none}
+.note{font-size:13px;color:var(--cc-text-muted,inherit)}
+@media(max-width:760px){.grid,.directory{grid-template-columns:1fr}.page{gap:18px}.card,.question,.resource{padding:12px}}
