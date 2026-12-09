@@ -884,3 +884,40 @@
 :global(html[data-cc-theme="clash86"]) :is(.sectionHeader h2,.captainTeamHeader h3,.rosterTitle){font-family:var(--cc-font-display);font-style:normal;font-weight:400;letter-spacing:0}
 :global(html[data-cc-theme="clash86"]) :is(.captainPlayerRow,.attendanceControls,.captainPlayerActions,.exportActions) :is(button,select,input){border-radius:0}
 :global(html[data-cc-theme="clash86"]) :is(.captainStatusButton,.playingButton,.notPlayingButton,.challengeLink,.singlesBadge,.doublesBadge){border-radius:0}
+
+
+/* Christmas Clash: route-local tokens; preserve the two-team color wash and existing controls. */
+:global(html[data-cc-theme="christmas"]) .page {
+  --cc-bg:#10291f;
+  --cc-surface:#193a2d;
+  --cc-surface-raised:#234738;
+  --cc-surface-deep:#112e23;
+  --cc-panel-border:#527260;
+  --cc-text:#fff3df;
+  --cc-text-muted:#c6d9ca;
+  --cc-body-text:#e6ebdf;
+  --cc-card-bg:var(--cc-surface);
+  --cc-card-bg-soft:var(--cc-surface-raised);
+  --cc-card-border:var(--cc-panel-border);
+  --cc-card-shadow:0 6px 20px #081b1466;
+  --cc-heading:var(--cc-text);
+  --cc-muted:var(--cc-text-muted);
+  --cc-row-bg:#18372a;
+  --cc-table-head-bg:#234738;
+  --cc-table-head-text:#e6ebdf;
+  --cc-teal:#527b66;
+  --match-surface:var(--cc-surface);
+  --match-surface-soft:var(--cc-surface-raised);
+  --match-border:var(--cc-panel-border);
+  --match-text:var(--cc-text);
+  --match-body:var(--cc-body-text);
+  --match-muted:var(--cc-text-muted);
+  --match-card-treatment:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 12%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 12%, #10291f));
+  background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 22%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 22%, #10291f)) !important;
+}
+:global(html[data-cc-theme="christmas"]) :is(.hero,.heroContent,.rosterTeamHeader) {background:var(--cc-surface-deep);color:var(--cc-text);}
+:global(html[data-cc-theme="christmas"]) :is(.stateBanner h2,.sectionHeader h2,.rosterTeamHeader h3,.scoreboard h2,.captainTeamHeader h3,.heroContent h1) {font-style:normal;}
+:global(html[data-cc-theme="christmas"]) :is(.stateBanner > span,.sectionHeader span,.rosterTeamHeader span,.scoreboard > span,.playerRow b) {color:var(--cc-accent-secondary);}
+:global(html[data-cc-theme="christmas"]) .challengeLink {background:var(--cc-gold);color:var(--cc-on-accent);border-color:var(--cc-gold);}
+:global(html[data-cc-theme="christmas"]) .challengeLink:hover {background:#ffe3ad;}
+:global(html[data-cc-theme="christmas"]) .challengeLink:focus-visible {outline-color:var(--cc-gold);}

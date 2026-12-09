@@ -253,3 +253,13 @@
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .state span {font-family:var(--cc-font-label)}
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .mainAction {color:var(--cc-on-accent)}
 :global(html[data-app-surface="true"][data-cc-theme="clash86"]) .directionsAction {background:var(--cc-surface);border-color:var(--cc-panel-border)}
+
+
+/* Christmas Clash: existing app Matchday, including status and team-specific prediction colors. */
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .hub {background:linear-gradient(180deg,var(--cc-header-deep),var(--cc-bg));color:var(--cc-text);}
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .matchup {background:linear-gradient(90deg, color-mix(in srgb, var(--pwa-away) 30%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--pwa-home) 30%, #10291f));border-color:var(--cc-gold);box-shadow:var(--cc-score-frame-shadow);}
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .logo {background:var(--cc-surface-deep);border-color:var(--cc-panel-border);}
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.team b,.center b) {font-family:var(--cc-font-score);font-style:normal;color:var(--cc-score-value);font-variant-numeric:tabular-nums;}
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.team small,.center span,.meta,.prediction span,.prediction small,.personal span) {color:var(--cc-text-muted);}
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) :is(.prediction,.personal,.directionsAction) {background:var(--cc-surface);border-color:var(--cc-panel-border);}
+:global(html[data-app-surface="true"][data-cc-theme="christmas"]) .mainAction {color:var(--cc-on-accent);}

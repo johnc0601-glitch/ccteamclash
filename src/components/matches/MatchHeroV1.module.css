@@ -260,3 +260,12 @@
 :global(html[data-cc-theme="clash86"]) :is(.heroTeam strong,.heroVs){font-family:var(--cc-font-display);font-weight:400;font-style:normal}
 :global(html[data-cc-theme="clash86"]) .heroLabel strong{font-family:var(--cc-font-score);font-weight:400}
 :global(html[data-cc-theme="clash86"]) .heroLabel span{font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.6}
+
+
+/* Christmas Clash: restrained frame, with the original team identity blend. */
+:global(html[data-cc-theme="christmas"]) .heroTeams {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 30%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 30%, #10291f));border-color:var(--cc-gold);box-shadow:var(--cc-card-shadow);}
+:global(html[data-cc-theme="christmas"]) .heroTeams::before {background:linear-gradient(180deg,#ffffff08,transparent 24%,#0003);}
+:global(html[data-cc-theme="christmas"]) .heroVs {color:var(--cc-gold);}
+:global(html[data-cc-theme="christmas"]) .heroLabel strong {font-family:var(--cc-font-score);font-style:normal;}
+:global(html[data-cc-theme="christmas"]) .heroTeam strong {font-style:normal;}
+:global(html[data-cc-theme="christmas"]) .heroMeta {border-color:var(--cc-panel-border);color:var(--cc-body-text);}

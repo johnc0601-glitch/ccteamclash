@@ -763,3 +763,13 @@
     justify-items: end;
   }
 }
+
+
+/* Christmas Clash: fallback final board, same numeric and team-color semantics. */
+:global(html[data-cc-theme="christmas"]) .heroScoreboard {background:var(--cc-score-panel);border-color:var(--cc-gold);box-shadow:var(--cc-score-frame-shadow);}
+:global(html[data-cc-theme="christmas"]) .scoreCell {background:var(--cc-score-cell);}
+:global(html[data-cc-theme="christmas"]) :is(.scoreCell strong,.desktopBoardTotals strong,.resultSummaryScore strong,.mobileSectionTotals strong) {color:var(--cc-score-value);font-family:var(--cc-font-score);font-style:normal;font-variant-numeric:tabular-nums;}
+:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopBoard,.mobileResultsCard) {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 12%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 12%, #10291f));border-color:var(--cc-score-border);}
+:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopBoardHeader,.resultDetails summary) {background:var(--cc-score-panel)!important;border-color:var(--cc-score-border)!important;}
+:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent :is(.desktopColumnHeader,.mobileColumnHeader,.desktopBoardTotals,.mobileSectionTotals) {background:var(--cc-score-cell);color:var(--cc-score-label);}
+:global(html[data-cc-theme="christmas"] body [data-matchday-root]) .finalContent .resultRows {background:linear-gradient(90deg, color-mix(in srgb, var(--match-away) 7%, #10291f), #112e23 46%, #112e23 54%, color-mix(in srgb, var(--match-home) 7%, #10291f));}

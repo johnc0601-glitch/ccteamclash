@@ -6,3 +6,7 @@
 :global(html[data-cc-theme="clash86"]) .weather {border:2px solid var(--cc-score-border);border-radius:0;background:var(--cc-score-panel);color:var(--cc-text);font-family:var(--cc-font-score);font-size:clamp(17px,4.6vw,22px);gap:clamp(8px,2.8vw,20px);flex-wrap:wrap}
 :global(html[data-cc-theme="clash86"]) .item strong {font-weight:400}
 :global(html[data-cc-theme="clash86"]) .item svg {width:22px;height:22px}
+
+
+/* Christmas Clash: retain the actual forecast and original weather symbols. */
+:global(html[data-cc-theme="christmas"]) .weather {background:var(--cc-score-panel);border-color:var(--cc-score-border);color:var(--cc-text);}
