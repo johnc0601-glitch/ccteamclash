@@ -2,7 +2,7 @@
 
 For AI implementation and review, read [THEME_DEVELOPMENT.md](THEME_DEVELOPMENT.md) and [theme-contract.json](theme-contract.json) first. Run `npm run test:theme-contract` when changing themes or routes.
 
-Classic Clash is the default and uses the original styles. 86 Clash is the first optional theme. All themes use the same routes, data, components and league rules.
+Classic Clash is the default and uses the original styles. 86 Clash is the first optional theme; Christmas Clash is the second optional theme. All themes use the same routes, data, components and league rules.
 
 ## Adding a theme
 
@@ -62,3 +62,9 @@ Both `/stats` (rankings) and `/players` (lookup and expanded player card) inheri
 ## Completed Matchday results
 
 `FinalMatchdayV2.module.css` uses the 86 terminal font for player names and result margins, square low-intensity team-color winner panels, distinct tie treatments, gold numeric totals, cyan section headings and a compact adjustment ledger. Selectors include the Matchday root to override its legacy Arial and panel rules. The fallback scoreboard has matching typography. Preserve official totals, adjustment categories, verified upset data, team colors, names and gender indicators; no results are recalculated by the theme. Check long doubles names, fractional scores and both mobile and desktop boards.
+
+## Christmas Clash
+
+Theme ID: `christmas`. A traditional coastal Carolina Christmas palette: evergreen surfaces, cranberry accents, warm gold, ivory text, system serif display type and readable system sans-serif UI and numbers. The shared registry and existing device-local preference are unchanged. The header features stationary colored lights and the desktop holiday edition label; official league/team logos, photography, weather and navigation icons remain intact. The PWA bottom navigation and shared loading treatment are themed. No external artwork, fonts, animations beyond existing loading behavior, database changes or new permissions are required.
+
+Initial scope: shared token inheritance across approved web/app routes; header, footer, story filter, loading card and PWA bottom navigation explicitly styled. Account, Office, clubhouse, unknown routes and print worksheets retain existing Classic safeguards. The holiday editorial review, ornament gallery, fellowship metrics and photo features are separate work. Route-specific visual review remains required for Home, Matchday, Challenge, Schedule, standings, stats, player cards, teams, editorial, League hub and captain tools, particularly legacy fixed colors and mobile header width. Do not treat token inheritance as verified full visual coverage. Classic remains default until explicit release approval changes that policy.
