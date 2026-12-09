@@ -1,11 +1,12 @@
 import 'server-only';
+import {gatewayDatabaseAllowed} from './GatewayEnvironment';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {createAdminClient} from '@/lib/supabase/admin';
 import type {StatsRequest} from './StatsRequest';
 
 export type StatsResponse = {status:string; revision?:string; [key:string]:unknown};
 export async function readStatsSnapshot(parsed:StatsRequest | (Omit<StatsRequest,'resource'> & {resource:'archive'}), channel:'api'|'mcp'='api'):Promise<StatsResponse> {
-  if(process.env.AI_STATS_API_ENABLED !== 'true') return {status:'disabled'};
+  if(!gatewayDatabaseAllowed(process.env)||process.env.AI_STATS_API_ENABLED !== 'true') return {status:'disabled'};
   try {
     const db=createAdminClient() as unknown as SupabaseClient;
     const {data,error}=await db.rpc('read_ai_stats_v1',{
