@@ -60,13 +60,14 @@
     },
     {
       "id": "christmas",
-      "label": "Christmas Clash",
+      "label": "Holiday Edition",
       "styles": [
         "src/app/christmas-theme.css"
       ],
       "assets": [
         "public/themes/christmas/pine-sprig.svg",
-        "public/themes/christmas/garland-trim.svg"
+        "public/themes/christmas/garland-trim.svg",
+        "public/themes/christmas/holiday-garland.svg"
       ],
       "styleSystem": "semantic"
     }

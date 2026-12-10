@@ -98,14 +98,7 @@ html[data-cc-theme="christmas"] .site-header .brand .classic-header-tagline { di
 html[data-cc-theme="christmas"] .site-header .primary-header {
   position: relative;
 }
-html[data-cc-theme="christmas"] .site-header .primary-header::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 10px;
-  pointer-events: none;
-  background: url("/themes/christmas/garland-trim.svg") repeat-x center bottom / 144px 10px;
-}
+
 html[data-cc-theme="christmas"] :is(.site-header .desktop-more > summary, .site-header .desktop-account) {
   border-color: var(--cc-header-border);
 }
@@ -176,11 +169,7 @@ html[data-cc-theme="christmas"] [data-route-loading] [data-loading-card] {
 }
 
 /* Seasonal chrome: preserve navigation, logo and footer links. */
-html[data-cc-theme="christmas"] footer::before {
-  content:""; position:absolute; top:0; left:0; right:0;
-  height:14px; pointer-events:none;
-  background:url("/themes/christmas/garland-trim.svg") repeat-x center top / 180px 14px;
-}
+
 html[data-cc-theme="christmas"] .site-header .brand-mark {
   border-radius: 5px;
   box-shadow:0 0 0 1px #c6a15f, 0 0 0 3px #142e22;
@@ -205,5 +194,105 @@ html[data-cc-theme="christmas"] .footer-links a:hover { text-decoration:underlin
 @media (max-width: 480px) {
   html[data-cc-theme="christmas"] .site-header .brand strong { font-size:clamp(14px,4.2vw,18px); }
   html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline { font-size:8px; }
-  html[data-cc-theme="christmas"] .site-header .primary-header::after { height:8px; background-size:120px 8px; }
+}
+
+/* Approved Holiday Edition chrome. Real navigation remains above this decorative
+   strip; only two bulbs change opacity. No animated shadows or background filters. */
+.holiday-garland { display:none !important; }
+html[data-cc-theme="christmas"] .holiday-garland {
+  display:block !important;
+  position:relative;
+  width:100%;
+  height:22px;
+  pointer-events:none;
+  background:url("/themes/christmas/holiday-garland.svg") repeat-x center bottom / 310px 22px;
+}
+html[data-cc-theme="christmas"] .site-header {
+  border-bottom:2px solid #d7b36f !important;
+  box-shadow:0 3px 0 #6c2837,0 6px 18px #071a1380;
+}
+html[data-cc-theme="christmas"] .site-header .brand .classic-header-name {
+  color:#f2ce89 !important;
+  text-shadow:0 1px 0 #76542b,0 2px 2px #081b14;
+}
+html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline {
+  font-family:var(--cc-font-display);
+  font-weight:700;
+  font-size:10px;
+  letter-spacing:.12em;
+  background:linear-gradient(180deg,#81343f,#612331);
+  border:1px solid #c6a15f;
+  border-radius:2px;
+  padding:3px 8px;
+  box-shadow:inset 0 0 0 1px #39141d;
+}
+html[data-cc-theme="christmas"] .site-header :is(.header-podcast-trigger,.header-podcast-link) {
+  background-color:var(--cc-header-deep) !important;
+  border:1px solid #c6a15f !important;
+}
+html[data-cc-theme="christmas"] .site-header .mobile-nav > summary {
+  border:1px solid #c6a15f !important;
+}
+.holiday-garland-lights {
+  position:absolute;
+  inset:0 4%;
+  display:flex;
+  justify-content:space-around;
+  align-items:flex-end;
+}
+.holiday-bulb {
+  --bulb-color:#f6ce79;
+  position:relative;
+  display:block;
+  width:5px;
+  height:8px;
+  margin-bottom:2px;
+  border-radius:50% 50% 55% 55% / 30% 30% 70% 70%;
+  background:#252a20;
+  transform:rotate(-12deg);
+}
+.holiday-bulb:nth-child(4n+2) { --bulb-color:#e75050; transform:rotate(13deg); }
+.holiday-bulb:nth-child(4n+3) { --bulb-color:#77d08e; }
+.holiday-bulb:nth-child(4n+4) { --bulb-color:#84b7ed; transform:rotate(12deg); }
+.holiday-bulb:nth-child(3n+1) { margin-bottom:5px; }
+.holiday-bulb::before {
+  content:"";position:absolute;top:-3px;left:1px;right:1px;height:3px;
+  border-radius:1px;background:#9e9067;
+}
+.holiday-bulb::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:var(--bulb-color);
+  box-shadow:inset 1px 1px 1px #ffffff80,0 0 4px var(--bulb-color);
+  opacity:1;
+}
+html[data-cc-theme="christmas"] .site-header .holiday-bulb:nth-child(3)::after {
+  animation:holiday-bulb-twinkle 5.4s ease-in-out infinite;
+}
+html[data-cc-theme="christmas"] .site-header .holiday-bulb:nth-child(9)::after {
+  animation:holiday-bulb-twinkle 6.8s ease-in-out 1.7s infinite;
+}
+@keyframes holiday-bulb-twinkle {
+  0%,68%,100% {opacity:1;}
+  80%,88% {opacity:.12;}
+}
+html[data-cc-theme="christmas"] footer {padding-top:0;}
+html[data-cc-theme="christmas"] .holiday-garland-footer {
+  border-bottom:1px solid #c6a15f;
+  margin-bottom:14px;
+}
+@media (max-width:480px) {
+  html[data-cc-theme="christmas"] .holiday-garland {height:18px;background-size:254px 18px;}
+  html[data-cc-theme="christmas"] .site-header .brand .christmas-header-tagline {
+    font-size:clamp(7px,2.1vw,9px);letter-spacing:.08em;padding:2px 5px;
+  }
+  .holiday-bulb {width:4px;height:7px;margin-bottom:1px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-cc-theme="christmas"] .site-header .holiday-bulb:nth-child(3)::after,
+  html[data-cc-theme="christmas"] .site-header .holiday-bulb:nth-child(9)::after {
+    animation:none;opacity:1;
+  }
+}
+@media print {
+  html[data-cc-theme="christmas"] .holiday-garland {display:none !important;}
 }

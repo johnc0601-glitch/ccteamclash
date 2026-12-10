@@ -4,7 +4,7 @@
 export const THEME_REGISTRY = [
   {id: 'classic', label: 'Classic Clash', styleSystem: 'legacy'},
   {id: 'clash86', label: '86 Clash', styleSystem: 'legacy'},
-  {id: 'christmas', label: 'Christmas Clash', styleSystem: 'semantic'},
+  {id: 'christmas', label: 'Holiday Edition', styleSystem: 'semantic'},
 ] as const;
 
 export type ClashAppearance = typeof THEME_REGISTRY[number]['id'];

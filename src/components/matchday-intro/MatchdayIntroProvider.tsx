@@ -96,7 +96,7 @@ function MatchdayIntro({run, onFinish}: {run: Run; onFinish: () => void}) {
       {run.holiday ? <div className={styles.holidayTitle} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={BRAND_LOGO} alt="" width={80} height={80} />
-        <span>Christmas Clash</span>
+        <span>Holiday Edition</span>
         <strong>Welcome to Matchday</strong>
       </div> : null}
       <div className={styles.poster} data-has-mobile={src === run.art.mobile ? 'true' : 'false'}>

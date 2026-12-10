@@ -112,3 +112,17 @@ test('Christmas palette provides readable foreground/background pairs',()=>{
     assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,fg+' / '+bg);
   }
 });
+
+
+test('Holiday Edition uses existing brand art and only two slowly animated header lights',()=>{
+  const header=read('src/components/SiteHeader.tsx');
+  const css=read('src/app/christmas-theme.css');
+  assert.ok(header.includes('src={BRAND_LOGO}'));
+  assert.ok(header.includes('>Holiday Edition</small>'));
+  assert.ok(header.includes('length: 12'));
+  assert.equal([...css.matchAll(/animation:holiday-bulb-twinkle /g)].length,2);
+  assert.ok(css.includes('prefers-reduced-motion:reduce'));
+  assert.ok(css.includes('animation:none;opacity:1'));
+  assert.ok(header.includes('<HolidayGarland footer />'));
+  assert.equal(themes.find(theme=>theme.id==='christmas').label,'Holiday Edition');
+});
