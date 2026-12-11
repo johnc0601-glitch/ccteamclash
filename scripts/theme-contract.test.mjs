@@ -126,3 +126,16 @@ test('Holiday Edition uses existing brand art and only two slowly animated heade
   assert.ok(header.includes('<HolidayGarland footer />'));
   assert.equal(themes.find(theme=>theme.id==='christmas').label,'Holiday Edition');
 });
+
+
+test('Holiday Edition keeps the photographic background separate from real controls',()=>{
+  const css=read('src/app/christmas-theme.css');
+  const header=read('src/components/SiteHeader.tsx');
+  assert.ok(existsSync(resolve(root,'public/themes/christmas/holiday-photo-strip.webp')));
+  assert.ok(css.includes('url("/themes/christmas/holiday-photo-strip.webp")'));
+  assert.ok(header.includes('src={BRAND_LOGO}'));
+  assert.ok(header.includes('holiday-bulb-red'));
+  assert.ok(header.includes('holiday-bulb-blue'));
+  assert.ok(header.includes('<MobileNav />'));
+  assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
+});

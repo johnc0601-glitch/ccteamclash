@@ -67,7 +67,8 @@
       "assets": [
         "public/themes/christmas/pine-sprig.svg",
         "public/themes/christmas/garland-trim.svg",
-        "public/themes/christmas/holiday-garland.svg"
+        "public/themes/christmas/holiday-garland.svg",
+        "public/themes/christmas/holiday-photo-strip.webp"
       ],
       "styleSystem": "semantic"
     }

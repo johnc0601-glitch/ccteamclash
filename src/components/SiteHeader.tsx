@@ -34,9 +34,10 @@ function FacebookLink({size = 20}: {size?: number}) {
 function HolidayGarland({footer = false}: {footer?: boolean}) {
   return (
     <div className={`holiday-garland${footer ? ' holiday-garland-footer' : ''}`} aria-hidden="true">
-      <div className="holiday-garland-lights">
-        {Array.from({length: 12}, (_, index) => <span key={index} className="holiday-bulb" />)}
-      </div>
+      {!footer ? <div className="holiday-garland-lights">
+        <span className="holiday-bulb holiday-bulb-red" />
+        <span className="holiday-bulb holiday-bulb-blue" />
+      </div> : null}
     </div>
   );
 }
