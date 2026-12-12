@@ -77,9 +77,9 @@ export default async function Home() {
             />
           )}
         </div>
-        <div className={styles.content}>
+        <div className={storyData.lead?.slug === '2026-27-round-3-recap' ? `${styles.content} ${styles.recapFeature}` : styles.content}>
           <span className="eyebrow">{storyData.lead ? 'Featured Story' : 'Round 2 Matchday'}</span>
-          <h1 id="matchday-heading">{storyData.lead?.title ?? 'Round 2. Bring the Heat.'}</h1>
+          <h1 id="matchday-heading">{storyData.lead?.slug === '2026-27-round-3-recap' && storyData.lead.title.endsWith('Power Shifts') ? <>{storyData.lead.title.slice(0, -'Power Shifts'.length)}<span className={styles.recapHighlight}>Power Shifts</span></> : storyData.lead?.title ?? 'Round 2. Bring the Heat.'}</h1>
           <p>
             {storyData.lead?.body.find((paragraph) =>
               paragraph.trim().length > 90 &&

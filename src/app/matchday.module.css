@@ -285,3 +285,8 @@
 :global(html[data-cc-theme="clash86"]) .editionBar :global(.cc-appearance-switch) {font-size:17px;min-height:40px;padding:5px 8px}
 
 :global(html[data-cc-theme="clash86"]) .content p{font-family:var(--cc-font-editorial);font-size:var(--cc-editorial-size);line-height:var(--cc-editorial-leading);color:var(--cc-editorial-ink)}
+
+/* Round 3 featured recap: preserve site layout and strengthen editorial hierarchy. */
+:global(html:not([data-cc-theme="clash86"])) .recapFeature h1 { font-weight:900; letter-spacing:-.025em; line-height:1.06; }
+.recapFeature .recapHighlight { color:var(--cc-gold,#fcc200); }
+.recapFeature > p { border-left:3px solid var(--cc-gold,#fcc200); padding-left:13px; line-height:1.48; }
