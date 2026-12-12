@@ -1760,7 +1760,7 @@ td,
   border-left:3px solid var(--cc-gold);padding-left:8px;
 }
 .recap-editorial .round-recap-article .article-paragraph.recap-match-lead {margin-top:0}
-.recap-editorial .recap-match-lead>strong {font-weight:800}
+.recap-editorial .recap-match-opening {font-weight:800}
 .recap-editorial .recap-player-name {font-weight:800}
 .recap-editorial .round-recap-article .article-paragraph.round-recap-takeaway {
   background:var(--cc-story-panel,var(--cc-surface));border-left:3px solid var(--cc-gold);
