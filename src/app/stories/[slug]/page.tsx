@@ -284,7 +284,7 @@ function buildRecapNamePattern(body: string[], names: string[]): RegExp | undefi
     if (p[0] === ':::pulse') return (p[2] ?? '').split(/\s+(?:over|vs\.?|defeated|beat|&|and)\s+/i);
     return [];
   });
-  const escape = (value: string) => value.replace(/[.*+?^$(){}|[\]\\]/g, '\\function renderInline(value: string) {').replace(/['’]/g, "['’]");
+  const escape = (value: string) => value.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]");
   const all = [...new Set([...names, ...cardNames].map(n => n.trim()).filter(n => /\s/.test(n) && n.length >= 5))];
   const article = body.join('\n');
   const mentioned = all.filter(n => new RegExp('(?<![\\p{L}\\p{N}])' + escape(n) + '(?![\\p{L}\\p{N}])', 'iu').test(article));
