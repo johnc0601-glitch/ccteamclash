@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
-import {cache, type ReactNode} from 'react';
+import {cache, Fragment, type ReactNode} from 'react';
 import {unstable_cache} from 'next/cache';
 import {createPublicClient} from '@/lib/supabase/public';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 const getCachedStoryBySlug = cache(getStoryBySlug);
 const getCachedMediaAssetById = cache(getMediaAssetById);
 const getRecapPlayerNames = unstable_cache(async (): Promise<string[]> => {
-  const db = createPublicClient();
+  const db = createPublicClient() as any;
   const names: string[] = [];
   for (let offset = 0; ; offset += 500) {
     const {data, error} = await db.from('launch_players').select('name').order('id').range(offset, offset + 499);
@@ -237,7 +237,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       nodes.push(<div key={key + '-label'} className="recap-storyline-label">The storyline</div>);
       // Preserve all original prose, emphasizing only the opening sentence.
       if (firstSentence && !firstSentence.includes('**')) {
-        nodes.push(<p key={key} className="article-paragraph recap-match-lead"><strong>{renderInline(firstSentence, namePattern)}</strong>{renderInline(paragraph.trim().slice(firstSentence.length), namePattern)}</p>);
+        nodes.push(<p key={key} className="article-paragraph recap-match-lead"><span className="recap-match-opening">{renderInline(firstSentence, namePattern)}</span>{renderInline(paragraph.trim().slice(firstSentence.length), namePattern)}</p>);
         continue;
       }
     }
@@ -287,10 +287,9 @@ function buildRecapNamePattern(body: string[], names: string[]): RegExp | undefi
   const escape = (value: string) => value.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]");
   const all = [...new Set([...names, ...cardNames].map(n => n.trim()).filter(n => /\s/.test(n) && n.length >= 5))];
   const article = body.join('\n');
-  const mentioned = all.filter(n => new RegExp('(?<![\\p{L}\\p{N}])' + escape(n) + '(?![\\p{L}\\p{N}])', 'iu').test(article));
+  const mentioned = all.flatMap(n => [...article.matchAll(new RegExp('(?<![\\p{L}\\p{N}])' + escape(n) + '(?![\\p{L}\\p{N}])', 'giu'))].map(m => m[0]));
   const surnames = mentioned.map(n => n.split(/\s+/).filter(x => !/^(?:Jr\.?|Sr\.?|II|III|IV)$/i.test(x)).at(-1) ?? '').filter(n => n.length >= 4 && /^[\p{Lu}][\p{L}'’-]+$/u.test(n));
-  // JavaScript does not support scoped flags in every runtime; retain the
-  // original spelling for surnames so ordinary lowercase words are not bolded.
+  // Use the spelling actually printed in the article, including case variants.
   const alternatives = [...new Set([...mentioned, ...surnames])].sort((a,b) => b.length-a.length).map(escape);
   return alternatives.length ? new RegExp('(?<![\\p{L}\\p{N}])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : undefined;
 }
@@ -314,12 +313,12 @@ function renderInline(value: string, namePattern?: RegExp) {
   const tokens = value.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*)/g);
   return tokens.map((token, index) => {
     const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
-    if (link) return <a className="article-link" href={link[2]} target="_blank" rel="noopener noreferrer" key={index}>{link[1]}</a>;
+    if (link) return <a className="article-link" href={link[2]} target="_blank" rel="noopener noreferrer" key={index}>{renderPlayerNames(link[1], namePattern)}</a>;
     if (token.startsWith('**') && token.endsWith('**')) return <strong key={index}>{token.slice(2, -2)}</strong>;
     if (token.startsWith('__') && token.endsWith('__')) return <u key={index}>{renderPlayerNames(token.slice(2, -2), namePattern)}</u>;
     if (token.startsWith('*') && token.endsWith('*')) return <em key={index}>{renderPlayerNames(token.slice(1, -1), namePattern)}</em>;
     if (/^https?:\/\/\S+$/.test(token)) return <a className="article-link" href={token} target="_blank" rel="noopener noreferrer" key={index}>{token.replace(/^https?:\/\//, '')}</a>;
-    return <span key={index}>{renderPlayerNames(token, namePattern)}</span>;
+    return namePattern ? <Fragment key={index}>{renderPlayerNames(token, namePattern)}</Fragment> : token;
   });
 }
 
