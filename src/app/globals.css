@@ -1728,3 +1728,46 @@ td,
 @media(max-width:600px){
   .round-recap-side::before{width:38px;height:5px;margin-bottom:1px}
 }
+
+
+/* Recap editorial typography: keep the existing scorecards and story layout. */
+.recap-editorial .recap-editorial-pill {
+  display:inline-flex;align-items:center;width:fit-content;max-width:100%;
+  border:1px solid var(--cc-story-border,var(--cc-panel-border));
+  background:var(--cc-story-panel,var(--cc-surface));
+  color:var(--cc-story-text,var(--cc-body-text));border-radius:999px;
+  padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.08em;
+}
+.recap-editorial .round-recap-article .article-paragraph {
+  font-size:clamp(16px,2.2vw,18px);line-height:1.49;margin:12px 0 16px;
+}
+.recap-editorial .round-recap-article .article-paragraph.recap-editorial-lead {
+  font-family:var(--cc-font-body);font-size:clamp(19px,3vw,24px);
+  line-height:1.38;font-weight:700;margin:0 0 25px;
+  border-left:3px solid var(--cc-gold);padding-left:13px;
+}
+.recap-editorial .round-recap-article .article-subheading {
+  font-family:var(--cc-font-display);font-style:italic;font-weight:900;
+  text-transform:uppercase;font-size:clamp(22px,3.4vw,31px);
+  line-height:1.14;letter-spacing:.015em;margin:30px 0 12px;
+}
+.recap-editorial .round-recap-article .article-subheading-small {
+  font-size:clamp(19px,2.8vw,25px);margin-top:22px;
+}
+.recap-editorial .recap-storyline-label {
+  font-size:11px;line-height:1.3;font-weight:850;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--cc-story-muted,var(--cc-text-muted));margin:18px 0 6px;
+  border-left:3px solid var(--cc-gold);padding-left:8px;
+}
+.recap-editorial .round-recap-article .article-paragraph.recap-match-lead {margin-top:0}
+.recap-editorial .recap-match-lead>strong {font-weight:800}
+.recap-editorial .recap-player-name {font-weight:800}
+.recap-editorial .round-recap-article .article-paragraph.round-recap-takeaway {
+  background:var(--cc-story-panel,var(--cc-surface));border-left:3px solid var(--cc-gold);
+  padding:12px 15px;margin:16px 0 26px;line-height:1.45;
+}
+.recap-editorial .round-recap-takeaway .article-line>strong:first-child {
+  display:block;font-size:11px;font-weight:850;letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:5px;
+}
+.recap-editorial .round-recap-discovery p,.recap-editorial .round-recap-upcoming p {line-height:1.49}
