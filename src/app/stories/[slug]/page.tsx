@@ -2,6 +2,8 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
 import {cache, type ReactNode} from 'react';
+import {unstable_cache} from 'next/cache';
+import {createPublicClient} from '@/lib/supabase/public';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {StoryComments} from '@/components/stories/StoryComments';
 import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundRecapBlock';
@@ -16,6 +18,17 @@ export const dynamic = 'force-dynamic';
 
 const getCachedStoryBySlug = cache(getStoryBySlug);
 const getCachedMediaAssetById = cache(getMediaAssetById);
+const getRecapPlayerNames = unstable_cache(async (): Promise<string[]> => {
+  const db = createPublicClient();
+  const names: string[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const {data, error} = await db.from('launch_players').select('name').order('id').range(offset, offset + 499);
+    if (error) throw error;
+    const rows = (data ?? []) as {name: string}[];
+    names.push(...rows.map(row => row.name).filter(Boolean));
+    if (rows.length < 500) return names;
+  }
+}, ['recap-player-names-v1'], {revalidate: 3600, tags: ['public:players']});
 
 type StoryQuery = {storyNotice?: string; storyError?: string};
 type StoryPageProps = {
@@ -57,6 +70,9 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   const asset = story.heroAssetId ? await getCachedMediaAssetById(story.heroAssetId) : null;
   const heroAlt = asset?.altText || story.title;
   const isRecap = story.category === 'Round Recap' || story.body.some(isRoundRecapBlock);
+  const isEditorialRecap = /recap/i.test(story.category) || story.body.some(p => p.trim().startsWith(':::match|'));
+  const playerNames = isEditorialRecap ? await getRecapPlayerNames().catch(() => []) : [];
+  const namePattern = isEditorialRecap ? buildRecapNamePattern(story.body, playerNames) : undefined;
   // Preview cards already link to Matchday. Keep other editorial links intact.
   const inlineMatchdayLinks = new Set(story.body.flatMap(paragraph => {
     const parts = paragraph.trim().split('|').map(part => part.trim());
@@ -84,13 +100,13 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="article shell">
+      <main className={isEditorialRecap ? "article shell recap-editorial" : "article shell"}>
         <Link href="/stories" className="back">&lt;- All stories</Link>
-        <span className="eyebrow">{story.category} | {formatStoryDate(story.publishedAt)}</span>
+        <span className={isEditorialRecap ? "eyebrow recap-editorial-pill" : "eyebrow"}>{story.category} | {formatStoryDate(story.publishedAt)}</span>
         <h1>{story.title}</h1>
         <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
         <div className={isRecap ? 'article-copy round-recap-article' : 'article-copy'}>
-          {renderStoryBody(story.body, isRecap, recapTeams)}
+          {renderStoryBody(story.body, isRecap, recapTeams, isEditorialRecap, namePattern)}
           {story.links?.filter(link => !inlineMatchdayLinks.has(link.url)).map((link) => (
             <Link className="button" href={link.url} key={`${link.label}-${link.url}`}>{link.label}</Link>
           ))}
@@ -110,7 +126,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
 
 /** Keep the editable story paragraphs as the source of truth. Only preview
  * stories group player paragraphs into cards; other article layouts are unchanged. */
-function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>) {
+function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>, editorial = false, namePattern?: RegExp) {
   const preview = body.some(paragraph => paragraph.trim().startsWith(':::preview|'));
   const nodes: ReactNode[] = [];
   const relocatedHeaders = new Set<number>();
@@ -215,51 +231,95 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       </aside>);
       continue;
     }
+    const matchLead = editorial && i > 0 && body[i - 1].trim().startsWith(':::match|') && !paragraph.trim().startsWith(':::') && !paragraph.trim().startsWith('#');
+    if (matchLead) {
+      const firstSentence = paragraph.trim().match(/^(.+?[.!?])(?:\s|$)/)?.[1];
+      nodes.push(<div key={key + '-label'} className="recap-storyline-label">The storyline</div>);
+      // Preserve all original prose, emphasizing only the opening sentence.
+      if (firstSentence && !firstSentence.includes('**')) {
+        nodes.push(<p key={key} className="article-paragraph recap-match-lead"><strong>{renderInline(firstSentence, namePattern)}</strong>{renderInline(paragraph.trim().slice(firstSentence.length), namePattern)}</p>);
+        continue;
+      }
+    }
     nodes.push(recap && isRoundRecapBlock(paragraph)
-      ? <RoundRecapBlock key={key} paragraph={paragraph} teams={teams} hidePreviewLink={relocatedHeaders.has(i)} />
-      : <StoryBodyBlock key={key} paragraph={paragraph} recap={recap} preview={preview} />);
+      ? <RoundRecapBlock key={key} paragraph={paragraph} teams={teams} hidePreviewLink={relocatedHeaders.has(i)} renderText={editorial ? value => renderInline(value, namePattern) : undefined} />
+      : <StoryBodyBlock key={key} paragraph={paragraph} recap={recap} preview={preview} lead={editorial && i === 0} namePattern={namePattern} />);
   }
   return nodes;
 }
 
-function StoryBodyBlock({paragraph, recap = false, preview = false}: {paragraph: string; recap?: boolean; preview?: boolean}) {
+function StoryBodyBlock({paragraph, recap = false, preview = false, lead = false, namePattern}: {paragraph: string; recap?: boolean; preview?: boolean; lead?: boolean; namePattern?: RegExp}) {
   const trimmed = paragraph.trim();
   if (!trimmed) return null;
 
   if (trimmed.startsWith('### ')) {
-    return <h3 className="article-subheading article-subheading-small">{renderInline(trimmed.slice(4))}</h3>;
+    return <h3 className="article-subheading article-subheading-small">{renderInline(trimmed.slice(4), namePattern)}</h3>;
   }
   if (trimmed.startsWith('## ')) {
-    return <h2 className="article-subheading" style={preview ? {fontFamily: "var(--cc-font-display)", fontStyle: "italic", fontWeight: 900, textTransform: "uppercase", fontSize: "clamp(20px, 3.3vw, 28px)", lineHeight: 1.12, margin: "20px 0 12px"} : undefined}>{renderInline(trimmed.slice(3))}</h2>;
+    return <h2 className="article-subheading" style={preview ? {fontFamily: "var(--cc-font-display)", fontStyle: "italic", fontWeight: 900, textTransform: "uppercase", fontSize: "clamp(20px, 3.3vw, 28px)", lineHeight: 1.12, margin: "20px 0 12px"} : undefined}>{renderInline(trimmed.slice(3), namePattern)}</h2>;
   }
 
   const lines = trimmed.split('\n').map((line) => line.trim()).filter(Boolean);
   if (lines.length > 0 && lines.every((line) => /^[-*] /.test(line))) {
-    return <ul className="article-list">{lines.map((line, index) => <li key={index}>{renderInline(line.slice(2))}</li>)}</ul>;
+    return <ul className="article-list">{lines.map((line, index) => <li key={index}>{renderInline(line.slice(2), namePattern)}</li>)}</ul>;
   }
   if (lines.length > 0 && lines.every((line) => /^\d+\. /.test(line))) {
-    return <ol className="article-list">{lines.map((line, index) => <li key={index}>{renderInline(line.replace(/^\d+\. /, ''))}</li>)}</ol>;
+    return <ol className="article-list">{lines.map((line, index) => <li key={index}>{renderInline(line.replace(/^\d+\. /, ''), namePattern)}</li>)}</ol>;
   }
 
   return (
-    <p data-editorial={/^(?:CI checked|Ratings checked|Records refer to)/i.test(trimmed.replace(/^\*\*/, "")) ? "note" : "prose"} className={recap && trimmed.startsWith("**The takeaway:**") ? "article-paragraph round-recap-takeaway" : "article-paragraph"} style={preview ? {fontSize: 16, lineHeight: 1.5, margin: "0 0 13px"} : undefined}>
+    <p data-editorial={/^(?:CI checked|Ratings checked|Records refer to)/i.test(trimmed.replace(/^\*\*/, "")) ? "note" : "prose"} className={recap && trimmed.startsWith("**The takeaway:**") ? "article-paragraph round-recap-takeaway" : lead ? "article-paragraph recap-editorial-lead" : "article-paragraph"} style={preview ? {fontSize: 16, lineHeight: 1.5, margin: "0 0 13px"} : undefined}>
       {lines.map((line, index) => (
-        <span className="article-line" key={index}>{renderInline(line)}</span>
+        <span className="article-line" key={index}>{renderInline(line, namePattern)}</span>
       ))}
     </p>
   );
 }
 
-function renderInline(value: string) {
+// Use full names from the directory plus the story's existing player cards.
+function buildRecapNamePattern(body: string[], names: string[]): RegExp | undefined {
+  const cardNames = body.flatMap(line => {
+    const p = line.trim().split('|');
+    if (p[0] === ':::mover') return [p[2] ?? ''];
+    if (p[0] === ':::pulse') return (p[2] ?? '').split(/\s+(?:over|vs\.?|defeated|beat|&|and)\s+/i);
+    return [];
+  });
+  const escape = (value: string) => value.replace(/[.*+?^$(){}|[\]\\]/g, '\\function renderInline(value: string) {').replace(/['’]/g, "['’]");
+  const all = [...new Set([...names, ...cardNames].map(n => n.trim()).filter(n => /\s/.test(n) && n.length >= 5))];
+  const article = body.join('\n');
+  const mentioned = all.filter(n => new RegExp('(?<![\\p{L}\\p{N}])' + escape(n) + '(?![\\p{L}\\p{N}])', 'iu').test(article));
+  const surnames = mentioned.map(n => n.split(/\s+/).filter(x => !/^(?:Jr\.?|Sr\.?|II|III|IV)$/i.test(x)).at(-1) ?? '').filter(n => n.length >= 4 && /^[\p{Lu}][\p{L}'’-]+$/u.test(n));
+  // JavaScript does not support scoped flags in every runtime; retain the
+  // original spelling for surnames so ordinary lowercase words are not bolded.
+  const alternatives = [...new Set([...mentioned, ...surnames])].sort((a,b) => b.length-a.length).map(escape);
+  return alternatives.length ? new RegExp('(?<![\\p{L}\\p{N}])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : undefined;
+}
+
+function renderPlayerNames(value: string, pattern?: RegExp): ReactNode {
+  if (!pattern) return value;
+  const matches = [...value.matchAll(pattern)];
+  if (!matches.length) return value;
+  const parts: ReactNode[] = [];
+  let end = 0;
+  for (const match of matches) {
+    const at = match.index ?? 0;
+    parts.push(value.slice(end, at), <strong key={at} className="recap-player-name">{match[0]}</strong>);
+    end = at + match[0].length;
+  }
+  parts.push(value.slice(end));
+  return parts;
+}
+
+function renderInline(value: string, namePattern?: RegExp) {
   const tokens = value.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*)/g);
   return tokens.map((token, index) => {
     const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
     if (link) return <a className="article-link" href={link[2]} target="_blank" rel="noopener noreferrer" key={index}>{link[1]}</a>;
     if (token.startsWith('**') && token.endsWith('**')) return <strong key={index}>{token.slice(2, -2)}</strong>;
-    if (token.startsWith('__') && token.endsWith('__')) return <u key={index}>{token.slice(2, -2)}</u>;
-    if (token.startsWith('*') && token.endsWith('*')) return <em key={index}>{token.slice(1, -1)}</em>;
+    if (token.startsWith('__') && token.endsWith('__')) return <u key={index}>{renderPlayerNames(token.slice(2, -2), namePattern)}</u>;
+    if (token.startsWith('*') && token.endsWith('*')) return <em key={index}>{renderPlayerNames(token.slice(1, -1), namePattern)}</em>;
     if (/^https?:\/\/\S+$/.test(token)) return <a className="article-link" href={token} target="_blank" rel="noopener noreferrer" key={index}>{token.replace(/^https?:\/\//, '')}</a>;
-    return token;
+    return <span key={index}>{renderPlayerNames(token, namePattern)}</span>;
   });
 }
 
