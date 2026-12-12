@@ -1,5 +1,5 @@
 import {RecapMatchdayHeader, type RecapTeam} from './RecapMatchdayHeader';
-import type {CSSProperties} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import Link from 'next/link';
 import styles from './RecapMatchdayHeader.module.css';
 
@@ -26,10 +26,12 @@ export function RoundRecapBlock({
   paragraph,
   teams = {},
   hidePreviewLink = false,
+  renderText = value => value,
 }: {
   paragraph: string;
   teams?: Record<string, RecapTeam>;
   hidePreviewLink?: boolean;
+  renderText?: (value: string) => ReactNode;
 }) {
   if (!paragraph.startsWith(':::')) return null;
   const [tag, ...parts] = cleanParts(paragraph.slice(3));
@@ -111,7 +113,7 @@ export function RoundRecapBlock({
           <h3>{heading}</h3>
           <strong>{value}</strong>
         </div>
-        <p>{description}</p>
+        <p>{renderText(description)}</p>
       </article>
     );
   }
@@ -132,7 +134,7 @@ export function RoundRecapBlock({
     return (
       <article className="round-recap-upcoming">
         <strong>{away} <span>at</span> {home}</strong>
-        <p>{detail}</p>
+        <p>{renderText(detail)}</p>
       </article>
     );
   }
