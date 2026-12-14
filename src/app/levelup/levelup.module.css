@@ -53,3 +53,33 @@
 .logoHero{width:100%;display:grid;place-items:center;min-width:0}
 .heroLogo{display:block;width:100%;height:auto;max-width:540px;object-fit:contain}
 @media(max-width:740px){.headerLogo{width:72px;height:72px}.logoHero{max-width:460px;justify-self:center}}
+
+/* Season archive and editorial photo slots */
+.archiveSection{padding:clamp(55px,8vw,100px) 0;border-top:1px solid #d4bfa0;background:var(--cream)}
+.archivePage{padding-block:clamp(50px,8vw,95px);min-height:65vh}
+.archiveTitle{font-size:clamp(48px,8vw,100px);font-weight:950;letter-spacing:-.065em;line-height:.92;margin:0;overflow-wrap:anywhere}
+.archiveIntro{font-size:clamp(17px,2vw,22px);line-height:1.5;max-width:680px;margin:24px 0 40px}
+.archiveBar{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:24px 0}
+.archiveBar h2,.archiveSection h2,.eventRecap h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.045em;font-weight:900;margin:0}
+.site .archiveLink{font-size:14px;font-weight:800;color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+.archiveGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.archiveCard{border:1px solid #c6ae8d;background:#fbf5e8;border-radius:4px;overflow:hidden}
+.archiveCard>a{display:block;height:100%}
+.archiveCard>a:hover h3{text-decoration:underline;text-underline-offset:3px}
+.archiveCard>a:focus-visible{outline-offset:-4px}
+.eventPhoto{position:relative;overflow:hidden;aspect-ratio:16/10;background:#ead5b0}
+.photoPlaceholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;background:repeating-linear-gradient(135deg,#ecd9b5,#ecd9b5 16px,#e8d2aa 16px,#e8d2aa 32px);color:#6a4c32}
+.photoPlaceholder span{font-size:48px;font-weight:900;line-height:1}
+.photoPlaceholder small{font-size:10px;font-weight:800;letter-spacing:.13em}
+.archiveCardBody{padding:20px}
+.archiveCardBody time{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--rust)}
+.archiveCardBody h3{font-size:clamp(21px,2.5vw,28px);font-weight:900;line-height:1.05;letter-spacing:-.035em;margin:8px 0}
+.archiveCardBody p{font-size:14px;margin:0 0 18px}
+.eventKicker{margin-top:35px}
+.detailPhoto{max-width:900px;border:1px solid #c6ae8d;border-radius:4px;overflow:hidden}
+.eventRecap{max-width:750px;padding-block:40px;font-size:18px}
+.eventRecap p{margin-top:12px}
+.eventPager{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;padding-top:20px;border-top:1px solid #c6ae8d;font-weight:800}
+.eventPager a:hover{text-decoration:underline}
+@media(max-width:900px){.archiveGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.archiveGrid{grid-template-columns:1fr}.archiveIntro{margin-bottom:28px}.eventPager{flex-direction:column}}
