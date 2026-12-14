@@ -66,3 +66,46 @@
 .office .importNotice.success{background:#e1f1df;color:#234c2e}
 .office .importNotice.error{background:#ffede6;color:#8e241b}
 @media(max-width:750px){.office .seasonPills button,.office .tabs button{padding:10px 13px;font-size:13px}.office .events button{border-radius:20px}}
+
+/* Event editor / local photo manager */
+.office .panel[hidden]{display:none}
+.office .seasonPills+nav.events,.office .seasonPills+.panel{margin-top:18px}
+.managerIntro{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:10px 0 18px}
+.managerIntro h3{margin:0}
+.draftPill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#efdfbb;color:#6d4521;font-size:11px;font-weight:900;letter-spacing:.03em}
+.localNote{padding:13px 16px;border-radius:7px;background:#f2e4c9;border-left:4px solid #a63122;font-size:13px}
+.eventCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 30px}
+.office .eventCards button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;gap:5px;background:#fbf5e8;border:1px solid #d4bfa0;color:#262e26;padding:12px;border-radius:16px;overflow:hidden}
+.eventCards button img,.eventCardIcon{width:100%;aspect-ratio:16/7;object-fit:cover;display:grid;place-items:center;border-radius:8px;background:#ecd9b5}
+.eventCardIcon{font-size:32px;color:#a63122}
+.eventCards button>span:not(.eventCardIcon),.eventCards button small{font-size:10px;font-weight:800;line-height:1.3}
+.eventCards button strong{font-size:14px;line-height:1.2}
+.office .eventCards button.activeEvent{border:2px solid #a63122;background:#f5e1cb;box-shadow:inset 0 0 0 1px #a63122}
+.managerFields{border:0;padding:0;margin:22px 0;min-width:0}
+.managerFields>label{margin:15px 0}
+.editGrid{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:12px}
+.office textarea{font:inherit;font-size:16px;min-height:130px;border:1px solid #bba584;background:#fffdf5;border-radius:7px;padding:12px;color:#262e26;resize:vertical;max-width:100%}
+.uploadZone{border:2px dashed #bba584;background:#f7efdd;padding:20px;border-radius:10px}
+.uploadZone small{font-weight:400}
+.photoGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.photoCard{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #d4bfa0;background:#fbf5e8;border-radius:10px;min-width:0}
+.photoCard>img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:7px}
+.photoCard .draftPill{align-self:flex-start}
+.photoActions{display:flex;gap:6px;flex-wrap:wrap}
+.office .photoActions button{font-size:11px;min-height:44px;padding:6px 10px;background:#fffaf0;color:#262e26;border-color:#bba584;border-radius:999px}
+.office .photoActions button:hover:not(:disabled){border-color:#a63122;color:#a63122}
+.office .permissionCheck{display:flex;align-items:center;flex-direction:row;gap:12px;background:#f3e6ce;padding:12px;border-radius:8px}
+.office .permissionCheck input{appearance:auto;width:20px;height:20px;min-height:20px;flex-shrink:0}
+.recapPreview{margin:22px 0;padding:clamp(16px,4vw,35px);border:1px solid #d4bfa0;background:#f7efdd;border-radius:8px}
+.previewCover,.previewPlaceholder{width:100%;aspect-ratio:16/10;border-radius:8px;object-fit:cover;margin-top:15px}
+.previewPlaceholder{display:grid;place-items:center;background:#ecd9b5;color:#6a4c32;font-weight:800}
+.office .previewRecap{white-space:pre-wrap;font-size:18px;margin:24px 0}
+.previewGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.previewGallery figure{margin:0}
+.previewGallery img{width:100%;border-radius:6px}
+.previewGallery figcaption{font-size:13px;margin-top:5px}
+.managerBottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #d4bfa0;padding-top:20px;margin-top:20px}
+.office .managerBottom button{border-radius:999px}
+.managerBottom span{font-size:12px;color:#6a4c32}
+@media(max-width:760px){.eventCards{grid-template-columns:repeat(2,minmax(0,1fr))}.editGrid{grid-template-columns:1fr}.photoGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.photoGrid,.previewGallery{grid-template-columns:1fr}.managerIntro h2{font-size:28px}}
