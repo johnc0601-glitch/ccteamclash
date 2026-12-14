@@ -106,7 +106,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
         <h1>{story.title}</h1>
         <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
         <div className={isRecap ? 'article-copy round-recap-article' : 'article-copy'}>
-          {renderStoryBody(story.body, isRecap, recapTeams, isEditorialRecap, namePattern)}
+          {renderStoryBody(story.body, isRecap, recapTeams, isEditorialRecap, namePattern, story.slug === '2026-27-round-3-recap')}
           {story.links?.filter(link => !inlineMatchdayLinks.has(link.url)).map((link) => (
             <Link className="button" href={link.url} key={`${link.label}-${link.url}`}>{link.label}</Link>
           ))}
@@ -126,7 +126,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
 
 /** Keep the editable story paragraphs as the source of truth. Only preview
  * stories group player paragraphs into cards; other article layouts are unchanged. */
-function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>, editorial = false, namePattern?: RegExp) {
+function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>, editorial = false, namePattern?: RegExp, groupOpening = false) {
   const preview = body.some(paragraph => paragraph.trim().startsWith(':::preview|'));
   const nodes: ReactNode[] = [];
   const relocatedHeaders = new Set<number>();
@@ -148,6 +148,18 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
   for (let i = 0; i < body.length; i++) {
     const paragraph = body[i];
     const key = i + '-' + paragraph.slice(0, 40);
+    // The Round 3 tribute is two paragraphs with one continuous accent.
+    if (i === 0 && editorial && groupOpening && body.length >= 2 &&
+        body.slice(0, 2).every(p => p.trim() && !/^(?:#|:::|[-*] )/.test(p.trim()))) {
+      nodes.push(
+        <div key={key + '-opening'} className="recap-opening-group">
+          <StoryBodyBlock paragraph={body[0]} recap={recap} lead namePattern={namePattern} />
+          <StoryBodyBlock paragraph={body[1]} recap={recap} namePattern={namePattern} />
+        </div>
+      );
+      i += 1;
+      continue;
+    }
     // Give editorial leads a clear hierarchy without adding another card.
     const afterMatchup = i > 0 && body[i - 1].trim().startsWith(':::preview|');
     if (preview && afterMatchup && paragraph.trim().startsWith('## ')) {

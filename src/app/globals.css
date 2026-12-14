@@ -1771,3 +1771,15 @@ td,
   text-transform:uppercase;margin-bottom:5px;
 }
 .recap-editorial .round-recap-discovery p,.recap-editorial .round-recap-upcoming p {line-height:1.49}
+
+/* A single continuous accent for the two-paragraph Round 3 tribute. */
+.recap-editorial .round-recap-article .recap-opening-group {
+  display:flow-root;border-left:3px solid var(--cc-gold);padding-left:13px;
+  margin:0 0 16px;
+}
+.recap-editorial .round-recap-article .recap-opening-group > .recap-editorial-lead {
+  border-left:0;padding-left:0;
+}
+.recap-editorial .round-recap-article .recap-opening-group > .article-paragraph:last-child {
+  margin-bottom:0;
+}
