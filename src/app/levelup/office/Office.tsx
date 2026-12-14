@@ -2,7 +2,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { mutateOffice } from "./actions";
-import { validMeasurement, type Command, type OfficeData, type Season, type Measurement } from "./types";
+import { validMeasurement, type Command, type OfficeData, type Season } from "./types";
 import styles from "./office.module.css";
 
 const uid=()=>crypto.randomUUID();
@@ -40,7 +40,7 @@ export default function Office({initial,demo=false}:{initial:OfficeData|null;dem
  const [playerId,setPlayerId]=useState("");
  const [fields,setFields]=useState(emptyFields);
  const [retry,setRetry]=useState<Extract<Command,{kind:"measure"}>|null>(null);
- const seasons=[...d.seasons].sort((a,b)=>b.year-a.year||(a.term==="Fall"?-1:1));
+ const seasons=[...d.seasons].sort((a,b)=>b.year-a.year||Number(b.term==="Fall")-Number(a.term==="Fall"));
  const season=seasons.find(s=>s.id===seasonId)??seasons[0];
  const events=d.events.filter(e=>e.season_id===season?.id).sort((a,b)=>a.slot-b.slot);
  const event=events.find(e=>e.slot===slot);
@@ -54,7 +54,7 @@ export default function Office({initial,demo=false}:{initial:OfficeData|null;dem
   setMessage("");
   startTransition(async()=>{
    try{
-    if(demo){setLocal(old=>applyDemo(old,c));setMessage("Updated in demo.");done?.();return;}
+    if(demo){setLocal(applyDemo(d,c));setMessage("Updated in demo.");done?.();return;}
     const result=await mutateOffice(c);
     if(!result.ok){setMessage(result.error);return;}
     setMessage("Saved.");done?.();router.refresh();
