@@ -17,6 +17,7 @@ const links = [
   { href: "#season", label: "Our season" },
   { href: "/levelup/stories", label: "Stories" },
   { href: "#next", label: "What's next" },
+  { href: "/levelup/office", label: "Office / Sign in" },
 ];
 
 export default function LevelUpPage() {
