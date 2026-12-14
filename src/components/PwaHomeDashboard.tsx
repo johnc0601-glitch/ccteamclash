@@ -191,6 +191,10 @@ export function PwaHomeDashboard({
         <ThemeTrophy />
         <span><strong>Clash Challenge</strong><small>Do you know the Clash?</small></span><b>PLAY →</b>
       </Link>
+      <Link className={styles.challenge} href="/leaderboard">
+        <ThemeTrophy />
+        <span><strong>Leaderboard</strong><small>See who is leading the Clash</small></span><b aria-hidden="true">VIEW →</b>
+      </Link>
       {roundMatches ? <section className={styles.roundSection} aria-labelledby="app-round-heading">
         <header><h2 id="app-round-heading">{roundLabel || 'League matches'}</h2><Link href="/schedule">Full schedule</Link></header>
         <div className={styles.roundMatches}>{roundMatches}</div>
