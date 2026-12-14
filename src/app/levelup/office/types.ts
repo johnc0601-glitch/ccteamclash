@@ -3,7 +3,7 @@ export type Event = {id:string;season_id:string;slot:number;course:string;event_
 export type Player = {id:string;display_name:string};
 export type Registration = {season_id:string;player_id:string};
 export type Attendance = {season_id:string;event_id:string;player_id:string;present:boolean};
-export type Measurement = {player_id:string;year:number;updated_at:string;distance_ft:number|null;forehand_mph:number|null;backhand_mph:number|null};
+export type Measurement = {player_id:string;year:number;updated_at:string|null;distance_ft:number|null;forehand_mph:number|null;backhand_mph:number|null};
 export type OfficeData = {seasons:Season[];events:Event[];players:Player[];registrations:Registration[];attendance:Attendance[];measurements:Measurement[]};
 export type Command =
  | {kind:"season";year:number;term:Season["term"]}
