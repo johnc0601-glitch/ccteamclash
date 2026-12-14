@@ -100,3 +100,5 @@
 .reviewTable thead,.reviewTable tfoot{background:var(--rust);color:#fff;font-weight:800}
 .site .reviewLink{color:var(--cream);font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:4px;display:inline-block;margin-top:15px}
 @media(max-width:740px){.reviewStats{grid-template-columns:repeat(2,minmax(0,1fr))}.reviewSeasons{grid-template-columns:1fr}.reviewTable th,.reviewTable td{padding:9px 6px;font-size:13px}}
+
+.archiveCardBody .eventDate{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--rust)}
