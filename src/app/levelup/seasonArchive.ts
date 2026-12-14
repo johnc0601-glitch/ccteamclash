@@ -1,9 +1,11 @@
 // UDisc league schedule: https://udisc.com/leagues/level-up-youth-league-CkFWkJ/schedule
-// Past event listings only; attendance and editorial recaps have not been inferred.
+// Historical listings and confirmed aggregate attendance; unconfirmed dates remain null.
 // Do not add a photo or album until approved for public sharing.
 export type LeagueEvent = {
   slug: string;
-  date: string;
+  date: string | null;
+  dateLabel?: string;
+  attendance?: number;
   course: string;
   city: string;
   detail?: string;
@@ -15,6 +17,7 @@ export type LeagueEvent = {
 export const leagueScheduleUrl = "https://udisc.com/leagues/level-up-youth-league-CkFWkJ/schedule";
 
 export const seasonEvents: readonly LeagueEvent[] = [
+  { slug: "2026-fall-castle-hayne-finale", date: null, dateLabel: "Fall 2026 · Season finale", course: "Castle Hayne Back 9 Finale", city: "Castle Hayne", detail: "Event 8 of 8 · Rescheduled", attendance: 14, recap: "Fourteen young disc golfers took part in the final recorded event of the fall season at Castle Hayne Park. The Back 9 finale brought the 2026 fall schedule to a close. Thank you to all the players and families who joined Level Up this year." },
   { slug: "2026-11-29-uncw", date: "2026-11-29", course: "UNCW", city: "Wilmington" },
   { slug: "2026-11-01-avalon-oaks", date: "2026-11-01", course: "Avalon Oaks", city: "Wilmington" },
   { slug: "2026-10-18-leland", date: "2026-10-18", course: "Leland Disc Golf Course", city: "Leland" },
