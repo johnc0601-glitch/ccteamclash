@@ -83,3 +83,20 @@
 .eventPager a:hover{text-decoration:underline}
 @media(max-width:900px){.archiveGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.archiveGrid{grid-template-columns:1fr}.archiveIntro{margin-bottom:28px}.eventPager{flex-direction:column}}
+
+.reviewStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.reviewStats .stat{padding-left:15px}
+.reviewStats .stat strong{font-size:clamp(38px,6vw,76px)}
+.reviewSeasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px 0}
+.reviewSeasons article{border:1px solid #c6ae8d;border-top:4px solid var(--rust);padding:24px;background:#fbf5e8}
+.reviewSeasons h3{font-size:24px;font-weight:900;margin:0 0 12px}
+.reviewSeasons p{margin:6px 0}
+.reviewSeasons strong{font-size:34px;color:var(--rust)}
+.reviewTableWrap{overflow-x:auto;margin-block:30px}
+.reviewTable{width:100%;border-collapse:collapse;font-size:15px;background:#fbf5e8}
+.reviewTable caption{text-align:left;font-weight:900;font-size:20px;margin-bottom:10px}
+.reviewTable th,.reviewTable td{padding:12px 10px;border-bottom:1px solid #d4bfa0;text-align:right}
+.reviewTable th:first-child{text-align:left}
+.reviewTable thead,.reviewTable tfoot{background:var(--rust);color:#fff;font-weight:800}
+.site .reviewLink{color:var(--cream);font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:4px;display:inline-block;margin-top:15px}
+@media(max-width:740px){.reviewStats{grid-template-columns:repeat(2,minmax(0,1fr))}.reviewSeasons{grid-template-columns:1fr}.reviewTable th,.reviewTable td{padding:9px 6px;font-size:13px}}
