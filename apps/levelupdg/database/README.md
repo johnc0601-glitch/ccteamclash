@@ -11,3 +11,5 @@ Administrator activation:
 5. Event text and external Google Photos links can be saved privately. Photo binaries are not stored in Supabase. Configure a separate image host only after its account and access model are verified. No photo or album link is published automatically.
 
 Staging tests: synthetic administrator workflow, annual metric merge, finalized check-in lock, draft storage, non-admin read/write rejection, one-time import and duplicate rejection, all rolled back. Production remains empty until administrator activation. Do not treat the browser-local photo editor as permanent image hosting.
+
+Preview activation: the existing confirmed administrator account is allowlisted in production, and the branch-specific preview variables use the production project's publishable key. The schema is empty; verify signed-in Office access before importing the reviewed history. Production site deployment remains unchanged.
