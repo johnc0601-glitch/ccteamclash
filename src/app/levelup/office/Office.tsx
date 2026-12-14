@@ -3,6 +3,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { mutateOffice } from "./actions";
 import { parsePreview } from "./previewImport";
+import EventManager from "./EventManager";
 import { validMeasurement, type Command, type OfficeData, type Season } from "./types";
 import styles from "./office.module.css";
 
@@ -47,7 +48,7 @@ export default function Office({initial,demo=false}:{initial:OfficeData|null;dem
  const [message,setMessage]=useState("");
  const [seasonId,setSeasonId]=useState("");
  const [slot,setSlot]=useState(1);
- const [tab,setTab]=useState<"checkin"|"progress"|"grid">("checkin");
+ const [tab,setTab]=useState<"overview"|"events"|"checkin"|"progress"|"grid"|"families">("checkin");
  const [search,setSearch]=useState("");
  const [playerId,setPlayerId]=useState("");
  const [fields,setFields]=useState(emptyFields);
@@ -91,13 +92,18 @@ export default function Office({initial,demo=false}:{initial:OfficeData|null;dem
   <label className={styles.importLabel}>Open private Level Up preview file<input type="file" accept=".json,application/json,text/plain" disabled={pending||importStatus?.kind==="loading"} onChange={async e=>{const input=e.currentTarget;const file=input.files?.[0];if(!file)return;setImportStatus({kind:"loading",text:"Reading "+file.name+"…"});try{if(file.size>2000000)throw Error("Preview file too large.");const imported=parsePreview(await file.text());setLocal(imported);setHistorical(true);changeSeason(imported.seasons.find(s=>s.term==="Fall")?.id??imported.seasons[0]?.id??"");setTab("grid");setImportStatus({kind:"success",text:"Loaded "+imported.players.length+" player records · "+imported.events.length+" events · "+imported.attendance.filter(a=>a.present).length+" check-ins."});}catch(err){setImportStatus({kind:"error",text:"Import failed: "+(err instanceof Error?err.message:"Unable to read file.")+" Choose the prepared .json file again."});}finally{input.value="";}}}/></label>
   {importStatus&&<p className={styles.importNotice+" "+styles[importStatus.kind]} role={importStatus.kind==="error"?"alert":"status"}>{importStatus.text}</p>}
   {historical&&<button type="button" disabled={pending} onClick={()=>{setLocal(demoSeed);setHistorical(false);changeSeason("");setTab("checkin");setImportStatus(null);setMessage("Sample data restored.");}}>Clear historical preview</button>}</div>}
-  <header className={styles.heading}><div><p className={styles.eyebrow}>LEVEL UP / OFFICE</p><h1>Attendance &amp; progress</h1><p>Eight events per season for attendance. One skills assessment per player each calendar year.</p></div></header>
+  <header className={styles.heading}><div><p className={styles.eyebrow}>LEVEL UP / OFFICE</p><h1>Level Up Office</h1><p>Manage events, photographs, attendance and annual player development.</p></div></header>
   <form onSubmit={saveSeason} className={styles.formRow}><label>New season <input type="number" name="year" min={2026} max={2100} defaultValue={2027} required /></label><label>Term <select name="term"><option>Spring</option><option>Fall</option></select></label><button disabled={pending}>Create eight events</button></form>
   {!season?<p>Create your first season to begin.</p>:<>
   <div className={styles.seasonRow}><div className={styles.seasonPills} role="group" aria-label="Choose season">{seasons.map(s=><button key={s.id} type="button" className={s.id===season.id?styles.selected:""} aria-pressed={s.id===season.id} disabled={pending} onClick={()=>changeSeason(s.id)}>{s.term} {s.year}</button>)}</div><strong>{events.filter(e=>e.finalized).length}/8 finalized · {roster.length} players</strong></div>
-   <nav className={styles.tabs} aria-label="Office view">{([["checkin","Check in"],["progress","Annual skills"],["grid","Season grid"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={tab===key} className={tab===key?styles.selected:""} onClick={()=>setTab(key)} disabled={pending}>{label}</button>)}</nav>
+   <nav className={styles.tabs} aria-label="Office view">{([["overview","Overview"],["events","Events"],["checkin","Attendance"],["progress","Players"],["families","Families"]] as const).map(([key,label])=>{const active=tab===key||(key==="checkin"&&tab==="grid");return <button key={key} type="button" aria-pressed={active} className={active?styles.selected:""} onClick={()=>setTab(key)} disabled={pending}>{label}</button>;})}</nav>
+   {(tab==="checkin"||tab==="grid")&&<nav className={styles.seasonPills} aria-label="Attendance view"><button type="button" className={tab==="checkin"?styles.selected:""} aria-pressed={tab==="checkin"} onClick={()=>setTab("checkin")}>Check in</button><button type="button" className={tab==="grid"?styles.selected:""} aria-pressed={tab==="grid"} onClick={()=>setTab("grid")}>Season grid</button></nav>}
+   {tab==="overview"&&<section className={styles.panel}><p className={styles.eyebrow}>{season.term} {season.year} · {demo&&!historical?"Sample records":"Season records"}</p><h2>Season overview</h2><div className={styles.bestGrid}><article><small>Events finalized</small><strong>{events.filter(e=>e.finalized).length}/8</strong></article><article><small>Registered players</small><strong>{roster.length}</strong></article><article><small>Attendances</small><strong>{events.reduce((n,e)=>n+count(e.id),0)}</strong></article></div><div className={styles.seasonPills}><button type="button" onClick={()=>setTab("events")}>Manage events &amp; photos</button><button type="button" onClick={()=>setTab("checkin")}>Record attendance</button><button type="button" onClick={()=>setTab("progress")}>Annual skills</button></div></section>}
+   <section hidden={tab!=="events"} className={styles.panel}><EventManager key={historical?"historical":demo?"sample":"live"} season={season} events={events} count={count} actual={!demo||historical}/></section>
+   {tab==="families"&&<section className={styles.panel}><h2>Families</h2><p>Parent registration, contact records and photo permissions will be available after private database activation. No family contact data is loaded in this preview.</p></section>}
+
   {tab==="checkin"&&<nav className={styles.events} aria-label="Choose an event">{events.map(e=><button type="button" className={e.slot===slot?styles.selected:""} key={e.id} onClick={()=>selectEvent(e.slot)} disabled={pending} aria-pressed={e.slot===slot}><b>{e.slot}</b><small>{e.course||"TBD"}</small><span>{count(e.id)+" in"+(e.finalized?" · Closed":"")}</span></button>)}</nav>}
-  {event&&<section className={styles.panel}>
+  {event&&(tab==="checkin"||tab==="grid"||tab==="progress")&&<section className={styles.panel}>
    {tab==="checkin"&&<><div className={styles.eventHead}><div><p className={styles.eyebrow}>EVENT {slot} OF 8</p><h2>{event.course||"Course TBD"}</h2><p>{dateLabel(event.event_date)} · {event.finalized?"Finalized":"Open for check-in"}</p></div><div className={styles.count}><strong>{count(event.id)}</strong><span>checked in</span></div></div>
    <details key={event.id}><summary>Edit course / date</summary><form className={styles.formRow} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);submit({kind:"event",event_id:event.id,course:String(f.get("course")).trim(),event_date:String(f.get("date"))||null});}}><label>Course<input name="course" maxLength={150} defaultValue={event.course}/></label><label>Date<input type="date" name="date" defaultValue={event.event_date??""}/></label><button disabled={pending}>Save event</button></form></details></>}
 
