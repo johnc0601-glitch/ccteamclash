@@ -102,3 +102,7 @@
 @media(max-width:740px){.reviewStats{grid-template-columns:repeat(2,minmax(0,1fr))}.reviewSeasons{grid-template-columns:1fr}.reviewTable th,.reviewTable td{padding:9px 6px;font-size:13px}}
 
 .archiveCardBody .eventDate{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--rust)}
+
+/* Discreet administrator entry; public navigation stays family-focused. */
+.footer .adminLink{font-size:11px;font-weight:500;opacity:.8;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
+.footer .adminLink:hover,.footer .adminLink:focus-visible{opacity:1;}
