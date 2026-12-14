@@ -49,3 +49,20 @@
 .login form{display:grid;gap:15px;margin-top:25px}
 .signout{display:flex;justify-content:flex-end;padding-top:20px}
 @media(max-width:750px){.events{grid-template-columns:repeat(4,minmax(0,1fr))}.roster{grid-template-columns:1fr}.metricInputs,.bestGrid{grid-template-columns:1fr}.eventHead{align-items:start}.office{padding-top:25px}.tabs button{flex:1;font-size:13px;padding:10px 8px}.formRow label{flex:1;min-width:110px}}
+
+/* Level Up pill controls and explicit file import feedback */
+.seasonPills{display:flex;flex-wrap:wrap;gap:8px}
+.office .seasonPills button,.office .tabs button{border-radius:999px;background:#fbf5e8;color:#262e26;border-color:#bba584;padding:10px 18px}
+.office .seasonPills button.selected,.office .tabs button.selected{background:#a63122;color:#fff;border-color:#a63122}
+.office .tabs{margin:12px 0 18px;padding:0;border:0}
+.office .events button{border-radius:26px;min-height:78px;padding:12px 7px}
+.office .events button small{font-size:11px}
+.office .events button span{font-size:11px;font-weight:700}
+.attendancePill,.gridPresent,.gridEmpty{display:inline-flex;justify-content:center;align-items:center;border-radius:999px;padding:5px 10px;min-width:29px;background:#efe2c8;color:#6c5130;font-size:12px;font-weight:800}
+.present .attendancePill,.gridPresent{background:#cde7ce;color:#234c2e}
+.gridEmpty{background:#eee8db;color:#6b6251}
+.importLabel{margin-top:10px}
+.office .importNotice{padding:9px 13px;border-radius:8px;background:#fff7df;color:#533a19;font-size:14px;font-weight:800;margin-top:10px;overflow-wrap:anywhere}
+.office .importNotice.success{background:#e1f1df;color:#234c2e}
+.office .importNotice.error{background:#ffede6;color:#8e241b}
+@media(max-width:750px){.office .seasonPills button,.office .tabs button{padding:10px 13px;font-size:13px}.office .events button{border-radius:20px}}
