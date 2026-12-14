@@ -4,6 +4,7 @@ import Image from "next/image";
 import styles from "./levelup.module.css";
 import { ArchiveCards } from "./ArchiveCards";
 import { seasonEvents } from "./seasonArchive";
+import { annual } from "./participation2026";
 
 export const metadata: Metadata = {
   title: { absolute: "Level Up Disc Golf | Youth League · Wilmington, NC" },
@@ -47,10 +48,11 @@ export default function LevelUpPage() {
         </section>
         <section id="season" className={styles.season} aria-labelledby="season-heading">
           <div className={styles.wrap + " " + styles.stats}>
-            <div><p className={styles.kicker}>OUR INAUGURAL SEASON</p><h2 id="season-heading">Look how far<br />we've come.</h2></div>
-            <div className={styles.stat}><strong>41</strong><span>Young disc golfers</span></div>
-            <div className={styles.stat}><strong>~140</strong><span>Total attendances</span></div>
+            <div><p className={styles.kicker}>OUR FIRST YEAR · 2026</p><h2 id="season-heading">Look how far<br />we've come.</h2><Link href="/levelup/year-in-review" className={styles.reviewLink}>2026 year in review ↗</Link></div>
+            <div className={styles.stat}><strong>{annual.players}</strong><span>Participating players*</span></div>
+            <div className={styles.stat}><strong>{annual.visits}</strong><span>Attendances across {annual.sessions} events</span></div>
           </div>
+          <div className={styles.wrap}><p className={styles.note}>*Provisional player count from spring and fall attendance records.</p></div>
         </section>
         <section id="about" className={styles.about} aria-labelledby="about-heading">
           <div className={styles.wrap + " " + styles.split}>
