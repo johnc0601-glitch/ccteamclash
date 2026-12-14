@@ -4,8 +4,10 @@ export type Player = {id:string;display_name:string};
 export type Registration = {season_id:string;player_id:string};
 export type Attendance = {season_id:string;event_id:string;player_id:string;present:boolean};
 export type Measurement = {player_id:string;year:number;updated_at:string|null;distance_ft:number|null;forehand_mph:number|null;backhand_mph:number|null};
-export type OfficeData = {seasons:Season[];events:Event[];players:Player[];registrations:Registration[];attendance:Attendance[];measurements:Measurement[]};
+export type EventDraft = {event_id:string;title:string;course:string;event_date:string|null;recap:string;album_url:string};
+export type OfficeData = {seasons:Season[];events:Event[];players:Player[];registrations:Registration[];attendance:Attendance[];measurements:Measurement[];drafts?:EventDraft[]};
 export type Command =
+ | ({kind:"draft"} & EventDraft)
  | {kind:"season";year:number;term:Season["term"]}
  | {kind:"event";event_id:string;course:string;event_date:string|null}
  | {kind:"finalize";event_id:string;finalized:boolean}
