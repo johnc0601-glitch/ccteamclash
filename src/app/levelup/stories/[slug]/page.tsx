@@ -22,11 +22,13 @@ export default async function EventPage({params}: Props) {
   const newer = seasonEvents[index - 1];
   return <div className={styles.site}><ArchiveHeader /><main className={styles.wrap + " " + styles.archivePage}>
     <Link className={styles.archiveLink} href="/levelup/stories">← Season archive</Link>
-    <p className={styles.kicker + " " + styles.eventKicker}><time dateTime={event.date}>{formatEventDate(event.date)}</time></p>
+    <p className={styles.kicker + " " + styles.eventKicker}>{event.date ? <time dateTime={event.date}>{formatEventDate(event.date)}</time> : <span className={styles.eventDate}>{event.dateLabel ?? "Date to be confirmed"}</span>}</p>
     <h1 className={styles.archiveTitle}>{event.course}</h1>
     <p className={styles.archiveIntro}>{event.city}, NC{event.detail ? " · " + event.detail : ""}</p>
+    {event.attendance !== undefined && <p className={styles.archiveIntro}><strong>{event.attendance} players attended</strong></p>}
     <div className={styles.detailPhoto}><EventPhoto event={event} /></div>
     <section className={styles.eventRecap}><h2>Event recap</h2>{event.recap ? <p>{event.recap}</p> : <p>Recap and photographs will be added to the archive.</p>}
+      {!event.date && <p className={styles.note}>The event was rescheduled; the exact date is pending confirmation.</p>}
       {event.albumUrl && <a className={styles.archiveLink} href={event.albumUrl}>View event photo album ↗</a>}
       <p><a className={styles.archiveLink} href={leagueScheduleUrl}>View the league schedule on UDisc ↗</a></p>
     </section>
