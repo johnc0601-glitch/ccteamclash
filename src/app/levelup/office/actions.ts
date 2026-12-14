@@ -38,12 +38,7 @@ export async function mutateOffice(c:Command):Promise<Result>{
         result=await db.rpc("levelup_checkin",{p_season:c.season_id,p_event:c.event_id,p_player:c.player_id,p_present:c.present});break;
       case "measure":
         if(!validMeasurement(c))return failure("Enter at least one valid positive measurement.");
-        // Use the client-generated UUID for safe retries; duplicate requests cannot overwrite a measurement.
-        result=await db.from("levelup_measurements").insert({id:c.id,season_id:c.season_id,event_id:c.event_id,player_id:c.player_id,distance_ft:c.distance_ft,forehand_mph:c.forehand_mph,backhand_mph:c.backhand_mph});
-        if(result.error && (result.error as {code?:string}).code==="23505"){
-          const existing=await db.from("levelup_measurements").select("id,season_id,event_id,player_id,distance_ft,forehand_mph,backhand_mph").eq("id",c.id).maybeSingle();
-          if(existing.data && ["season_id","event_id","player_id","distance_ft","forehand_mph","backhand_mph"].every(k=>(existing.data as unknown as Record<string,unknown>)[k]===(c as unknown as Record<string,unknown>)[k]))result={error:null};
-        }
+        result=await db.rpc("levelup_save_annual",{p_player:c.player_id,p_year:c.year,p_distance:c.distance_ft,p_forehand:c.forehand_mph,p_backhand:c.backhand_mph});
         break;
       default:return failure("Unknown action.");
     }
