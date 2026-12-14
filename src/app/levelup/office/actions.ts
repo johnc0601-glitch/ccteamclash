@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminClient, officeClient } from "./database";
+import { parsePreview } from "./previewImport";
 import { validMeasurement, type Command, type Result } from "./types";
 const failure=(error:string):Result=>({ok:false,error});
 export async function login(form:FormData){
@@ -10,10 +11,10 @@ export async function login(form:FormData){
   const db=await officeClient();
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error)redirect("/levelup/office?login=failed");
-  if(!await adminClient()){await db.auth.signOut();redirect("/levelup/office?login=failed");}
+  if(!await adminClient()){await db.auth.signOut({scope:"local"});redirect("/levelup/office?login=failed");}
   redirect("/levelup/office");
 }
-export async function logout(){const db=await officeClient();await db.auth.signOut();redirect("/levelup/office");}
+export async function logout(){const db=await officeClient();await db.auth.signOut({scope:"local"});redirect("/levelup/office");}
 export async function mutateOffice(c:Command):Promise<Result>{
   try{
     const db=await adminClient();if(!db)return failure("Administrator access required.");
@@ -47,4 +48,15 @@ export async function mutateOffice(c:Command):Promise<Result>{
     if(result.error)return failure("Not saved. Check for duplicate records or a finalized event, then retry.");
     revalidatePath("/levelup/office");return {ok:true};
   }catch{return failure("Not saved. Please retry.");}
+}
+
+export async function importHistorical(raw:string):Promise<Result>{
+ try{
+  const db=await adminClient();if(!db)return failure("Administrator access required.");
+  if(typeof raw!=="string"||raw.length>750000)return failure("Historical file is too large.");
+  let data;try{data=parsePreview(raw);}catch{return failure("Historical file failed validation.");}
+  const {error}=await db.rpc("levelup_office_import",{p_data:data});
+  if(error)return failure("Import rejected. The historical import requires an empty database and valid records.");
+  revalidatePath("/levelup/office");return {ok:true};
+ }catch{return failure("Historical import could not be completed.");}
 }
