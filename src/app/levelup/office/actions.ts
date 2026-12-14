@@ -42,7 +42,7 @@ export async function mutateOffice(c:Command):Promise<Result>{
         result=await db.from("levelup_measurements").insert({id:c.id,season_id:c.season_id,event_id:c.event_id,player_id:c.player_id,distance_ft:c.distance_ft,forehand_mph:c.forehand_mph,backhand_mph:c.backhand_mph});
         if(result.error && (result.error as {code?:string}).code==="23505"){
           const existing=await db.from("levelup_measurements").select("id,season_id,event_id,player_id,distance_ft,forehand_mph,backhand_mph").eq("id",c.id).maybeSingle();
-          if(existing.data && ["season_id","event_id","player_id","distance_ft","forehand_mph","backhand_mph"].every(k=>existing.data![k]=== (c as unknown as Record<string,unknown>)[k]))result={error:null};
+          if(existing.data && ["season_id","event_id","player_id","distance_ft","forehand_mph","backhand_mph"].every(k=>(existing.data as unknown as Record<string,unknown>)[k]===(c as unknown as Record<string,unknown>)[k]))result={error:null};
         }
         break;
       default:return failure("Unknown action.");
