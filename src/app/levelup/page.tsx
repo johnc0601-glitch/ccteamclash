@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import styles from "./levelup.module.css";
 
 export const metadata: Metadata = {
@@ -20,8 +21,7 @@ export default function LevelUpPage() {
       <header className={styles.header}>
         <div className={styles.wrap + " " + styles.nav}>
           <Link href="/levelup" className={styles.brand} aria-label="Level Up Disc Golf homepage">
-            <span className={styles.brandMark} aria-hidden="true">↗</span>
-            <span><strong>LEVEL UP</strong><small>DISC GOLF YOUTH LEAGUE</small></span>
+            <Image src="/levelup/level-up-retro-logo.svg" width={100} height={100} className={styles.headerLogo} alt="Level Up Disc Golf Youth League" unoptimized />
           </Link>
           <nav aria-label="Level Up navigation" className={styles.links}>
             {links.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
@@ -37,11 +37,8 @@ export default function LevelUpPage() {
               <p className={styles.lede}>Helping the next generation of disc golfers learn, play, and grow together.</p>
               <a href="#about" className={styles.cta}>Meet Level Up <span aria-hidden="true">↗</span></a>
             </div>
-            <div className={styles.art} aria-hidden="true">
-              <div className={styles.sun}></div>
-              <div className={styles.orbit}></div>
-              <div className={styles.artType}>LEVEL<br />UP<span>↗</span></div>
-              <div className={styles.artLabel}>PLAY. LEARN. GROW.</div>
+            <div className={styles.logoHero}>
+              <Image src="/levelup/level-up-retro-logo.svg" width={768} height={768} className={styles.heroLogo} alt="Retro Level Up Disc Golf Youth League logo with an upward arrow, Wilmington, NC" unoptimized priority />
             </div>
           </div>
         </section>
