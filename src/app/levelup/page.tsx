@@ -17,7 +17,6 @@ const links = [
   { href: "#season", label: "Our season" },
   { href: "/levelup/stories", label: "Stories" },
   { href: "#next", label: "What's next" },
-  { href: "/levelup/office", label: "Office / Sign in" },
 ];
 
 export default function LevelUpPage() {
@@ -81,7 +80,7 @@ export default function LevelUpPage() {
           </div>
         </section>
       </main>
-      <footer className={styles.footer}><div className={styles.wrap + " " + styles.footerRow}><strong>LEVEL UP DISC GOLF</strong><span>Youth League · Wilmington, NC</span><a href="#levelup-heading">Back to top ↑</a></div></footer>
+      <footer className={styles.footer}><div className={styles.wrap + " " + styles.footerRow}><strong>LEVEL UP DISC GOLF</strong><span>Youth League · Wilmington, NC</span><Link href="/levelup/office" className={styles.adminLink}>Admin sign in</Link><a href="#levelup-heading">Back to top ↑</a></div></footer>
     </div>
   );
 }
