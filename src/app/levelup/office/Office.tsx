@@ -2,6 +2,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { mutateOffice } from "./actions";
+import { parsePreview } from "./previewImport";
 import { validMeasurement, type Command, type OfficeData, type Season } from "./types";
 import styles from "./office.module.css";
 
@@ -38,6 +39,7 @@ const metrics=[["distance_ft","Distance","ft"],["forehand_mph","Forehand","mph"]
 
 export default function Office({initial,demo=false}:{initial:OfficeData|null;demo?:boolean}){
  const [local,setLocal]=useState(demoSeed);
+ const [historical,setHistorical]=useState(false);
  const d=demo?local:initial!;
  const router=useRouter();
  const [pending,startTransition]=useTransition();
@@ -84,7 +86,7 @@ export default function Office({initial,demo=false}:{initial:OfficeData|null;dem
  }
  const saveSeason=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const f=new FormData(e.currentTarget);submit({kind:"season",year:Number(f.get("year")),term:String(f.get("term")) as Season["term"]});};
  return <div className={styles.office}>
-  {demo&&<div className={styles.demo}><strong>DEMO · SAMPLE DATA ONLY</strong><p>Try the controls here. Changes reset on reload and are not stored. Do not enter real player information.</p></div>}
+  {demo&&<div className={styles.demo}><strong>{historical?"PRIVATE LOCAL PREVIEW · 2026 HISTORY":"DEMO · SAMPLE DATA ONLY"}</strong><p>{historical?"Historical records are loaded into this browser tab only. Edits are temporary. No records are uploaded or stored on the website.":"Try the controls with fictional players, or open your private historical preview file locally. Changes reset on reload."}</p><label>Open private Level Up preview file<input type="file" accept=".json,application/json" disabled={pending} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;try{if(file.size>2000000)throw Error("Preview file too large.");const imported=parsePreview(await file.text());setLocal(imported);setHistorical(true);changeSeason(imported.seasons.find(s=>s.term==="Fall")?.id??imported.seasons[0]?.id??"");setTab("grid");setMessage("Historical preview loaded in this browser only.");}catch{setMessage("Unable to read preview file. Use the prepared Level Up JSON file.");}}}/></label>{historical&&<button type="button" disabled={pending} onClick={()=>{setLocal(demoSeed);setHistorical(false);changeSeason("");setTab("checkin");setMessage("Sample data restored.");}}>Clear historical preview</button>}</div>}
   <header className={styles.heading}><div><p className={styles.eyebrow}>LEVEL UP / OFFICE</p><h1>Attendance &amp; progress</h1><p>Eight events per season for attendance. One skills assessment per player each calendar year.</p></div></header>
   <form onSubmit={saveSeason} className={styles.formRow}><label>New season <input type="number" name="year" min={2026} max={2100} defaultValue={2027} required /></label><label>Term <select name="term"><option>Spring</option><option>Fall</option></select></label><button disabled={pending}>Create eight events</button></form>
   {!season?<p>Create your first season to begin.</p>:<>
