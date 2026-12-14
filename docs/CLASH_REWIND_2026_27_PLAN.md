@@ -4,8 +4,31 @@ Status: planning only; do not publish the experience until the championship and 
 
 ## Experience
 - Standalone `/rewind` with League Rewind, Team Rewind, and signed-in My Rewind.
-- Full-screen story cards, accessible swipe/tap/keyboard controls, reduced motion, animated statistics, team colors/logos and shareable cards.
+- Full-bleed vertical scroll chapters with distinct color backgrounds, scroll-triggered transitions, accessible chapter navigation, reduced motion, animated statistics, team colors/logos and shareable cards.
 - Build from published results and canonical CI facts; retain source match IDs, snapshot date and rating model version. Do not recalculate CI independently.
+
+## Scroll-first editorial design (approved direction, December 14)
+
+Replace the earlier swipe-card-first idea with a single continuous, vertically scrolling long-form page. Each chapter has a full-bleed, distinct background color and one dominant statistic or visual. Native scrolling is the primary interaction on desktop and mobile; no forced autoplay, scroll hijacking, or horizontal navigation. The website header returns on exit, with a discreet chapter progress indicator during Rewind.
+
+Proposed palette and sequence (design defaults, subject to visual review; all numbers regenerated at season end):
+
+| Chapter | Background | Foreground | Scroll reveal |
+|---|---|---|---|
+| The Clash Rewind | Ink #101820 | Cream #FFF6E3 | Oversized year and title, animated disc flight arc |
+| We Showed Up | Golden yellow #F6C344 | Ink #101820 | Player count and team participation |
+| Every Throw Counts | Cobalt #2148C0 | White #FFFFFF | Singles/doubles counts and expanding bars |
+| Protect Your Turf | Pine #154D3B | Cream #FFF6E3 | Home/away comparison, contour lines |
+| Changing the Narrative | Coral #F37658 | Ink #101820 | Standings, team momentum and logo reveals |
+| Against the Odds | Violet #553198 | White #FFFFFF | Upsets and win probability reveals |
+| Leveling Up | Lime #C8F35C | Ink #101820 | CI gainers and individual achievements |
+| Going the Extra Mile | Teal #006B70 | White #FFFFFF | Routes drawn across a simplified map; completed-match mileage only |
+| More Than a Meal | Warm cream #FFF0D6 | Ink #101820 | Estimated meals, hospitality photographs |
+| Building Something Special | Rust #A13C28 | White #FFFFFF | Three temporary courses and two extra Burnt Mill Creek community days |
+| The Champions | Deep navy #182A50 | Cream #FFF6E3 | Championship result and season honors |
+| Eight Teams. One Community. | Sky blue #B9DDF2 | Ink #101820 | Full-width fellowship photo montage and closing words |
+
+Implementation: CSS custom properties per chapter; responsive semantic sections with min-height: 100svh where appropriate (allow expansion for content and small displays); IntersectionObserver reveals with progressive enhancement; CSS opacity/transform/clip-path transitions and bounded count-up effects; sticky visuals only within individual chapters where beneficial. Use native vertical scroll with normal browser behavior. A colored backdrop changes as chapter boundaries pass, with restrained crossfades or directional wipes. No global site theme changes. Keep meaningful content and final numerical values available without JS, with reduced-motion mode disabling animation, no mandatory snapping, keyboard-accessible chapter links, tested contrast, and responsive image loading. Reuse section primitives for League, Team and My Rewind; team colors may personalize the latter two while maintaining chapter contrast. Include print/static fallback. No production publication before the season finale.
 
 ## Beyond the Scorecard
 Make fellowship the closing chapter, with candid season photographs and the closing line “Fun. Fellowship. Disc Golf.”
