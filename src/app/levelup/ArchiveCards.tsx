@@ -18,9 +18,10 @@ export function ArchiveCards({ events }: { events: readonly LeagueEvent[] }) {
       <Link href={"/levelup/stories/" + event.slug}>
         <EventPhoto event={event} />
         <div className={styles.archiveCardBody}>
-          <time dateTime={event.date}>{formatEventDate(event.date)}</time>
+          {event.date ? <time dateTime={event.date}>{formatEventDate(event.date)}</time> : <span className={styles.eventDate}>{event.dateLabel ?? "Date to be confirmed"}</span>}
           <h3>{event.course}</h3>
           <p>{event.city}, NC{event.detail ? " · " + event.detail : ""}</p>
+          {event.attendance !== undefined && <p><strong>{event.attendance} players attended</strong></p>}
           <span className={styles.archiveLink}>Event details <span aria-hidden="true">↗</span></span>
         </div>
       </Link>
