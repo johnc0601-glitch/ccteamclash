@@ -32,10 +32,10 @@ export function ArchiveCards({ events }: { events: readonly LeagueEvent[] }) {
 export function ArchiveHeader() {
   return <header className={styles.header}><div className={styles.wrap + " " + styles.nav}>
     <Link href="/levelup" className={styles.brand} aria-label="Level Up homepage"><Image src="/levelup/level-up-retro-logo.svg" width={100} height={100} className={styles.headerLogo} alt="Level Up Disc Golf Youth League" unoptimized /></Link>
-    <nav aria-label="Level Up navigation" className={styles.links}><Link href="/levelup">Home</Link><Link href="/levelup/stories">Season archive</Link><Link href="/levelup/year-in-review">Year in review</Link><Link href="/levelup#next">What's next</Link><Link href="/levelup/office">Office / Sign in</Link></nav>
+    <nav aria-label="Level Up navigation" className={styles.links}><Link href="/levelup">Home</Link><Link href="/levelup/stories">Season archive</Link><Link href="/levelup/year-in-review">Year in review</Link><Link href="/levelup#next">What's next</Link></nav>
   </div></header>;
 }
 
 export function ArchiveFooter() {
-  return <footer className={styles.footer}><div className={styles.wrap + " " + styles.footerRow}><strong>LEVEL UP DISC GOLF</strong><span>Youth League · Wilmington, NC</span><Link href="/levelup">Return home ↗</Link></div></footer>;
+  return <footer className={styles.footer}><div className={styles.wrap + " " + styles.footerRow}><strong>LEVEL UP DISC GOLF</strong><span>Youth League · Wilmington, NC</span><Link href="/levelup/office" className={styles.adminLink}>Admin sign in</Link><Link href="/levelup">Return home ↗</Link></div></footer>;
 }
