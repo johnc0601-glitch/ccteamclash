@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import styles from "./levelup.module.css";
+
+export const metadata: Metadata = {
+  title: { absolute: "Level Up Disc Golf | Youth League · Wilmington, NC" },
+  description: "A youth disc golf league in Wilmington, North Carolina. Learn the game, build confidence, and enjoy time outdoors.",
+  robots: { index: false, follow: false },
+};
+
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#season", label: "Our season" },
+  { href: "#next", label: "What's next" },
+];
+
+export default function LevelUpPage() {
+  return (
+    <div className={styles.site}>
+      <header className={styles.header}>
+        <div className={styles.wrap + " " + styles.nav}>
+          <Link href="/levelup" className={styles.brand} aria-label="Level Up Disc Golf homepage">
+            <span className={styles.brandMark} aria-hidden="true">↗</span>
+            <span><strong>LEVEL UP</strong><small>DISC GOLF YOUTH LEAGUE</small></span>
+          </Link>
+          <nav aria-label="Level Up navigation" className={styles.links}>
+            {links.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
+          </nav>
+        </div>
+      </header>
+      <main>
+        <section className={styles.hero} aria-labelledby="levelup-heading">
+          <div className={styles.wrap + " " + styles.heroGrid}>
+            <div>
+              <p className={styles.kicker}>WILMINGTON, NORTH CAROLINA</p>
+              <h1 id="levelup-heading">A game for<br />a lifetime<span>.</span></h1>
+              <p className={styles.lede}>Helping the next generation of disc golfers learn, play, and grow together.</p>
+              <a href="#about" className={styles.cta}>Meet Level Up <span aria-hidden="true">↗</span></a>
+            </div>
+            <div className={styles.art} aria-hidden="true">
+              <div className={styles.sun}></div>
+              <div className={styles.orbit}></div>
+              <div className={styles.artType}>LEVEL<br />UP<span>↗</span></div>
+              <div className={styles.artLabel}>PLAY. LEARN. GROW.</div>
+            </div>
+          </div>
+        </section>
+        <section id="season" className={styles.season} aria-labelledby="season-heading">
+          <div className={styles.wrap + " " + styles.stats}>
+            <div><p className={styles.kicker}>OUR INAUGURAL SEASON</p><h2 id="season-heading">Look how far<br />we've come.</h2></div>
+            <div className={styles.stat}><strong>41</strong><span>Young disc golfers</span></div>
+            <div className={styles.stat}><strong>~140</strong><span>Total attendances</span></div>
+          </div>
+        </section>
+        <section id="about" className={styles.about} aria-labelledby="about-heading">
+          <div className={styles.wrap + " " + styles.split}>
+            <div><p className={styles.kicker}>THE LEVEL UP MISSION</p><h2 id="about-heading">More than a round of disc golf.</h2></div>
+            <div><p>Level Up is a youth disc golf league serving Wilmington and the surrounding communities. Our goal is to introduce kids to a sport they can enjoy for the rest of their lives.</p><p>From learning to throw their first disc to building confidence on the course, we celebrate progress, friendships, and having fun outdoors.</p></div>
+          </div>
+        </section>
+        <section id="next" className={styles.next} aria-labelledby="next-heading">
+          <div className={styles.wrap}>
+            <p className={styles.kicker}>COMING NEXT SEASON</p>
+            <h2 id="next-heading">Keep leveling up.</h2>
+            <div className={styles.cards}>
+              <article><span>01 / GROW</span><h3>Another season</h3><p>More opportunities to learn, practice, and play together.</p></article>
+              <article><span>02 / THROW</span><h3>Custom discs</h3><p>Our first Level Up custom discs have been ordered.</p></article>
+              <article><span>03 / REPRESENT</span><h3>League shirts</h3><p>New Level Up shirts are in development. Merchandise proceeds support the youth league.</p></article>
+            </div>
+            <p className={styles.note}>Registration details and the next season's schedule will be announced when available.</p>
+          </div>
+        </section>
+      </main>
+      <footer className={styles.footer}><div className={styles.wrap + " " + styles.footerRow}><strong>LEVEL UP DISC GOLF</strong><span>Youth League · Wilmington, NC</span><a href="#levelup-heading">Back to top ↑</a></div></footer>
+    </div>
+  );
+}
