@@ -24,7 +24,7 @@ export async function adminClient(){
 export async function loadOffice(db:NonNullable<Awaited<ReturnType<typeof adminClient>>>):Promise<OfficeData>{
   async function all(table:string,order:string[]){const output:unknown[]=[];for(let offset=0;;offset+=500){let q=db.from(table).select("*");for(const column of order)q=q.order(column);const {data,error}=await q.range(offset,offset+499);if(error)throw new Error("Unable to read Level Up records.");output.push(...data);if(data.length<500)return output;}}
   const [seasons,events,players,registrations,attendance,measurements]=await Promise.all([
-    all("levelup_seasons",["year","term","id"]),all("levelup_events",["season_id","slot"]),all("levelup_players",["display_name","id"]),all("levelup_registrations",["season_id","player_id"]),all("levelup_attendance",["event_id","player_id"]),all("levelup_measurements",["recorded_at","id"])
+    all("levelup_seasons",["year","term","id"]),all("levelup_events",["season_id","slot"]),all("levelup_players",["display_name","id"]),all("levelup_registrations",["season_id","player_id"]),all("levelup_attendance",["event_id","player_id"]),all("levelup_annual_measurements",["year","player_id"])
   ]);
   return {seasons,events,players,registrations,attendance,measurements} as OfficeData;
 }
