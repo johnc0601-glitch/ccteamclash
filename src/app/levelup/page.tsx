@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./levelup.module.css";
+import { ArchiveCards } from "./ArchiveCards";
+import { seasonEvents } from "./seasonArchive";
 
 export const metadata: Metadata = {
   title: { absolute: "Level Up Disc Golf | Youth League · Wilmington, NC" },
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
 const links = [
   { href: "#about", label: "About" },
   { href: "#season", label: "Our season" },
+  { href: "/levelup/stories", label: "Stories" },
   { href: "#next", label: "What's next" },
 ];
 
@@ -53,6 +56,13 @@ export default function LevelUpPage() {
           <div className={styles.wrap + " " + styles.split}>
             <div><p className={styles.kicker}>THE LEVEL UP MISSION</p><h2 id="about-heading">More than a round of disc golf.</h2></div>
             <div><p>Level Up is a youth disc golf league serving Wilmington and the surrounding communities. Our goal is to introduce kids to a sport they can enjoy for the rest of their lives.</p><p>From learning to throw their first disc to building confidence on the course, we celebrate progress, friendships, and having fun outdoors.</p></div>
+          </div>
+        </section>
+        <section id="stories" className={styles.archiveSection} aria-labelledby="stories-heading">
+          <div className={styles.wrap}>
+            <p className={styles.kicker}>THE 2026 SEASON</p>
+            <div className={styles.archiveBar}><h2 id="stories-heading">From the fairway.</h2><Link href="/levelup/stories" className={styles.archiveLink}>Explore the season archive ↗</Link></div>
+            <ArchiveCards events={seasonEvents.slice(0, 3)} />
           </div>
         </section>
         <section id="next" className={styles.next} aria-labelledby="next-heading">
