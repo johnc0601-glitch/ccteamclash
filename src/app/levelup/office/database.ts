@@ -6,7 +6,7 @@ export const configured = () => Boolean(process.env.LEVELUP_SUPABASE_URL && proc
 export async function officeClient(){
   const url=process.env.LEVELUP_SUPABASE_URL;
   const key=process.env.LEVELUP_SUPABASE_PUBLISHABLE_KEY;
-  if(!url||!key||url===process.env.NEXT_PUBLIC_SUPABASE_URL) throw new Error("Separate Level Up database configuration required.");
+  if(!url||!key||new URL(url).hostname==="iwyssbrekhwkjnlagxzc.supabase.co"||new URL(url).hostname==="smnhoxujttckdvjsrhsz.supabase.co"||(process.env.NEXT_PUBLIC_SUPABASE_URL&&new URL(url).hostname===new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname)) throw new Error("Separate Level Up database configuration required.");
   const jar=await cookies();
   return createServerClient(url,key,{
     cookieOptions:{name:"levelup-office-auth",path:"/levelup",sameSite:"lax",secure:process.env.NODE_ENV==="production"},
