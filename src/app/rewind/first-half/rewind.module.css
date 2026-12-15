@@ -95,3 +95,43 @@
 @media print{.chapter::before,.share,.flight{display:none}.travelFigure svg{max-height:300px}}
 
 .back{white-space:nowrap}
+
+/* Edition 3 — poster compositions, achievements and photo-ready spreads */
+.logoStrip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;max-width:600px}
+.logoStrip .logo{width:44px;height:44px;border:2px solid #fff6e3;padding:2px}
+.formatCards{display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:850px;margin-top:30px}
+.formatCards article{background:#fff;color:#2148c0;min-width:0;padding:clamp(18px,4vw,36px);border-radius:6px 50px 6px 6px}
+.formatCards article:nth-child(2){background:#101820;color:#fff;border-radius:50px 6px 6px 6px}
+.formatCards strong{display:block;font-size:clamp(44px,9vw,112px);letter-spacing:-.085em;line-height:.95}
+.formatCards span{display:block;font-weight:900;font-size:clamp(15px,3vw,28px);letter-spacing:.04em;margin-top:12px}
+.formatCards small{display:block;font-size:13px;line-height:1.4;margin-top:7px}
+.teamSpotlight{display:flex;align-items:center;gap:clamp(16px,5vw,48px);background:#101820;color:#fff6e3;border-radius:20px;padding:clamp(20px,5vw,48px);margin:28px 0;position:relative;overflow:hidden}
+.teamSpotlight::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse at 100% 50%,transparent 0 18px,#c8f35c 19px 20px,transparent 21px 37px);opacity:.18}
+.teamSpotlight .logo{width:clamp(78px,22vw,200px);height:clamp(78px,22vw,200px);padding:6px;z-index:1}
+.teamSpotlight div{position:relative;z-index:1;min-width:0}
+.teamSpotlight div span{font-size:11px;font-weight:900;letter-spacing:.1em;color:#c8f35c}
+.teamSpotlight div strong{display:block;font-size:clamp(56px,13vw,145px);font-weight:950;letter-spacing:-.08em;line-height:.92;margin:8px 0}
+.rewind .teamSpotlight h3{font-size:clamp(21px,4vw,42px);font-weight:900}
+.detailPanel{border-top:2px solid currentColor;margin-top:32px;padding-top:18px}
+.detailPanel summary{font-size:17px;font-weight:900;cursor:pointer;padding:8px 0}
+.detailPanel summary:focus-visible,.awardShare button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.formatTable{max-width:720px;margin-top:20px}.formatRow,.formatLegend{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr;gap:8px;padding:11px 0;border-bottom:1px solid currentColor;font-size:14px}
+.formatLegend{font-weight:900;text-transform:uppercase;font-size:10px;letter-spacing:.08em}.formatRow span,.formatLegend span:not(:first-child){text-align:right}
+.honors{gap:14px;margin-top:32px}.honors article{position:relative;overflow:hidden;border:0;border-radius:14px;padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;min-height:300px;isolation:isolate}
+.honors article::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 120% 45%,transparent 0 19px,currentColor 20px 21px,transparent 22px 40px);opacity:.14;z-index:-1;pointer-events:none}
+.honors .awardLabel{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;min-height:34px;margin-bottom:30px}
+.honors strong{font-size:clamp(48px,6.2vw,84px);line-height:1.03}
+.awardShare{margin-top:auto;padding-top:22px}
+.awardShare button{color:inherit;background:transparent;border:1px solid currentColor;border-radius:30px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:12px}
+.awardShare span{display:block;font-size:11px;margin-top:6px;min-height:13px}
+.photoSpread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:22px;margin:30px 0}
+.photoSlot{margin:0;aspect-ratio:4/3;position:relative;overflow:hidden;border-radius:14px;background:color-mix(in srgb,currentColor 10%,transparent);border:1px solid currentColor;isolation:isolate}
+.photoSlot img{object-fit:cover}.photoSlot figcaption{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(16,24,32,.86);color:white;padding:10px 14px;font-size:13px}
+.photoPlaceholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:repeating-radial-gradient(ellipse at 90% 90%,transparent 0 19px,color-mix(in srgb,currentColor 8%,transparent) 20px 21px,transparent 22px 36px)}
+.photoPlaceholder svg{width:min(36%,130px);height:auto;opacity:.85}.photoPlaceholder small{font-size:10px;font-weight:900;letter-spacing:.15em}.photoPlaceholder strong{font-size:clamp(14px,2vw,21px)}
+.rewind .photoQuote{font-size:clamp(30px,5vw,64px);font-weight:950;line-height:.98;letter-spacing:-.06em;margin-top:32px}
+.chapterNav a[aria-current="location"]{background:#c8f35c;color:#101820;border-color:#c8f35c}
+@media(prefers-reduced-motion:no-preference){.teamSpotlight[data-entered="true"],.photoSlot[data-entered="true"]{animation:panelReveal .9s ease-out both}.honors[data-entered="true"] article{animation:panelReveal .8s ease-out both}.honors[data-entered="true"] article:nth-child(2){animation-delay:.12s}.honors[data-entered="true"] article:nth-child(3){animation-delay:.24s}}
+@media(max-width:750px){.photoSpread{grid-template-columns:1fr;gap:14px}.honors{grid-template-columns:1fr}.honors article{min-height:230px}.honors .awardLabel{min-height:0;margin-bottom:16px}.honors strong{font-size:68px}.formatCards{gap:8px}.formatCards article{padding:18px 12px}.logoStrip .logo{width:36px;height:36px}.teamSpotlight{gap:14px}}
+@media(max-width:360px){.logoStrip{gap:5px}.logoStrip .logo{width:31px;height:31px}.nav{gap:6px;padding-inline:10px}}
+@media print{.awardShare{display:none}.honors article{color:#111!important;background:#fff!important;border:1px solid #111}.photoPlaceholder{color:#111}}
