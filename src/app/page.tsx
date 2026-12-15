@@ -36,7 +36,6 @@ export default async function Home() {
     const lead = storyData.lead;
     return <main className="home-page">
       <SiteHeader />
-      <Link href="/rewind/first-half" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,margin:'16px auto',width:'min(1160px,calc(100% - 32px))',padding:'18px 22px',borderRadius:12,background:'#C8F35C',color:'#101820',fontWeight:900}}><span><small style={{display:'block',fontSize:11,letterSpacing:'.12em'}}>2026–27 · FIRST HALF</small><strong style={{display:'block',fontSize:24,letterSpacing:'-.04em'}}>CLASH REWIND.</strong></span><span>Explore →</span></Link>
       <HomeScoreAutoRefresh enabled={hasUnpublishedMatchToday} />
       <PwaHomeDashboard
         matches={homeEvents.map(({id, href, date, time, course, home, away, homeTeamId, awayTeamId}) => ({id, href, date, time, course, home, away, homeTeamId, awayTeamId}))}
@@ -53,7 +52,6 @@ export default async function Home() {
     <main className="home-page">
       <SiteHeader />
       <ClashCountdown />
-      <Link href="/rewind/first-half" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,margin:'16px auto',width:'min(1160px,calc(100% - 32px))',padding:'18px 22px',borderRadius:12,background:'#C8F35C',color:'#101820',fontWeight:900}}><span><small style={{display:'block',fontSize:11,letterSpacing:'.12em'}}>2026–27 · FIRST HALF</small><strong style={{display:'block',fontSize:24,letterSpacing:'-.04em'}}>CLASH REWIND.</strong></span><span>Explore →</span></Link>
 
       <section className={styles.banner} aria-labelledby="matchday-heading">
         <div className={styles.poster}>
