@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 };
 
 const teams = [
-  ['Dark Knights','3–0','60.7%',93.9,'dark-knights/logo.jpg'],
-  ['Kure Beach','2–1','54.6%',28.8,'/team-logos/kb.png'],
-  ['Riptide','2–1','54.2%',-127.1,'riptide/logo.jpg'],
-  ['Ninjas','1–1','59.9%',32.6,'/team-logos/ninjas.jpg'],
-  ['Cougar Country','1–1','55.4%',-4.8,'/team-logos/cougar-country.jpg'],
-  ['Beast Mode','1–2','50.0%',26.4,'beast-mode/logo.svg'],
-  ["Hayneous OG's",'1–2','37.6%',3.9,'hayneous-og-s/logo.webp'],
-  ['Wild Turkey','0–3','33.0%',-53.5,'wild-turkey/logo.png'],
+  ['Dark Knights','3–0','60.7%','dark-knights/logo.jpg'],
+  ['Kure Beach','2–1','54.6%','/team-logos/kb.png'],
+  ['Riptide','2–1','54.2%','riptide/logo.jpg'],
+  ['Ninjas','1–1','59.9%','/team-logos/ninjas.jpg'],
+  ['Cougar Country','1–1','55.4%','/team-logos/cougar-country.jpg'],
+  ['Beast Mode','1–2','50.0%','beast-mode/logo.svg'],
+  ["Hayneous OG's",'1–2','37.6%','hayneous-og-s/logo.webp'],
+  ['Wild Turkey','0–3','33.0%','wild-turkey/logo.png'],
 ] as const;
 const travel = [['Wild Turkey',296],['Riptide',186],['Beast Mode',184],["Hayneous OG's",156],['Ninjas',134],['Dark Knights',76],['Cougar Country',64],['Kure Beach',38]] as const;
 const logoRoot = 'https://iwyssbrekhwkjnlagxzc.supabase.co/storage/v1/object/public/team-logos/teams/';
@@ -103,7 +103,7 @@ export default function FirstHalfRewind() {
       <div className={styles.flight} aria-hidden="true"><svg viewBox="0 0 500 450"><path d="M-40 410Q130 -90 410 120T520 10" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="8 10"/><g transform="translate(350 75) rotate(-22)"><ellipse cx="0" cy="0" rx="90" ry="28" fill="#c8f35c"/><ellipse cx="0" cy="-7" rx="74" ry="18" fill="none" stroke="#101820" strokeWidth="3"/></g></svg></div><div className={styles.season}>2026<span>/27</span></div>
       <h1 id="start-heading" className={styles.hero}>CLASH<br/>REWIND<span>.</span></h1>
       <p className={styles.lead}>Three rounds. Eight teams. One community.</p>
-      <div className={styles.pill}>FIRST HALF · 11 OF 20 MATCHES PLAYED</div><div className={styles.logoStrip} aria-label="Eight competing teams">{teams.map(([name,,,,logo])=><Logo key={name} name={name} path={logo}/>)}</div>
+      <div className={styles.pill}>FIRST HALF · 11 OF 20 MATCHES PLAYED</div><div className={styles.logoStrip} aria-label="Eight competing teams">{teams.map(([name,,,logo])=><Logo key={name} name={name} path={logo}/>)}</div>
       <a className={styles.cta} href="#people">Scroll to relive it ↓</a>
     </Chapter>
     <Chapter id="people" index={2} bg="#F6C344" fg="#101820">
@@ -121,8 +121,8 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="teams" index={5} bg="#F37658" fg="#101820">
       <h2 id="teams-heading">Changing the narrative.</h2><p className={styles.lead}>Dark Knights stand alone at 3–0. Kure Beach has won two in a row.</p>
-      <div className={styles.teamSpotlight} data-rewind-reveal><Logo name="Dark Knights" path="dark-knights/logo.jpg"/><div><span>THE ONLY UNBEATEN TEAM</span><strong>3–0</strong><h3>Dark Knights</h3></div></div><div className={styles.teamGrid}>{teams.map(([name,record,pct,ci,logo])=><article key={name} className={styles.team}><Logo name={name} path={logo}/><div><strong>{name}</strong><span>{record} · {pct} points</span></div><b>{ci>0?'+':''}{ci.toFixed(1)}<small> net CI</small></b></article>)}</div>
-      <p className={styles.note}>Team CI totals measure performance versus rating expectations, not team rankings. Ninjas and Cougar Country have a postponed matchup.</p><details className={styles.detailPanel}><summary>Explore singles vs. doubles performance</summary><div className={styles.formatTable}><div className={styles.formatLegend}><span>Team</span><span>Singles</span><span>Doubles</span></div>{formatShares.map(([name,s,d])=><div key={name} className={styles.formatRow}><strong>{name}</strong><span>{s.toFixed(1)}%</span><span>{d.toFixed(1)}%</span></div>)}</div><p className={styles.note}>CI-rated contest point share, excluding additional participation and penalty points.</p></details>
+      <div className={styles.teamSpotlight} data-rewind-reveal><Logo name="Dark Knights" path="dark-knights/logo.jpg"/><div><span>THE ONLY UNBEATEN TEAM</span><strong>3–0</strong><h3>Dark Knights</h3></div></div><div className={styles.teamGrid}>{teams.map(([name,record,pct,logo])=><article key={name} className={styles.team}><Logo name={name} path={logo}/><div><strong>{name}</strong><span>{record} · {pct} points</span></div></article>)}</div>
+      <p className={styles.note}>Ninjas and Cougar Country have a postponed matchup.</p><details className={styles.detailPanel}><summary>Explore singles vs. doubles performance</summary><div className={styles.formatTable}><div className={styles.formatLegend}><span>Team</span><span>Singles</span><span>Doubles</span></div>{formatShares.map(([name,s,d])=><div key={name} className={styles.formatRow}><strong>{name}</strong><span>{s.toFixed(1)}%</span><span>{d.toFixed(1)}%</span></div>)}</div><p className={styles.note}>CI-rated contest point share, excluding additional participation and penalty points.</p></details>
     </Chapter>
     <Chapter id="upsets" index={6} bg="#553198" fg="#FFFFFF">
       <h2 id="upsets-heading">Never count anyone out.</h2><Metric value={59}/><div className={styles.oddsDots} data-rewind-reveal aria-hidden="true">{Array.from({length:100},(_,i)=><i key={i} className={i<9?styles.oddsHighlight:undefined}/>)}</div><p className={styles.lead}>Underdog victories in CI-rated contests.</p>
