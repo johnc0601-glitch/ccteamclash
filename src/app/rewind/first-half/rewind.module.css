@@ -78,12 +78,12 @@
 .montage figcaption{position:absolute;bottom:10px;left:10px;background:#101820;color:#fff6e3;padding:8px 10px;font-size:11px;font-weight:900;letter-spacing:.1em}
 .share{margin-top:28px}.share button{background:#101820;color:#fff6e3;cursor:pointer}.share span{display:block;font-size:13px;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){
- .chapter[data-entered="true"] .routeLine{animation:routeDraw 1.2s ease-out both;animation-delay:var(--route-delay)}
- .chapter[data-entered="true"] .peopleDots{animation:dotReveal .9s ease-out both}
- .chapter[data-entered="true"] .oddsDots{animation:dotReveal .9s ease-out both}
- .chapter[data-entered="true"] .montage figure{animation:panelReveal 1.1s ease-out both}
- .chapter[data-entered="true"] .montage figure:nth-child(2){animation-delay:.13s}
- .chapter[data-entered="true"] .montage figure:nth-child(3){animation-delay:.26s}
+ .travelFigure[data-entered="true"] .routeLine{animation:routeDraw 1.2s ease-out both;animation-delay:var(--route-delay)}
+ .peopleDots[data-entered="true"]{animation:dotReveal .9s ease-out both}
+ .oddsDots[data-entered="true"]{animation:dotReveal .9s ease-out both}
+ .montage[data-entered="true"] figure{animation:panelReveal 1.1s ease-out both}
+ .montage[data-entered="true"] figure:nth-child(2){animation-delay:.13s}
+ .montage[data-entered="true"] figure:nth-child(3){animation-delay:.26s}
 }
 @keyframes routeDraw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
 @keyframes dotReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -93,3 +93,5 @@
 @media(max-width:480px){.historyRow{grid-template-columns:60px 1fr 52px 30px;gap:6px;font-size:12px}.oddsDots{grid-template-columns:repeat(20,1fr)}.montage{gap:6px}.montage figcaption{font-size:8px;left:4px;bottom:4px;padding:4px}.montage figure:nth-child(2){transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.nav{transition:none}.chapter::before{display:none}}
 @media print{.chapter::before,.share,.flight{display:none}.travelFigure svg{max-height:300px}}
+
+.back{white-space:nowrap}
