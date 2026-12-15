@@ -144,7 +144,8 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="volunteers" index={10} bg="#A13C28" fg="#FFFFFF">
       <h2 id="volunteers-heading">Building something special.</h2>
-      <div className={styles.pair}><div><strong>3</strong> temporary courses</div><div><strong>2</strong> extra community days at Burnt Mill Creek</div></div>
+      <div className={styles.pair}><div><strong>2</strong> temporary courses</div><div><strong>2</strong> extra community days at Burnt Mill Creek</div></div>
+      <p className={styles.lead}>Temporary today. Permanent tomorrow?</p><p className={styles.copy}>Every temporary course we build is an opportunity to demonstrate the value of disc golf to our community. By bringing players together, showcasing these properties and demonstrating their potential, our volunteers are greatly increasing the chances that Burnt Mill Creek and Brunswick Town/Fort Anderson could become permanent additions to our local disc golf community.</p>
       <div className={styles.photoSpread}><PhotoSlot photo={rewindPhotos.volunteers} label="Building temporary courses" kind="volunteers"/><PhotoSlot photo={rewindPhotos.community} label="Introducing Burnt Mill Creek" kind="community"/></div><div className={styles.photo}><Image src={round3Art} alt="Round 3 recap artwork at Brunswick Town" fill sizes="(max-width: 800px) 100vw, 800px" unoptimized/></div>
       <p className={styles.copy}>Thank you to the volunteers who bring temporary courses to life and introduce more people to disc golf.</p>
     </Chapter>
