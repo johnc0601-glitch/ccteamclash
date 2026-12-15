@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { importHistorical, mutateOffice } from "./actions";
 import { parsePreview } from "./previewImport";
 import EventManager from "./EventManager";
+import FamilyManager from "./FamilyManager";
 import { validMeasurement, type Command, type OfficeData, type Season } from "./types";
 import styles from "./office.module.css";
 
@@ -102,7 +103,7 @@ export default function Office({initial,demo=false}:{initial:OfficeData|null;dem
    {(tab==="checkin"||tab==="grid")&&<nav className={styles.seasonPills} aria-label="Attendance view"><button type="button" className={tab==="checkin"?styles.selected:""} aria-pressed={tab==="checkin"} onClick={()=>setTab("checkin")}>Check in</button><button type="button" className={tab==="grid"?styles.selected:""} aria-pressed={tab==="grid"} onClick={()=>setTab("grid")}>Season grid</button></nav>}
    {tab==="overview"&&<section className={styles.panel}><p className={styles.eyebrow}>{season.term} {season.year} · {demo&&!historical?"Sample records":"Season records"}</p><h2>Season overview</h2><div className={styles.bestGrid}><article><small>Events finalized</small><strong>{events.filter(e=>e.finalized).length}/8</strong></article><article><small>Registered players</small><strong>{roster.length}</strong></article><article><small>Attendances</small><strong>{events.reduce((n,e)=>n+count(e.id),0)}</strong></article></div><div className={styles.seasonPills}><button type="button" onClick={()=>setTab("events")}>Manage events &amp; photos</button><button type="button" onClick={()=>setTab("checkin")}>Record attendance</button><button type="button" onClick={()=>setTab("progress")}>Annual skills</button></div></section>}
    <section hidden={tab!=="events"} className={styles.panel}><EventManager key={historical?"historical":demo?"sample":"live"} season={season} events={events} count={count} actual={!demo||historical} live={!demo} savedDrafts={d.drafts??[]}/></section>
-   {tab==="families"&&<section className={styles.panel}><h2>Families</h2><p>Parent registration, contact records and photo permissions will be available after private database activation. No family contact data is loaded in this preview.</p></section>}
+   {tab==="families"&&<section className={styles.panel}><FamilyManager key={historical?"historical":demo?"sample":"live"} season={season} office={d} demo={demo}/></section>}
 
   {tab==="checkin"&&<nav className={styles.events} aria-label="Choose an event">{events.map(e=><button type="button" className={e.slot===slot?styles.selected:""} key={e.id} onClick={()=>selectEvent(e.slot)} disabled={pending} aria-pressed={e.slot===slot}><b>{e.slot}</b><small>{e.course||"TBD"}</small><span>{count(e.id)+" in"+(e.finalized?" · Closed":"")}</span></button>)}</nav>}
   {event&&(tab==="checkin"||tab==="grid"||tab==="progress")&&<section className={styles.panel}>
