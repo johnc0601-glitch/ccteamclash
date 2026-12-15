@@ -1,7 +1,7 @@
 export const shirtSizes=["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult XS","Adult S","Adult M","Adult L","Adult XL","Adult 2XL","Adult 3XL"] as const;
 export type Family={id:string;guardian_name:string;email:string;phone:string|null;email_opt_in:boolean};
 export type FamilyPlayer={player_id:string;family_id:string;birth_year:number|null};
-export type Merchandise={season_id:string;player_id:string;paid:boolean;shirt_size:string|null;shirt_distributed:boolean;disc_distributed:boolean};
+export type Merchandise={season_id:string;player_id:string;paid:boolean;contribution_choice?:"venmo"|"person"|"optout"|null;shirt_size:string|null;shirt_distributed:boolean;disc_distributed:boolean};
 export type FamilyData={families:Family[];family_players:FamilyPlayer[];merchandise:Merchandise[]};
 export const emptyFamilyData:FamilyData={families:[],family_players:[],merchandise:[]};
 export type FamilyCommand=
