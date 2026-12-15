@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type {CSSProperties, ReactNode} from 'react';
 import styles from './rewind.module.css';
-import {CountUp,RewindMotion,ShareRewind} from './RewindMotion';
+import {CountUp,RewindMotion,ShareRewind,AchievementShare} from './RewindMotion';
+import {rewindPhotos,type RewindPhoto} from './rewindPhotos';
 
 export const metadata: Metadata = {
   title: 'Clash Rewind — The First Half | CCTeamClash',
@@ -61,6 +62,24 @@ function SeasonMontage(){
  return <div className={styles.montage} data-rewind-reveal>{[recapArt[2],recapArt[0],recapArt[1]].map(([src,alt,round])=><figure key={round}><Image src={src} alt={alt} fill sizes="(max-width:650px) 100vw, 33vw" unoptimized/><figcaption>{round}</figcaption></figure>)}</div>;
 }
 
+const formatShares=[
+ ['Riptide',56.1,65.6],['Dark Knights',59.4,63.0],['Ninjas',55.7,58.8],['Cougar Country',55.6,58.3],['Kure Beach',52.0,55.0],['Beast Mode',52.8,42.3],["Hayneous OG's",39.6,35.2],['Wild Turkey',32.7,28.8],
+] as const;
+const honors=[
+ {name:'Ian Roberts',team:'Dark Knights',value:'+22.2',description:'Leading male CI gainer',bg:'#101820',fg:'#C8F35C',slug:'ian-roberts'},
+ {name:'Brianna Kinsman',team:'Ninjas',value:'+13.4',description:'Leading female CI gainer',bg:'#553198',fg:'#FFFFFF',slug:'brianna-kinsman'},
+ {name:'Will Deering',team:'Riptide',value:'6–0',description:'Six rated contests, six wins',bg:'#006B70',fg:'#FFFFFF',slug:'will-deering'},
+] as const;
+function PhotoSlot({photo,label,kind}: {photo:RewindPhoto|null;label:string;kind:'meal'|'volunteers'|'community'}){
+ return <figure className={styles.photoSlot} data-rewind-reveal>
+  {photo?<Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 750px) 100vw, 50vw" unoptimized style={{objectPosition:photo.position??'center'}}/>:
+   <div className={styles.photoPlaceholder}><svg viewBox="0 0 160 120" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+   {kind==='meal'?<><circle cx="80" cy="60" r="40"/><circle cx="80" cy="60" r="28"/><path d="M23 20v38m-9-38v22q9 12 18 0V20M23 58v43M136 20v81m0-81q-19 20-12 43h12"/></>:kind==='volunteers'?<><path d="M80 18v86M43 30h74M50 30l9 42h42l9-42M42 72h76l-10 17H52zM63 104h34"/><path d="M61 32l8 37m30-37-8 37M80 32v37"/></>:<><circle cx="80" cy="28" r="14"/><circle cx="35" cy="43" r="11"/><circle cx="125" cy="43" r="11"/><path d="M54 102V77a26 26 0 0 1 52 0v25M12 96V78a23 23 0 0 1 40-15m96 33V78a23 23 0 0 0-40-15"/></>}
+   </svg><small>PHOTO SPACE</small><strong>{label}</strong></div>}
+  {photo?.caption&&<figcaption>{photo.caption}</figcaption>}
+ </figure>;
+}
+
 function Chapter({id, index, bg, fg, children}: {id: string; index: number; bg: string; fg: string; children: ReactNode}) {
   return <section id={id} aria-labelledby={id+'-heading'} data-rewind-chapter={index} className={styles.chapter} style={{'--chapter-bg':bg,'--chapter-fg':fg,'--previous-bg':palette[Math.max(0,index-2)]} as CSSProperties}>
     <div className={styles.contours} aria-hidden="true"/>
@@ -77,13 +96,13 @@ function Bars({items,max}: {items:ReadonlyArray<readonly [string,number]>; max:n
 
 export default function FirstHalfRewind() {
   return <main className={styles.rewind}>
-    <header className={styles.nav}><Link href="/" className={styles.back}>← The Clash</Link><span>2026–27 / FIRST HALF</span><a href="#chapters">Chapters ↓</a></header>
+    <header className={styles.nav}><Link href="/" className={styles.back}>← The Clash</Link><span data-rewind-current>2026–27 / FIRST HALF</span><a href="#chapters">Chapters ↓</a></header>
     <div className={styles.progress} data-rewind-progress aria-hidden="true"/><RewindMotion/>
     <Chapter id="start" index={1} bg="#101820" fg="#FFF6E3">
       <div className={styles.flight} aria-hidden="true"><svg viewBox="0 0 500 450"><path d="M-40 410Q130 -90 410 120T520 10" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="8 10"/><g transform="translate(350 75) rotate(-22)"><ellipse cx="0" cy="0" rx="90" ry="28" fill="#c8f35c"/><ellipse cx="0" cy="-7" rx="74" ry="18" fill="none" stroke="#101820" strokeWidth="3"/></g></svg></div><div className={styles.season}>2026<span>/27</span></div>
       <h1 id="start-heading" className={styles.hero}>CLASH<br/>REWIND<span>.</span></h1>
       <p className={styles.lead}>Three rounds. Eight teams. One community.</p>
-      <div className={styles.pill}>FIRST HALF · 11 OF 20 MATCHES PLAYED</div>
+      <div className={styles.pill}>FIRST HALF · 11 OF 20 MATCHES PLAYED</div><div className={styles.logoStrip} aria-label="Eight competing teams">{teams.map(([name,,,,logo])=><Logo key={name} name={name} path={logo}/>)}</div>
       <a className={styles.cta} href="#people">Scroll to relive it ↓</a>
     </Chapter>
     <Chapter id="people" index={2} bg="#F6C344" fg="#101820">
@@ -92,7 +111,7 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="competition" index={3} bg="#2148C0" fg="#FFFFFF">
       <h2 id="competition-heading">Every throw counts.</h2><Metric value={287}/><p className={styles.lead}>Recorded contests across the first three rounds.</p>
-      <Bars items={[['Singles',192],['Doubles',95]]} max={192}/>
+      <div className={styles.formatCards}><article><strong>192</strong><span>SINGLES</span><small>Individual battles</small></article><article><strong>95</strong><span>DOUBLES</span><small>Partnerships on the course</small></article></div>
       <p className={styles.note}>286 contests had CI rating facts. Published results include one additional recorded contest.</p>
     </Chapter>
     <Chapter id="home" index={4} bg="#154D3B" fg="#FFF6E3">
@@ -101,8 +120,8 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="teams" index={5} bg="#F37658" fg="#101820">
       <h2 id="teams-heading">Changing the narrative.</h2><p className={styles.lead}>Dark Knights stand alone at 3–0. Kure Beach has won two in a row.</p>
-      <div className={styles.teamGrid}>{teams.map(([name,record,pct,ci,logo])=><article key={name} className={styles.team}><Logo name={name} path={logo}/><div><strong>{name}</strong><span>{record} · {pct} points</span></div><b>{ci>0?'+':''}{ci.toFixed(1)}<small> net CI</small></b></article>)}</div>
-      <p className={styles.note}>Team CI totals measure performance versus rating expectations, not team rankings. Ninjas and Cougar Country have a postponed matchup.</p>
+      <div className={styles.teamSpotlight} data-rewind-reveal><Logo name="Dark Knights" path="dark-knights/logo.jpg"/><div><span>THE ONLY UNBEATEN TEAM</span><strong>3–0</strong><h3>Dark Knights</h3></div></div><div className={styles.teamGrid}>{teams.map(([name,record,pct,ci,logo])=><article key={name} className={styles.team}><Logo name={name} path={logo}/><div><strong>{name}</strong><span>{record} · {pct} points</span></div><b>{ci>0?'+':''}{ci.toFixed(1)}<small> net CI</small></b></article>)}</div>
+      <p className={styles.note}>Team CI totals measure performance versus rating expectations, not team rankings. Ninjas and Cougar Country have a postponed matchup.</p><details className={styles.detailPanel}><summary>Explore singles vs. doubles performance</summary><div className={styles.formatTable}><div className={styles.formatLegend}><span>Team</span><span>Singles</span><span>Doubles</span></div>{formatShares.map(([name,s,d])=><div key={name} className={styles.formatRow}><strong>{name}</strong><span>{s.toFixed(1)}%</span><span>{d.toFixed(1)}%</span></div>)}</div><p className={styles.note}>CI-rated contest point share, excluding additional participation and penalty points.</p></details>
     </Chapter>
     <Chapter id="upsets" index={6} bg="#553198" fg="#FFFFFF">
       <h2 id="upsets-heading">Never count anyone out.</h2><Metric value={59}/><div className={styles.oddsDots} data-rewind-reveal aria-hidden="true">{Array.from({length:100},(_,i)=><i key={i} className={i<9?styles.oddsHighlight:undefined}/>)}</div><p className={styles.lead}>Underdog victories in CI-rated contests.</p>
@@ -111,7 +130,7 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="players" index={7} bg="#C8F35C" fg="#101820">
       <h2 id="players-heading">Leveling up.</h2>
-      <div className={styles.honors}><article><strong>+22.2</strong><h3>Ian Roberts</h3><p>Dark Knights · Leading male CI gainer</p></article><article><strong>+13.4</strong><h3>Brianna Kinsman</h3><p>Ninjas · Leading female CI gainer</p></article><article><strong>6–0</strong><h3>Will Deering</h3><p>Riptide · Six rated contests, six wins</p></article></div>
+      <div className={styles.honors} data-rewind-reveal>{honors.map(h=><article key={h.slug} style={{background:h.bg,color:h.fg}}><span className={styles.awardLabel}>{h.description}</span><strong>{h.value}</strong><h3>{h.name}</h3><p>{h.team}</p><AchievementShare {...h}/></article>)}</div>
     </Chapter>
     <Chapter id="miles" index={8} bg="#006B70" fg="#FFFFFF">
       <h2 id="miles-heading">Going the extra mile.</h2><Metric value={1134}/><p className={styles.lead}>Estimated team round-trip miles so far.</p><div className={styles.feature}><strong>21,866</strong><span>Estimated combined player-miles.</span></div>
@@ -119,21 +138,21 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="meals" index={9} bg="#FFF0D6" fg="#101820">
       <h2 id="meals-heading">More than a meal.</h2><Metric value={383}/><p className={styles.lead}>Estimated meals served, based on recorded individual singles appearances.</p>
-      <p className={styles.copy}>The lunch break is part of the tradition. Host teams bring people together around the table, not just around the basket.</p>
+      <div className={styles.photoSpread}><div><p className={styles.copy}>The lunch break is part of the tradition. Host teams bring people together around the table, not just around the basket.</p><p className={styles.photoQuote}>A shared table.<br/>A shared game.</p></div><PhotoSlot photo={rewindPhotos.meal} label="Around the lunch table" kind="meal"/></div>
       <p className={styles.note}>A participation-based estimate, not an audited food count.</p>
     </Chapter>
     <Chapter id="volunteers" index={10} bg="#A13C28" fg="#FFFFFF">
       <h2 id="volunteers-heading">Building something special.</h2>
       <div className={styles.pair}><div><strong>3</strong> temporary courses</div><div><strong>2</strong> extra community days at Burnt Mill Creek</div></div>
-      <div className={styles.photo}><Image src={round3Art} alt="Round 3 recap artwork at Brunswick Town" fill sizes="(max-width: 800px) 100vw, 800px" unoptimized/></div>
+      <div className={styles.photoSpread}><PhotoSlot photo={rewindPhotos.volunteers} label="Building temporary courses" kind="volunteers"/><PhotoSlot photo={rewindPhotos.community} label="Introducing Burnt Mill Creek" kind="community"/></div><div className={styles.photo}><Image src={round3Art} alt="Round 3 recap artwork at Brunswick Town" fill sizes="(max-width: 800px) 100vw, 800px" unoptimized/></div>
       <p className={styles.copy}>Thank you to the volunteers who bring temporary courses to life and introduce more people to disc golf.</p>
     </Chapter>
     <Chapter id="next" index={11} bg="#B9DDF2" fg="#101820">
       <h2 id="next-heading">Eight teams.<br/>One community.</h2><Metric value={9}/><p className={styles.lead}>Regular-season matches still to be played.</p>
-      <SeasonMontage/><p className={styles.note}>Artwork from the first three round recaps.</p><p className={styles.closing}>Fun. Fellowship. Disc Golf.</p><ShareRewind/>
+      {rewindPhotos.finale.length?<div className={styles.montage} data-rewind-reveal>{rewindPhotos.finale.map(photo=><figure key={photo.src}><Image src={photo.src} alt={photo.alt} fill sizes="(max-width:650px) 100vw, 33vw" unoptimized style={{objectPosition:photo.position??'center'}}/>{photo.caption&&<figcaption>{photo.caption}</figcaption>}</figure>)}</div>:<><SeasonMontage/><p className={styles.note}>Artwork from the first three round recaps.</p></>}<p className={styles.closing}>Fun. Fellowship. Disc Golf.</p><ShareRewind/>
       <div className={styles.links}><Link className={styles.cta} href="/schedule">See the remaining schedule →</Link><Link className={styles.cta} href="/stories/2026-27-round-3-recap">Round 3 recap →</Link><a className={styles.cta} href="#start">Replay ↑</a></div>
       <p className={styles.note}>First-half snapshot · December 14, 2026 · published Rounds 1–3 only. Excludes postponed Cougar Country–Ninjas. Final season Rewind will follow the championship.</p>
     </Chapter>
-    <nav id="chapters" aria-label="Rewind chapters" className={styles.chapterNav}>{chapters.map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}</nav>
+    <nav id="chapters" aria-label="Rewind chapters" className={styles.chapterNav}>{chapters.map(([id,label])=><a key={id} data-rewind-link={id} href={'#'+id}>{label}</a>)}</nav>
   </main>;
 }
