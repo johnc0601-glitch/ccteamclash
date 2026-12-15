@@ -59,7 +59,7 @@ export function RewindMotion() {
           observer?.unobserve(entry.target);
         }
       },{rootMargin:'0px 0px -12% 0px'});
-      chapters.forEach(chapter=>observer?.observe(chapter));
+      root.querySelectorAll<HTMLElement>('[data-rewind-reveal]').forEach(element=>observer?.observe(element));
     }
     root.setAttribute('data-motion-ready','true');
     update();
