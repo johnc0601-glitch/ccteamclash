@@ -7,6 +7,7 @@ import {CountUp,RewindMotion,ShareRewind,AchievementShare} from './RewindMotion'
 import {rewindPhotos,type RewindPhoto} from './rewindPhotos';
 
 export const metadata: Metadata = {
+  robots: {index: false, follow: false},
   title: 'Clash Rewind — The First Half | CCTeamClash',
   description: 'Three rounds, eight teams, one community. Relive the first half of the 2026–27 Coastal Carolina Team Clash.',
 };
