@@ -4,7 +4,7 @@ import Image from 'next/image';
 import type {CSSProperties, ReactNode} from 'react';
 import styles from './rewind.module.css';
 import {CountUp,RewindMotion,ShareRewind,AchievementShare} from './RewindMotion';
-import {rewindPhotos,type RewindPhoto} from './rewindPhotos';
+import {rewindPhotos,mealGallery,type RewindPhoto} from './rewindPhotos';
 
 export const metadata: Metadata = {
   robots: {index: false, follow: false},
@@ -139,7 +139,9 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="meals" index={9} bg="#FFF0D6" fg="#101820">
       <h2 id="meals-heading">More than a meal.</h2><Metric value={383}/><p className={styles.lead}>Estimated meals served, based on recorded individual singles appearances.</p>
-      <div className={styles.photoSpread}><div><p className={styles.copy}>The lunch break is part of the tradition. Host teams bring people together around the table, not just around the basket.</p><p className={styles.photoQuote}>A shared table.<br/>A shared game.</p></div><PhotoSlot photo={rewindPhotos.meal} label="Around the lunch table" kind="meal"/></div>
+      <p className={styles.copy}>The lunch break is part of the tradition. Host teams bring people together around the table, not just around the basket.</p>
+      <div className={styles.mealGallery} aria-label="First-half fellowship and hospitality photographs">{mealGallery.map(photo=><figure key={photo.src} data-rewind-reveal data-layout={photo.layout}><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 540px" unoptimized style={{objectPosition:photo.position??'center'}}/></figure>)}</div>
+      <p className={styles.photoQuote}>A shared table.<br/>A shared game.</p>
       <p className={styles.note}>A participation-based estimate, not an audited food count.</p>
     </Chapter>
     <Chapter id="volunteers" index={10} bg="#A13C28" fg="#FFFFFF">

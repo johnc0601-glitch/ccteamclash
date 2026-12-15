@@ -142,3 +142,13 @@
 .communitySpread .photoSlot:last-child{aspect-ratio:5/4}
 .communitySpread .photoSlot img{object-fit:contain}
 @media(max-width:750px){.communitySpread{grid-template-columns:1fr}.communitySpread .photoSlot:first-child{width:min(100%,440px);justify-self:center}}
+
+/* First-half fellowship: an editorial mosaic using all ten supplied photographs. */
+.mealGallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(96px,12vw,142px);grid-auto-flow:dense;gap:12px;margin:32px 0 40px;align-items:stretch}
+.mealGallery figure{position:relative;margin:0;overflow:hidden;border-radius:12px;background:#e7d8bd;isolation:isolate;grid-row:span 2}
+.mealGallery figure[data-layout="feature"]{grid-column:span 2;grid-row:span 4}
+.mealGallery figure[data-layout="wide"]{grid-column:span 2}
+.mealGallery figure img{object-fit:cover}
+@media(prefers-reduced-motion:no-preference){.mealGallery figure[data-entered="true"]{animation:panelReveal .85s ease-out both}}
+@media(max-width:700px){.mealGallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(88px,22vw,150px);gap:8px}.mealGallery figure{border-radius:8px}.mealGallery figure[data-layout="feature"]{grid-column:span 2;grid-row:span 4}}
+@media print{.mealGallery{grid-auto-rows:60px;gap:6px}.mealGallery figure{break-inside:avoid}}

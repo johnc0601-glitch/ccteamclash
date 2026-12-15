@@ -1,3 +1,3 @@
 # First-half Rewind photo assets
 
-Place `burnt-mill-temporary-course.webp` and `burnt-mill-community-montage.webp` here. The first-half page automatically uses them when they are present at build time. Until then, the existing photo placeholders remain visible.
+These are commissioner-supplied photographs, optimized for the first-half Rewind. Ten `meal-*.webp` files form the fellowship gallery. The two `burnt-mill-*.webp` files populate the temporary course and community panels. Asset order, alt text and crop positions live in `src/app/rewind/first-half/rewindPhotos.ts`.
