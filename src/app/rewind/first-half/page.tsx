@@ -35,7 +35,7 @@ const journeys=[['WT','CC'],['CH','BMC'],['KB','BMC'],['CH','NC'],['BT','SC'],['
 function TravelMap(){
  const project=(lat:number,lon:number)=>[48+(lon+78.95)*318,40+(34.78-lat)*325] as const;
  const pin=(key:string)=>{const p=locations.find(item=>item[0]===key)!;return project(p[2],p[3]);};
- return <figure className={styles.travelFigure}>
+ return <figure className={styles.travelFigure} data-rewind-reveal>
   <svg viewBox="0 0 600 450" role="img" aria-label="Schematic geographic diagram connecting eight course locations used by completed first-half trips. Lines are not driving routes.">
     <defs><pattern id="mapGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#fff" strokeOpacity=".12" fill="none"/></pattern></defs>
     <rect width="600" height="450" rx="22" fill="#004d52"/><rect width="600" height="450" rx="22" fill="url(#mapGrid)"/>
@@ -58,7 +58,7 @@ const recapArt=[
  ['https://iwyssbrekhwkjnlagxzc.supabase.co/storage/v1/object/public/league-media/stories/f198bffa-6d83-4873-93f2-5d2f076b2998/65edad1f-c8d2-45c7-b4dd-5417eb00d781.webp','Round 1 recap artwork','ROUND 01'],
 ] as const;
 function SeasonMontage(){
- return <div className={styles.montage}>{[recapArt[2],recapArt[0],recapArt[1]].map(([src,alt,round])=><figure key={round}><Image src={src} alt={alt} fill sizes="(max-width:650px) 100vw, 33vw" unoptimized/><figcaption>{round}</figcaption></figure>)}</div>;
+ return <div className={styles.montage} data-rewind-reveal>{[recapArt[2],recapArt[0],recapArt[1]].map(([src,alt,round])=><figure key={round}><Image src={src} alt={alt} fill sizes="(max-width:650px) 100vw, 33vw" unoptimized/><figcaption>{round}</figcaption></figure>)}</div>;
 }
 
 function Chapter({id, index, bg, fg, children}: {id: string; index: number; bg: string; fg: string; children: ReactNode}) {
@@ -87,7 +87,7 @@ export default function FirstHalfRewind() {
       <a className={styles.cta} href="#people">Scroll to relive it ↓</a>
     </Chapter>
     <Chapter id="people" index={2} bg="#F6C344" fg="#101820">
-      <h2 id="people-heading">We showed up.</h2><Metric value={202}/><div className={styles.peopleDots} aria-hidden="true">{Array.from({length:202},(_,i)=><i key={i} className={i>=175?styles.womenDot:undefined}/>)}</div><p className={styles.lead}>Different players with recorded results.</p>
+      <h2 id="people-heading">We showed up.</h2><Metric value={202}/><div className={styles.peopleDots} data-rewind-reveal aria-hidden="true">{Array.from({length:202},(_,i)=><i key={i} className={i>=175?styles.womenDot:undefined}/>)}</div><p className={styles.lead}>Different players with recorded results.</p>
       <div className={styles.pair}><div><strong>175</strong> men</div><div><strong>27</strong> women</div></div>
     </Chapter>
     <Chapter id="competition" index={3} bg="#2148C0" fg="#FFFFFF">
@@ -105,7 +105,7 @@ export default function FirstHalfRewind() {
       <p className={styles.note}>Team CI totals measure performance versus rating expectations, not team rankings. Ninjas and Cougar Country have a postponed matchup.</p>
     </Chapter>
     <Chapter id="upsets" index={6} bg="#553198" fg="#FFFFFF">
-      <h2 id="upsets-heading">Never count anyone out.</h2><Metric value={59}/><div className={styles.oddsDots} aria-hidden="true">{Array.from({length:100},(_,i)=><i key={i} className={i<9?styles.oddsHighlight:undefined}/>)}</div><p className={styles.lead}>Underdog victories in CI-rated contests.</p>
+      <h2 id="upsets-heading">Never count anyone out.</h2><Metric value={59}/><div className={styles.oddsDots} data-rewind-reveal aria-hidden="true">{Array.from({length:100},(_,i)=><i key={i} className={i<9?styles.oddsHighlight:undefined}/>)}</div><p className={styles.lead}>Underdog victories in CI-rated contests.</p>
       <div className={styles.feature}><strong>9.2%</strong><span>Tony Robbins · Wild Turkey<br/>Lowest recorded pre-match win probability for a winner.</span></div>
       <p className={styles.note}>Underdog wins count each contest once, using frozen win probabilities below 50%.</p>
     </Chapter>
@@ -130,7 +130,7 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="next" index={11} bg="#B9DDF2" fg="#101820">
       <h2 id="next-heading">Eight teams.<br/>One community.</h2><Metric value={9}/><p className={styles.lead}>Regular-season matches still to be played.</p>
-      <SeasonMontage/><p className={styles.closing}>Fun. Fellowship. Disc Golf.</p><ShareRewind/>
+      <SeasonMontage/><p className={styles.note}>Artwork from the first three round recaps.</p><p className={styles.closing}>Fun. Fellowship. Disc Golf.</p><ShareRewind/>
       <div className={styles.links}><Link className={styles.cta} href="/schedule">See the remaining schedule →</Link><Link className={styles.cta} href="/stories/2026-27-round-3-recap">Round 3 recap →</Link><a className={styles.cta} href="#start">Replay ↑</a></div>
       <p className={styles.note}>First-half snapshot · December 14, 2026 · published Rounds 1–3 only. Excludes postponed Cougar Country–Ninjas. Final season Rewind will follow the championship.</p>
     </Chapter>
