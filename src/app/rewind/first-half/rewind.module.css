@@ -135,3 +135,10 @@
 @media(max-width:750px){.photoSpread{grid-template-columns:1fr;gap:14px}.honors{grid-template-columns:1fr}.honors article{min-height:230px}.honors .awardLabel{min-height:0;margin-bottom:16px}.honors strong{font-size:68px}.formatCards{gap:8px}.formatCards article{padding:18px 12px}.logoStrip .logo{width:36px;height:36px}.teamSpotlight{gap:14px}}
 @media(max-width:360px){.logoStrip{gap:5px}.logoStrip .logo{width:31px;height:31px}.nav{gap:6px;padding-inline:10px}}
 @media print{.awardShare{display:none}.honors article{color:#111!important;background:#fff!important;border:1px solid #111}.photoPlaceholder{color:#111}}
+
+/* Burnt Mill Creek: matched-height portrait and six-photo montage. */
+.communitySpread{grid-template-columns:minmax(0,3fr) minmax(0,5fr);align-items:start;gap:16px}
+.communitySpread .photoSlot:first-child{aspect-ratio:3/4}
+.communitySpread .photoSlot:last-child{aspect-ratio:5/4}
+.communitySpread .photoSlot img{object-fit:contain}
+@media(max-width:750px){.communitySpread{grid-template-columns:1fr}.communitySpread .photoSlot:first-child{width:min(100%,440px);justify-self:center}}
