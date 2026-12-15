@@ -76,7 +76,7 @@ export default function LevelUpPage() {
               <article><span>02 / THROW</span><h3>Custom discs</h3><p>Our first Level Up custom discs have been ordered.</p></article>
               <article><span>03 / REPRESENT</span><h3>League shirts</h3><p>New Level Up shirts are in development. Merchandise proceeds support the youth league.</p></article>
             </div>
-            <p className={styles.note}>Registration details and the next season's schedule will be announced when available.</p>
+            <p className={styles.note}>Registration details and the next season's schedule will be announced when available.</p><Link href="/levelup/register" className={styles.reviewLink}>Spring 2027 registration ↗</Link>
           </div>
         </section>
       </main>
