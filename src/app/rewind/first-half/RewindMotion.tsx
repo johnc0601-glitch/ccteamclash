@@ -36,6 +36,8 @@ export function RewindMotion() {
     if(!root) return;
     const chapters=Array.from(root.querySelectorAll<HTMLElement>('section[data-rewind-chapter]'));
     const progress=root.querySelector<HTMLElement>('[data-rewind-progress]');
+    const current=root.querySelector<HTMLElement>('[data-rewind-current]');
+    const links=Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-rewind-link]'));
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0;
     let active='';
@@ -47,6 +49,10 @@ export function RewindMotion() {
       const target=[...chapters].reverse().find(chapter=>chapter.getBoundingClientRect().top<=window.innerHeight*.48)??chapters[0];
       if(target && target.id!==active){
         active=target.id;
+        const index=chapters.indexOf(target)+1;
+        const label=links.find(link=>link.dataset.rewindLink===target.id)?.textContent;
+        if(current) current.textContent=String(index).padStart(2,'0')+' / '+String(chapters.length).padStart(2,'0')+' · '+(label??'First half');
+        links.forEach(link=>{if(link.dataset.rewindLink===target.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
         root?.style.setProperty('--active-color',getComputedStyle(target).getPropertyValue('--chapter-bg').trim());
       }
     }
@@ -96,4 +102,29 @@ export function ShareRewind() {
     },'image/png');
   }
   return <div className={styles.share}><button type="button" className={styles.cta} onClick={download}>Download first-half share card ↓</button><span role="status">{message}</span></div>;
+}
+
+type Achievement = {name:string;team:string;value:string;description:string;bg:string;fg:string;slug:string};
+
+export function AchievementShare({name,team,value,description,bg,fg,slug}:Achievement){
+ const [message,setMessage]=useState('');
+ function download(){
+  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+  const ctx=canvas.getContext('2d');if(!ctx){setMessage('Image export is unavailable.');return;}
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+  ctx.strokeStyle=fg;ctx.globalAlpha=.2;ctx.lineWidth=4;
+  for(let i=0;i<14;i++){ctx.beginPath();ctx.ellipse(1050,760,100+i*50,160+i*52,-.4,0,Math.PI*2);ctx.stroke();}
+  ctx.globalAlpha=1;ctx.fillStyle=fg;
+  ctx.font='bold 31px Arial';ctx.fillText('CCTEAMCLASH / FIRST HALF',70,105,940);
+  ctx.font='900 84px Arial';ctx.fillText('CLASH REWIND.',64,225,950);
+  ctx.font='bold 34px Arial';ctx.fillText(description.toUpperCase(),70,340,940);
+  ctx.font='900 216px Arial';ctx.fillText(value,56,670,960);
+  ctx.fillRect(70,735,940,4);
+  ctx.font='900 90px Arial';ctx.fillText(name,65,880,950);
+  ctx.font='bold 48px Arial';ctx.fillText(team,70,965,940);
+  ctx.font='bold 32px Arial';ctx.fillText('FUN. FELLOWSHIP. DISC GOLF.',70,1220,940);
+  ctx.font='25px Arial';ctx.fillText('2026–27 · CCTEAMCLASH.COM',70,1280,940);
+  canvas.toBlob(blob=>{if(!blob){setMessage('Image export failed.');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clash-rewind-'+slug+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);setMessage('Share card prepared.');},'image/png');
+ }
+ return <div className={styles.awardShare}><button type="button" onClick={download} aria-label={'Download achievement card for '+name}>Share card ↓</button><span role="status">{message}</span></div>;
 }
