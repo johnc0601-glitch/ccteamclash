@@ -1,5 +1,6 @@
 "use client";
 import { useRef,useState } from "react";
+import { springRecapForSlot } from "../seasonArchive";
 import { mutateOffice } from "./actions";
 import type { Event,Season,EventDraft } from "./types";
 import styles from "./office.module.css";
@@ -8,7 +9,10 @@ type Photo={id:string;src:string;caption:string;alt:string;visible:boolean;posit
 type Draft={title:string;course:string;date:string;recap:string;album:string;cover:string|null;photos:Photo[]};
 const finaleRecap="Fourteen young disc golfers took part in the final recorded event of the fall season at Castle Hayne Park. The Back 9 finale brought the 2026 fall schedule to a close. Thank you to all the players and families who joined Level Up this year.";
 const isFinale=(season:Season,event:Event)=>season.year===2026&&season.term==="Fall"&&event.slot===8;
-const seed=(season:Season,event:Event):Draft=>({title:isFinale(season,event)?"Castle Hayne Back 9 Finale":event.course||"Event "+event.slot,course:event.course,date:event.event_date??"",recap:isFinale(season,event)?finaleRecap:"",album:"",cover:null,photos:[]});
+const seed=(season:Season,event:Event):Draft=>{
+ const archived=season.year===2026&&season.term==="Spring"?springRecapForSlot(event.slot):undefined;
+ return {title:isFinale(season,event)?"Castle Hayne Back 9 Finale":event.course||"Event "+event.slot,course:event.course,date:event.event_date??archived?.date??"",recap:archived?.recap??(isFinale(season,event)?finaleRecap:""),album:archived?.albumUrl&&safeAlbum(archived.albumUrl)?archived.albumUrl:"",cover:null,photos:[]};
+};
 async function processPhoto(file:File):Promise<string>{
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>25*1024*1024)throw Error("Use JPEG, PNG or WebP photos under 25 MB.");
  const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
