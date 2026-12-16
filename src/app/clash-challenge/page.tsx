@@ -48,6 +48,10 @@ export default async function ClashChallengePage({
             :season.selectedState==='future'?' · Upcoming':' · Results'}
         </span>:null}
       </header>
+      <Link href="/clash-challenge/leaderboard" className={styles.leaderboardLink}>
+        <span aria-hidden="true"><span className="cc-classic-icon">🏆</span><PixelIcon name="trophy" size={20}/></span>
+        Leaderboard <span aria-hidden="true">→</span>
+      </Link>
       {query.saved?<p role="status" className={styles.message}>{query.saved}</p>:null}
       {query.error?<p role="alert" className={styles.message+' '+styles.error}>{query.error}</p>:null}
       {season.rounds.length?<ClashChallengeRoundSelect rounds={season.rounds} selectedRound={season.selectedRound}/>:null}
