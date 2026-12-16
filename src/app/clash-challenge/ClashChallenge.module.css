@@ -329,3 +329,25 @@
 :global(html[data-cc-theme="clash86"]) .reviewTeamTile[data-selected="true"]{box-shadow:2px 2px 0 var(--result-accent,var(--cc-retro-cyan))}
 :global(html[data-cc-theme="clash86"]) .reviewCard[data-grade="correct"],:global(html[data-cc-theme="clash86"]) .reviewCard[data-grade="incorrect"]{border-color:var(--result-accent)}
 @media(max-width:385px){.reviewTeamTile .logo,.reviewTeamTile .logoFallback{width:48px;height:48px}.reviewTeamScore{font-size:1.35rem}.reviewTeamFlags{font-size:.58rem}}
+
+/* Compact season standings; use the same Challenge colors and theme tokens. */
+.leaderboardLink{display:flex;align-items:center;justify-content:center;gap:9px;width:min(100%,280px);box-sizing:border-box;margin:0 auto 18px;padding:12px 15px;border-radius:10px;border:1px solid var(--cc-gold,#e9c67e);background:var(--cc-gold,#e9c67e);color:#132538!important;text-decoration:none;font-weight:850}
+.leaderboardLink:hover{filter:brightness(1.08)}
+.leaderboardWrap{max-width:800px;margin:auto}
+.leaderboardBack{display:inline-block;margin-bottom:20px;color:#b7d8f4;text-decoration:none;font-size:.86rem;font-weight:700}
+.leaderboardTableWrap{border:1px solid #ffffff2b;border-radius:12px;background:#132538;overflow:hidden}
+.leaderboardTable{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;color:#f2f5f9}
+.leaderboardTable th,.leaderboardTable td{padding:12px 6px;border-bottom:1px solid #ffffff17;text-align:center;font-size:.85rem}
+.leaderboardTable thead th{font-size:.72rem;color:#b7c8dc;background:#1b3047}
+.leaderboardTable th:first-child{width:9%}
+.leaderboardTable th:nth-child(2){width:36%;text-align:left;overflow-wrap:anywhere}
+.leaderboardTable th:last-child{width:14%;color:var(--cc-gold,#e9c67e)}
+.leaderboardTable tbody th{font-weight:700}
+.leaderboardTable tbody tr:last-child>*{border-bottom:0}
+.leaderboardTable tbody tr[data-mine="true"]{background:#e9c67e24}
+.leaderboardTable tbody tr[data-mine="true"] th{color:var(--cc-gold,#e9c67e)}
+.leaderboardTable small{font-size:.7em;white-space:nowrap}
+.leaderboardTotal{font-weight:850;color:var(--cc-gold,#e9c67e)}
+:global(html[data-cc-theme="clash86"]) .leaderboardLink,:global(html[data-cc-theme="clash86"]) .leaderboardTableWrap{border-radius:0}
+:global(html[data-cc-theme="clash86"]) .leaderboardLink{box-shadow:3px 3px 0 var(--cc-retro-pink)}
+@media(max-width:480px){.leaderboardTable th,.leaderboardTable td{padding:10px 3px;font-size:.76rem}.leaderboardTable thead th{font-size:.66rem}.leaderboardTable th:nth-child(2){width:33%}}
