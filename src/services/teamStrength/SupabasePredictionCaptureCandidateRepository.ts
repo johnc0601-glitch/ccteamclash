@@ -161,7 +161,7 @@ implements PredictionCaptureCandidateRepository {
       .eq('id', courseId)
       .maybeSingle();
     if (error) throw error;
-    return classifyClashVenueFromIds(homeTeamId, data?.home_team_id);
+    return classifyClashVenueFromIds(homeTeamId, data?.home_team_id, courseId);
   }
 
   private async getActiveMemberships(
