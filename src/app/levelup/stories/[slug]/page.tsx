@@ -30,6 +30,7 @@ export default async function EventPage({params}: Props) {
     <section className={styles.eventRecap}><h2>Event recap</h2>{event.recap ? <p>{event.recap}</p> : <p>Recap and photographs will be added to the archive.</p>}
       {!event.date && <p className={styles.note}>The event was rescheduled; the exact date is pending confirmation.</p>}
       {event.albumUrl && <a className={styles.archiveLink} href={event.albumUrl}>View event photo album ↗</a>}
+      {event.recapSource && <p className={styles.note}>Recap adapted from the <a href={event.recapSource}>original Level Up website</a>.</p>}
       <p><a className={styles.archiveLink} href={leagueScheduleUrl}>View the league schedule on UDisc ↗</a></p>
     </section>
     <nav className={styles.eventPager} aria-label="Other league events">{newer && <Link href={"/levelup/stories/" + newer.slug}>← Newer event: {newer.course}</Link>}{older && <Link href={"/levelup/stories/" + older.slug}>Older event: {older.course} →</Link>}</nav>
