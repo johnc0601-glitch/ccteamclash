@@ -40,7 +40,8 @@ export async function loadClashChallengeLeaderboard(viewerId:string|null):Promis
   ).map(r=>[r.match_id,r]));
   const offered=new Set(matches.filter(m=>polls.has(m.id)).map(m=>m.round_id));
   const now=Date.now();
-  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
+  const dateParts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));
+  const today=dateParts.year+'-'+dateParts.month+'-'+dateParts.day;
   const picks:LeaderboardPick[]=[];
   // Read only published match votes. Never return pending choices or account identifiers.
   for(const match of matches){
