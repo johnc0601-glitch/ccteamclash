@@ -24,7 +24,7 @@ export function rankChallengePicks(picks:LeaderboardPick[],names:ReadonlyMap<str
     seen.add(key);
     const name=names.get(pick.profileId);
     if(!name)continue;
-    const entry=entries.get(pick.profileId)??{name,mine:viewerId===pick.profileId,rank:0,total:0,rounds:{}};
+    const entry:LeaderboardRow=entries.get(pick.profileId)??{name,mine:viewerId===pick.profileId,rank:0,total:0,rounds:{}};
     const points=outcome==='correct'?1:0;
     entry.rounds[pick.round]=(entry.rounds[pick.round]??0)+points;
     entry.total+=points;
