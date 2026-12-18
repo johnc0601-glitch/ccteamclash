@@ -1,7 +1,7 @@
 import "server-only";
 type Order={id:string;name:string;email:string;qty:number;total_cents:number;method:"venmo"|"cash"};
 export async function sendPutterEmails(o:Order):Promise<"sent"|"failed">{
- const key=process.env.LEVELUP_RESEND_API_KEY;
+ const key=process.env.LEVELUP_RESEND_API_KEY||process.env.RESEND_API_KEY;
  if(!key)return "failed";
  const ref="LU-"+o.id,amount="$"+(o.total_cents/100).toFixed(2),method=o.method==="venmo"?"Venmo":"Cash in person";
  const lines=["Order: "+ref,"Putters: "+o.qty,"Total: "+amount,"Payment: "+method];
