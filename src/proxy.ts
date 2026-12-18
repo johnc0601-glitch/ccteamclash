@@ -15,11 +15,19 @@ export async function proxy(request: NextRequest) {
   // Handle it before any Clash auth or match lookup; Level Up's Office
   // uses its own scoped session and administrator authorization.
   const host = (request.headers.get('host') ?? '').split(':')[0].toLowerCase();
-  if (host === 'levelupdg.com' || host === 'www.levelupdg.com') {
-    const pathname = request.nextUrl.pathname;
+  const levelUpHost = host === 'levelupdg.com' || host === 'www.levelupdg.com';
+  const levelUpComingSoon = process.env.VERCEL_ENV === 'production' && process.env.LEVELUP_PUBLIC_LAUNCH !== 'true';
+  const pathname = request.nextUrl.pathname;
+  // Keep the complete build available in protected previews, not on public production URLs.
+  if (levelUpComingSoon && (pathname === '/levelup' || pathname.startsWith('/levelup/')) &&
+      pathname !== '/levelup/coming-soon' && pathname !== '/levelup/level-up-retro-logo.svg' &&
+      pathname !== '/levelup/office' && !pathname.startsWith('/levelup/office/')) {
+    return NextResponse.redirect(new URL('https://levelupdg.com/'), 307);
+  }
+  if (levelUpHost) {
     if (pathname === '/') {
       const url = request.nextUrl.clone();
-      url.pathname = '/levelup';
+      url.pathname = levelUpComingSoon ? '/levelup/coming-soon' : '/levelup';
       return NextResponse.rewrite(url);
     }
     if (pathname === '/favicon.ico') {
@@ -36,6 +44,10 @@ export async function proxy(request: NextRequest) {
       return NextResponse.next();
     }
     return new NextResponse('Not found', {status: 404});
+  }
+  // Level Up's own Office session remains independent of Clash auth on shared hosts.
+  if (pathname === '/levelup' || pathname.startsWith('/levelup/')) {
+    return NextResponse.next();
   }
   // Block the unpublished AI Center before streaming a page shell (which can otherwise return HTTP 200).
   if (/^\/stats\/ai\/?$/.test(request.nextUrl.pathname) && process.env.AI_STATS_CENTER_ENABLED !== 'true') {
@@ -159,6 +171,7 @@ export const config = {
   matcher: [
     { source: '/:path*', has: [{type: 'host', value: 'levelupdg.com'}] },
     { source: '/:path*', has: [{type: 'host', value: 'www.levelupdg.com'}] },
+    '/levelup/:path*',
     '/stats/ai',
     '/account/:path*',
     '/admin/:path*',
