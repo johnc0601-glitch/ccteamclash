@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   // Keep the complete build available in protected previews, not on public production URLs.
   if (levelUpComingSoon && (pathname === '/levelup' || pathname.startsWith('/levelup/')) &&
       pathname !== '/levelup/coming-soon' && pathname !== '/levelup/level-up-retro-logo.svg' &&
-      pathname !== '/levelup/putters' && pathname !== '/levelup/putters-collection.webp' &&
+      pathname !== '/levelup/putters' && pathname !== '/levelup/putters-collection.jpg' &&
       pathname !== '/levelup/office' && !pathname.startsWith('/levelup/office/')) {
     return NextResponse.redirect(new URL('https://levelupdg.com/'), 307);
   }
