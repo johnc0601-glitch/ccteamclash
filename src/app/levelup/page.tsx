@@ -49,10 +49,9 @@ export default function LevelUpPage() {
         <section id="season" className={styles.season} aria-labelledby="season-heading">
           <div className={styles.wrap + " " + styles.stats}>
             <div><p className={styles.kicker}>OUR FIRST YEAR · 2026</p><h2 id="season-heading">Look how far<br />we've come.</h2><Link href="/levelup/year-in-review" className={styles.reviewLink}>2026 year in review ↗</Link></div>
-            <div className={styles.stat}><strong>{annual.players}</strong><span>Participating players*</span></div>
+            <div className={styles.stat}><strong>{annual.players}</strong><span>Participating players</span></div>
             <div className={styles.stat}><strong>{annual.visits}</strong><span>Attendances across {annual.sessions} events</span></div>
           </div>
-          <div className={styles.wrap}><p className={styles.note}>*Provisional player count from spring and fall attendance records.</p></div>
         </section>
         <section id="about" className={styles.about} aria-labelledby="about-heading">
           <div className={styles.wrap + " " + styles.split}>
