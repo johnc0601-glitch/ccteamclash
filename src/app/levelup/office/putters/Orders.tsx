@@ -1,0 +1,13 @@
+"use client";
+import {useState,useTransition} from "react";
+import {putterAdmin} from "../../putters/actions";
+import styles from "../../putters/putters.module.css";
+type Order={id:string;name:string;email:string;qty:number;total_cents:number;method:"cash"|"venmo";paid:boolean;collected:boolean;cancelled:boolean;created_at:string};
+type State={accepting:boolean;capacity:number;orders:Order[]};
+const money=(n:number)=>"$"+(n/100).toFixed(2);
+export default function Orders({initial}:{initial:State}){
+ const [data,setData]=useState(initial),[error,setError]=useState(""),[pending,start]=useTransition();
+ const run=(cmd:Parameters<typeof putterAdmin>[0])=>{setError("");start(async()=>{const r=await putterAdmin(cmd);if(r.ok)setData(r.data);else setError(r.error);});};
+ const active=data.orders.filter(o=>!o.cancelled),reserved=active.reduce((s,o)=>s+o.qty,0),paid=active.filter(o=>o.paid),received=paid.reduce((s,o)=>s+o.total_cents,0);
+ return <section className={styles.order}><h2>Inventory & orders</h2><p><strong>{data.capacity-reserved}</strong> available · {reserved} reserved · {paid.reduce((s,o)=>s+o.qty,0)} paid</p><p>{money(received)} received · {money(received-paid.reduce((s,o)=>s+o.qty*1100,0))} gross profit before fees</p><p>Ordering: <strong>{data.accepting?"Open":"Closed"}</strong></p><div className={styles.actions}><button disabled={pending} onClick={()=>run({kind:"open",accepting:!data.accepting})}>{data.accepting?"Close orders":"Open orders"}</button><button disabled={pending} onClick={()=>run({kind:"load"})}>Refresh</button></div>{error&&<p role="alert">{error}</p>}<div className={styles.scroll}><table className={styles.adminTable}><thead><tr><th>Customer / reference</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>{data.orders.map(o=><tr key={o.id}><td><strong>{o.name}</strong><br/><a href={"mailto:"+o.email}>{o.email}</a><br/><small>LU-{o.id}</small><br/><small>{new Date(o.created_at).toLocaleString("en-US",{timeZone:"America/New_York"})}</small></td><td>{o.qty} · {money(o.total_cents)}<br/>{o.method==="venmo"?"Venmo":"Cash"}</td><td>{o.cancelled?"Cancelled":o.collected?"Collected":o.paid?"Paid":"Unpaid"}</td><td>{!o.cancelled&&!o.collected&&<>{!o.paid?<><button disabled={pending} onClick={()=>run({kind:"paid",id:o.id})}>Mark paid</button><button disabled={pending} onClick={()=>{if(confirm("Cancel this unpaid order and release the discs?"))run({kind:"cancel",id:o.id});}}>Cancel</button></>:<button disabled={pending} onClick={()=>run({kind:"collected",id:o.id})}>Mark collected</button>}</>}</td></tr>)}</tbody></table></div>{data.orders.length===0&&<p>No orders yet.</p>}</section>;
+}
