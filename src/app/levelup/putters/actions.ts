@@ -8,7 +8,7 @@ import {adminClient,configured} from "../office/database";
 import {sendPutterEmails} from "./emails";
 type Input={request_id:string;name:string;email:string;qty:number;method:"venmo"|"cash"};
 type Result={ok:true;id:string;qty:number;total_cents:number;receipt:"sent"|"failed"|"previous"}|{ok:false;error:string};
-const ready=()=>configured()&&Boolean(process.env.LEVELUP_REGISTRATION_GATEWAY_KEY&&process.env.LEVELUP_RESEND_API_KEY)&&process.env.LEVELUP_PUTTERS_READY==="true";
+const ready=()=>configured()&&Boolean(process.env.LEVELUP_PUTTER_GATEWAY_KEY&&(process.env.LEVELUP_RESEND_API_KEY||process.env.RESEND_API_KEY))&&process.env.LEVELUP_PUTTERS_READY==="true";
 function client(key?:string){return createClient(process.env.LEVELUP_SUPABASE_URL!,process.env.LEVELUP_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false},...(key?{global:{headers:{"x-levelup-intake":key}}}:{})});}
 export async function putterAvailable(){try{if(!ready())return false;const {data,error}=await client().rpc("levelup_putter_status");return !error&&data===true;}catch{return false;}}
 export async function submitPutter(input:Input,trap:string):Promise<Result>{
@@ -16,7 +16,7 @@ export async function submitPutter(input:Input,trap:string):Promise<Result>{
  if(!ready()||trap||!input||typeof input.name!=="string"||typeof input.email!=="string"||typeof input.request_id!=="string"||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.request_id))||!Number.isInteger(input.qty)||input.qty<1||input.qty>10||!["venmo","cash"].includes(input.method))return {ok:false,error:"Please check your order details."};
  const name=input.name.trim(),email=input.email.trim().toLowerCase();
  if(!name||name.length>120||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||/[\r\n]/.test(name+email))return {ok:false,error:"Please enter a valid name and email."};
- const key=process.env.LEVELUP_REGISTRATION_GATEWAY_KEY!;
+ const key=process.env.LEVELUP_PUTTER_GATEWAY_KEY!;
  const ip=(await headers()).get("x-vercel-forwarded-for")?.trim()??"";
  if(!isIP(ip))return {ok:false,error:"Ordering is unavailable. Please email Level Up."};
  const bucket=createHmac("sha256",key).update("putters:"+ip).digest("hex");
