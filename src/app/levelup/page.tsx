@@ -9,7 +9,8 @@ import { annual } from "./participation2026";
 export const metadata: Metadata = {
   title: { absolute: "Level Up Disc Golf | Youth League · Wilmington, NC" },
   description: "A youth disc golf league in Wilmington, North Carolina. Learn the game, build confidence, and enjoy time outdoors.",
-  robots: { index: false, follow: false },
+  alternates: { canonical: "https://levelupdg.com/" },
+  robots: { index: process.env.VERCEL_ENV === "production", follow: process.env.VERCEL_ENV === "production" },
 };
 
 const links = [
