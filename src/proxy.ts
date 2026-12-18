@@ -11,6 +11,32 @@ type CookieUpdate = {
 };
 
 export async function proxy(request: NextRequest) {
+  // The Level Up domain shares the deployment, not the Clash site surface.
+  // Handle it before any Clash auth or match lookup; Level Up's Office
+  // uses its own scoped session and administrator authorization.
+  const host = (request.headers.get('host') ?? '').split(':')[0].toLowerCase();
+  if (host === 'levelupdg.com' || host === 'www.levelupdg.com') {
+    const pathname = request.nextUrl.pathname;
+    if (pathname === '/') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/levelup';
+      return NextResponse.rewrite(url);
+    }
+    if (pathname === '/favicon.ico') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/levelup/level-up-retro-logo.svg';
+      return NextResponse.redirect(url, 307);
+    }
+    if (pathname === '/robots.txt') {
+      return new NextResponse('User-agent: *\nDisallow: /levelup/office\nDisallow: /levelup/register\n', {
+        headers: {'Content-Type': 'text/plain; charset=utf-8'},
+      });
+    }
+    if (pathname === '/levelup' || pathname.startsWith('/levelup/') || pathname.startsWith('/_next/')) {
+      return NextResponse.next();
+    }
+    return new NextResponse('Not found', {status: 404});
+  }
   // Block the unpublished AI Center before streaming a page shell (which can otherwise return HTTP 200).
   if (/^\/stats\/ai\/?$/.test(request.nextUrl.pathname) && process.env.AI_STATS_CENTER_ENABLED !== 'true') {
     return new NextResponse('Not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
@@ -131,6 +157,8 @@ function applySupabaseState(
 
 export const config = {
   matcher: [
+    { source: '/:path*', has: [{type: 'host', value: 'levelupdg.com'}] },
+    { source: '/:path*', has: [{type: 'host', value: 'www.levelupdg.com'}] },
     '/stats/ai',
     '/account/:path*',
     '/admin/:path*',

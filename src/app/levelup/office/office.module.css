@@ -1,0 +1,127 @@
+.office,.login{--red:#a63122;--ink:#262e26;--cream:#f7efdd;--line:#d4bfa0;color:var(--ink);padding:40px 0 70px}
+.office h1,.login h1{font-size:clamp(36px,6vw,70px);line-height:1;letter-spacing:-.05em;font-weight:950;margin:0 0 10px}
+.office h2{font-size:clamp(26px,4vw,45px);font-weight:950;letter-spacing:-.04em;margin:0}
+.office h3{font-size:22px;font-weight:900;margin:24px 0 12px}
+.office p,.login p{margin:8px 0;line-height:1.5}
+.office .eyebrow,.login .eyebrow{color:var(--red);font-size:12px;font-weight:900;letter-spacing:.1em}
+.demo{background:#f3c26d;color:#262e26;border:1px solid #8b5328;padding:14px 20px;margin:0 0 24px;border-radius:5px}
+.office button,.login button,.signout button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;background:#a63122;color:#fff;border:1px solid #a63122;border-radius:5px;font-weight:800;cursor:pointer;text-align:center}
+.office button:disabled,.login button:disabled{opacity:.5;cursor:not-allowed}
+.office button:focus-visible,.office input:focus-visible,.office select:focus-visible,.login input:focus-visible{outline:3px solid #a63122;outline-offset:3px}
+.office label,.login label{font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:5px;min-width:0}
+.office input,.office select,.login input{font:inherit;font-size:16px;color:#262e26;min-height:46px;max-width:100%;min-width:0;border:1px solid #bba584;background:#fffdf5;border-radius:5px;padding:10px 12px}
+.formRow,.seasonRow{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:20px 0}
+.seasonRow{justify-content:space-between;align-items:center}
+.events{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:15px 0 25px}
+.events button,.tabs button{background:#fbf5e8;color:#262e26;border-color:#bba584}
+.events button{display:flex;flex-direction:column;gap:4px;padding:9px 5px;min-width:0;overflow-wrap:anywhere}
+.events button b{font-size:25px;line-height:1}
+.events button small,.events button span{font-size:10px;line-height:1.2}
+.events button.selected,.tabs button.selected{background:#a63122;color:#fff;border-color:#a63122}
+.panel{border:1px solid #d4bfa0;background:#fffaf0;padding:clamp(14px,4vw,32px);border-radius:7px}
+.eventHead{display:flex;justify-content:space-between;gap:15px;align-items:center}
+.count{display:flex;flex-direction:column;align-items:center;background:#a63122;color:white;padding:10px 18px;border-radius:4px;white-space:nowrap}
+.count strong{font-size:36px;line-height:1}
+.count span{font-size:12px}
+.office details{margin:15px 0}
+.office summary{font-size:14px;font-weight:800;color:#a63122;cursor:pointer;padding-block:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #d4bfa0;padding-top:20px;margin-top:20px}
+.search{margin-block:20px;max-width:500px}
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.roster button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:#f7efdd;color:#262e26;border-color:#d4bfa0;min-height:54px}
+.roster button strong{font-size:12px;text-align:right}
+.roster button.present{background:#e2f0dc;color:#234c2e;border-color:#558155}
+.metricInputs,.bestGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.measureForm{padding:0 0 20px;border-bottom:1px solid #d4bfa0}
+.measureForm button+button{margin-left:8px}
+.bestGrid article{display:flex;flex-direction:column;gap:6px;border:1px solid #d4bfa0;padding:14px;background:#f7efdd;border-radius:4px}
+.bestGrid strong{font-size:clamp(22px,4vw,36px);line-height:1;color:#a63122}
+.bestGrid span,.bestGrid small{font-size:12px}
+.tableWrap{overflow-x:auto;max-width:100%;margin:15px 0}
+.tableWrap table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}
+.tableWrap td,.tableWrap th{padding:12px 9px;border-bottom:1px solid #d4bfa0;white-space:nowrap}
+.tableWrap th:first-child{text-align:left}
+.tableWrap th small{display:block;font-weight:400;font-size:11px}
+.tableWrap thead,.tableWrap tfoot{background:#f1dfbe;font-weight:800}
+.finalize{margin-top:25px;border-top:1px solid #d4bfa0;padding-top:20px;display:flex;justify-content:flex-end}
+.status{position:sticky;bottom:0;background:#fffaf0;border-top:1px solid #d4bfa0;color:#262e26;font-weight:800;padding:8px;min-height:20px}
+.login{max-width:430px;margin:auto}
+.login form{display:grid;gap:15px;margin-top:25px}
+.signout{display:flex;justify-content:flex-end;padding-top:20px}
+@media(max-width:750px){.events{grid-template-columns:repeat(4,minmax(0,1fr))}.roster{grid-template-columns:1fr}.metricInputs,.bestGrid{grid-template-columns:1fr}.eventHead{align-items:start}.office{padding-top:25px}.tabs button{flex:1;font-size:13px;padding:10px 8px}.formRow label{flex:1;min-width:110px}}
+
+/* Level Up pill controls and explicit file import feedback */
+.seasonPills{display:flex;flex-wrap:wrap;gap:8px}
+.office .seasonPills button,.office .tabs button{border-radius:999px;background:#fbf5e8;color:#262e26;border-color:#bba584;padding:10px 18px}
+.office .seasonPills button.selected,.office .tabs button.selected{background:#a63122;color:#fff;border-color:#a63122}
+.office .tabs{margin:12px 0 18px;padding:0;border:0}
+.office .events button{border-radius:26px;min-height:78px;padding:12px 7px}
+.office .events button small{font-size:11px}
+.office .events button span{font-size:11px;font-weight:700}
+.attendancePill,.gridPresent,.gridEmpty{display:inline-flex;justify-content:center;align-items:center;border-radius:999px;padding:5px 10px;min-width:29px;background:#efe2c8;color:#6c5130;font-size:12px;font-weight:800}
+.present .attendancePill,.gridPresent{background:#cde7ce;color:#234c2e}
+.gridEmpty{background:#eee8db;color:#6b6251}
+.importLabel{margin-top:10px}
+.office .importNotice{padding:9px 13px;border-radius:8px;background:#fff7df;color:#533a19;font-size:14px;font-weight:800;margin-top:10px;overflow-wrap:anywhere}
+.office .importNotice.success{background:#e1f1df;color:#234c2e}
+.office .importNotice.error{background:#ffede6;color:#8e241b}
+@media(max-width:750px){.office .seasonPills button,.office .tabs button{padding:10px 13px;font-size:13px}.office .events button{border-radius:20px}}
+
+/* Event editor / local photo manager */
+.office .panel[hidden]{display:none}
+.office .seasonPills+nav.events,.office .seasonPills+.panel{margin-top:18px}
+.managerIntro{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:10px 0 18px}
+.managerIntro h3{margin:0}
+.draftPill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#efdfbb;color:#6d4521;font-size:11px;font-weight:900;letter-spacing:.03em}
+.localNote{padding:13px 16px;border-radius:7px;background:#f2e4c9;border-left:4px solid #a63122;font-size:13px}
+.eventCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 30px}
+.office .eventCards button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;gap:5px;background:#fbf5e8;border:1px solid #d4bfa0;color:#262e26;padding:12px;border-radius:16px;overflow:hidden}
+.eventCards button img,.eventCardIcon{width:100%;aspect-ratio:16/7;object-fit:cover;display:grid;place-items:center;border-radius:8px;background:#ecd9b5}
+.eventCardIcon{font-size:32px;color:#a63122}
+.eventCards button>span:not(.eventCardIcon),.eventCards button small{font-size:10px;font-weight:800;line-height:1.3}
+.eventCards button strong{font-size:14px;line-height:1.2}
+.office .eventCards button.activeEvent{border:2px solid #a63122;background:#f5e1cb;box-shadow:inset 0 0 0 1px #a63122}
+.managerFields{border:0;padding:0;margin:22px 0;min-width:0}
+.managerFields>label{margin:15px 0}
+.editGrid{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:12px}
+.office textarea{font:inherit;font-size:16px;min-height:130px;border:1px solid #bba584;background:#fffdf5;border-radius:7px;padding:12px;color:#262e26;resize:vertical;max-width:100%}
+.uploadZone{border:2px dashed #bba584;background:#f7efdd;padding:20px;border-radius:10px}
+.uploadZone small{font-weight:400}
+.photoGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.photoCard{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #d4bfa0;background:#fbf5e8;border-radius:10px;min-width:0}
+.photoCard>img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:7px}
+.photoCard .draftPill{align-self:flex-start}
+.photoActions{display:flex;gap:6px;flex-wrap:wrap}
+.office .photoActions button{font-size:11px;min-height:44px;padding:6px 10px;background:#fffaf0;color:#262e26;border-color:#bba584;border-radius:999px}
+.office .photoActions button:hover:not(:disabled){border-color:#a63122;color:#a63122}
+.office .permissionCheck{display:flex;align-items:center;flex-direction:row;gap:12px;background:#f3e6ce;padding:12px;border-radius:8px}
+.office .permissionCheck input{appearance:auto;width:20px;height:20px;min-height:20px;flex-shrink:0}
+.recapPreview{margin:22px 0;padding:clamp(16px,4vw,35px);border:1px solid #d4bfa0;background:#f7efdd;border-radius:8px}
+.previewCover,.previewPlaceholder{width:100%;aspect-ratio:16/10;border-radius:8px;object-fit:cover;margin-top:15px}
+.previewPlaceholder{display:grid;place-items:center;background:#ecd9b5;color:#6a4c32;font-weight:800}
+.office .previewRecap{white-space:pre-wrap;font-size:18px;margin:24px 0}
+.previewGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.previewGallery figure{margin:0}
+.previewGallery img{width:100%;border-radius:6px}
+.previewGallery figcaption{font-size:13px;margin-top:5px}
+.managerBottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #d4bfa0;padding-top:20px;margin-top:20px}
+.office .managerBottom button{border-radius:999px}
+.managerBottom span{font-size:12px;color:#6a4c32}
+@media(max-width:760px){.eventCards{grid-template-columns:repeat(2,minmax(0,1fr))}.editGrid{grid-template-columns:1fr}.photoGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.photoGrid,.previewGallery{grid-template-columns:1fr}.managerIntro h2{font-size:28px}}
+
+/* Private family administration */
+.familyManager{display:grid;gap:16px}
+.familyManager h3{margin:8px 0}
+.familyList{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.familyList button{display:grid;text-align:left;gap:5px;overflow-wrap:anywhere}
+.familyList small,.merchRow small{display:block;font-size:12px}
+.familyForm{display:grid;gap:12px;border:1px solid #d9c8ac;padding:20px;border-radius:12px;background:#fffcf5;color:#292219}
+.familyForm form{display:grid;gap:10px}
+.familyForm button{justify-self:start}
+.familyForm label,.merchRow label{display:grid;gap:5px}
+.merchRows{display:grid;gap:8px}
+.merchRow{display:grid;grid-template-columns:1.4fr .8fr 1.3fr .8fr .8fr;gap:12px;align-items:center;border:1px solid #d9c8ac;border-radius:10px;padding:12px}
+.merchRow input[type=checkbox]{width:20px;height:20px;accent-color:#37614c}
+.merchRow label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+@media(max-width:740px){.merchRow{grid-template-columns:1fr 1fr}.merchRow>div:first-child{grid-column:1/-1}.familyForm{padding:12px}.familyList{grid-template-columns:1fr}}

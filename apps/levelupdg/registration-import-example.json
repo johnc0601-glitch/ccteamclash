@@ -1,0 +1,18 @@
+[
+  {
+    "guardian_name": "Example Parent",
+    "email": "parent@example.invalid",
+    "phone": "",
+    "email_opt_in": false,
+    "children": [
+      {
+        "name": "Example Child",
+        "birth_year": 2015,
+        "requested": true,
+        "shirt_size": "Youth M",
+        "returning": true
+      }
+    ],
+    "method": "person"
+  }
+]
