@@ -87,3 +87,5 @@ Photographic header refinement: the approved render's top greenery and bulbs wer
 ## December 20 integration
 
 The Holiday Edition branch is integrated against current main while preserving the newer featured Round 3 recap and Challenge leaderboard styles. The review inventory now includes all newer routes; those outside the existing approved allowlist, including Level Up (its own brand), the rewind, and the new standalone leaderboards, remain Classic-only under the existing policy. Classic and 86 Clash retain the legacy style system; new themes should use the shared semantic roles. The photographic header has two independently dimmed bulb overlays and a static footer; the old twelve-bulb illustration is not used.
+
+Footer refinement: the photographic garland is the sole decorative greenery in the footer. The former illustrated pine sprig was removed from the footer wrapper to keep the greeting and logo uncluttered; the shared loading card retains its own small illustration.

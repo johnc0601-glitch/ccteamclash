@@ -139,3 +139,16 @@ test('Holiday Edition keeps the photographic background separate from real contr
   assert.ok(header.includes('<MobileNav />'));
   assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
 });
+
+test('Holiday Edition footer uses only the photographic garland, not the illustrated sprig',()=>{
+  const css=read('src/app/christmas-theme.css');
+  const header=read('src/components/SiteHeader.tsx');
+  const footerWrapRules=[...css.matchAll(/([^{}]*\.footer-wrap[^{}]*)\{([^{}]*)\}/g)];
+  assert.ok(footerWrapRules.length);
+  for(const [,selector,body] of footerWrapRules) {
+    assert.ok(!/pine-sprig\.svg/.test(body),selector.trim());
+  }
+  assert.ok(header.includes('<HolidayGarland footer />'));
+  assert.ok(header.includes('Happy Holidays from the Clash'));
+  assert.ok(css.includes('url("/themes/christmas/holiday-photo-strip.webp")'));
+});

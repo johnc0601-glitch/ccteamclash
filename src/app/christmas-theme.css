@@ -152,15 +152,7 @@ html[data-cc-theme="christmas"] .footer-wrap .brand .christmas-footer-greeting {
   color: var(--cc-gold) !important;
 }
 html[data-cc-theme="christmas"] .footer-wrap .footer-links a { color: var(--cc-header-text); }
-html[data-cc-theme="christmas"] .footer-wrap {
-  background-image: url("/themes/christmas/pine-sprig.svg");
-  background-repeat: no-repeat;
-  background-position: right top;
-  background-size: 148px 55px;
-}
-@media (max-width: 640px) {
-  html[data-cc-theme="christmas"] .footer-wrap { background-size: 104px 39px; }
-}
+/* The photographic garland is the footer's only decorative greenery. */
 html[data-cc-theme="christmas"] [data-route-loading] [data-loading-card] {
   background-image: url("/themes/christmas/pine-sprig.svg");
   background-position: right top;
