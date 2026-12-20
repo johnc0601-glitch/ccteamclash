@@ -116,7 +116,7 @@ if(!app){
    const tools=page.locator('.desktop-tools>summary');
    await tools.waitFor({state:'visible'});
    for(const preference of ['classic','clash86']){
-    await page.evaluate(value=>{localStorage.setItem('cc-appearance',value);window.dispatchEvent(new Event('cc-appearance-change'));},preference);
+    await page.evaluate(value=>{localStorage.setItem('cc-appearance',value);localStorage.setItem('cc-appearance-holiday-2026-override','true');window.dispatchEvent(new Event('cc-appearance-change'));},preference);
     if(preference==='clash86')await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
     else await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cc-theme'));
     await page.evaluate(()=>document.fonts.ready);

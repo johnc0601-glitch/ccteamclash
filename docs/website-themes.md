@@ -30,7 +30,7 @@ The shared optional-theme defaults live in `appearance-tokens.css`. Existing Cla
 ## Scope and release checks
 
 - Classic remains the normal default; missing or invalid saved identifiers follow Automatic.
-- Device preferences use the existing `cc-appearance` key. No database migration.
+- Device preferences use the existing `cc-appearance` key; the one-time holiday launch uses the additional `cc-appearance-holiday-2026-override` marker. No database migration.
 - The installed PWA supports themes on Home, Team, Matchday, League and shared public pages. Captain Home, scouting, Matchday management and preparation also inherit the selected theme. Office, account settings, clubhouse, unknown routes and explicitly marked print worksheets remain Classic.
 - Do not change scoring, CI, player availability, matchup probabilities, registration, permissions or team identity colors to implement a theme.
 - Check homepage, schedule, Matchday (including fractional results), Challenge, standings, stats and articles at narrow phone, tablet and desktop widths.
@@ -74,7 +74,7 @@ December 2026 scope approval: the header and footer may be restyled, but all pag
 
 Christmas Matchday and Clash Challenge pass: explicit scoped styles for route-owned palette, hero, both final scoreboard components, preview, weather, installed app Matchday, and Challenge picks/review. Team colors, original logos, individual outcome treatments, disabled/selected semantics, numeric scores, controls, and layouts are retained. No new route or league data changes. Browser/build tests remain outstanding; check fractional totals, doubles names, disabled controls, correct/incorrect/push results, and mobile contrast before release.
 
-Seasonal preference policy: Automatic (seasonal) follows Christmas from December 12, 2026 through January 5, 2027, Eastern time, and returns to Classic at midnight January 6. Explicit choices are not overwritten. The Automatic option clears the device-local preference, and manual Christmas remains available after the holidays. This is code on the development branch, not a production deployment. The separate midseason review is unaffected.
+Seasonal preference policy: Automatic (seasonal) follows Christmas from December 12, 2026 through January 5, 2027, Eastern time, and returns to Classic at midnight January 6. Existing stored choices are temporarily suspended during the launch, not deleted. Visitors may select any theme immediately; that choice persists. On January 6, untouched older preferences resume, or Automatic returns to Classic. The Automatic option clears the device-local preference, and manual Christmas remains available after the holidays. This is code on the development branch, not a production deployment. The separate midseason review is unaffected.
 
 Holiday visual review refinement: bolder dark evergreen chrome, cranberry edition label and podcast/menu accents, gold-edged decorative garland trim visible on mobile and desktop, and a matching footer. Optional shared finishing variables control featured-story lighting, card edge highlights and gold button gradients; no layout, logos, navigation or data changes. The existing pine sprig and new garland trim are local SVG assets. Visual review remains required.
 
@@ -89,3 +89,5 @@ Photographic header refinement: the approved render's top greenery and bulbs wer
 The Holiday Edition branch is integrated against current main while preserving the newer featured Round 3 recap and Challenge leaderboard styles. The review inventory now includes all newer routes; those outside the existing approved allowlist, including Level Up (its own brand), the rewind, and the new standalone leaderboards, remain Classic-only under the existing policy. Classic and 86 Clash retain the legacy style system; new themes should use the shared semantic roles. The photographic header has two independently dimmed bulb overlays and a static footer; the old twelve-bulb illustration is not used.
 
 Footer refinement: the photographic garland is the sole decorative greenery in the footer. The former illustrated pine sprig was removed from the footer wrapper to keep the greeting and logo uncluttered; the shared loading card retains its own small illustration.
+
+December 20 automatic launch: the Christmas window now applies to returning and first-time visitors; visitors may opt out any time via the existing selector. The seasonal override marker is independent of navigation and the existing Classic-only safeguards.

@@ -92,9 +92,11 @@ test('seasonal default configuration agrees with the runtime policy',()=>{
   const registry=read(runtime.registry);
   const seasonal=runtime.seasonalDefault;
   assert.ok(themes.some(theme=>theme.id===seasonal.theme));
-  for(const value of [seasonal.theme,seasonal.startsAt,seasonal.endsAt]) assert.ok(registry.includes(value));
+  for(const value of [seasonal.theme,seasonal.startsAt,seasonal.endsAt,seasonal.overrideKey]) assert.ok(registry.includes(value));
   assert.ok(Date.parse(seasonal.startsAt)<Date.parse(seasonal.endsAt));
   assert.equal(seasonal.manualOverrides,true);
+  assert.equal(seasonal.temporarilySuspendPreexistingPreferences,true);
+  assert.ok(read(runtime.controller).includes('deviceAppearanceSnapshot'));
   assert.ok(read(runtime.controller).includes('value="automatic"'));
 });
 
