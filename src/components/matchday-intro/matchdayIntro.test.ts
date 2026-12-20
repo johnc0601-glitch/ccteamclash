@@ -44,3 +44,17 @@ test('intro runs only on the scheduled Eastern calendar day', () => {
   for (const date of [undefined, null, '', 'TBD', '2026-10-04'])
     assert.equal(isMatchdayToday(date, new Date('2026-10-03T16:00:00Z')), false);
 });
+
+
+test('holiday welcome falls back to existing artwork without changing normal match eligibility', () => {
+  const path = '/matches/january-match-2027';
+  assert.equal(findMatchdayIntro(path), undefined);
+  const holiday = findMatchdayIntro(path, true);
+  assert.equal(holiday?.slug, 'january-match-2027');
+  assert.equal(holiday?.art.desktop, MATCHDAY_WELCOME_ART.desktop);
+  assert.equal(holiday?.art.mobile, MATCHDAY_WELCOME_ART.mobile);
+  assert.equal(findMatchdayIntro('/schedule',true), undefined);
+  assert.equal(findMatchdayIntro('/matches/%ZZ',true), undefined);
+  assert.equal(findMatchdayIntro('/matches/january-match-2027/preparation',true), undefined);
+  assert.equal(findMatchdayIntro('/matches/kb-at-dark-knights-2026-r1',true)?.art, MATCHDAY_INTROS['kb-at-dark-knights-2026-r1']);
+});

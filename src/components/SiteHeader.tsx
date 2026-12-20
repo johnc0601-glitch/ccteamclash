@@ -30,6 +30,18 @@ function FacebookLink({size = 20}: {size?: number}) {
   );
 }
 
+/** Decorative only: never replace the real logo or navigation with artwork. */
+function HolidayGarland({footer = false}: {footer?: boolean}) {
+  return (
+    <div className={`holiday-garland${footer ? ' holiday-garland-footer' : ''}`} aria-hidden="true">
+      {!footer ? <div className="holiday-garland-lights">
+        <span className="holiday-bulb holiday-bulb-red" />
+        <span className="holiday-bulb holiday-bulb-blue" />
+      </div> : null}
+    </div>
+  );
+}
+
 export async function SiteHeader() {
   const podcast = await getPodcastStatus();
   const podcastIsNew = isPodcastEpisodeNew(podcast.newEpisodeAt);
@@ -42,7 +54,7 @@ export async function SiteHeader() {
                 <img src={BRAND_LOGO} alt="Team Clash logo" width={48} height={48} />
                 
               </span>
-              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">CCTEAMCLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">’86 EDITION</small></span>
+              <span><strong className="classic-header-name">{BRAND_NAME}</strong><strong className="clash86-header-name">CCTEAMCLASH</strong><small className="classic-header-tagline">{BRAND_TAGLINE}</small><small className="clash86-header-tagline">’86 EDITION</small><small className="christmas-header-tagline">Holiday Edition</small></span>
             </Link>
 
             <nav className="desktop-nav primary-nav" aria-label="Primary navigation">
@@ -79,6 +91,7 @@ export async function SiteHeader() {
               <MobileNav />
             </div>
           </div>
+          <HolidayGarland />
         </div>
       </header>
   );
@@ -87,12 +100,13 @@ export async function SiteHeader() {
 export function Footer() {
   return (
     <footer>
+      <HolidayGarland footer />
       <div className="shell footer-wrap">
         <div className="brand">
           <span className="brand-mark">
             <img src={BRAND_LOGO} alt="Team Clash logo" width={48} height={48} />
           </span>
-          <span><strong>{BRAND_NAME}</strong><small>{BRAND_TAGLINE}</small></span>
+          <span><strong>{BRAND_NAME}</strong><small>{BRAND_TAGLINE}</small><small className="christmas-footer-greeting">Happy Holidays from the Clash</small></span>
         </div>
         <p>{FOOTER_COPY}</p>
         <div className="footer-links">

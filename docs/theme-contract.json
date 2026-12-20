@@ -11,14 +11,25 @@
     "selectorAttribute": "data-cc-theme",
     "managementMarker": "data-cc-classic-only",
     "appSurface": "NEXT_PUBLIC_APP_SURFACE",
-    "settingsRoute": "/account"
+    "settingsRoute": "/account",
+    "semanticMarker": "data-cc-semantic-theme",
+    "semanticLayer": "src/app/appearance-tokens.css",
+    "seasonalDefault": {
+      "theme": "christmas",
+      "startsAt": "2026-12-12T00:00:00-05:00",
+      "endsAt": "2027-01-06T00:00:00-05:00",
+      "preference": "automatic",
+      "timeZone": "America/New_York",
+      "manualOverrides": true
+    }
   },
   "themes": [
     {
       "id": "classic",
       "label": "Classic Clash",
       "styles": [],
-      "assets": []
+      "assets": [],
+      "styleSystem": "legacy"
     },
     {
       "id": "clash86",
@@ -44,7 +55,22 @@
         "public/themes/clash86/fonts/vt323/VT323-Regular.ttf",
         "public/themes/clash86/fonts/vt323/OFL.txt",
         "public/themes/clash86/loading-sunset.svg"
-      ]
+      ],
+      "styleSystem": "legacy"
+    },
+    {
+      "id": "christmas",
+      "label": "Holiday Edition",
+      "styles": [
+        "src/app/christmas-theme.css"
+      ],
+      "assets": [
+        "public/themes/christmas/pine-sprig.svg",
+        "public/themes/christmas/garland-trim.svg",
+        "public/themes/christmas/holiday-garland.svg",
+        "public/themes/christmas/holiday-photo-strip.webp"
+      ],
+      "styleSystem": "semantic"
     }
   ],
   "requiredTokenRoles": [
@@ -139,7 +165,8 @@
         "src/components/MatchCard.tsx",
         "src/components/MatchCard.module.css",
         "src/components/ClashPulse.tsx",
-        "src/components/ClashPulse.module.css"
+        "src/components/ClashPulse.module.css",
+        "src/components/HomeActionsPanel.module.css"
       ],
       "review": [
         "headline and readable excerpt",
@@ -206,7 +233,8 @@
         "src/components/matches/MatchdaySection.tsx",
         "src/components/matches/MatchdaySection.module.css",
         "src/components/matches/MatchScoreboard.tsx",
-        "src/app/matches/[id]/MatchdayV1.module.css"
+        "src/app/matches/[id]/MatchdayV1.module.css",
+        "src/components/matches/MatchdayPreparationForm.module.css"
       ],
       "review": [
         "upcoming, live, postponed and final",
@@ -447,20 +475,32 @@
     "/admin",
     "/burnt-mill-survey",
     "/clash-cast",
+    "/clash-challenge/leaderboard",
     "/clash-pulse",
     "/clubhouse",
     "/dev/matchday-preview",
+    "/leaderboard",
+    "/levelup",
+    "/levelup/coming-soon",
+    "/levelup/office",
+    "/levelup/office/putters",
+    "/levelup/putters",
+    "/levelup/register",
+    "/levelup/stories",
+    "/levelup/stories/[slug]",
+    "/levelup/year-in-review",
     "/levelupdg",
+    "/office",
+    "/office/ai-stats",
     "/office/clash-pulse",
     "/office/clubhouses",
     "/office/courses",
     "/office/imports",
+    "/office/media",
     "/office/media/around-the-clash",
     "/office/media/moderation",
-    "/office/media",
     "/office/media/photos",
     "/office/members",
-    "/office",
     "/office/players",
     "/office/playoffs",
     "/office/results",
@@ -473,7 +513,9 @@
     "/photos",
     "/playoffs",
     "/rankings",
-    "/rules"
+    "/rewind/first-half",
+    "/rules",
+    "/stats/ai"
   ],
   "policyOnlyPatterns": [
     "/matchday/[id]",
@@ -504,5 +546,34 @@
     "weather/trophy/basket/navigation icons",
     "licensed local fonts",
     "decorative backgrounds"
+  ],
+  "semanticRoles": [
+    "--cc-semantic-display",
+    "--cc-semantic-body",
+    "--cc-semantic-ui",
+    "--cc-semantic-label",
+    "--cc-semantic-numeric",
+    "--cc-semantic-bg",
+    "--cc-semantic-panel",
+    "--cc-semantic-raised",
+    "--cc-semantic-deep",
+    "--cc-semantic-text",
+    "--cc-semantic-muted",
+    "--cc-semantic-copy",
+    "--cc-semantic-border",
+    "--cc-semantic-row",
+    "--cc-semantic-table-head",
+    "--cc-semantic-table-label",
+    "--cc-semantic-accent",
+    "--cc-semantic-accent-secondary",
+    "--cc-semantic-accent-hover",
+    "--cc-semantic-hero-glow",
+    "--cc-semantic-on-accent",
+    "--cc-semantic-shadow",
+    "--cc-semantic-focus",
+    "--cc-semantic-success",
+    "--cc-semantic-success-bg",
+    "--cc-semantic-error",
+    "--cc-semantic-error-bg"
   ]
 }

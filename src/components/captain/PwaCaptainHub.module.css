@@ -13,7 +13,7 @@
   border: 1px solid rgba(255,255,255,.1);
   border-top: 5px solid var(--captain-primary);
   border-radius: 16px;
-  background: linear-gradient(145deg,#171c1d,#090b0c);
+  background: linear-gradient(145deg,var(--cc-semantic-raised,#171c1d),var(--cc-semantic-deep,#090b0c));
   color: #fff;
   box-shadow: 0 16px 38px rgba(0,0,0,.22);
 }
@@ -34,7 +34,7 @@
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 50%;
-  background: #0b0e0f;
+  background: var(--cc-semantic-deep, #0b0e0f);
 }
 .logo img { width: 64px; height: 64px; object-fit: contain; }
 .logo span { color: var(--cc-gold); font-size: 17px; font-weight: 950; }
@@ -53,7 +53,7 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.identity p { margin: 0; color: #aeb5b2; font-size: 10px; font-weight: 800; line-height: 1.35; }
+.identity p { margin: 0; color: var(--cc-semantic-muted, #aeb5b2); font-size: 10px; font-weight: 800; line-height: 1.35; }
 
 .status {
   display: grid;
@@ -62,7 +62,7 @@
 }
 .status div { padding: 11px; display: grid; justify-items: center; gap: 2px; }
 .status div + div { border-left: 1px solid rgba(255,255,255,.08); }
-.status span { color: #949c98; font-size: 8px; font-weight: 950; text-transform: uppercase; }
+.status span { color: var(--cc-semantic-muted, #949c98); font-size: 8px; font-weight: 950; text-transform: uppercase; }
 .status strong { font-size: 18px; }
 
 .nextMatch,
@@ -70,22 +70,22 @@
   padding: 16px;
   display: grid;
   gap: 13px;
-  border: 1px solid #ddd8cd;
+  border: 1px solid var(--cc-semantic-border, #ddd8cd);
   border-radius: 14px;
-  background: #fff;
+  background: var(--cc-semantic-panel, #fff);
   box-shadow: 0 10px 24px rgba(13,17,18,.07);
 }
 .nextMatch > div { display: grid; gap: 3px; }
 .nextMatch span { color: var(--cc-gold-ink); font-size: 9px; font-weight: 950; letter-spacing: .09em; text-transform: uppercase; }
-.nextMatch h2 { margin: 2px 0 6px; color: #171b1c; font-family: var(--cc-font-display); font-size: 25px; font-style: italic; line-height: 1; text-transform: uppercase; }
-.nextMatch p { margin: 0; color: #676e6b; font-size: 11px; font-weight: 800; }
+.nextMatch h2 { margin: 2px 0 6px; color: var(--cc-semantic-text, #171b1c); font-family: var(--cc-font-display); font-size: 25px; font-style: italic; line-height: 1; text-transform: uppercase; }
+.nextMatch p { margin: 0; color: var(--cc-semantic-muted, #676e6b); font-size: 11px; font-weight: 800; }
 .primaryAction {
   min-height: 44px;
   display: grid;
   place-items: center;
   border-radius: 8px;
   background: var(--cc-gold);
-  color: #111;
+  color: var(--cc-semantic-on-accent, #111);
   font-size: 10px;
   font-weight: 950;
   text-transform: uppercase;
@@ -102,15 +102,15 @@
   display: grid;
   align-content: center;
   gap: 4px;
-  border: 1px solid #ddd8cd;
+  border: 1px solid var(--cc-semantic-border, #ddd8cd);
   border-radius: 12px;
-  background: #fff;
+  background: var(--cc-semantic-panel, #fff);
   box-shadow: 0 8px 20px rgba(13,17,18,.055);
 }
-.actions b { color: #1b2021; font-size: 13px; }
-.actions span { color: #747b78; font-size: 10px; line-height: 1.3; }
+.actions b { color: var(--cc-semantic-text, #1b2021); font-size: 13px; }
+.actions span { color: var(--cc-semantic-muted, #747b78); font-size: 10px; line-height: 1.3; }
 
-.empty strong { color: #171b1c; }
+.empty strong { color: var(--cc-semantic-text, #171b1c); }
 .empty a { color: var(--cc-gold-ink); font-size: 10px; font-weight: 950; text-transform: uppercase; }
 
 @media (max-width: 800px) {
@@ -136,8 +136,8 @@
 
 .confirmed {
   border: 1px solid rgba(79,127,50,.35);
-  background: rgba(79,127,50,.08);
-  color: #4f7f32;
+  background: var(--cc-semantic-success-bg, rgba(79,127,50,.08));
+  color: var(--cc-semantic-success, #4f7f32);
 }
 
 .needsConfirmation {
@@ -151,3 +151,7 @@
 :global(html[data-cc-theme="clash86"]) :is(.identity h1,.nextMatch h2){font-family:var(--cc-font-display);font-weight:400;font-style:normal}
 :global(html[data-cc-theme="clash86"]) .status strong{font-family:var(--cc-font-score);font-weight:400;font-size:28px}
 :global(html[data-cc-theme="clash86"]) .primaryAction{font-family:var(--cc-font-score);font-size:20px;font-weight:400;line-height:1.15}
+
+/* Shared semantic roles; no captain-specific theme or layout. */
+:global(html[data-cc-semantic-theme="true"]) .status strong {font-family:var(--cc-semantic-numeric);font-variant-numeric:tabular-nums;}
+:global(html[data-cc-semantic-theme="true"]) :is(.nextMatch,.empty,.actions a) {box-shadow:var(--cc-semantic-shadow);}

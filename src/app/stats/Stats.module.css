@@ -36,20 +36,20 @@
   padding: 0 10px;
   border: 1px solid #b69221;
   border-radius: 8px;
-  background: #e7c24b;
-  color: #1a1b1b;
+  background: var(--cc-semantic-accent, #e7c24b);
+  color: var(--cc-semantic-on-accent, #1a1b1b);
   box-shadow: 0 3px 10px rgba(36, 39, 40, .08);
 }
 
 .captainPlayerSearchLink:hover {
-  background: #efd267;
-  color: #1a1b1b;
+  background: var(--cc-semantic-accent, #efd267);
+  color: var(--cc-semantic-on-accent, #1a1b1b);
   text-decoration: none;
 }
 
 .pageHeader h1 {
   margin: 4px 0 8px;
-  color: #17191a;
+  color: var(--cc-semantic-text, #17191a);
   font-family: var(--cc-font-display);
   font-size: clamp(38px, 5vw, 58px);
   font-style: italic;
@@ -59,7 +59,7 @@
 
 .pageHeader p {
   margin: 0;
-  color: #6c7476;
+  color: var(--cc-semantic-muted, #6c7476);
   font-size: 13px;
 }
 
@@ -93,7 +93,7 @@
   padding: 3px;
   border: 1px solid #d1cec5;
   border-radius: 10px;
-  background: #ebe8df;
+  background: var(--cc-semantic-deep, #ebe8df);
 }
 
 .seasonTabs button,
@@ -104,7 +104,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #5f6668;
+  color: var(--cc-semantic-muted, #5f6668);
   font-size: 10px;
   font-weight: 900;
   text-transform: uppercase;
@@ -112,14 +112,14 @@
 }
 
 .seasonTabs button.activeSeason {
-  background: #f8f6ef;
+  background: var(--cc-semantic-raised, #f8f6ef);
   color: var(--cc-gold, #b88900);
   box-shadow: inset 0 0 0 1px #d6d2c8;
 }
 
 .divisionTabs button.activeDivision {
-  background: #e7c24b;
-  color: #1a1b1b;
+  background: var(--cc-semantic-accent, #e7c24b);
+  color: var(--cc-semantic-on-accent, #1a1b1b);
 }
 
 .secondaryControls {
@@ -138,15 +138,15 @@
   padding: 0 10px;
   border: 1px solid #cfcac0;
   border-radius: 8px;
-  background: #f7f4ec;
-  color: #202426;
+  background: var(--cc-semantic-panel, #f7f4ec);
+  color: var(--cc-semantic-text, #202426);
   color-scheme: light;
   font-size: 11px;
   font-weight: 800;
 }
 
 .secondaryControls input::placeholder {
-  color: #858d8f;
+  color: var(--cc-semantic-muted, #858d8f);
 }
 
 .mobileSortControl {
@@ -158,7 +158,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 12px;
-  color: #7b8385;
+  color: var(--cc-semantic-muted, #7b8385);
   font-size: 10px;
 }
 
@@ -168,7 +168,7 @@
 }
 
 .tableMeta strong {
-  color: #282c2e;
+  color: var(--cc-semantic-text, #282c2e);
   font-size: 11px;
   text-transform: uppercase;
 }
@@ -183,7 +183,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #7b8385;
+  color: var(--cc-semantic-muted, #7b8385);
   font-size: 9px;
   font-weight: 900;
   text-transform: uppercase;
@@ -210,7 +210,7 @@
   overflow-x: auto;
   border: 1px solid #d1cdc3;
   border-radius: 12px;
-  background: #f2efe7;
+  background: var(--cc-semantic-deep, #f2efe7);
   box-shadow: 0 8px 22px rgba(36, 39, 40, .07);
 }
 
@@ -219,7 +219,7 @@
   min-width: 700px;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
-  background: #f2efe7;
+  background: var(--cc-semantic-deep, #f2efe7);
 }
 
 .statsTable th,
@@ -235,8 +235,8 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #e4e0d7;
-  color: #34393b;
+  background: var(--cc-semantic-table-head, #e4e0d7);
+  color: var(--cc-semantic-table-label, #34393b);
   font-size: 11px;
   font-weight: 900;
   text-transform: uppercase;
@@ -285,8 +285,8 @@
   place-items: center;
   border: 1px solid #8d9496;
   border-radius: 50%;
-  color: #697174;
-  font-family: Arial, sans-serif;
+  color: var(--cc-semantic-muted, #697174);
+  font-family: var(--cc-semantic-body, Arial, sans-serif);
   font-size: 8px;
   font-style: normal;
   font-weight: 900;
@@ -325,15 +325,15 @@
 
 .statsTable td,
 .statsTable tbody tr:nth-child(odd) td {
-  background: #f7f4ec !important;
-  color: #202426;
+  background: var(--cc-semantic-panel, #f7f4ec) !important;
+  color: var(--cc-semantic-text, #202426);
   font-size: 11px;
   font-weight: 750;
 }
 
 .statsTable tbody tr:nth-child(even) td {
-  background: #eeeae1 !important;
-  color: #202426;
+  background: var(--cc-semantic-row, #eeeae1) !important;
+  color: var(--cc-semantic-text, #202426);
   font-size: 11px;
   font-weight: 750;
 }
@@ -352,16 +352,16 @@
 
 .statsTable th:first-child {
   z-index: 3;
-  background: #e4e0d7;
+  background: var(--cc-semantic-table-head, #e4e0d7);
 }
 
 .statsTable td:first-child,
 .statsTable tbody tr:nth-child(odd) td:first-child {
-  background: #f7f4ec !important;
+  background: var(--cc-semantic-panel, #f7f4ec) !important;
 }
 
 .statsTable tbody tr:nth-child(even) td:first-child {
-  background: #eeeae1 !important;
+  background: var(--cc-semantic-row, #eeeae1) !important;
 }
 
 .rank {
@@ -375,7 +375,7 @@
 }
 
 .playerLink {
-  color: #202426;
+  color: var(--cc-semantic-text, #202426);
   font-weight: 900;
   text-decoration: none;
 }
@@ -406,7 +406,7 @@
 
 .qualifierNote,
 .emptyState {
-  color: #7b8385;
+  color: var(--cc-semantic-muted, #7b8385);
   font-size: 9px;
 }
 

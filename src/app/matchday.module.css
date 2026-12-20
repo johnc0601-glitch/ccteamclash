@@ -290,3 +290,21 @@
 :global(html:not([data-cc-theme="clash86"])) .recapFeature h1 { font-weight:900; letter-spacing:-.025em; line-height:1.06; }
 .recapFeature .recapHighlight { color:var(--cc-gold,#fcc200); }
 .recapFeature > p { border-left:3px solid var(--cc-gold,#fcc200); padding-left:13px; line-height:1.48; }
+
+/* Shared semantic appearance: recolor the existing homepage banner; retain artwork, content and layout. */
+:global(html[data-cc-semantic-theme="true"]) .banner {
+  background: linear-gradient(120deg, var(--cc-surface-deep), var(--cc-surface));
+  border-bottom-color: var(--cc-gold);
+  color: var(--cc-text);
+}
+:global(html[data-cc-semantic-theme="true"]) .poster { background: var(--cc-surface-deep); }
+:global(html[data-cc-semantic-theme="true"]) .content h1 { color: var(--cc-text); font-style: normal; text-transform: none; }
+:global(html[data-cc-semantic-theme="true"]) .content p { color: var(--cc-body-text); }
+:global(html[data-cc-semantic-theme="true"]) .content strong { color: var(--cc-gold); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact { border-color: var(--cc-gold); background: var(--cc-surface-deep); color: var(--cc-body-text); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact:hover, :global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible { background: var(--cc-surface-raised); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible { outline-color: var(--cc-gold); }
+:global(html[data-cc-semantic-theme="true"]) :is(.challengeCompactIcon,.challengeCompactCopy strong) { color: var(--cc-gold); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompactCopy span { color: var(--cc-text); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompactLink { background: var(--cc-gold); color: var(--cc-on-accent); }
+:global(html[data-cc-semantic-theme="true"]) .challengeCompact:hover .challengeCompactLink, :global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible .challengeCompactLink { background: var(--cc-semantic-accent-hover); }
