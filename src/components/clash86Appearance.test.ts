@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, resolvePreference, seasonalAppearance, appearanceSnapshot, snapshotPreference, snapshotAppearance, nextSeasonBoundary, shouldApplyClash86, effectiveAppearance, usesSemanticTheme, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
+import {isPublicThemeRoute, isMatchThemeRoute, resolveAppearance, resolvePreference, seasonalAppearance, appearanceSnapshot, deviceAppearanceSnapshot, snapshotPreference, snapshotAppearance, nextSeasonBoundary, shouldApplyClash86, effectiveAppearance, usesSemanticTheme, THEME_REGISTRY, DEFAULT_APPEARANCE} from './clash86Appearance';
 
 test('retro theme supports existing public pages and detail routes', () => {
   for (const path of ['/', '/schedule', '/schedule/', '/matchday', '/matches/round-3', '/standings', '/stats', '/players', '/players/', '/teams/kb', '/stories/round-3-preview', '/history', '/courses', '/clash-challenge', '/clash-index', '/bring-the-clash', '/league', '/league/']) {
@@ -118,4 +118,24 @@ test('automatic snapshot is distinct from manual selection and protected routes 
   assert.equal(snapshotAppearance(appearanceSnapshot(null,Date.parse('2027-01-06T05:00:00Z'))),'classic');
   for (const route of ['/office','/account','/clubhouse','/unknown']) assert.equal(effectiveAppearance(route,snapshotAppearance(auto),false),'classic');
   assert.equal(effectiveAppearance('/matches/round-3',snapshotAppearance(auto),true),'classic');
+});
+
+test('holiday launch temporarily supersedes older choices and honors newly selected preferences', () => {
+  const start = Date.parse('2026-12-12T05:00:00Z');
+  const end = Date.parse('2027-01-06T05:00:00Z');
+  for (const theme of THEME_REGISTRY) {
+    assert.equal(deviceAppearanceSnapshot(theme.id, null, start - 1), theme.id);
+    assert.equal(deviceAppearanceSnapshot(theme.id, null, start), 'automatic:christmas');
+    assert.equal(deviceAppearanceSnapshot(theme.id, null, end - 1), 'automatic:christmas');
+    assert.equal(deviceAppearanceSnapshot(theme.id, null, end), theme.id);
+    assert.equal(deviceAppearanceSnapshot(theme.id, 'true', start), theme.id);
+    assert.equal(deviceAppearanceSnapshot(theme.id, 'true', end), theme.id);
+  }
+  for (const stored of [null, 'automatic', '', 'invalid']) {
+    for (const override of [null, 'true']) {
+      assert.equal(deviceAppearanceSnapshot(stored, override, start), 'automatic:christmas');
+      assert.equal(deviceAppearanceSnapshot(stored, override, end), 'automatic:classic');
+    }
+  }
+  assert.equal(deviceAppearanceSnapshot('classic', 'invalid', start), 'automatic:christmas');
 });

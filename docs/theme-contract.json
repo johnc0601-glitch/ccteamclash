@@ -20,7 +20,9 @@
       "endsAt": "2027-01-06T00:00:00-05:00",
       "preference": "automatic",
       "timeZone": "America/New_York",
-      "manualOverrides": true
+      "manualOverrides": true,
+      "overrideKey": "cc-appearance-holiday-2026-override",
+      "temporarilySuspendPreexistingPreferences": true
     }
   },
   "themes": [

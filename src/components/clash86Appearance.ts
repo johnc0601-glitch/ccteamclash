@@ -14,6 +14,7 @@ export const SEASONAL_APPEARANCE = {
   theme: 'christmas',
   startsAt: '2026-12-12T00:00:00-05:00',
   endsAt: '2027-01-06T00:00:00-05:00',
+  overrideKey: 'cc-appearance-holiday-2026-override',
 } as const;
 const SEASON_START = Date.parse(SEASONAL_APPEARANCE.startsAt);
 const SEASON_END = Date.parse(SEASONAL_APPEARANCE.endsAt);
@@ -50,6 +51,15 @@ export function seasonalAppearance(now: number = Date.now()): ClashAppearance {
 export function resolveAppearance(stored: string | null, now: number = Date.now()): ClashAppearance {
   const preference = resolvePreference(stored);
   return preference === 'automatic' ? seasonalAppearance(now) : preference;
+}
+
+/** During the holiday launch, pre-existing preferences are temporarily suspended.
+ * Choices made from the current selector take effect immediately; previous preferences
+ * resume after the seasonal window unless the visitor has changed their selection.
+ */
+export function deviceAppearanceSnapshot(stored: string | null, seasonalOverride: string | null, now: number = Date.now()): AppearanceSnapshot {
+  const holidayActive = seasonalAppearance(now) === SEASONAL_APPEARANCE.theme;
+  return appearanceSnapshot(holidayActive && seasonalOverride !== 'true' ? null : stored, now);
 }
 
 /** A stable primitive snapshot distinguishes Automatic from an explicit choice. */

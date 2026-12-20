@@ -2,7 +2,7 @@
 
 import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {usePathname} from 'next/navigation';
-import {isPublicThemeRoute, resolvePreference, appearanceSnapshot, snapshotPreference, snapshotAppearance, nextSeasonBoundary, effectiveAppearance, usesSemanticTheme, DEFAULT_APPEARANCE, THEME_REGISTRY, type AppearancePreference, type AppearanceSnapshot} from './clash86Appearance';
+import {isPublicThemeRoute, resolvePreference, appearanceSnapshot, deviceAppearanceSnapshot, seasonalAppearance, SEASONAL_APPEARANCE, snapshotPreference, snapshotAppearance, nextSeasonBoundary, effectiveAppearance, usesSemanticTheme, DEFAULT_APPEARANCE, THEME_REGISTRY, type AppearancePreference, type AppearanceSnapshot} from './clash86Appearance';
 
 const KEY = 'cc-appearance';
 const EVENT = 'cc-appearance-change';
@@ -10,7 +10,7 @@ let fallback: AppearancePreference | null = null;
 
 function readAppearance(): AppearanceSnapshot {
   if (fallback !== null) return appearanceSnapshot(fallback);
-  try { return appearanceSnapshot(window.localStorage.getItem(KEY)); }
+  try { return deviceAppearanceSnapshot(window.localStorage.getItem(KEY), window.localStorage.getItem(SEASONAL_APPEARANCE.overrideKey)); }
   catch { return appearanceSnapshot(null); }
 }
 
@@ -30,7 +30,7 @@ function subscribe(callback: () => void) {
   };
   const refresh = () => { callback(); schedule(); };
   const syncStorage = (event: StorageEvent) => {
-    if (event.key === KEY || event.key === null) {
+    if (event.key === KEY || event.key === SEASONAL_APPEARANCE.overrideKey || event.key === null) {
       fallback = null;
       refresh();
     }
@@ -56,6 +56,7 @@ function saveAppearance(value: AppearancePreference) {
   try {
     if (value === 'automatic') window.localStorage.removeItem(KEY);
     else window.localStorage.setItem(KEY, value);
+    if (seasonalAppearance() === SEASONAL_APPEARANCE.theme) window.localStorage.setItem(SEASONAL_APPEARANCE.overrideKey, 'true');
     fallback = null;
   } catch { fallback = value; }
   window.dispatchEvent(new Event(EVENT));
