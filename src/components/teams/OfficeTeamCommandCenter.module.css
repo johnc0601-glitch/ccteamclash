@@ -397,7 +397,8 @@
 .predictor {
   display: grid;
   gap: 18px;
-  max-width: 900px;
+  min-width: 0;
+  max-width: 1100px;
 }
 
 .predictorIntro {
@@ -633,3 +634,63 @@
     width: 100%;
   }
 }
+
+/* Commissioner-only model comparison. Keep the existing semantic theme tokens. */
+.modelLabPanel {
+  display: grid;
+  gap: 14px;
+  padding: clamp(12px, 2.5vw, 22px);
+  min-width: 0;
+  border: 1px solid var(--cc-panel-border);
+  border-radius: var(--cc-radius-lg);
+  background: var(--cc-surface);
+}
+.modelLabHeading {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modelLabHeading h3 { margin: 0 0 4px; color: var(--cc-text); font-size: 20px; }
+.modelLabHeading p, .modelLabNote, .modelResearch p {
+  margin: 0;
+  color: var(--cc-text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.modelLabButton {
+  padding: 9px 14px;
+  border: 1px solid var(--cc-panel-border);
+  border-radius: var(--cc-radius-sm);
+  color: var(--cc-text);
+  background: var(--cc-surface-deep);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.modelLabButton:hover, .modelMatchLink:hover { color: var(--cc-gold); }
+.modelTableScroll { overflow-x: auto; max-width: 100%; border-radius: var(--cc-radius-sm); }
+.modelTableScroll:focus-visible { outline: 2px solid var(--cc-gold); outline-offset: 2px; }
+.modelTable { border-collapse: collapse; text-align: left; min-width: 580px; width: 100%; color: var(--cc-text); font-size: 14px; }
+.modelTable th, .modelTable td { padding: 12px 10px; border-bottom: 1px solid var(--cc-panel-border); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.modelTable thead th { background: var(--cc-surface-deep); font-size: 13px; color: var(--cc-text-muted); }
+.modelTable tbody th { font-weight: 800; }
+.modelTable small { display: block; color: var(--cc-text-muted); font-size: 11px; line-height: 1.4; font-weight: 500; }
+.modelTable tbody td { white-space: nowrap; }
+.modelTable tr.productionModel { background: var(--cc-surface-deep); }
+.modelTable tr.conservativeModel > th { box-shadow: inset 3px 0 var(--cc-gold); padding-left: 13px; }
+.modelMatchLink {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--cc-text);
+  font: inherit;
+  font-weight: 800;
+}
+.modelResearch { border-top: 1px solid var(--cc-panel-border); padding-top: 12px; }
+.modelResearch summary { font-size: 13px; cursor: pointer; color: var(--cc-text); font-weight: 800; }
+.modelResearch[open] > p, .modelResearch[open] > div { margin-top: 12px; }

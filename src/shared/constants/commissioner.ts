@@ -15,6 +15,11 @@ export const OFFICE_SECTIONS = {
     description: 'Organize team identities, captains, and roster assignments.',
     href: '/office/teams',
   },
+  modelLab: {
+    title: 'Model Lab',
+    description: 'Compare live roster-based match predictions and experimental home-course advantages.',
+    href: '/office/model-lab',
+  },
   players: {
     title: 'Players',
     description: 'Maintain player records, accounts, history links, team assignments, and captain access.',

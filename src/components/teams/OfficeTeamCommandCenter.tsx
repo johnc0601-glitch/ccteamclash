@@ -2,6 +2,7 @@
 
 import {useMemo, useState} from 'react';
 import {TeamManagement} from '@/components/teams/TeamManagement';
+import {OfficeModelComparison, UpcomingModelForecasts} from './OfficeModelComparison';
 import {calculateRosterBasedMatchPrediction} from '@/services/teamStrength/MatchPrediction';
 import {TEAM_HOME_CI_BONUS, type TeamVenue} from '@/services/teamStrength/TeamStrength';
 import {
@@ -23,7 +24,7 @@ type TeamRosterProps = {
   search: string;
 };
 
-export function OfficeTeamCommandCenter({data}: {data: OfficeTeamCommandCenterData}) {
+export function OfficeTeamCommandCenter({data, modelsOnly = false}: {data: OfficeTeamCommandCenterData; modelsOnly?: boolean}) {
   const [tab, setTab] = useState<TabId>('rosters');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<TeamSort>('strength');
@@ -50,6 +51,8 @@ export function OfficeTeamCommandCenter({data}: {data: OfficeTeamCommandCenterDa
       return left.name.localeCompare(right.name, undefined, {sensitivity: 'base'});
     });
   }, [data.teams, search, sort]);
+
+  if (modelsOnly) return <MatchupPredictor data={data} modelsOnly />;
 
   return (
     <section className={styles.commandCenter}>
@@ -276,12 +279,13 @@ function PlayerRow({player}: {player: OfficeRosterPlayer}) {
   );
 }
 
-function MatchupPredictor({data}: {data: OfficeTeamCommandCenterData}) {
-  const [teamAId, setTeamAId] = useState(data.teams[0]?.id ?? '');
-  const [teamBId, setTeamBId] = useState(data.teams.find((team) => team.id !== data.teams[0]?.id)?.id ?? '');
-  const [venue, setVenue] = useState<VenueSelection>('teamB');
+function MatchupPredictor({data, modelsOnly = false}: {data: OfficeTeamCommandCenterData; modelsOnly?: boolean}) {
+  const initialMatch = modelsOnly ? data.scheduledMatches[0] : undefined;
+  const [teamAId, setTeamAId] = useState(initialMatch?.awayTeamId ?? data.teams[0]?.id ?? '');
+  const [teamBId, setTeamBId] = useState(initialMatch?.homeTeamId ?? data.teams.find((team) => team.id !== data.teams[0]?.id)?.id ?? '');
+  const [venue, setVenue] = useState<VenueSelection>(initialMatch && !initialMatch.homeAdvantageApplies ? 'neutral' : 'teamB');
   const [pool, setPool] = useState<PredictionPool>('active');
-  const [scheduledMatchId, setScheduledMatchId] = useState('');
+  const [scheduledMatchId, setScheduledMatchId] = useState(initialMatch?.id ?? '');
 
   const teamA = data.teams.find((team) => team.id === teamAId);
   const teamB = data.teams.find((team) => team.id === teamBId);
@@ -330,10 +334,10 @@ function MatchupPredictor({data}: {data: OfficeTeamCommandCenterData}) {
   }
 
   return (
-    <div className={styles.predictor} role="tabpanel">
+    <div className={styles.predictor} role={modelsOnly ? undefined : "tabpanel"} id="office-model-predictor">
       <div className={styles.predictorIntro}>
         <span>Commissioner tool</span>
-        <h2>Matchup Predictor</h2>
+        <h2>{modelsOnly ? "Matchup comparison" : "Matchup Predictor"}</h2>
         <p>Compare any two active rosters, or load a scheduled matchup with its actual venue classification.</p>
       </div>
 
@@ -368,15 +372,13 @@ function MatchupPredictor({data}: {data: OfficeTeamCommandCenterData}) {
       <div className={styles.predictorControlGroup}>
         <span>Site</span>
         <div className={styles.segmentedControls}>
-          <button
-            type="button"
-            className={venue === 'neutral' ? styles.selectedSegment : ''}
-            onClick={() => {
-              setScheduledMatchId('');
-              setVenue(venue === 'neutral' ? 'teamB' : 'neutral');
-            }}
-          >
-            Neutral Site
+          <button type="button" aria-pressed={venue === 'teamB'} className={venue === 'teamB' ? styles.selectedSegment : ''}
+            onClick={() => { if (venue !== 'teamB') { setScheduledMatchId(''); setVenue('teamB'); } }}>
+            Team B home
+          </button>
+          <button type="button" aria-pressed={venue === 'neutral'} className={venue === 'neutral' ? styles.selectedSegment : ''}
+            onClick={() => { if (venue !== 'neutral') { setScheduledMatchId(''); setVenue('neutral'); } }}>
+            Neutral site
           </button>
         </div>
       </div>
@@ -398,10 +400,11 @@ function MatchupPredictor({data}: {data: OfficeTeamCommandCenterData}) {
         {!attendancePoolAvailable ? <small>Confirmed Players is available only for the same upcoming matchup after both teams have Playing responses.</small> : null}
       </div>
 
+      {data.rosterError ? <div className={styles.errorMessage} role="alert">{data.rosterError}</div> : null}
       {teamAId === teamBId ? (
         <div className={styles.errorMessage}>Choose two different teams.</div>
       ) : teamA && teamB && teamAStrength && teamBStrength && chanceA != null && chanceB != null ? (
-        <div className={styles.predictionResult}>
+        modelsOnly ? null : <div className={styles.predictionResult}>
           <div className={styles.predictionScoreRow}>
             <div><span>{teamA.name}</span><strong>{Math.round(chanceA * 100)}%</strong></div>
             <span className={styles.predictionLabel}>{predictionA?.displayLabel}</span>
@@ -422,6 +425,13 @@ function MatchupPredictor({data}: {data: OfficeTeamCommandCenterData}) {
       ) : (
         <div className={styles.emptyState}>Prediction unavailable until both selected player pools have usable Clash Index data.</div>
       )}
+      {teamA && teamB && teamA.id !== teamB.id && teamAStrength && teamBStrength ? (
+        <OfficeModelComparison teamA={teamA} teamB={teamB} teamAStrength={teamAStrength} teamBStrength={teamBStrength} venue={venueA} matchId={scheduledMatchId} />
+      ) : null}
+      {modelsOnly ? <UpcomingModelForecasts data={data} onSelect={(id) => {
+        loadScheduledMatch(id);
+        document.getElementById('office-model-predictor')?.scrollIntoView({block: 'start'});
+      }} /> : null}
     </div>
   );
 }
