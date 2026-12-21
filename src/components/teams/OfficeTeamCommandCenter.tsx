@@ -7,6 +7,7 @@ import {calculateRosterBasedMatchPrediction} from '@/services/teamStrength/Match
 import {TEAM_HOME_CI_BONUS, type TeamVenue} from '@/services/teamStrength/TeamStrength';
 import {
   sortOfficeRosterPlayers,
+  hasListedHomeCourse,
   type OfficeRosterPlayer,
   type OfficeScheduledMatch,
   type OfficeTeamCommandCenterData,
@@ -301,6 +302,9 @@ function MatchupPredictor({data, modelsOnly = false}: {data: OfficeTeamCommandCe
   const teamAStrength = effectivePool === 'attendance' ? teamA?.currentAttendanceStrength : teamA?.activeStrength;
   const teamBStrength = effectivePool === 'attendance' ? teamB?.currentAttendanceStrength : teamB?.activeStrength;
 
+  const selectedMatch = data.scheduledMatches.find((match) => match.id === scheduledMatchId);
+  const venueOverride = Boolean(selectedMatch && venue !== (selectedMatch.homeAdvantageApplies ? 'teamB' : 'neutral'));
+  const listedHomeCourseConflict = Boolean(selectedMatch && !selectedMatch.homeAdvantageApplies && hasListedHomeCourse(teamB, selectedMatch.course));
   const venueA = venueForSelection(venue, 'A');
   const venueB = venueForSelection(venue, 'B');
   const predictionA = teamAStrength && teamBStrength
@@ -373,14 +377,18 @@ function MatchupPredictor({data, modelsOnly = false}: {data: OfficeTeamCommandCe
         <span>Site</span>
         <div className={styles.segmentedControls}>
           <button type="button" aria-pressed={venue === 'teamB'} className={venue === 'teamB' ? styles.selectedSegment : ''}
-            onClick={() => { if (venue !== 'teamB') { setScheduledMatchId(''); setVenue('teamB'); } }}>
+            onClick={() => { if (venue !== 'teamB') setVenue('teamB'); }}>
             Team B home
           </button>
           <button type="button" aria-pressed={venue === 'neutral'} className={venue === 'neutral' ? styles.selectedSegment : ''}
-            onClick={() => { if (venue !== 'neutral') { setScheduledMatchId(''); setVenue('neutral'); } }}>
+            onClick={() => { if (venue !== 'neutral') setVenue('neutral'); }}>
             Neutral site
           </button>
         </div>
+        {listedHomeCourseConflict ? (
+          <small>Official venue: neutral. {teamB?.name} lists {selectedMatch?.course} as its home course. Select Team B home to test that alternative.</small>
+        ) : null}
+        {venueOverride ? <small>Manual venue scenario — not the official scheduled prediction.</small> : null}
       </div>
 
       <div className={styles.predictorControlGroup}>
@@ -426,7 +434,7 @@ function MatchupPredictor({data, modelsOnly = false}: {data: OfficeTeamCommandCe
         <div className={styles.emptyState}>Prediction unavailable until both selected player pools have usable Clash Index data.</div>
       )}
       {teamA && teamB && teamA.id !== teamB.id && teamAStrength && teamBStrength ? (
-        <OfficeModelComparison teamA={teamA} teamB={teamB} teamAStrength={teamAStrength} teamBStrength={teamBStrength} venue={venueA} matchId={scheduledMatchId} />
+        <OfficeModelComparison teamA={teamA} teamB={teamB} teamAStrength={teamAStrength} teamBStrength={teamBStrength} venue={venueA} matchId={scheduledMatchId} venueOverride={venueOverride} />
       ) : null}
       {modelsOnly ? <UpcomingModelForecasts data={data} onSelect={(id) => {
         loadScheduledMatch(id);

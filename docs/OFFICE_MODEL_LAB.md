@@ -10,7 +10,7 @@ Commissioner-only route: /office/model-lab. The existing Teams → Matchup Predi
 - Conservative team-specific: shared deviations rounded from the strongly pooled contest-level candidate.
 - Moderate team-specific: shared deviations rounded to one decimal from moderate pooling.
 
-Home advantage applies only at a true home course according to the existing schedule classification. An unknown team's individual bonus falls back to the uniform research bonus. The experimental roster-stage models use the same selected roster base strength for both 18-point halves, then average the resulting point shares and apply the official roster margin calibration. They do not assume future singles or doubles pairings or infer structural points. Projected scores use the calibrated signed margin, sum to 36, and omit automatic points and penalties.
+Home advantage applies only at a true home course according to the existing schedule classification. For a venue recorded neutral despite matching the scheduled team's listed home course (such as Castle Hayne), the lab flags the discrepancy and permits a manual venue override without changing the scheduled venue. The production formula is labeled a scenario in that case. An unknown team's individual bonus falls back to the uniform research bonus. The experimental roster-stage models use the same selected roster base strength for both 18-point halves, then average the resulting point shares and apply the official roster margin calibration. They do not assume future singles or doubles pairings or infer structural points. Projected scores use the calibrated signed margin, sum to 36, and omit automatic points and penalties.
 
 ## Research
 

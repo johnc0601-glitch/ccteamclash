@@ -3,6 +3,7 @@ import test from 'node:test';
 import {calculateRosterBasedMatchPrediction} from './MatchPrediction';
 import {compareOfficePredictionModels, officeHomeBonuses} from './OfficePredictionModels';
 import type {RosterStrengthResult} from './RosterStrength';
+import {hasListedHomeCourse} from '@/components/teams/officeTeamDashboard';
 import {TEAM_STRENGTH_LABELS, TEAM_STRENGTH_VERSION} from './TeamStrength';
 
 function strength(baseStrength = 900, source: RosterStrengthResult['source'] = 'activeRoster'): RosterStrengthResult {
@@ -68,4 +69,10 @@ test('mismatched stages, unresolved player ratings, and self matches cannot show
     assert.equal(row.teamExpectedPoints, null);
   }
   assert.deepEqual(compareOfficePredictionModels({...base, opponentId: 'kb', team: strength(), opponent: strength()}), []);
+});
+
+test('listed home course conflicts are detected without altering official venue', () => {
+  assert.equal(hasListedHomeCourse({homeCourse: 'Castle Hayne Park'}, ' castle  hayne park '), true);
+  assert.equal(hasListedHomeCourse({homeCourse: 'Castle Hayne Park'}, 'Joe Eakes Park'), false);
+  assert.equal(hasListedHomeCourse(undefined, 'Castle Hayne Park'), false);
 });
