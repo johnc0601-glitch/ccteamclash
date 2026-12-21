@@ -59,18 +59,49 @@ export function calculateRosterBasedMatchPrediction(input: {
   opponent: RosterStrengthResult;
   venue?: TeamVenue;
 }): RosterBasedMatchPrediction | undefined {
+  return calculatePrediction(input);
+}
+
+/**
+ * Office-only counterfactual. Same roster-information stage, calibration,
+ * readiness and probability cap as production, but split the standard
+ * 36 competitive points evenly between singles and doubles with separate
+ * venue bonuses. Return no production model version or snapshot payload.
+ */
+export function calculateExperimentalRosterPrediction(input: {
+  team: RosterStrengthResult;
+  opponent: RosterStrengthResult;
+  venue: TeamVenue;
+  homeBonuses: {singles: number; doubles: number};
+}): Pick<RosterBasedMatchPrediction,
+  'expectedPointShare' | 'expectedPointMargin' | 'displayChanceOfVictory' | 'readiness'> | undefined {
+  const {homeBonuses} = input;
+  if (!Number.isFinite(homeBonuses.singles) || !Number.isFinite(homeBonuses.doubles)) return undefined;
+  const prediction = calculatePrediction(input, homeBonuses);
+  if (!prediction) return undefined;
+  const {expectedPointShare, expectedPointMargin, displayChanceOfVictory, readiness} = prediction;
+  return {expectedPointShare, expectedPointMargin, displayChanceOfVictory, readiness};
+}
+
+function calculatePrediction(input: {
+  team: RosterStrengthResult;
+  opponent: RosterStrengthResult;
+  venue?: TeamVenue;
+}, experimentalHomeBonuses?: {singles: number; doubles: number}): RosterBasedMatchPrediction | undefined {
   const {team, opponent} = input;
   const venue = input.venue ?? 'Neutral';
 
   if (team.source !== opponent.source) return undefined;
 
+  const venueBonus = experimentalHomeBonuses
+    ? (experimentalHomeBonuses.singles + experimentalHomeBonuses.doubles) / 2
+    : TEAM_HOME_CI_BONUS;
   const matchupStrengthDifference =
-    team.baseStrength - opponent.baseStrength + venueCiAdjustment(venue);
-  const expectedPointShare = expectedTeamPointShare(
-    team.baseStrength,
-    opponent.baseStrength,
-    venue,
-  );
+    team.baseStrength - opponent.baseStrength + venueCiAdjustment(venue, venueBonus);
+  const expectedPointShare = experimentalHomeBonuses
+    ? (expectedTeamPointShare(team.baseStrength + venueCiAdjustment(venue, experimentalHomeBonuses.singles), opponent.baseStrength, 'Neutral')
+      + expectedTeamPointShare(team.baseStrength + venueCiAdjustment(venue, experimentalHomeBonuses.doubles), opponent.baseStrength, 'Neutral')) / 2
+    : expectedTeamPointShare(team.baseStrength, opponent.baseStrength, venue);
   const calibrationSlope = CI_ESTIMATE_MARGIN_SLOPE;
   const expectedPointMargin = STANDARD_MATCH_POINTS * (2 * expectedPointShare - 1) * CI_ESTIMATE_MARGIN_SHRINK;
   const regularSeasonChanceOfVictory = boundedLogistic(expectedPointMargin, calibrationSlope);
@@ -176,9 +207,9 @@ function boundedLogistic(
   );
 }
 
-function venueCiAdjustment(venue: TeamVenue): number {
-  if (venue === 'Home') return TEAM_HOME_CI_BONUS;
-  if (venue === 'Away') return -TEAM_HOME_CI_BONUS;
+function venueCiAdjustment(venue: TeamVenue, bonus: number = TEAM_HOME_CI_BONUS): number {
+  if (venue === 'Home') return bonus;
+  if (venue === 'Away') return -bonus;
   return 0;
 }
 

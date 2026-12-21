@@ -110,3 +110,8 @@ export function rankTeamStrengths(teams: readonly RankedTeam[]): Record<string, 
 function validCi(value: number | null | undefined): value is number {
   return Number.isFinite(value) && (value ?? 0) > 0;
 }
+
+export function hasListedHomeCourse(team: Pick<OfficeTeamDashboard, 'homeCourse'> | undefined, course: string): boolean {
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  return Boolean(team?.homeCourse && course && normalize(team.homeCourse) === normalize(course));
+}
