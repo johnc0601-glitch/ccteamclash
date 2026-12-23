@@ -98,17 +98,9 @@ function ScoreboardCard({match, teams, today, result}: {
           </div>
         </div>
         <div className={styles.meta}>
-          <span className={styles.cardDate}>{match.date}</span>
-          <span className={styles.course}>
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
-            </svg>
-            {match.course}
-          </span>
+          <span className={styles.cardDate}>{compactMatchDate(match.date)}</span>
+          <span className={styles.course}>{match.course}</span>
           <span className={styles.time}>{match.time}</span>
-          <svg className={styles.chevron} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m9 18 6-6-6-6"/>
-          </svg>
         </div>
       </MatchdayLink>
       {liveHref ? (
@@ -123,4 +115,9 @@ function ScoreboardCard({match, teams, today, result}: {
 function findTeam(teams: Team[], id: string, name: string) {
   return teams.find((team) => team.id === id) ??
     teams.find((team) => createSlug(team.name) === createSlug(name));
+}
+
+function compactMatchDate(date: string) {
+  return date.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|June|July|August|September|October|November|December)\b/g,
+    (word) => word.slice(0, 3));
 }
