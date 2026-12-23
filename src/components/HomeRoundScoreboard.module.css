@@ -80,8 +80,8 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 55px;
-  height: 55px;
+  width: 64px;
+  height: 64px;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -220,7 +220,7 @@
   .matchup { grid-template-columns: minmax(0, 1fr) 108px minmax(0, 1fr); gap: 12px; }
   .team { flex-direction: row; text-align: left; gap: 9px; }
   .home { flex-direction: row-reverse; text-align: right; }
-  .team > :global(.match-logo-frame) { width: 64px; height: 64px; }
+  .team > :global(.match-logo-frame) { width: 72px; height: 72px; }
   .teamName { font-size: 16px; }
   .score { font-size: 26px; }
   .versus { font-size: 22px; }
@@ -240,7 +240,11 @@
   }
   .dateHeading:first-child { margin-top: 0; }
   .matchLink { padding: 10px 10px 7px; }
-  .team > :global(.match-logo-frame) { width: 48px; height: 48px; }
+  .team { gap: 4px; }
+  .team > :global(.match-logo-frame) {
+    width: clamp(64px, 18vw, 78px);
+    height: clamp(64px, 18vw, 78px);
+  }
   .teamName { font-size: 12px; }
   .cardDate { display: none; }
   .meta { margin-top: 7px; padding-top: 6px; }
