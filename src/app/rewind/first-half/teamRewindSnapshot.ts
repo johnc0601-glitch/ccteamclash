@@ -253,8 +253,8 @@ export const teamRewindSnapshots: ReadonlyArray<TeamRewindSnapshot> = [
     "logo": "/team-logos/cougar-country.jpg",
     "primaryColor": "#0000ff",
     "secondaryColor": "#000000",
-    "headline": "Every point matters.",
-    "story": "Cougar Country won its opener and fell just one point short against the Hayneous OG’s in Round 2. Positive point shares in both rated formats show how competitive its first half has been.",
+    "headline": "Strong in both formats.",
+    "story": "Cougar Country opened its season with a win over Wild Turkey and earned more than half the CI-rated points in both singles and doubles. With 24 players contributing across two completed matchdays, the Cougars have a strong foundation for the second half.",
     "uniquePlayers": 24,
     "matches": [
       {
@@ -364,7 +364,7 @@ export const teamRewindSnapshots: ReadonlyArray<TeamRewindSnapshot> = [
     "primaryColor": "#0161fd",
     "secondaryColor": "#6fd8ca",
     "headline": "Strength in numbers.",
-    "story": "With 29 different recorded players, the Hayneous OG’s had the largest player pool in the first half. A one-point Round 2 win over Cougar Country was a defining moment.",
+    "story": "With 29 different recorded players, the Hayneous OG’s had the largest player pool in the first half. Their doubles performance exceeded CI expectations, and the team recorded positive net CI movement.",
     "uniquePlayers": 29,
     "matches": [
       {
