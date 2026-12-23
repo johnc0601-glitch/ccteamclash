@@ -1,0 +1,80 @@
+.profile {container-type:inline-size; color:#fff6e3; margin-top:30px; border:1px solid #555; border-radius:20px; overflow:hidden; background:var(--team-secondary,#000); }
+.hero {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch;position:relative;overflow:hidden;background:linear-gradient(115deg,#130f11 35%,#3d0307 100%)}
+.heroCopy {padding:clamp(22px,4vw,44px)}
+.teamIdentity {display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.teamIdentity img {width:64px;height:64px;border:2px solid #fff6e3;border-radius:50%;background:#fff;object-fit:contain;padding:2px;flex:none}
+.label {display:block;font-size:11px;font-weight:900;letter-spacing:.095em;line-height:1.5}
+.profile .teamIdentity h3 {font-size:clamp(21px,3vw,32px);font-weight:900;line-height:1.05;margin:4px 0 0;letter-spacing:-.04em}
+.profile .headline {font-size:clamp(39px,6vw,72px);font-weight:950;line-height:.98;letter-spacing:-.07em;margin:0 0 18px;max-width:10em}
+.profile .story {font-size:clamp(15px,1.7vw,20px);line-height:1.45;max-width:31em}
+.recordPanel {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;background:var(--team-primary,#c20000);text-align:center;min-width:0}
+.recordPanel strong {font-size:clamp(70px,13vw,145px);line-height:.83;letter-spacing:-.075em;font-weight:950;white-space:nowrap}
+.recordPanel span {font-size:13px;letter-spacing:.12em;font-weight:900}
+.results {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#444;border-block:1px solid #444}
+.result {display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:clamp(16px,3vw,26px);background:#141416;min-width:0}
+.result strong {font-size:clamp(23px,4vw,42px);font-weight:950;letter-spacing:-.045em;white-space:nowrap}
+.result strong small {font-size:.65em;opacity:.7}
+.result span:not(.label):not(.resultStatus) {font-size:14px;font-weight:700;line-height:1.2}
+.resultStatus {font-size:11px;font-weight:900;letter-spacing:.09em;color:#fff6e3;border:1px solid #777;border-radius:20px;padding:4px 8px; margin-top:5px}
+.details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#444}
+.panel {background:#0b0b0c;min-width:0;padding:clamp(22px,4vw,38px)}
+.profile h4 {font-size:clamp(21px,3vw,30px);line-height:1.1;margin:0 0 16px;letter-spacing:-.04em;font-weight:900;color:inherit}
+.primaryMetric {display:flex;flex-direction:column;gap:5px;margin:20px 0}
+.primaryMetric strong {font-size:clamp(58px,9vw,104px);line-height:.9;font-weight:950;letter-spacing:-.075em}
+.primaryMetric span,.supportMetrics span {font-size:14px;font-weight:650;line-height:1.4;color:#ded8cd}
+.formatBars {display:grid;gap:15px;margin:24px 0 8px}
+.formatRow {display:grid;grid-template-columns:65px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:13px;font-weight:800}
+.formatRow strong {text-align:right;font-variant-numeric:tabular-nums}
+.barTrack {position:relative;height:15px;background:#343434;border-radius:24px;overflow:hidden}
+.barFill {height:100%;width:var(--fill);background:#e84949;border-radius:24px}
+.midpoint {position:absolute;left:50%;top:0;height:100%;border-left:2px dashed #fff6e3}
+.profile .qualification {font-size:12px;line-height:1.5;color:#c8c3b9;margin:12px 0 0;max-width:100%}
+.expectation {display:flex;align-items:center;gap:16px;border-top:1px solid #4b4b4b;margin-top:22px;padding-top:18px}
+.expectation>strong {font-size:clamp(36px,5vw,56px);font-weight:950;line-height:1;letter-spacing:-.07em;white-space:nowrap}
+.expectation b {font-size:14px}
+.profile .expectation p {font-size:12px;line-height:1.45;margin:5px 0 0;color:#ded8cd}
+.supportMetrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid #444;padding-top:16px}
+.supportMetrics div {display:flex;flex-direction:column;gap:5px}
+.supportMetrics strong {font-size:clamp(32px,5vw,56px);font-weight:950;letter-spacing:-.055em;line-height:1}
+.attendanceLine {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.attendanceLine div {display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 10px;border:1px solid #555;border-radius:8px;font-size:12px}
+.attendanceLine b {font-size:17px}
+.spotlight {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#555;border-top:1px solid #555}
+.spotlight>div {padding:clamp(22px,4vw,38px);background:#161616;display:flex;flex-direction:column;gap:10px}
+.spotlight>div:last-child {background:var(--team-primary,#c20000)}
+.spotlight strong {font-size:clamp(44px,8vw,94px);font-weight:950;line-height:.95;letter-spacing:-.065em}
+.profile .spotlight h4 {margin:0}
+.profile .spotlight p {font-size:14px;line-height:1.4;margin:0}
+.share {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:22px 22px 0}
+.share button {border:2px solid #fff6e3;border-radius:40px;background:transparent;color:#fff6e3;padding:12px 18px;font-size:14px;font-weight:900;cursor:pointer;text-align:left}
+.share button:hover {background:#fff6e3;color:#111}
+.share button:focus-visible {outline:3px solid #fff6e3;outline-offset:4px}
+.share span {font-size:12px}
+.profile>.qualification {margin:15px 22px 24px}
+@container (max-width:660px) {
+  .hero {grid-template-columns:1fr}
+  .recordPanel {flex-direction:row;justify-content:space-between;text-align:left;padding:22px}
+  .recordPanel strong {font-size:clamp(66px,18cqw,110px)}
+  .recordPanel span {text-align:right}
+  .details {grid-template-columns:1fr}
+  .result {padding:14px 10px;gap:5px}
+  .result strong {font-size:clamp(18px,5.4cqw,35px)}
+  .result span:not(.label):not(.resultStatus) {font-size:12px}
+  .result .label {font-size:9px;letter-spacing:0}
+}
+@container (max-width:340px) {
+  .spotlight {grid-template-columns:1fr}
+  .result strong {font-size:17px}
+  .formatRow {grid-template-columns:55px minmax(0,1fr) 45px;gap:7px}
+  .share {padding-inline:14px}
+  .profile>.qualification {margin-inline:14px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hero[data-entered="true"] .recordPanel {animation:teamReveal .7s ease-out both}
+  @supports (animation-timeline:view()) {
+    .barFill {transform-origin:left;animation:teamGrow linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  }
+}
+@keyframes teamReveal {from {opacity:.65;transform:translateX(15px)} to {opacity:1;transform:translateX(0)}}
+@keyframes teamGrow {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+@media print {.profile {break-inside:avoid}.share {display:none}}

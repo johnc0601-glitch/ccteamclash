@@ -5,6 +5,8 @@ import type {CSSProperties, ReactNode} from 'react';
 import styles from './rewind.module.css';
 import {CountUp,RewindMotion,ShareRewind,AchievementShare} from './RewindMotion';
 import {rewindPhotos,mealGallery,type RewindPhoto} from './rewindPhotos';
+import {TeamRewindProfile} from './TeamRewindProfile';
+import {darkKnightsSnapshot} from './teamRewindSnapshot';
 
 export const metadata: Metadata = {
   robots: {index: false, follow: false},
@@ -26,10 +28,10 @@ const travel = [['Wild Turkey',296],['Riptide',186],['Beast Mode',184],["Hayneou
 const logoRoot = 'https://iwyssbrekhwkjnlagxzc.supabase.co/storage/v1/object/public/team-logos/teams/';
 const round3Art = 'https://raw.githubusercontent.com/johnc0601-glitch/ccteamclash/4be90d2f3950e6eb173bd7238b7caa01a6a27d51/public/stories/round-3-recap-brunswick-town.webp';
 const chapters = [
- ['start','Opening'],['people','Participation'],['competition','Competition'],['home','Home advantage'],['teams','Teams'],['upsets','Upsets'],['players','Players'],['miles','Travel'],['meals','Fellowship'],['volunteers','Community'],['next','What’s next'],
+ ['start','Opening'],['people','Participation'],['competition','Competition'],['home','Home advantage'],['teams','Teams'],['team-stories','Team stories'],['upsets','Upsets'],['players','Players'],['miles','Travel'],['meals','Fellowship'],['volunteers','Community'],['next','What’s next'],
 ] as const;
 
-const palette=['#101820','#F6C344','#2148C0','#154D3B','#F37658','#553198','#C8F35C','#006B70','#FFF0D6','#A13C28','#B9DDF2'] as const;
+const palette=['#101820','#F6C344','#2148C0','#154D3B','#F37658','#101820','#553198','#C8F35C','#006B70','#FFF0D6','#A13C28','#B9DDF2'] as const;
 const locations=[
  ['SC','Splinter City',33.6589785,-78.9295735],['CC','Cougar Country',34.020893,-78.063835],['BT','Brunswick Town',34.0404327,-77.9461752],['KB','Joe Eakes Park',33.997681,-77.911537],['BMC','Burnt Mill Creek',34.2397359,-77.922419],['CH','Castle Hayne Park',34.333984,-77.90461],['WT','Wild Turkey',34.4205159,-77.6453644],['NC','Northeast Creek Park',34.7470506,-77.3581653],
 ] as const;
@@ -124,33 +126,37 @@ export default function FirstHalfRewind() {
       <div className={styles.teamSpotlight} data-rewind-reveal><Logo name="Dark Knights" path="dark-knights/logo.jpg"/><div><span>THE ONLY UNBEATEN TEAM</span><strong>3–0</strong><h3>Dark Knights</h3></div></div><div className={styles.teamGrid}>{teams.map(([name,record,pct,logo])=><article key={name} className={styles.team}><Logo name={name} path={logo}/><div><strong>{name}</strong><span>{record} · {pct} points</span></div></article>)}</div>
       <p className={styles.note}>Ninjas and Cougar Country have a postponed matchup.</p><details className={styles.detailPanel}><summary>Explore singles vs. doubles performance</summary><div className={styles.formatTable}><div className={styles.formatLegend}><span>Team</span><span>Singles</span><span>Doubles</span></div>{formatShares.map(([name,s,d])=><div key={name} className={styles.formatRow}><strong>{name}</strong><span>{s.toFixed(1)}%</span><span>{d.toFixed(1)}%</span></div>)}</div><p className={styles.note}>CI-rated contest point share, excluding additional participation and penalty points.</p></details>
     </Chapter>
-    <Chapter id="upsets" index={6} bg="#553198" fg="#FFFFFF">
+    <Chapter id="team-stories" index={6} bg="#101820" fg="#FFF6E3">
+      <h2 id="team-stories-heading">Eight teams.<br/>Eight stories.</h2>
+      <TeamRewindProfile profile={darkKnightsSnapshot}/>
+    </Chapter>
+    <Chapter id="upsets" index={7} bg="#553198" fg="#FFFFFF">
       <h2 id="upsets-heading">Never count anyone out.</h2><Metric value={59}/><div className={styles.oddsDots} data-rewind-reveal aria-hidden="true">{Array.from({length:100},(_,i)=><i key={i} className={i<9?styles.oddsHighlight:undefined}/>)}</div><p className={styles.lead}>Underdog victories in CI-rated contests.</p>
       <div className={styles.feature}><strong>9.2%</strong><span>Tony Robbins · Wild Turkey<br/>Lowest recorded pre-match win probability for a winner.</span></div>
       <p className={styles.note}>Underdog wins count each contest once, using frozen win probabilities below 50%.</p>
     </Chapter>
-    <Chapter id="players" index={7} bg="#C8F35C" fg="#101820">
+    <Chapter id="players" index={8} bg="#C8F35C" fg="#101820">
       <h2 id="players-heading">Leveling up.</h2>
       <div className={styles.honors} data-rewind-reveal>{honors.map(h=><article key={h.slug} style={{background:h.bg,color:h.fg}}><span className={styles.awardLabel}>{h.description}</span><strong>{h.value}</strong><h3>{h.name}</h3><p>{h.team}</p><AchievementShare {...h}/></article>)}</div>
     </Chapter>
-    <Chapter id="miles" index={8} bg="#006B70" fg="#FFFFFF">
+    <Chapter id="miles" index={9} bg="#006B70" fg="#FFFFFF">
       <h2 id="miles-heading">Going the extra mile.</h2><Metric value={1134}/><p className={styles.lead}>Estimated team round-trip miles so far.</p><div className={styles.feature}><strong>21,866</strong><span>Estimated combined player-miles.</span></div>
       <div className={styles.travelLayout}><TravelMap/><Bars items={travel} max={296}/></div><p className={styles.note}>Preliminary regional driving estimates, not verified road routes. Home-course origins; Beast Mode uses Brunswick Town. Completed matches only. Player-miles are not vehicle-miles.</p>
     </Chapter>
-    <Chapter id="meals" index={9} bg="#FFF0D6" fg="#101820">
+    <Chapter id="meals" index={10} bg="#FFF0D6" fg="#101820">
       <h2 id="meals-heading">More than a meal.</h2><Metric value={383}/><p className={styles.lead}>Estimated meals served, based on recorded individual singles appearances.</p>
       <p className={styles.copy}>The lunch break is part of the tradition. Host teams bring people together around the table, not just around the basket.</p>
       <div className={styles.mealGallery} aria-label="First-half fellowship and hospitality photographs">{mealGallery.map(photo=><figure key={photo.src} data-rewind-reveal data-layout={photo.layout}><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 540px" unoptimized style={{objectPosition:photo.position??'center'}}/></figure>)}</div>
       <p className={styles.photoQuote}>A shared table.<br/>A shared game.</p>
     </Chapter>
-    <Chapter id="volunteers" index={10} bg="#A13C28" fg="#FFFFFF">
+    <Chapter id="volunteers" index={11} bg="#A13C28" fg="#FFFFFF">
       <h2 id="volunteers-heading">Building something special.</h2>
       <div className={styles.pair}><div><strong>2</strong> temporary courses</div><div><strong>2</strong> extra community days at Burnt Mill Creek</div></div>
       <p className={styles.lead}>Temporary today. Permanent tomorrow?</p><p className={styles.copy}>Every temporary course we build is an opportunity to demonstrate the value of disc golf to our community. By bringing players together, showcasing these properties and demonstrating their potential, our volunteers are greatly increasing the chances that Burnt Mill Creek and Brunswick Town/Fort Anderson could become permanent additions to our local disc golf community.</p>
       <div className={`${styles.photoSpread} ${styles.communitySpread}`}><PhotoSlot photo={rewindPhotos.volunteers} label="Building temporary courses" kind="volunteers"/><PhotoSlot photo={rewindPhotos.community} label="Introducing Burnt Mill Creek" kind="community"/></div><div className={styles.photo}><Image src={round3Art} alt="Round 3 recap artwork at Brunswick Town" fill sizes="(max-width: 800px) 100vw, 800px" unoptimized/></div>
       <p className={styles.copy}>Thank you to the volunteers who bring temporary courses to life and introduce more people to disc golf.</p>
     </Chapter>
-    <Chapter id="next" index={11} bg="#B9DDF2" fg="#101820">
+    <Chapter id="next" index={12} bg="#B9DDF2" fg="#101820">
       <h2 id="next-heading">Eight teams.<br/>One community.</h2><Metric value={9}/><p className={styles.lead}>Regular-season matches still to be played.</p>
       {rewindPhotos.finale.length?<div className={styles.montage} data-rewind-reveal>{rewindPhotos.finale.map(photo=><figure key={photo.src}><Image src={photo.src} alt={photo.alt} fill sizes="(max-width:650px) 100vw, 33vw" unoptimized style={{objectPosition:photo.position??'center'}}/>{photo.caption&&<figcaption>{photo.caption}</figcaption>}</figure>)}</div>:<><SeasonMontage/><p className={styles.note}>Artwork from the first three round recaps.</p></>}<p className={styles.closing}>Fun. Fellowship. Disc Golf.</p><ShareRewind/>
       <div className={styles.links}><Link className={styles.cta} href="/schedule">See the remaining schedule →</Link><Link className={styles.cta} href="/stories/2026-27-round-3-recap">Round 3 recap →</Link><a className={styles.cta} href="#start">Replay ↑</a></div>
