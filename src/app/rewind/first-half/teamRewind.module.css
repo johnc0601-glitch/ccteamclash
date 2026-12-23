@@ -78,3 +78,28 @@
 @keyframes teamReveal {from {opacity:.65;transform:translateX(15px)} to {opacity:1;transform:translateX(0)}}
 @keyframes teamGrow {from {transform:scaleX(0)} to {transform:scaleX(1)}}
 @media print {.profile {break-inside:avoid}.share {display:none}}
+
+/* The eight stories reuse the approved layout with each team's original colors.
+   Dark interior panels keep data readable; primary blocks pick a contrasting text color. */
+.profile {background:#000}
+.hero {background:linear-gradient(115deg,#130f11 35%,color-mix(in srgb,var(--team-primary) 32%,#080808) 100%)}
+.recordPanel,.spotlight>div:last-child {color:var(--team-on-primary,#fff)}
+.spotlight>div:last-child h4,.spotlight>div:last-child p {color:inherit}
+.barFill {background:color-mix(in srgb,var(--team-primary) 72%,white)}
+.result .postponedResult {font-size:clamp(16px,2.8vw,30px);line-height:1.4;white-space:normal}
+.explorer .explorerIntro {font-size:clamp(18px,3vw,26px);font-weight:800;line-height:1.25;margin:0 0 20px;max-width:760px}
+.chooser {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;scroll-margin-top:76px}
+.chooser button {min-width:0;display:flex;align-items:center;gap:10px;min-height:70px;padding:12px;background:#20252a;color:#fff6e3;border:2px solid #666;border-radius:12px;text-align:left;font-size:14px;font-weight:900;cursor:pointer}
+.chooser button:hover {border-color:#fff6e3;background:#30363c}
+.chooser button[aria-pressed="true"] {background:#101418;border-color:color-mix(in srgb,var(--picker-accent) 65%,white);box-shadow:inset 0 -4px 0 var(--picker-accent)}
+.chooser button:focus-visible,.pager button:focus-visible {outline:3px solid #fff6e3;outline-offset:3px}
+.chooser img {flex:none;width:40px;height:40px;border-radius:50%;background:white;padding:2px;object-fit:contain}
+.chooser span {min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.explorer [hidden] {display:none !important}
+.pager {display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff6e3;margin:20px 0 0}
+.pager button {border:1px solid currentColor;color:inherit;border-radius:24px;background:transparent;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:800}
+.pager span {font-size:12px;white-space:nowrap}
+@media (max-width:800px){.chooser {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chooser button {min-height:60px;padding:9px;gap:8px}.chooser img{width:34px;height:34px}}
+@media (max-width:380px){.chooser button {font-size:12px;gap:6px}.chooser img{width:29px;height:29px}.pager button{font-size:11px;padding:10px 8px}}
+@container (max-width:660px){.result .postponedResult{font-size:clamp(13px,4.3cqw,25px)}}
+@media print {.chooser,.pager,.explorerIntro{display:none}.explorer [hidden]{display:block!important}}

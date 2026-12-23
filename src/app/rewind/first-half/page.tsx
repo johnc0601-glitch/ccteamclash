@@ -5,8 +5,8 @@ import type {CSSProperties, ReactNode} from 'react';
 import styles from './rewind.module.css';
 import {CountUp,RewindMotion,ShareRewind,AchievementShare} from './RewindMotion';
 import {rewindPhotos,mealGallery,type RewindPhoto} from './rewindPhotos';
-import {TeamRewindProfile} from './TeamRewindProfile';
-import {darkKnightsSnapshot} from './teamRewindSnapshot';
+import {TeamRewindExplorer} from './TeamRewindExplorer';
+import {teamRewindSnapshots} from './teamRewindSnapshot';
 
 export const metadata: Metadata = {
   robots: {index: false, follow: false},
@@ -128,7 +128,7 @@ export default function FirstHalfRewind() {
     </Chapter>
     <Chapter id="team-stories" index={6} bg="#101820" fg="#FFF6E3">
       <h2 id="team-stories-heading">Eight teams.<br/>Eight stories.</h2>
-      <TeamRewindProfile profile={darkKnightsSnapshot}/>
+      <TeamRewindExplorer profiles={teamRewindSnapshots}/>
     </Chapter>
     <Chapter id="upsets" index={7} bg="#553198" fg="#FFFFFF">
       <h2 id="upsets-heading">Never count anyone out.</h2><Metric value={59}/><div className={styles.oddsDots} data-rewind-reveal aria-hidden="true">{Array.from({length:100},(_,i)=><i key={i} className={i<9?styles.oddsHighlight:undefined}/>)}</div><p className={styles.lead}>Underdog victories in CI-rated contests.</p>

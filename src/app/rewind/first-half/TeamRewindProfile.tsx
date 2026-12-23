@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import type {CSSProperties} from 'react';
-import {signed, summarizeTeam, type TeamRewindSnapshot} from './teamRewindSnapshot';
+import {signed, summarizeTeam, teamAccentForeground, type TeamRewindSnapshot} from './teamRewindSnapshot';
 import {TeamRewindShare} from './TeamRewindShare';
 import styles from './teamRewind.module.css';
 
 export function TeamRewindProfile({profile}: {profile: TeamRewindSnapshot}) {
   const stats = summarizeTeam(profile);
   return <article className={styles.profile} aria-labelledby={profile.slug + '-heading'}
-    style={{'--team-primary': profile.primaryColor, '--team-secondary': profile.secondaryColor} as CSSProperties}>
+    style={{'--team-primary': profile.primaryColor, '--team-secondary': profile.secondaryColor, '--team-on-primary': teamAccentForeground(profile.primaryColor)} as CSSProperties}>
     <div className={styles.hero} data-rewind-reveal>
       <div className={styles.heroCopy}>
         <div className={styles.teamIdentity}>
@@ -26,10 +26,16 @@ export function TeamRewindProfile({profile}: {profile: TeamRewindSnapshot}) {
         <span>vs. {match.opponent}</span>
         <span className={styles.resultStatus}>{match.points > match.opponentPoints ? 'WIN' : match.points < match.opponentPoints ? 'LOSS' : 'TIE'}</span>
       </div>)}
+      {profile.postponed && <div className={styles.result}>
+        <span className={styles.label}>ROUND {String(profile.postponed.round).padStart(2, '0')}</span>
+        <strong className={styles.postponedResult}>Postponed</strong>
+        <span>vs. {profile.postponed.opponent}</span>
+        <span className={styles.resultStatus}>NOT PLAYED</span>
+      </div>}
     </section>
     <div className={styles.details}>
       <section className={styles.panel} aria-labelledby={profile.slug + '-performance'}>
-        <h4 id={profile.slug + '-performance'}>Where they win.</h4>
+        <h4 id={profile.slug + '-performance'}>{stats.pointShare > 50 ? 'Where they win.' : 'On the course.'}</h4>
         <div className={styles.primaryMetric}><strong>{stats.pointShare.toFixed(1)}%</strong><span>Official match point share · {stats.points} of {stats.points + stats.opponentPoints} points</span></div>
         <div className={styles.formatBars}>
           {stats.formats.map(f => <div key={f.label} className={styles.formatRow}>
@@ -41,18 +47,19 @@ export function TeamRewindProfile({profile}: {profile: TeamRewindSnapshot}) {
         <p className={styles.qualification}>Format shares use CI-rated contests only. Dashed marker = 50%.</p>
         <div className={styles.expectation}>
           <strong>{signed(stats.aboveExpected)}</strong>
-          <div><b>Points above expectation</b><p>{stats.actual.toFixed(1)} actual vs. {stats.expected.toFixed(1)} expected CI-rated contest points.</p></div>
+          <div><b>{stats.aboveExpected > 0 ? 'Points above expectation' : stats.aboveExpected < 0 ? 'Points below expectation' : 'Points vs. expectation'}</b><p>{stats.actual.toFixed(1)} actual vs. {stats.expected.toFixed(1)} expected CI-rated contest points.</p></div>
         </div>
       </section>
       <section className={styles.panel} aria-labelledby={profile.slug + '-participation'}>
         <h4 id={profile.slug + '-participation'}>Showing up.</h4>
         <div className={styles.primaryMetric}><strong>{profile.uniquePlayers}</strong><span>Different players with recorded results</span></div>
         <div className={styles.supportMetrics}>
-          <div><strong>{stats.averageParticipants.toFixed(0)}</strong><span>Average players per matchday</span></div>
+          <div><strong>{stats.averageParticipants.toLocaleString('en-US', {maximumFractionDigits: 1})}</strong><span>Average players per matchday</span></div>
           <div><strong>{profile.travelMiles}</strong><span>Estimated team round-trip miles</span></div>
         </div>
         <div className={styles.attendanceLine}>
           {profile.matches.map(m => <div key={m.round}><span>R{m.round}</span><b>{m.participants}</b></div>)}
+          {profile.postponed && <div><span>R{profile.postponed.round}</span><b aria-label="Postponed">—</b></div>}
         </div>
         <p className={styles.qualification}>Distinct recorded players, not roster commitments. Travel is an estimate from the existing snapshot.</p>
       </section>
@@ -62,6 +69,6 @@ export function TeamRewindProfile({profile}: {profile: TeamRewindSnapshot}) {
       <div><span className={styles.label}>PLAYER SPOTLIGHT</span><strong>{signed(profile.spotlight.gain)}</strong><h4>{profile.spotlight.name}</h4><p>{profile.spotlight.detail}</p></div>
     </section>
     <TeamRewindShare profile={profile}/>
-    <p className={styles.qualification}>Frozen December 14, 2026 snapshot. Published results from Rounds 1–3; CI metrics use the recorded rating facts, not a new calculation.</p>
+    <p className={styles.qualification}>Frozen December 14, 2026 snapshot. Published results from Rounds 1–3; CI metrics use the recorded rating facts, not a new calculation.{profile.postponed && ' Postponed match excluded from totals and averages.'}</p>
   </article>;
 }
