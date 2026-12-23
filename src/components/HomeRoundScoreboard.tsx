@@ -75,7 +75,7 @@ function ScoreboardCard({match, teams, today, result}: {
     <article className={styles.card} data-cc-surface="card" style={accents}>
       <MatchdayLink className={styles.matchLink} href={match.href} matchDate={match.scheduledDate} aria-label={label}>
         <div className={styles.matchup}>
-          <div className={`${styles.team} ${styles.away}`}>
+          <div className={styles.team}>
             <TeamMatchLogo name={match.away} logo={awayTeam?.logo} />
             <strong className={styles.teamName}>{match.away}</strong>
           </div>
