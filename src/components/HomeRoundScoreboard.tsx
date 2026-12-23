@@ -65,7 +65,7 @@ function ScoreboardCard({match, teams, today, result}: {
   const liveHref = getLiveScoringHref(match, {today, hasPublishedResult: Boolean(result)});
   const state = result ? 'Final' : isMatchday ? 'Matchday' : isPast ? 'Result pending' : 'Upcoming';
   const name = `${match.away} at ${match.home}`;
-  const label = `${name}, ${match.date}, ${match.time}, ${match.course}. ${state}${result ? `: ${result.awayScore} to ${result.homeScore}` : ''}`;
+  const label = `${name}, ${match.date}, ${match.course}, ${match.time}. ${state}${result ? `: ${result.awayScore} to ${result.homeScore}` : ''}`;
   const accents = {
     '--away-accent': awayTeam?.primaryColor || 'var(--cc-panel-border)',
     '--home-accent': homeTeam?.primaryColor || 'var(--cc-panel-border)',
@@ -74,6 +74,7 @@ function ScoreboardCard({match, teams, today, result}: {
   return (
     <article className={styles.card} data-cc-surface="card" style={accents}>
       <MatchdayLink className={styles.matchLink} href={match.href} matchDate={match.scheduledDate} aria-label={label}>
+        <span className={styles.cardDate}>{match.date}</span>
         <div className={styles.matchup}>
           <div className={styles.team}>
             <TeamMatchLogo name={match.away} logo={awayTeam?.logo} />
@@ -91,8 +92,10 @@ function ScoreboardCard({match, teams, today, result}: {
               </>
             ) : (
               <>
-                <span className={styles.status}>{isPast ? 'Pending' : isMatchday ? 'Matchday' : 'AT'}</span>
-                <strong className={styles.time}>{match.time}</strong>
+                <strong className={styles.versus}>VS</strong>
+                {isPast || isMatchday ? (
+                  <span className={styles.status}>{isPast ? 'Pending' : 'Matchday'}</span>
+                ) : null}
               </>
             )}
           </div>
@@ -102,13 +105,13 @@ function ScoreboardCard({match, teams, today, result}: {
           </div>
         </div>
         <div className={styles.meta}>
-          <span className={styles.cardDate}>{match.date}</span>
           <span className={styles.course}>
             <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
             </svg>
             {match.course}
           </span>
+          <span className={styles.time}>{match.time}</span>
           <svg className={styles.chevron} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m9 18 6-6-6-6"/>
           </svg>
