@@ -5,10 +5,6 @@
   min-width: 0;
 }
 
-.dateHeading {
-  display: none;
-}
-
 .card {
   position: relative;
   min-width: 0;
@@ -80,8 +76,8 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 80px;
+  height: 80px;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -159,10 +155,10 @@
 }
 
 .meta {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   margin-top: 10px;
   padding-top: 8px;
@@ -175,7 +171,7 @@
 
 .cardDate {
   display: block;
-  margin-bottom: 9px;
+  min-width: 0;
   color: var(--cc-semantic-text, var(--cc-text));
   font-family: var(--cc-semantic-ui, var(--cc-font-body));
   font-size: 14px;
@@ -215,12 +211,12 @@
   min-height: 36px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1181px) {
   .matchLink { padding: 16px 18px 10px; }
   .matchup { grid-template-columns: minmax(0, 1fr) 108px minmax(0, 1fr); gap: 12px; }
   .team { flex-direction: row; text-align: left; gap: 9px; }
   .home { flex-direction: row-reverse; text-align: right; }
-  .team > :global(.match-logo-frame) { width: 72px; height: 72px; }
+  .team > :global(.match-logo-frame) { width: 90px; height: 90px; }
   .teamName { font-size: 16px; }
   .score { font-size: 26px; }
   .versus { font-size: 22px; }
@@ -229,29 +225,29 @@
 
 @media (max-width: 800px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .dateHeading {
-    display: block;
-    margin: 7px 0 0;
-    padding: 5px 8px;
-    color: var(--cc-semantic-text, var(--cc-text));
-    background: var(--cc-semantic-raised, var(--cc-surface-raised));
-    border-radius: var(--cc-radius-sm, 4px);
-    font: 850 14px/1.35 var(--cc-semantic-ui, var(--cc-font-body));
-  }
-  .dateHeading:first-child { margin-top: 0; }
   .matchLink { padding: 10px 10px 7px; }
   .team { gap: 4px; }
   .team > :global(.match-logo-frame) {
-    width: clamp(64px, 18vw, 78px);
-    height: clamp(64px, 18vw, 78px);
+    width: clamp(76px, 22.5vw, 96px);
+    height: clamp(76px, 22.5vw, 96px);
   }
   .teamName { font-size: 12px; }
-  .cardDate { display: none; }
+  .cardDate { font-size: 13px; }
   .meta { margin-top: 7px; padding-top: 6px; }
   .course { font-size: 13px; }
   .time { font-size: 11px; }
   .versus { font-size: 18px; }
   .score { font-size: 21px; }
+}
+
+/* On narrow phones keep date first, then venue and the smaller time.
+   Every matchup carries its own date, including split-round fixtures. */
+@media (max-width: 560px), (min-width: 801px) and (max-width: 1180px) {
+  .meta {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 4px 8px;
+  }
+  .cardDate { grid-column: 1 / -1; }
 }
 
 @media (max-width: 360px) {

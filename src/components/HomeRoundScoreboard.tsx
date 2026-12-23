@@ -1,5 +1,4 @@
 import type {CSSProperties} from 'react';
-import {Fragment} from 'react';
 import type {Team} from '@/models/Team';
 import type {PublicScheduleEvent} from '@/domain/schedule/ScheduleService';
 import type {HomepagePublishedScore} from '@/services/home/HomepageDataService';
@@ -32,19 +31,14 @@ export function HomeRoundScoreboard({matches, teams, today, publishedScores}: Pr
 
   return (
     <div className={styles.grid}>
-      {[...groups].map(([key, group]) => (
-        <Fragment key={key}>
-          <h3 className={styles.dateHeading}>{group[0].date}</h3>
-          {group.map((match) => (
-            <ScoreboardCard
-              key={match.id}
-              match={match}
-              teams={teams}
-              today={today}
-              result={publishedScores.get(match.id)}
-            />
-          ))}
-        </Fragment>
+      {[...groups.values()].flat().map((match) => (
+        <ScoreboardCard
+          key={match.id}
+          match={match}
+          teams={teams}
+          today={today}
+          result={publishedScores.get(match.id)}
+        />
       ))}
     </div>
   );
@@ -74,7 +68,6 @@ function ScoreboardCard({match, teams, today, result}: {
   return (
     <article className={styles.card} data-cc-surface="card" style={accents}>
       <MatchdayLink className={styles.matchLink} href={match.href} matchDate={match.scheduledDate} aria-label={label}>
-        <span className={styles.cardDate}>{match.date}</span>
         <div className={styles.matchup}>
           <div className={styles.team}>
             <TeamMatchLogo name={match.away} logo={awayTeam?.logo} />
@@ -105,6 +98,7 @@ function ScoreboardCard({match, teams, today, result}: {
           </div>
         </div>
         <div className={styles.meta}>
+          <span className={styles.cardDate}>{match.date}</span>
           <span className={styles.course}>
             <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
