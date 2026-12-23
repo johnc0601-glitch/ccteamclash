@@ -166,6 +166,8 @@
         "src/components/PwaHomeDashboard.module.css",
         "src/components/MatchCard.tsx",
         "src/components/MatchCard.module.css",
+        "src/components/HomeRoundScoreboard.tsx",
+        "src/components/HomeRoundScoreboard.module.css",
         "src/components/ClashPulse.tsx",
         "src/components/ClashPulse.module.css",
         "src/components/HomeActionsPanel.module.css"
@@ -174,6 +176,7 @@
         "headline and readable excerpt",
         "story artwork",
         "match cards and team badges",
+        "web round scoreboard: two-column desktop, date-grouped mobile stack, whole-card match navigation, fractional final scores and verified live feed links; installed app remains on its existing match cards",
         "Clash Challenge entry",
         "ticker and app action cards",
         "no floating theme selector",

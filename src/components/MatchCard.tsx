@@ -104,7 +104,7 @@ export function MatchCard({match, teams, today, result}: MatchCardProps) {
   );
 }
 
-function TeamMatchLogo({name, logo}: {name: string; logo?: string}) {
+export function TeamMatchLogo({name, logo}: {name: string; logo?: string}) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
   return (

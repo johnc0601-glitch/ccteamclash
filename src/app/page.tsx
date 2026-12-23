@@ -8,7 +8,7 @@ import styles from './matchday.module.css';
 import type {ReactNode} from 'react';
 import {ClashCountdown} from '@/components/ClashCountdown';
 import {ClashPulse} from '@/components/ClashPulse';
-import {HomeMatchCarousel} from '@/components/HomeMatchCarousel';
+import {HomeRoundScoreboard} from '@/components/HomeRoundScoreboard';
 import {HomeScoreAutoRefresh} from '@/components/HomeScoreAutoRefresh';
 import {Intro} from '@/components/intro/Intro';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -118,11 +118,7 @@ export default async function Home() {
         <div className="home-matches-heading">
           <h2>{roundLabel}</h2>
         </div>
-        <HomeMatchCarousel count={homeEvents.length}>
-          {homeEvents.map((match) => (
-            <MatchCard key={match.id} match={match} teams={teamLogos} feedPreview={feedPreviews.get(match.id)} today={today} result={publishedScores.get(match.id)} />
-          ))}
-        </HomeMatchCarousel>
+        <HomeRoundScoreboard matches={homeEvents} teams={teamLogos} today={today} publishedScores={publishedScores} />
       </section>
 
       <section className="shell story-home-bottom">
