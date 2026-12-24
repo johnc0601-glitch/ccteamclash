@@ -1,234 +1,88 @@
-/* Round 4 editorial layout. Applied only to the published Round 4 story,
-   using existing theme tokens and official team logos. */
-.page {
-  padding-top: clamp(24px, 4vw, 48px) !important;
+
+/* Standalone Round 4 article: scroll-first, native scrolling, no changes to other stories. */
+.page {padding-top:clamp(20px,4vw,44px)!important; --r4-sticky-top:0px; --r4-nav-height:84px}
+.page :global(.back){margin-bottom:18px}
+.cover {margin:0 auto clamp(28px,5vw,44px);width:100%;max-width:1040px}
+.coverFigure {margin:0!important}
+.coverFigure img {display:block;width:100%;height:auto;aspect-ratio:1672/941;object-fit:contain;border-radius:12px;background:#111a20}
+.coverFigure figcaption {margin:7px 0 0!important;text-align:right;font:500 10px/1.5 var(--cc-font-body);color:var(--cc-text-muted)}
+.coverFigure figcaption a {text-decoration:underline;color:inherit}
+.coverContent {max-width:820px;margin:25px auto 0}
+.page .cover h1 {margin:0;color:var(--cc-text)!important;font-family:var(--cc-font-display);font-size:clamp(35px,6.4vw,70px);font-weight:900;letter-spacing:-.04em;line-height:.99;text-transform:none;text-wrap:balance}
+.coverKicker {display:block;color:var(--cc-gold);font:850 12px/1.4 var(--cc-font-label,var(--cc-font-body));text-transform:uppercase;letter-spacing:.14em;margin-bottom:9px}
+.coverHeadline{display:block}
+.coverDate{display:block;margin-top:15px;font:600 12px/1.4 var(--cc-font-body);color:var(--cc-text-muted)}
+.page .copy {width:100%;max-width:1040px!important;margin:0 auto}
+.page .copy > :global(.article-paragraph){max-width:820px;margin-inline:auto!important;line-height:1.6!important}
+.page .copy > :global(.article-paragraph):first-child {font-size:clamp(21px,4vw,27px)!important;font-weight:800}
+.jumpNav {position:sticky;top:var(--r4-sticky-top);z-index:9;background:var(--cc-surface,#101820);color:var(--cc-text);margin:clamp(23px,4vw,38px) 0 22px;border:1px solid var(--cc-panel-border);border-radius:10px;padding:10px 12px 12px;box-shadow:0 6px 20px #0002}
+.navHeading {display:flex;justify-content:space-between;align-items:center;gap:10px;font:800 12px/1.3 var(--cc-font-body);min-height:18px}
+.navHeading > span:first-child{overflow-wrap:anywhere}
+.navHint {color:var(--cc-text-muted);font-size:11px;font-weight:650;flex:none}
+.progressTrack {height:3px;background:var(--cc-panel-border);border-radius:3px;margin:7px 0 9px;overflow:hidden}
+.progressFill{background:var(--cc-gold,#e5b942);height:100%;transform:scaleX(var(--r4-progress,0));transform-origin:left;transition:transform .15s linear}
+.jumpGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jumpTile{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;padding:8px 5px;color:var(--cc-text)!important;border:1px solid var(--cc-panel-border);border-radius:6px;background:var(--cc-surface-raised,var(--cc-surface));font:750 clamp(10px,1.6vw,13px)/1.2 var(--cc-font-body);text-decoration:none!important;transition:background .18s,border .18s;gap:3px}
+.jumpTile[aria-current="location"]{background:var(--cc-gold,#e5b942);border-color:var(--cc-gold,#e5b942);color:#111!important}
+.jumpTile[data-featured="true"]:not([aria-current]){border-color:var(--cc-gold,#e5b942)}
+.jumpTile:hover{border-color:var(--cc-gold,#e5b942)}
+.jumpTile:focus-visible,.matchupLink:focus-visible {outline:3px solid var(--cc-gold,#e5b942);outline-offset:3px}
+.matchSection{position:relative;margin:0 0 clamp(56px,9vw,104px);scroll-margin-top:calc(var(--r4-sticky-top) + var(--r4-nav-height) + 14px)}
+.chapterIntro{position:relative;isolation:isolate;overflow:hidden;color:white;background:#111b25;border:1px solid #ffffff22;border-radius:14px;min-height:clamp(390px,62svh,580px);display:grid;align-items:center;padding:clamp(26px,6vw,70px) clamp(16px,4vw,42px);box-shadow:0 12px 40px #0002}
+.chapterIntro::before{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(ellipse at 2% 28%,color-mix(in srgb,var(--r4-away) 80%,#09111a) 0%,transparent 66%),radial-gradient(ellipse at 98% 28%,color-mix(in srgb,var(--r4-home) 80%,#09111a) 0%,transparent 66%),#0f1923}
+.chapterIntro::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#080e15ee 2%,#07111b33 64%),repeating-linear-gradient(125deg,transparent 0 50px,#ffffff08 51px 52px,transparent 53px 100px)}
+.chapterInner{width:100%;max-width:880px;margin:auto}
+.page .chapterDate,.page .chapterCourse,.page .showdownLabel{margin:0!important;text-align:center;color:#f1f3f6!important;font:800 13px/1.4 var(--cc-font-body);letter-spacing:.075em;text-transform:uppercase}
+.page .chapterCourse{margin:18px 0 0!important;font-size:clamp(15px,2.4vw,19px);letter-spacing:.005em;text-transform:none}
+.matchup{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,68px) minmax(0,1fr);align-items:center;gap:clamp(4px,1.4vw,18px);margin:clamp(24px,5vw,38px) 0 0}
+.chapterTeam{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0;align-self:stretch}
+.teamBadge{display:grid;place-items:center;min-width:0;width:clamp(76px,15vw,140px);height:clamp(76px,15vw,140px);border-radius:50%;background:#f5f5f1;box-shadow:0 7px 24px #0006;overflow:hidden}
+.teamBadge img{width:100%;height:100%;object-fit:contain;padding:6px}
+.teamBadge span{font:bold clamp(20px,4vw,39px) var(--cc-font-display);color:#101820}
+.teamRole{font:750 10px/1.4 var(--cc-font-body);text-transform:uppercase;letter-spacing:.13em;color:#e3e5e8;margin-top:6px}
+.teamName{font:900 clamp(20px,4vw,40px)/1.04 var(--cc-font-display);letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere;text-wrap:balance;min-height:2.08em;display:grid;align-items:center}
+.teamRecord{font:800 clamp(21px,4.5vw,38px)/1 var(--cc-font-display);font-variant-numeric:tabular-nums;color:#fff}
+.versus{font:900 italic clamp(17px,4vw,36px)/1 var(--cc-font-display);color:#e9c579;text-align:center;text-shadow:0 2px 12px #0008}
+.chapterStats{margin:clamp(30px,5vw,48px) auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid #ffffff40;padding-top:clamp(17px,4vw,29px);max-width:680px}
+.chapterStat{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.chapterStat + .chapterStat {border-left:1px solid #ffffff30;padding-left:12px}
+.chapterStat strong{font:900 clamp(29px,6vw,58px)/1 var(--cc-font-display);letter-spacing:-.04em;color:#f5cb66;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chapterStat span{font:600 clamp(12px,1.75vw,15px)/1.45 var(--cc-font-body);color:#e0e5eb;text-wrap:balance;max-width:230px}
+.featured .chapterIntro{border:1px solid #e9c579;box-shadow:0 0 0 1px #e9c57930,0 10px 32px #0003}
+.page .showdownLabel{color:#f5cb66!important;letter-spacing:.04em;margin-bottom:13px!important;font-size:12px}
+.chapterCopy{width:min(100%,820px);margin:clamp(28px,5vw,44px) auto 0}
+.chapterCopy > :global(.article-paragraph) {margin:0 0 17px!important;line-height:1.63!important}
+.chapterCopy > [data-editorial="players"]{margin:27px 0!important}
+.chapterCopy > [data-editorial="watch"]{margin:25px 0 0!important}
+.chapterCopy [data-editorial="player"] {min-height:100%;border:1px solid var(--cc-panel-border)}
+.matchupLink {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 18px;margin-top:18px;background:#121d2a;border:1px solid #f2d18f6b;border-radius:9px;color:#f5cb66!important;text-decoration:none!important;line-height:1.25}
+.matchupLink strong {display:block;font:850 15px/1.2 var(--cc-font-body)}
+.matchupLink small {display:block;margin-top:4px;color:#e3e8ef;font:600 12px/1.4 var(--cc-font-body)}
+.matchupLink>span:last-child {font-size:22px;font-weight:900}
+.matchupLink:hover {background:#1d2b3b}
+.page [data-r4-reveal][data-r4-entered="true"]{animation:r4-enter .55s cubic-bezier(.2,.75,.3,1) both}
+@keyframes r4-enter{from{opacity:.55;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:650px){
+ .page{padding-top:18px!important;--r4-nav-height:86px}
+ .coverFigure img{border-radius:8px}
+ .coverContent{margin-top:20px}
+ .page .cover h1{font-size:clamp(32px,8vw,45px)}
+ .coverFigure figcaption{text-align:left}
+ .jumpNav{padding:8px 7px 9px;border-radius:8px;margin-bottom:14px}
+ .navHint{display:none}
+ .navHeading{font-size:11px}
+ .jumpGrid{gap:4px}
+ .jumpTile{padding:7px 2px;gap:2px;font-size:10px}
+ .chapterIntro{min-height:0;padding:25px 12px 27px;border-radius:10px}
+ .chapterTeam{gap:5px}
+ .teamName{font-size:clamp(19px,5vw,27px)}
+ .chapterStats{gap:9px}
+ .chapterStat+.chapterStat{padding-left:8px}
+ .chapterCopy{margin-top:27px}
+ .matchSection{margin-bottom:48px}
+ .page .showdownLabel{font-size:10px;line-height:1.5}
 }
-.page :global(.back) {
-  margin-bottom: 20px;
-}
-.cover {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  min-height: clamp(290px, 36vw, 355px);
-  align-items: center;
-  overflow: hidden;
-  background: #101c20;
-  border-radius: 12px;
-  color: #fff;
-  margin: 0 0 clamp(28px, 4vw, 40px);
-}
-.cover > img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% center;
-  inset: 0;
-  z-index: -2;
-}
-.cover::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #09151de6 0%, #09151dc2 27%, #09151d80 55%, #09151d0d 83%), linear-gradient(0deg,#09151d42,transparent 42%);
-}
-.coverContent {
-  padding: clamp(24px, 5vw, 48px);
-  max-width: 68%;
-}
-.page .cover h1 {
-  margin: 0;
-  font-family: var(--cc-font-display);
-  font-size: clamp(35px, 5.5vw, 58px);
-  line-height: 1.04;
-  font-weight: 900;
-  letter-spacing: -.035em;
-  text-transform: none;
-  color: #fff !important;
-  text-shadow: 0 2px 18px #0006;
-}
-.coverKicker {
-  display: block;
-  font-family: var(--cc-font-label, var(--cc-font-body));
-  font-size: 13px;
-  line-height: 1.3;
-  font-weight: 850;
-  letter-spacing: .17em;
-  text-transform: uppercase;
-  color: #f3d795;
-  margin-bottom: 13px;
-}
-.coverHeadline {display:block;text-wrap:balance;}
-.coverDate {
-  display: block;
-  margin-top: 19px;
-  font: 600 12px/1.4 var(--cc-font-body);
-  color: #dde4e4;
-  letter-spacing: .035em;
-}
-.page .copy {
-  width: 100%;
-  max-width: 820px !important;
-  margin: 0 auto;
-}
-.jumpNav {
-  margin: 28px 0 32px;
-}
-.jumpHeading {
-  font: 800 12px/1.4 var(--cc-font-label, var(--cc-font-body));
-  color: var(--cc-text-muted);
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  margin-bottom: 11px;
-}
-.jumpGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  gap: 10px;
-}
-.jumpTile {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 12px;
-  background: var(--cc-surface);
-  color: var(--cc-text);
-  border: 1px solid var(--cc-panel-border);
-  border-radius: var(--cc-radius-md,9px);
-  transition: border-color .15s, background-color .15s;
-  text-decoration: none;
-  min-width: 0;
-}
-.jumpTile:hover, .jumpTile:focus-visible {
-  border-color: var(--cc-gold);
-  background: var(--cc-surface-raised);
-}
-.jumpTile:focus-visible {
-  outline: 2px solid var(--cc-gold);
-  outline-offset: 3px;
-}
-.jumpTile[data-featured="true"] {border-color: var(--cc-gold);box-shadow: inset 0 2px 0 var(--cc-gold);}
-.jumpDate {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font: 750 11px/1.2 var(--cc-font-body);
-  color: var(--cc-text-muted);
-}
-.jumpDate > span {font-size:16px;line-height:1;color:var(--cc-gold);}
-.jumpTeam {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font: 750 13px/1.2 var(--cc-font-body);
-}
-.jumpTeam img, .jumpFallback {
-  flex: 0 0 26px;
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-}
-.jumpTeam > span:last-child {min-width:0;overflow-wrap:break-word;}
-.jumpFallback {display:grid;place-items:center;font-size:10px;}
-.matchSection {
-  position: relative;
-  scroll-margin-top: 148px;
-  margin: 0 0 clamp(36px, 5vw, 52px);
-  border-top: 1px solid var(--cc-panel-border);
-  padding-top: clamp(26px, 4vw, 36px);
-}
-.matchSection > section[aria-label$=", match preview"] {
-  margin: 0 0 22px !important;
-}
-.matchSection > :global(.article-paragraph) {
-  margin: 0 0 17px !important;
-  line-height: 1.66 !important;
-}
-.matchSection > [data-editorial="players"] {
-  margin-top: 26px !important;
-  margin-bottom: 26px !important;
-}
-.matchSection > [data-editorial="watch"] {
-  margin: 26px 0 0 !important;
-}
-.featured {
-  --showdown-gold: #e9c579;
-}
-.showdownLabel {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 12px 17px;
-  border: 1px solid var(--showdown-gold);
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-  background: #17212a;
-  color: var(--showdown-gold);
-  font: 850 13px/1.35 var(--cc-font-label, var(--cc-font-body));
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.showdownLabel > span {
-  color: #e1e6e9;
-  font: 650 11px/1.4 var(--cc-font-body);
-  letter-spacing: .02em;
-  text-transform: none;
-}
-.featured > section[aria-label$=", match preview"] {
-  border: 1px solid var(--showdown-gold);
-  border-top: 0;
-  border-radius: 0 0 12px 12px !important;
-}
-.featured > section[aria-label$=", match preview"] > div:first-child {
-  min-height: 188px !important;
-  padding: 24px 22px !important;
-}
-.featured > section[aria-label$=", match preview"] > div:first-child > div {gap:14px !important;}
-.featured > section[aria-label$=", match preview"] > div:first-child img {
-  width: clamp(68px, 12vw, 115px) !important;
-  height: clamp(68px, 12vw, 115px) !important;
-}
-.featured > section[aria-label$=", match preview"] > div:first-child strong {
-  font-size: clamp(21px, 3.5vw, 31px) !important;
-  line-height:1.04 !important;
-}
-@media (min-width: 990px) {
-  .featured > .showdownLabel,
-  .featured > section[aria-label$=", match preview"] {margin-inline: -40px !important;}
-}
-@media (max-width: 680px) {
-  .page {padding-top: 20px !important;}
-  .page :global(.back) {margin-bottom: 15px;}
-  .cover {min-height: 300px;align-items: end;}
-  .cover > img {object-position: 73% center;}
-  .cover::after {background: linear-gradient(0deg,#09151df5 0%,#09151dcc 28%,#09151d2b 80%),linear-gradient(90deg,#09151d4d,transparent 80%);}
-  .coverContent {max-width:100%;padding: 24px 18px 22px;}
-  .page .cover h1 {font-size:clamp(30px,8.4vw,43px);line-height:1.05;}
-  .coverKicker {font-size:11px;margin-bottom:8px;}
-  .coverDate {margin-top:12px;}
-  .jumpGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  .jumpTile {padding:10px;gap:7px;}
-  .jumpTeam {font-size:12px;gap:6px;}
-  .jumpTeam img,.jumpFallback {flex-basis:23px;width:23px;height:23px;}
-  .jumpNav {margin:22px 0 24px;}
-  .matchSection {scroll-margin-top: 112px;margin-bottom:34px;padding-top:25px;}
-  .matchSection > section[aria-label$=", match preview"] {margin-bottom:19px !important;}
-  .matchSection > [data-editorial="players"] {margin:22px 0 !important;}
-  .featured > section[aria-label$=", match preview"] > div:first-child {min-height: 170px !important;padding:18px 8px !important;}
-  .featured > section[aria-label$=", match preview"] > div:first-child > div {flex-direction:column !important;text-align:center !important;gap:9px !important;}
-  .featured > section[aria-label$=", match preview"] > div:first-child strong {font-size:clamp(16px,5vw,21px) !important;}
-  .featured > section[aria-label$=", match preview"] > div:first-child img {width:72px !important;height:72px !important;}
-  .showdownLabel {display:block;padding:10px 12px;font-size:12px;}
-  .showdownLabel > span {display:block;margin-top:3px;}
-}
-:global(html[data-cc-theme="clash86"]) .cover,
-:global(html[data-cc-theme="clash86"]) .showdownLabel,
-:global(html[data-cc-theme="clash86"]) .jumpTile {border-radius:3px;}
-@media (prefers-reduced-motion: reduce) {
-  .jumpTile {transition:none;}
-}
+@media(max-width:365px){.jumpTile{font-size:9px}.teamName{font-size:18px}.chapterStat strong{font-size:27px}.chapterStat span{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.page [data-r4-reveal]{animation:none!important;transform:none!important}.jumpTile,.progressFill{transition:none}}
+:global(html[data-cc-theme="clash86"]) .chapterIntro,:global(html[data-cc-theme="clash86"]) .jumpNav,:global(html[data-cc-theme="clash86"]) .coverFigure img{border-radius:3px}
+@media print{.jumpNav{display:none}.chapterIntro{min-height:0;box-shadow:none}.matchSection{break-inside:avoid}.page [data-r4-reveal]{animation:none}}

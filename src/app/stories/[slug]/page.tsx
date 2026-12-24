@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
-import {cache, Fragment, type ReactNode} from 'react';
+import {cache, Fragment, type CSSProperties, type ReactNode} from 'react';
 import {unstable_cache} from 'next/cache';
 import {createPublicClient} from '@/lib/supabase/public';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
@@ -10,6 +10,7 @@ import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundReca
 import type {RecapTeam} from '@/components/stories/RecapMatchdayHeader';
 import challengeStyles from '@/app/clash-challenge/ClashChallenge.module.css';
 import previewStyles from './RoundFourPreview.module.css';
+import {RoundFourMotion} from './RoundFourMotion';
 import {getMediaAssetById} from '@/services/media/MediaLibraryService';
 import {getStoryBySlug} from '@/services/stories/StoryService';
 import {getPublicDirectoryData} from '@/services/public/PublicDirectoryDataService';
@@ -18,7 +19,7 @@ import {formatStoryDate, getStoryPreview} from '@/services/stories/storyPresenta
 export const dynamic = 'force-dynamic';
 
 const ROUND_FOUR_SLUG = '2026-27-round-4-preview';
-const ROUND_FOUR_COVER = '/stories/round-4-winter.webp';
+const ROUND_FOUR_COVER = '/stories/round-4-cougar-country.webp';
 const SUNDAY_SHOWDOWN = 'riptide-at-dark-knights-2026-r4';
 
 const getCachedStoryBySlug = cache(getStoryBySlug);
@@ -49,7 +50,7 @@ export async function generateMetadata({params}: StoryPageProps): Promise<Metada
   const description = getStoryPreview(story);
   const image = story.slug === ROUND_FOUR_SLUG ? ROUND_FOUR_COVER : isImageUrl(story.image) ? story.image : undefined;
   const asset = story.heroAssetId ? await getCachedMediaAssetById(story.heroAssetId) : null;
-  const imageAlt = story.slug === ROUND_FOUR_SLUG ? 'Illustrative coastal disc golf course on a winter morning' : asset?.altText || story.title;
+  const imageAlt = story.slug === ROUND_FOUR_SLUG ? 'Round 4 Preview — Cougar Country, Hole 7, AI-assisted winter artwork from a UDisc photograph' : asset?.altText || story.title;
 
   return {
     title: `${story.title} | CC Team Clash`,
@@ -85,7 +86,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
     const slug = parts[7];
     return parts[0] === ':::preview' && slug && /^[a-z0-9-]+$/.test(slug) ? ['/matches/' + slug] : [];
   }));
-  const directory = isRecap ? await getPublicDirectoryData().catch(() => null) : null;
+  const directory = (isRecap || roundFour) ? await getPublicDirectoryData().catch(() => null) : null;
   const recapTeams = Object.fromEntries(
     (directory?.teams ?? []).flatMap((team) => {
       const info = {
@@ -108,7 +109,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
       <SiteHeader />
       <main className={`${isEditorialRecap ? "article shell recap-editorial" : "article shell"}${roundFour ? " " + previewStyles.page : ""}`}>
         <Link href="/stories" className="back">&lt;- All stories</Link>
-        {roundFour ? <RoundFourCover title={story.title} publishedAt={formatStoryDate(story.publishedAt)} /> : <>
+        {roundFour ? <><RoundFourCover title={story.title} publishedAt={formatStoryDate(story.publishedAt)} /><RoundFourMotion /></> : <>
           <span className={isEditorialRecap ? "eyebrow recap-editorial-pill" : "eyebrow"}>{story.category} | {formatStoryDate(story.publishedAt)}</span>
           <h1>{story.title}</h1>
           <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
@@ -138,7 +139,10 @@ function RoundFourCover({title, publishedAt}: {title: string; publishedAt: strin
   const headline = headlineParts.join(' — ');
   return (
     <header className={previewStyles.cover}>
-      <img src={ROUND_FOUR_COVER} alt="" aria-hidden="true" fetchPriority="high" width={1800} height={600} />
+      <figure className={previewStyles.coverFigure}>
+        <img src={ROUND_FOUR_COVER} alt="Round 4 Preview: Cougar Country, Hole 7, in winter" fetchPriority="high" width={1672} height={941} />
+        <figcaption>AI-assisted winter artwork · Source photo: hotrod62 via <a href="https://udisc.com/courses/cougar-country-7ZvT" target="_blank" rel="noreferrer">UDisc</a></figcaption>
+      </figure>
       <div className={previewStyles.coverContent}>
         <h1 aria-label={title}>
           {headline ? <><span className={previewStyles.coverKicker}>{series}</span><span className={previewStyles.coverHeadline}>{headline}</span></> : title}
@@ -150,32 +154,93 @@ function RoundFourCover({title, publishedAt}: {title: string; publishedAt: strin
 }
 
 function parsePreviewMatch(paragraph: string) {
-  const [tag, away, , home, , date, course, slug] = paragraph.trim().split('|').map(part => part.trim());
+  const [tag, away, awayRecord, home, homeRecord, date, course, slug] = paragraph.trim().split('|').map(part => part.trim());
   if (tag !== ':::preview' || !away || !home || !date || !course || !/^[a-z0-9-]+$/.test(slug || '')) return null;
-  return {away, home, date, course, slug};
+  return {away, awayRecord, home, homeRecord, date, course, slug};
 }
 type PreviewMatch = NonNullable<ReturnType<typeof parsePreviewMatch>>;
 
-function PreviewJumpNav({matches, teams}: {matches: PreviewMatch[]; teams: Record<string, RecapTeam>}) {
-  const teamLine = (name: string) => {
-    const logo = teams[name.toLowerCase()]?.logo;
-    return <span className={previewStyles.jumpTeam}>
-      {logo && (logo.startsWith('/') || /^https:\/\//.test(logo)) ? <img src={logo} alt="" width={26} height={26} loading="lazy" /> : <span className={previewStyles.jumpFallback} aria-hidden="true">{name.split(/\s+/).map(part => part[0]).slice(0, 3).join('')}</span>}
-      <span>{name}</span>
-    </span>;
-  };
-  return <nav aria-label="Jump to matchup" className={previewStyles.jumpNav}>
-    <div className={previewStyles.jumpHeading}>Jump to matchup</div>
+
+const roundFourStats: Record<string, readonly {value:string; label:string}[]> = {
+  'beast-mode-at-ninjas-2026-r4': [
+    {value:'7', label:'Combined margin in Beast Mode’s first two losses'},
+    {value:'30–7.5', label:'Ninjas’ opening-round home victory'},
+  ],
+  'cougar-country-at-kb-2026-r4': [
+    {value:'2–0', label:'Cougar Country in archived meetings with KB'},
+    {value:'2–0', label:'Kure Beach at Joe Eakes Park this season'},
+  ],
+  'wild-turkey-at-hayneous-og-s-2026-r4': [
+    {value:'2–0', label:'OG’s in archived meetings with Wild Turkey'},
+    {value:'5–0', label:'Combined archived contests for Bloch and Claeys vs the OG’s'},
+  ],
+  'riptide-at-dark-knights-2026-r4': [
+    {value:'23–13', label:'Riptide’s winning score in last season’s meeting'},
+    {value:'6–0', label:'Dark Knights in singles and doubles team sessions this season'},
+  ],
+};
+
+const roundFourShortNames: Record<string,string> = {
+  'Beast Mode':'BM', 'Ninjas':'NIN', 'Cougar Country':'CC', 'Kure Beach':'KB',
+  'Wild Turkey':'WT', "Hayneous OG's":'OG’s', 'Riptide':'RIP', 'Dark Knights':'DK',
+};
+
+function PreviewJumpNav({matches}: {matches: PreviewMatch[]; teams: Record<string, RecapTeam>}) {
+  return <nav aria-label="Jump to matchup" data-r4-nav className={previewStyles.jumpNav}>
+    <div className={previewStyles.navHeading}>
+      <span data-r4-current>{matches.length ? '1 / ' + matches.length + ' · ' + matches[0].away + ' at ' + matches[0].home : 'Round 4'}</span>
+      <span className={previewStyles.navHint} aria-hidden="true">Match previews</span>
+    </div>
+    <div className={previewStyles.progressTrack} aria-hidden="true"><div data-r4-progress className={previewStyles.progressFill}/></div>
     <div className={previewStyles.jumpGrid}>
-      {matches.map(match => (
-        <a className={previewStyles.jumpTile} href={'#' + match.slug} aria-label={match.away + ' at ' + match.home + ', ' + match.date} key={match.slug} data-featured={match.slug === SUNDAY_SHOWDOWN ? 'true' : undefined}>
-          <span className={previewStyles.jumpDate}>{match.date.split(' · ')[0].replace('January', 'Jan')}<span aria-hidden="true">↘</span></span>
-          {teamLine(match.away)}
-          {teamLine(match.home)}
+      {matches.map((match, index) => (
+        <a className={previewStyles.jumpTile} href={'#' + match.slug} data-r4-link={match.slug} aria-current={index === 0 ? 'location' : undefined} aria-label={match.away + ' at ' + match.home + ', ' + match.date} key={match.slug} data-featured={match.slug === SUNDAY_SHOWDOWN ? 'true' : undefined}>
+          {roundFourShortNames[match.away] ?? match.away}<span aria-hidden="true"> @ </span>{roundFourShortNames[match.home] ?? match.home}
         </a>
       ))}
     </div>
   </nav>;
+}
+
+function RoundFourChapter({match, teams, featured, children}: {match: PreviewMatch; teams: Record<string,RecapTeam>; featured:boolean; children:ReactNode}) {
+  const away = teams[match.away.toLowerCase()];
+  const home = teams[match.home.toLowerCase()];
+  const safeColor = (value: string | undefined, fallback: string) => value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+  const style = {'--r4-away':safeColor(away?.primaryColor,'#526a7d'),'--r4-home':safeColor(home?.primaryColor,'#b48c47')} as CSSProperties;
+  const team = (name:string, record:string, info:RecapTeam|undefined, role:string) => {
+    const logo=info?.logo;
+    return <div className={previewStyles.chapterTeam}>
+      <div className={previewStyles.teamBadge}>
+        {logo && (logo.startsWith('/') || /^https:\/\//.test(logo)) ? <img src={logo} alt="" width={128} height={128} loading="lazy"/> : <span aria-hidden="true">{roundFourShortNames[name] ?? name.slice(0,3)}</span>}
+      </div>
+      <span className={previewStyles.teamRole}>{role}</span>
+      <strong className={previewStyles.teamName}>{name}</strong>
+      <span className={previewStyles.teamRecord} aria-label={'Record ' + record}>{record}</span>
+    </div>;
+  };
+  const stats = roundFourStats[match.slug] ?? [];
+  return <section id={match.slug} data-r4-chapter data-r4-name={match.away + ' at ' + match.home} className={`${previewStyles.matchSection}${featured ? ' ' + previewStyles.featured : ''}`} aria-label={match.away + ' at ' + match.home} style={style}>
+    <header className={previewStyles.chapterIntro}>
+      <div className={previewStyles.chapterInner} data-r4-reveal>
+        {featured && <p className={previewStyles.showdownLabel}>Sunday showdown · Reigning champions vs. last unbeaten team</p>}
+        <p className={previewStyles.chapterDate}>{match.date}</p>
+        <div className={previewStyles.matchup}>
+          {team(match.away,match.awayRecord,away,'Away')}
+          <span className={previewStyles.versus} aria-hidden="true">VS</span>
+          {team(match.home,match.homeRecord,home,'Home')}
+        </div>
+        <p className={previewStyles.chapterCourse}>{match.course}</p>
+        {stats.length > 0 && <div className={previewStyles.chapterStats} aria-label="Key matchup statistics">
+          {stats.map(stat => <div className={previewStyles.chapterStat} key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
+        </div>}
+      </div>
+    </header>
+    <div className={previewStyles.chapterCopy} data-r4-reveal>{children}
+      <Link className={previewStyles.matchupLink} href={'/matches/' + match.slug}>
+        <span><strong>Explore the matchup</strong><small>Matchday, team stats and course info</small></span><span aria-hidden="true">→</span>
+      </Link>
+    </div>
+  </section>;
 }
 
 /** Keep the editable story paragraphs as the source of truth. Only preview
@@ -191,10 +256,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
     const {match, start} = activeMatch;
     const featured = match.slug === SUNDAY_SHOWDOWN;
     const children = nodes.splice(start);
-    nodes.push(<section id={match.slug} key={match.slug} className={`${previewStyles.matchSection}${featured ? ' ' + previewStyles.featured : ''}`} aria-label={match.away + ' at ' + match.home}>
-      {featured && <div className={previewStyles.showdownLabel}>Sunday showdown <span>Reigning champions · Last unbeaten team</span></div>}
-      {children}
-    </section>);
+    nodes.push(<RoundFourChapter key={match.slug} match={match} teams={teams} featured={featured}>{children}</RoundFourChapter>);
     activeMatch = undefined;
   }
   const relocatedHeaders = new Set<number>();
@@ -224,6 +286,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
         navAdded = true;
       }
       activeMatch = {match, start: nodes.length};
+      continue;
     }
     // The Round 3 tribute is two paragraphs with one continuous accent.
     if (i === 0 && editorial && groupOpening && body.length >= 2 &&
@@ -252,7 +315,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       continue;
     }
     const matchdayHref = summaryLinks.get(i);
-    if (matchdayHref) {
+    if (matchdayHref && !roundFour) {
       nodes.push(<Link key={key + '-matchday'} href={matchdayHref} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 15px', margin: '14px 0 22px', background: '#121920', borderRadius: 9, color: '#f6c849', lineHeight: 1.3}}>
         <span style={{minWidth: 0}}>
           <strong style={{display: 'block', fontSize: 15, fontWeight: 850}}>Explore the Matchup</strong>
