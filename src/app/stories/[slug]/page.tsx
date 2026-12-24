@@ -9,12 +9,17 @@ import {StoryComments} from '@/components/stories/StoryComments';
 import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundRecapBlock';
 import type {RecapTeam} from '@/components/stories/RecapMatchdayHeader';
 import challengeStyles from '@/app/clash-challenge/ClashChallenge.module.css';
+import previewStyles from './RoundFourPreview.module.css';
 import {getMediaAssetById} from '@/services/media/MediaLibraryService';
 import {getStoryBySlug} from '@/services/stories/StoryService';
 import {getPublicDirectoryData} from '@/services/public/PublicDirectoryDataService';
 import {formatStoryDate, getStoryPreview} from '@/services/stories/storyPresentation';
 
 export const dynamic = 'force-dynamic';
+
+const ROUND_FOUR_SLUG = '2026-27-round-4-preview';
+const ROUND_FOUR_COVER = '/stories/round-4-winter.webp';
+const SUNDAY_SHOWDOWN = 'riptide-at-dark-knights-2026-r4';
 
 const getCachedStoryBySlug = cache(getStoryBySlug);
 const getCachedMediaAssetById = cache(getMediaAssetById);
@@ -42,9 +47,9 @@ export async function generateMetadata({params}: StoryPageProps): Promise<Metada
   if (!story) return {};
 
   const description = getStoryPreview(story);
-  const image = isImageUrl(story.image) ? story.image : undefined;
+  const image = story.slug === ROUND_FOUR_SLUG ? ROUND_FOUR_COVER : isImageUrl(story.image) ? story.image : undefined;
   const asset = story.heroAssetId ? await getCachedMediaAssetById(story.heroAssetId) : null;
-  const imageAlt = asset?.altText || story.title;
+  const imageAlt = story.slug === ROUND_FOUR_SLUG ? 'Illustrative coastal disc golf course on a winter morning' : asset?.altText || story.title;
 
   return {
     title: `${story.title} | CC Team Clash`,
@@ -69,6 +74,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
 
   const asset = story.heroAssetId ? await getCachedMediaAssetById(story.heroAssetId) : null;
   const heroAlt = asset?.altText || story.title;
+  const roundFour = story.slug === ROUND_FOUR_SLUG;
   const isRecap = story.category === 'Round Recap' || story.body.some(isRoundRecapBlock);
   const isEditorialRecap = /recap/i.test(story.category) || story.body.some(p => p.trim().startsWith(':::match|'));
   const playerNames = isEditorialRecap ? await getRecapPlayerNames().catch(() => []) : [];
@@ -100,13 +106,15 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   return (
     <>
       <SiteHeader />
-      <main className={isEditorialRecap ? "article shell recap-editorial" : "article shell"}>
+      <main className={`${isEditorialRecap ? "article shell recap-editorial" : "article shell"}${roundFour ? " " + previewStyles.page : ""}`}>
         <Link href="/stories" className="back">&lt;- All stories</Link>
-        <span className={isEditorialRecap ? "eyebrow recap-editorial-pill" : "eyebrow"}>{story.category} | {formatStoryDate(story.publishedAt)}</span>
-        <h1>{story.title}</h1>
-        <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
-        <div className={isRecap ? 'article-copy round-recap-article' : 'article-copy'}>
-          {renderStoryBody(story.body, isRecap, recapTeams, isEditorialRecap, namePattern, story.slug === '2026-27-round-3-recap')}
+        {roundFour ? <RoundFourCover title={story.title} publishedAt={formatStoryDate(story.publishedAt)} /> : <>
+          <span className={isEditorialRecap ? "eyebrow recap-editorial-pill" : "eyebrow"}>{story.category} | {formatStoryDate(story.publishedAt)}</span>
+          <h1>{story.title}</h1>
+          <StoryPhoto className={isRecap ? "article-image round-recap-cover" : "article-image"} image={story.image} alt={heroAlt} />
+        </>}
+        <div className={(isRecap ? 'article-copy round-recap-article' : 'article-copy') + (roundFour ? ' ' + previewStyles.copy : '')}>
+          {renderStoryBody(story.body, isRecap, recapTeams, isEditorialRecap, namePattern, story.slug === '2026-27-round-3-recap', roundFour)}
           {story.links?.filter(link => !inlineMatchdayLinks.has(link.url)).map((link) => (
             <Link className="button" href={link.url} key={`${link.label}-${link.url}`}>{link.label}</Link>
           ))}
@@ -124,11 +132,71 @@ export default async function Page({params, searchParams}: StoryPageProps) {
 }
 
 
+/** Round 4 is a page-specific editorial treatment; other stories and Matchday remain unchanged. */
+function RoundFourCover({title, publishedAt}: {title: string; publishedAt: string}) {
+  const [series, ...headlineParts] = title.split(' — ');
+  const headline = headlineParts.join(' — ');
+  return (
+    <header className={previewStyles.cover}>
+      <img src={ROUND_FOUR_COVER} alt="" aria-hidden="true" fetchPriority="high" width={1800} height={600} />
+      <div className={previewStyles.coverContent}>
+        <h1 aria-label={title}>
+          {headline ? <><span className={previewStyles.coverKicker}>{series}</span><span className={previewStyles.coverHeadline}>{headline}</span></> : title}
+        </h1>
+        <span className={previewStyles.coverDate}>{publishedAt}</span>
+      </div>
+    </header>
+  );
+}
+
+function parsePreviewMatch(paragraph: string) {
+  const [tag, away, , home, , date, course, slug] = paragraph.trim().split('|').map(part => part.trim());
+  if (tag !== ':::preview' || !away || !home || !date || !course || !/^[a-z0-9-]+$/.test(slug || '')) return null;
+  return {away, home, date, course, slug};
+}
+type PreviewMatch = NonNullable<ReturnType<typeof parsePreviewMatch>>;
+
+function PreviewJumpNav({matches, teams}: {matches: PreviewMatch[]; teams: Record<string, RecapTeam>}) {
+  const teamLine = (name: string) => {
+    const logo = teams[name.toLowerCase()]?.logo;
+    return <span className={previewStyles.jumpTeam}>
+      {logo && (logo.startsWith('/') || /^https:\/\//.test(logo)) ? <img src={logo} alt="" width={26} height={26} loading="lazy" /> : <span className={previewStyles.jumpFallback} aria-hidden="true">{name.split(/\s+/).map(part => part[0]).slice(0, 3).join('')}</span>}
+      <span>{name}</span>
+    </span>;
+  };
+  return <nav aria-label="Jump to matchup" className={previewStyles.jumpNav}>
+    <div className={previewStyles.jumpHeading}>Jump to matchup</div>
+    <div className={previewStyles.jumpGrid}>
+      {matches.map(match => (
+        <a className={previewStyles.jumpTile} href={'#' + match.slug} aria-label={match.away + ' at ' + match.home + ', ' + match.date} key={match.slug} data-featured={match.slug === SUNDAY_SHOWDOWN ? 'true' : undefined}>
+          <span className={previewStyles.jumpDate}>{match.date.split(' · ')[0].replace('January', 'Jan')}<span aria-hidden="true">↘</span></span>
+          {teamLine(match.away)}
+          {teamLine(match.home)}
+        </a>
+      ))}
+    </div>
+  </nav>;
+}
+
 /** Keep the editable story paragraphs as the source of truth. Only preview
  * stories group player paragraphs into cards; other article layouts are unchanged. */
-function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>, editorial = false, namePattern?: RegExp, groupOpening = false) {
+function renderStoryBody(body: string[], recap: boolean, teams: Record<string, RecapTeam>, editorial = false, namePattern?: RegExp, groupOpening = false, roundFour = false) {
   const preview = body.some(paragraph => paragraph.trim().startsWith(':::preview|'));
   const nodes: ReactNode[] = [];
+  const matches = roundFour ? body.map(parsePreviewMatch).filter((match): match is PreviewMatch => match !== null) : [];
+  let activeMatch: {match: PreviewMatch; start: number} | undefined;
+  let navAdded = false;
+  function finishMatch() {
+    if (!activeMatch) return;
+    const {match, start} = activeMatch;
+    const featured = match.slug === SUNDAY_SHOWDOWN;
+    const children = nodes.splice(start);
+    nodes.push(<section id={match.slug} key={match.slug} className={`${previewStyles.matchSection}${featured ? ' ' + previewStyles.featured : ''}`} aria-label={match.away + ' at ' + match.home}>
+      {featured && <div className={previewStyles.showdownLabel}>Sunday showdown <span>Reigning champions · Last unbeaten team</span></div>}
+      {children}
+    </section>);
+    activeMatch = undefined;
+  }
   const relocatedHeaders = new Set<number>();
   const summaryLinks = new Map<number, string>();
   for (let start = 0; start < body.length; start++) {
@@ -148,6 +216,15 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
   for (let i = 0; i < body.length; i++) {
     const paragraph = body[i];
     const key = i + '-' + paragraph.slice(0, 40);
+    const match = roundFour ? parsePreviewMatch(paragraph) : null;
+    if (match) {
+      finishMatch();
+      if (!navAdded) {
+        nodes.push(<PreviewJumpNav key="round-four-jump-nav" matches={matches} teams={teams} />);
+        navAdded = true;
+      }
+      activeMatch = {match, start: nodes.length};
+    }
     // The Round 3 tribute is two paragraphs with one continuous accent.
     if (i === 0 && editorial && groupOpening && body.length >= 2 &&
         body.slice(0, 2).every(p => p.trim() && !/^(?:#|:::|[-*] )/.test(p.trim()))) {
@@ -241,6 +318,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
         <strong style={{display: 'block', fontFamily: 'var(--cc-font-display)', fontWeight: 900, fontStyle: 'italic', textTransform: 'uppercase', marginBottom: 5}}>What to watch</strong>
         {renderInline(paragraph.trim().slice('**What to watch:**'.length).trim())}
       </aside>);
+      if (roundFour) finishMatch();
       continue;
     }
     const matchLead = editorial && i > 0 && body[i - 1].trim().startsWith(':::match|') && !paragraph.trim().startsWith(':::') && !paragraph.trim().startsWith('#');
@@ -257,6 +335,7 @@ function renderStoryBody(body: string[], recap: boolean, teams: Record<string, R
       ? <RoundRecapBlock key={key} paragraph={paragraph} teams={teams} hidePreviewLink={relocatedHeaders.has(i)} renderText={editorial ? value => renderInline(value, namePattern) : undefined} />
       : <StoryBodyBlock key={key} paragraph={paragraph} recap={recap} preview={preview} lead={editorial && i === 0} namePattern={namePattern} />);
   }
+  finishMatch();
   return nodes;
 }
 

@@ -358,6 +358,7 @@
       "files": [
         "src/app/stories/page.tsx",
         "src/app/stories/[slug]/page.tsx",
+        "src/app/stories/[slug]/RoundFourPreview.module.css",
         "src/components/stories/StoryComments.module.css",
         "src/components/stories/RecapMatchdayHeader.module.css",
         "src/app/history/History.module.css",
@@ -371,7 +372,8 @@
         "archive and comments",
         "historical data",
         "links and forms",
-        "shared retro editorial font, gold names/CI, cyan headings and muted notes; test inline style overrides"
+        "shared retro editorial font, gold names/CI, cyan headings and muted notes; test inline style overrides",
+        "Round 4-specific winter cover, matchup jump anchors beneath sticky chrome, Sunday showcase, and preserved editorial content at phone and desktop widths"
       ]
     },
     {
