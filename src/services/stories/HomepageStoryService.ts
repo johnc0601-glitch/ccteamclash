@@ -28,6 +28,7 @@ export async function getHomepageStories(): Promise<HomepageStoryData> {
         .from('launch_stories')
         .select(HOME_STORY_COLUMNS)
         .eq('status', 'published')
+        .eq('homepage_listed', true)
         .order('published_at', {ascending: false, nullsFirst: false})
         .order('updated_at', {ascending: false})
         .limit(LATEST_STORY_COUNT),

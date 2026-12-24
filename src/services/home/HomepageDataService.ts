@@ -79,6 +79,7 @@ const getCachedHomepageRows = unstable_cache(
         .from('launch_stories')
         .select(HOME_STORY_COLUMNS)
         .eq('status', 'published')
+        .eq('homepage_listed', true)
         .order('published_at', {ascending: false, nullsFirst: false})
         .order('updated_at', {ascending: false})
         .limit(LATEST_STORY_COUNT),
@@ -119,7 +120,7 @@ const getCachedHomepageRows = unstable_cache(
       previews: previewsResult.data ?? [],
     };
   },
-  ['public-homepage-rows-v7'],
+  ['public-homepage-rows-v8'],
   {
     revalidate: HOMEPAGE_CACHE_SECONDS,
     tags: ['public:homepage', 'public:stories', 'public:teams', 'public:schedule', 'public:match-feed'],
