@@ -225,24 +225,18 @@ function parsePreviewMatch(paragraph: string) {
 type PreviewMatch = NonNullable<ReturnType<typeof parsePreviewMatch>>;
 
 
-const roundFourStats: Record<string, readonly {value:string; label:string}[]> = {
-  'beast-mode-at-ninjas-2026-r4': [
-    {value:'7', label:'Combined margin in Beast Mode’s first two losses'},
-    {value:'30–7.5', label:'Ninjas’ opening-round home victory'},
-  ],
-  'cougar-country-at-kb-2026-r4': [
-    {value:'2–0', label:'Cougar Country in archived meetings with KB'},
-    {value:'2–0', label:'Kure Beach at Joe Eakes Park this season'},
-  ],
-  'wild-turkey-at-hayneous-og-s-2026-r4': [
-    {value:'2–0', label:'OG’s in archived meetings with Wild Turkey'},
-    {value:'5–0', label:'Combined archived contests for Bloch and Claeys vs the OG’s'},
-  ],
-  'riptide-at-dark-knights-2026-r4': [
-    {value:'23–13', label:'Riptide’s winning score in last season’s meeting'},
-    {value:'6–0', label:'Dark Knights in singles and doubles team sessions this season'},
-  ],
+// Verified archived team meetings (2024–25 and 2025–26). No Round 4 pairing
+// has played earlier in the 2026–27 season. These are team wins, not singles/doubles.
+const roundFourHeadToHead: Record<string, {awayWins:number; homeWins:number; ties:number}> = {
+  'beast-mode-at-ninjas-2026-r4': {awayWins:0,homeWins:0,ties:0},
+  'cougar-country-at-kb-2026-r4': {awayWins:2,homeWins:0,ties:0},
+  'wild-turkey-at-hayneous-og-s-2026-r4': {awayWins:0,homeWins:2,ties:0},
+  'riptide-at-dark-knights-2026-r4': {awayWins:1,homeWins:0,ties:0},
 };
+
+// Keep circular presentation for circular emblems; square artwork has a
+// separate unclipped holder so no corner or letter in the official logo is lost.
+const roundFourRoundBadges = new Set(['Wild Turkey','Cougar Country','Riptide']);
 
 const roundFourShortNames: Record<string,string> = {
   'Beast Mode':'BM', 'Ninjas':'NIN', 'Cougar Country':'CC', 'Kure Beach':'KB',
@@ -274,7 +268,7 @@ function RoundFourChapter({match, teams, featured, children}: {match: PreviewMat
   const team = (name:string, record:string, info:RecapTeam|undefined, role:string) => {
     const logo=info?.logo;
     return <div className={previewStyles.chapterTeam}>
-      <div className={previewStyles.teamBadge}>
+      <div className={previewStyles.teamBadge} data-shape={roundFourRoundBadges.has(name) ? 'round' : 'square'}>
         {logo && (logo.startsWith('/') || /^https:\/\//.test(logo)) ? <img src={logo} alt="" width={128} height={128} loading="lazy"/> : <span aria-hidden="true">{roundFourShortNames[name] ?? name.slice(0,3)}</span>}
       </div>
       <span className={previewStyles.teamRole}>{role}</span>
@@ -282,7 +276,8 @@ function RoundFourChapter({match, teams, featured, children}: {match: PreviewMat
       <span className={previewStyles.teamRecord} aria-label={'Record ' + record}>{record}</span>
     </div>;
   };
-  const stats = roundFourStats[match.slug] ?? [];
+  const history = roundFourHeadToHead[match.slug];
+  const meetings = history ? history.awayWins + history.homeWins + history.ties : 0;
   return <section id={match.slug} data-r4-chapter data-r4-name={match.away + ' at ' + match.home} className={`${previewStyles.matchSection}${featured ? ' ' + previewStyles.featured : ''}`} aria-label={match.away + ' at ' + match.home} style={style}>
     <header className={previewStyles.chapterIntro}>
       <div className={previewStyles.chapterInner} data-r4-reveal>
@@ -294,8 +289,14 @@ function RoundFourChapter({match, teams, featured, children}: {match: PreviewMat
           {team(match.home,match.homeRecord,home,'Home')}
         </div>
         <p className={previewStyles.chapterCourse}>{match.course}</p>
-        {stats.length > 0 && <div className={previewStyles.chapterStats} aria-label="Key matchup statistics">
-          {stats.map(stat => <div className={previewStyles.chapterStat} key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
+        {history && <div className={previewStyles.headToHead} aria-label="Archived team head-to-head">
+          <div className={previewStyles.headToHeadTitle}>Head to head</div>
+          <div className={previewStyles.headToHeadSubtitle}>{meetings === 0 ? 'No archived team meetings' : meetings + (meetings === 1 ? ' archived team meeting' : ' archived team meetings') + (history.ties ? ' · ' + history.ties + ' tied' : '')}</div>
+          {meetings > 0 && <div className={previewStyles.headToHeadWins}>
+            <div className={previewStyles.headToHeadTeam}><strong>{history.awayWins}</strong><span>{match.away} {history.awayWins === 1 ? 'win' : 'wins'}</span></div>
+            <span className={previewStyles.headToHeadDash} aria-hidden="true">–</span>
+            <div className={previewStyles.headToHeadTeam}><strong>{history.homeWins}</strong><span>{match.home} {history.homeWins === 1 ? 'win' : 'wins'}</span></div>
+          </div>}
         </div>}
       </div>
     </header>

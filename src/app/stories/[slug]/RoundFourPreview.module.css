@@ -36,8 +36,13 @@
 .page .chapterCourse{margin:18px 0 0!important;font-size:clamp(15px,2.4vw,19px);letter-spacing:.005em;text-transform:none}
 .matchup{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,68px) minmax(0,1fr);align-items:center;gap:clamp(4px,1.4vw,18px);margin:clamp(24px,5vw,38px) 0 0}
 .chapterTeam{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0;align-self:stretch}
-.teamBadge{display:grid;place-items:center;min-width:0;width:clamp(76px,15vw,140px);height:clamp(76px,15vw,140px);border-radius:50%;background:#f5f5f1;box-shadow:0 7px 24px #0006;overflow:hidden}
-.teamBadge img{width:100%;height:100%;object-fit:contain;padding:6px}
+.teamBadge{display:grid;place-items:center;min-width:0;width:clamp(76px,15vw,140px);height:clamp(76px,15vw,140px);border-radius:10px;background:transparent;box-shadow:0 7px 24px #0006;overflow:visible}
+.teamBadge img{display:block;width:100%;height:100%;object-fit:contain;padding:0}
+.teamBadge[data-shape="round"]{border-radius:50%;background:#f5f5f1;overflow:hidden}
+.teamBadge[data-shape="round"] img{padding:6px}
+.teamBadge[data-shape="square"]{box-shadow:none}
+.teamBadge[data-shape="square"] img{filter:drop-shadow(0 6px 12px #0005)}
+.teamBadge:not(:has(img)){background:#f5f5f1}
 .teamBadge span{font:bold clamp(20px,4vw,39px) var(--cc-font-display);color:#101820}
 .teamRole{font:750 10px/1.4 var(--cc-font-body);text-transform:uppercase;letter-spacing:.13em;color:#e3e5e8;margin-top:6px}
 .teamName{font:900 clamp(20px,4vw,40px)/1.04 var(--cc-font-display);letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere;text-wrap:balance;min-height:2.08em;display:grid;align-items:center}
@@ -86,3 +91,14 @@
 @media (prefers-reduced-motion:reduce){.page [data-r4-reveal]{animation:none!important;transform:none!important}.jumpTile,.progressFill{transition:none}}
 :global(html[data-cc-theme="clash86"]) .chapterIntro,:global(html[data-cc-theme="clash86"]) .jumpNav,:global(html[data-cc-theme="clash86"]) .coverFigure img{border-radius:3px}
 @media print{.jumpNav{display:none}.chapterIntro{min-height:0;box-shadow:none}.matchSection{break-inside:avoid}.page [data-r4-reveal]{animation:none}}
+
+/* Round-four matchup comparison: team wins only, sized and aligned with the two teams. */
+.headToHead{margin:clamp(26px,5vw,42px) auto 0;border-top:1px solid #ffffff40;padding-top:clamp(17px,3vw,26px);max-width:680px;text-align:center}
+.headToHeadTitle{color:#f5cb66;text-transform:uppercase;font:850 12px/1.3 var(--cc-font-body);letter-spacing:.13em}
+.headToHeadSubtitle{color:#dce3e9;font:600 12px/1.45 var(--cc-font-body);margin-top:5px}
+.headToHeadWins{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:start;gap:5px;margin-top:16px}
+.headToHeadTeam{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.headToHeadTeam strong{font:900 clamp(35px,7vw,60px)/1 var(--cc-font-display);letter-spacing:-.035em;color:#f5cb66;font-variant-numeric:tabular-nums}
+.headToHeadTeam span{color:#e0e5eb;font:650 clamp(12px,1.8vw,15px)/1.4 var(--cc-font-body);text-wrap:balance}
+.headToHeadDash{font:800 clamp(23px,4vw,38px)/1.4 var(--cc-font-display);color:#f5cb66;opacity:.8}
+@media(max-width:650px){.headToHead{margin-top:24px;padding-top:18px}.headToHeadWins{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.headToHeadWins{margin-top:12px}}
