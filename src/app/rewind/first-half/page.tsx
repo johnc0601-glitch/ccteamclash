@@ -154,7 +154,6 @@ export default function FirstHalfRewind() {
       <h2 id="next-heading">Eight teams.<br/>One community.</h2><Metric value={9}/><p className={styles.lead}>Regular-season matches still to be played.</p>
       {rewindPhotos.finale.length?<div className={styles.montage} data-rewind-reveal>{rewindPhotos.finale.map(photo=><figure key={photo.src}><Image src={photo.src} alt={photo.alt} fill sizes="(max-width:650px) 100vw, 33vw" unoptimized style={{objectPosition:photo.position??'center'}}/>{photo.caption&&<figcaption>{photo.caption}</figcaption>}</figure>)}</div>:<><SeasonMontage/><p className={styles.note}>Artwork from the first three round recaps.</p></>}<p className={styles.closing}>Fun. Fellowship. Disc Golf.</p><ShareRewind/>
       <div className={styles.links}><Link className={styles.cta} href="/schedule">See the remaining schedule →</Link><Link className={styles.cta} href="/stories/2026-27-round-3-recap">Round 3 recap →</Link><a className={styles.cta} href="#start">Replay ↑</a></div>
-      <p className={styles.note}>First-half snapshot · December 14, 2026 · published Rounds 1–3 only. Excludes postponed Cougar Country–Ninjas.</p>
     </Chapter>
     <nav id="chapters" aria-label="Rewind chapters" className={styles.chapterNav}>{chapters.map(([id,label])=><a key={id} data-rewind-link={id} href={'#'+id}>{label}</a>)}</nav>
   </main>;
