@@ -107,7 +107,6 @@ export default async function Home() {
               {storyData.lead ? 'Read the story' : 'View the schedule'} <span aria-hidden="true">→</span>
             </Link>
           </div>
-          </>}
           <Link href="/leaderboard" className={styles.challengeCompact}>
             <ThemeTrophy className={styles.challengeCompactIcon} />
             <span className={styles.challengeCompactCopy}>
@@ -124,6 +123,7 @@ export default async function Home() {
             </span>
             <span className={styles.challengeCompactLink} aria-hidden="true">PLAY →</span>
           </Link>
+          </>}
         </div>
       </section>
 
