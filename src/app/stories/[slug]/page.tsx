@@ -10,6 +10,7 @@ import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundReca
 import type {RecapTeam} from '@/components/stories/RecapMatchdayHeader';
 import challengeStyles from '@/app/clash-challenge/ClashChallenge.module.css';
 import previewStyles from './RoundFourPreview.module.css';
+import christmasStyles from './ChristmasLetter.module.css';
 import {RoundFourMotion} from './RoundFourMotion';
 import {getMediaAssetById} from '@/services/media/MediaLibraryService';
 import {getStoryBySlug} from '@/services/stories/StoryService';
@@ -18,6 +19,7 @@ import {formatStoryDate, getStoryPreview} from '@/services/stories/storyPresenta
 
 export const dynamic = 'force-dynamic';
 
+const CHRISTMAS_SLUG = 'christmas-2026-clash-rewind';
 const ROUND_FOUR_SLUG = '2026-27-round-4-preview';
 const ROUND_FOUR_COVER = '/stories/round-4-cougar-country.webp';
 const SUNDAY_SHOWDOWN = 'riptide-at-dark-knights-2026-r4';
@@ -76,6 +78,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   const asset = story.heroAssetId ? await getCachedMediaAssetById(story.heroAssetId) : null;
   const heroAlt = asset?.altText || story.title;
   const roundFour = story.slug === ROUND_FOUR_SLUG;
+  const christmasLetter = story.slug === CHRISTMAS_SLUG;
   const isRecap = story.category === 'Round Recap' || story.body.some(isRoundRecapBlock);
   const isEditorialRecap = /recap/i.test(story.category) || story.body.some(p => p.trim().startsWith(':::match|'));
   const playerNames = isEditorialRecap ? await getRecapPlayerNames().catch(() => []) : [];
@@ -107,8 +110,11 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   return (
     <>
       <SiteHeader />
-      <main className={`${isEditorialRecap ? "article shell recap-editorial" : "article shell"}${roundFour ? " " + previewStyles.page : ""}`}>
+      <main className={`${isEditorialRecap ? "article shell recap-editorial" : "article shell"}${roundFour ? " " + previewStyles.page : ""}${christmasLetter ? " " + christmasStyles.page : ""}`}>
         <Link href="/stories" className="back">&lt;- All stories</Link>
+        {christmasLetter ? (
+          <ChristmasLetter title={story.title} publishedAt={formatStoryDate(story.publishedAt)} image={story.image} alt={heroAlt} body={story.body} links={story.links} />
+        ) : <>
         {roundFour ? <><RoundFourCover title={story.title} publishedAt={formatStoryDate(story.publishedAt)} /><RoundFourMotion /></> : <>
           <span className={isEditorialRecap ? "eyebrow recap-editorial-pill" : "eyebrow"}>{story.category} | {formatStoryDate(story.publishedAt)}</span>
           <h1>{story.title}</h1>
@@ -120,6 +126,7 @@ export default async function Page({params, searchParams}: StoryPageProps) {
             <Link className="button" href={link.url} key={`${link.label}-${link.url}`}>{link.label}</Link>
           ))}
         </div>
+        </>}
         <StoryComments
           storyId={story.id}
           storySlug={story.slug}
@@ -132,6 +139,63 @@ export default async function Page({params, searchParams}: StoryPageProps) {
   );
 }
 
+
+/** The Christmas greeting gets a letter-specific layout; all wording remains editable in the story editor. */
+function ChristmasLetter({title, publishedAt, image, alt, body, links}: {
+  title: string; publishedAt: string; image: string; alt: string; body: string[];
+  links?: readonly {url: string; label: string}[] | null;
+}) {
+  const reviewLink = /^\[([^\]]+)\]\(https:\/\/ccteamclash\.com\/rewind\/first-half\/?\)$/;
+  const rendered: ReactNode[] = [];
+  for (let i = 0; i < body.length; i++) {
+    const paragraph = body[i].trim();
+    if (!paragraph) continue;
+    const nextLink = body[i + 1]?.trim().match(reviewLink);
+    const link = paragraph.match(reviewLink);
+    if (nextLink || link) {
+      rendered.push(
+        <section key={i} className={christmasStyles.rewindCard} aria-labelledby="christmas-rewind-title">
+          <span className={christmasStyles.season}>2026 / 27 · First Half</span>
+          <h2 id="christmas-rewind-title">Clash Rewind<span>.</span></h2>
+          {nextLink && <p>{renderInline(paragraph)}</p>}
+          <Link href="/rewind/first-half" className={christmasStyles.rewindButton}>
+            <span>{(nextLink || link)?.[1]}</span><span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      );
+      if (nextLink) i++;
+      continue;
+    }
+    const signature = paragraph.match(/^\*\*([^*\n]+)\*\*\s*\n([\s\S]+)$/);
+    if (signature) {
+      rendered.push(<div key={i} className={christmasStyles.signature}>
+        <strong>{signature[1]}</strong>
+        <span>{renderInline(signature[2])}</span>
+      </div>);
+      continue;
+    }
+    rendered.push(<p key={i} className={christmasStyles.paragraph}>{renderInline(paragraph)}</p>);
+  }
+  return (
+    <article className={christmasStyles.letter}>
+      <header className={christmasStyles.heading}>
+        <time>{publishedAt}</time>
+        <h1>{title}</h1>
+        <span className={christmasStyles.rule} aria-hidden="true" />
+      </header>
+      {isImageUrl(image) && (
+        <figure className={christmasStyles.photo}>
+          <img src={image} alt={image === '/rewind/first-half/meal-03.webp' ? 'League members sharing a meal in the community hall at Kure Beach' : alt} width={1000} height={750} fetchPriority="high" />
+          {image === '/rewind/first-half/meal-03.webp' && <figcaption>Thank you, Kure Beach, for your hospitality.</figcaption>}
+        </figure>
+      )}
+      <div className={christmasStyles.copy}>
+        {rendered}
+        {links?.filter(link => !/^https:\/\/ccteamclash\.com\/rewind\/first-half\/?$|^\/rewind\/first-half\/?$/.test(link.url)).map(link => <Link key={link.url} href={link.url} className={christmasStyles.extraLink}>{link.label}</Link>)}
+      </div>
+    </article>
+  );
+}
 
 /** Round 4 is a page-specific editorial treatment; other stories and Matchday remain unchanged. */
 function RoundFourCover({title, publishedAt}: {title: string; publishedAt: string}) {

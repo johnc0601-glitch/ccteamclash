@@ -308,3 +308,21 @@
 :global(html[data-cc-semantic-theme="true"]) .challengeCompactCopy span { color: var(--cc-text); }
 :global(html[data-cc-semantic-theme="true"]) .challengeCompactLink { background: var(--cc-gold); color: var(--cc-on-accent); }
 :global(html[data-cc-semantic-theme="true"]) .challengeCompact:hover .challengeCompactLink, :global(html[data-cc-semantic-theme="true"]) .challengeCompact:focus-visible .challengeCompactLink { background: var(--cc-semantic-accent-hover); }
+
+/* Christmas feature: the review is accessible directly from the homepage. */
+.christmasActions { display: grid; gap: 12px; max-width: 460px; margin: 22px 0 8px; }
+.rewindFeature {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 16px; border-radius: 8px; border: 1px solid #c8f35c;
+  background: #101820; color: #fff6e3; text-decoration: none;
+}
+.rewindFeatureCopy { display: grid; gap: 5px; min-width: 0; }
+.rewindFeatureCopy > span { color: #c8f35c; font-size: 10px; font-weight: 800; letter-spacing: .09em; }
+.content .rewindFeatureCopy > strong { color: #fff6e3; font-size: 18px; line-height: 1.25; }
+.rewindFeatureArrow {
+  display: grid; place-items: center; flex: 0 0 36px; height: 36px;
+  border-radius: 5px; background: #c8f35c; color: #101820; font-size: 23px; font-weight: 800;
+}
+.rewindFeature:hover { background: #24322d; }
+.rewindFeature:focus-visible { outline: 2px solid #c8f35c; outline-offset: 3px; }
+.christmasLetterLink { color: var(--cc-gold, #eacb87); font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; width: fit-content; }

@@ -31,6 +31,7 @@ export default async function Home() {
   ]);
   const {storyData, teams: teamLogos, homeEvents, publishedScores, feedPreviews, roundLabel} = homepageData;
   const today = easternDate();
+  const christmasFeature = storyData.lead?.slug === 'christmas-2026-clash-rewind';
   const hasUnpublishedMatchToday = homeEvents.some((match) => match.scheduledDate === today && !publishedScores.has(match.id));
   if (appSurface) {
     const lead = storyData.lead;
@@ -59,7 +60,7 @@ export default async function Home() {
             <div className={styles.posterArtwork}>
               <Image
                 src={storyData.lead.image}
-                alt={`${storyData.lead.title} matchup artwork`}
+                alt={christmasFeature ? "League members sharing a meal at Kure Beach" : `${storyData.lead.title} matchup artwork`}
                 fill
                 sizes="(max-width: 900px) 100vw, 60vw"
                 preload
@@ -88,12 +89,25 @@ export default async function Home() {
               !paragraph.trim().startsWith('http')
             ) ?? 'Fall is in the air, and Team Clash is back on the course. Round 2 brings fresh battles, hometown pride, and another chance to put points on the board.'}
           </p>
+          {christmasFeature ? (
+            <div className={styles.christmasActions}>
+              <Link href="/rewind/first-half" className={styles.rewindFeature}>
+                <span className={styles.rewindFeatureCopy}>
+                  <span>CLASH REWIND · 2026/27</span>
+                  <strong>Explore the Mid-Season Review</strong>
+                </span>
+                <span className={styles.rewindFeatureArrow} aria-hidden="true">→</span>
+              </Link>
+              <Link href="/stories/christmas-2026-clash-rewind" className={styles.christmasLetterLink}>Read the Christmas letter <span aria-hidden="true">→</span></Link>
+            </div>
+          ) : <>
           <strong>Fun. Fellowship. Disc Golf.</strong>
           <div className="home-actions">
             <Link href={storyData.lead ? `/stories/${storyData.lead.slug}` : '/schedule'} className="button gold-button">
               {storyData.lead ? 'Read the story' : 'View the schedule'} <span aria-hidden="true">→</span>
             </Link>
           </div>
+          </>}
           <Link href="/leaderboard" className={styles.challengeCompact}>
             <ThemeTrophy className={styles.challengeCompactIcon} />
             <span className={styles.challengeCompactCopy}>
