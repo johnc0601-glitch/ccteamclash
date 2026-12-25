@@ -33,7 +33,8 @@
   text-transform: none;
   text-wrap: balance;
   letter-spacing: -.035em;
-  color: #234638;
+  color: #234638 !important;
+  text-shadow: none !important;
   margin: 10px 0 16px;
 }
 .rule {
