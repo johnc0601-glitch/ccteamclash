@@ -74,3 +74,10 @@ export const mealGallery: MealPhoto[] = [
     "position": "center 64%"
   }
 ];
+
+// Matchday action supplied for the Christmas release. Keep each landscape frame intact.
+export const competitionGallery: RewindPhoto[] = [
+ {src:'/rewind/first-half/matchday-basket.webp',alt:'A disc golfer walks beside a yellow basket with other players behind him'},
+ {src:'/rewind/first-half/matchday-wooded-throw.webp',alt:'A player releases a pink disc down a wooded fairway'},
+ {src:'/rewind/first-half/matchday-sandy-fairway.webp',alt:'A player follows through on a throw from a green tee pad into a sandy fairway'},
+];

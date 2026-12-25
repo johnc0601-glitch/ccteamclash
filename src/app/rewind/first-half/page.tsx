@@ -4,7 +4,7 @@ import Image from 'next/image';
 import type {CSSProperties, ReactNode} from 'react';
 import styles from './rewind.module.css';
 import {CountUp,RewindMotion,ShareRewind,AchievementShare} from './RewindMotion';
-import {rewindPhotos,mealGallery,type RewindPhoto} from './rewindPhotos';
+import {rewindPhotos,mealGallery,competitionGallery,type RewindPhoto} from './rewindPhotos';
 import {TeamRewindExplorer} from './TeamRewindExplorer';
 import {teamRewindSnapshots} from './teamRewindSnapshot';
 
@@ -116,6 +116,7 @@ export default function FirstHalfRewind() {
       <h2 id="competition-heading">Every throw counts.</h2><Metric value={287}/><p className={styles.lead}>Recorded contests across the first three rounds.</p>
       <div className={styles.formatCards}><article><strong>192</strong><span>SINGLES</span><small>Individual battles</small></article><article><strong>95</strong><span>DOUBLES</span><small>Partnerships on the course</small></article></div>
       <p className={styles.note}>286 contests had CI rating facts. Published results include one additional recorded contest.</p>
+      <div className={styles.competitionGallery} role="group" aria-label="First-half disc golf action photographs">{competitionGallery.map((photo,index)=><figure key={photo.src} data-rewind-reveal><Image src={photo.src} alt={photo.alt} width={1536} height={864} sizes={index===0?"(max-width: 650px) 90vw, (max-width: 1150px) 60vw, 690px":"(max-width: 650px) 90vw, (max-width: 1150px) 30vw, 340px"} unoptimized/></figure>)}</div>
     </Chapter>
     <Chapter id="home" index={4} bg="#154D3B" fg="#FFF6E3">
       <h2 id="home-heading">Protect your turf.</h2><Metric value={87.5} decimals={1} suffix="%"/><p className={styles.lead}>Home-course win rate. Seven victories in eight non-neutral matches.</p>
