@@ -310,8 +310,10 @@ function RoundFourChapter({match, teams, featured, children}: {match: PreviewMat
  * stories group player paragraphs into cards; other article layouts are unchanged. */
 /** Editorial sign-off: the approved paragraph stays first, followed by the basket and league motto. */
 function RoundFourWrapUp({paragraph}: {paragraph: string}) {
+  const closing = paragraph.trim().match(/^([\s\S]+[.!?])\s+([^.!?]+[.!?])$/);
   return <section className={previewStyles.wrapCard} data-r4-wrap-up aria-label="Round 4 closing note">
-    <StoryBodyBlock paragraph={paragraph} preview />
+    <p className={previewStyles.wrapProse}>{renderInline(closing?.[1] ?? paragraph)}</p>
+    {closing && <p className={previewStyles.wrapClosing}>{renderInline(closing[2])}</p>}
     <svg className={previewStyles.wrapBasket} viewBox="0 0 300 110" width="300" height="110" aria-hidden="true" focusable="false">
       <g stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 57H106 M194 57H288" strokeWidth="1" opacity=".6"/>

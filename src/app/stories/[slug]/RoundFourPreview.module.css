@@ -117,13 +117,38 @@
   color:var(--cc-text);
   box-shadow:0 9px 28px #0002;
 }
-.page .wrapCard :global(.article-paragraph){
-  max-width:760px;
+.page .wrapCard .wrapProse{
+  max-width:740px;
   margin:0 auto!important;
-  font-size:clamp(16px,2.5vw,19px)!important;
-  line-height:1.65!important;
   color:var(--cc-text)!important;
+  font-family:var(--cc-font-body)!important;
+  font-size:clamp(17px,3.3vw,21px)!important;
+  font-weight:600!important;
+  line-height:1.56!important;
+  text-wrap:pretty;
 }
+.page .wrapCard .wrapClosing{
+  max-width:740px;
+  margin:clamp(15px,3vw,24px) auto 0!important;
+  color:var(--cc-text)!important;
+  font-family:var(--cc-font-display)!important;
+  font-size:clamp(19px,4.1vw,26px)!important;
+  font-weight:800!important;
+  line-height:1.3!important;
+  text-align:center;
+  text-wrap:balance;
+}
+:global(html[data-cc-theme="christmas"]) .page .wrapCard .wrapProse{
+  font-family:var(--cc-font-display)!important;
+  font-weight:600!important;
+}
+:global(html[data-cc-theme="christmas"]) .page .wrapCard .wrapClosing{font-style:italic}
+:global(html[data-cc-theme="clash86"]) .page .wrapCard .wrapProse{
+  font-family:var(--cc-font-editorial,var(--cc-font-body))!important;
+  font-size:var(--cc-editorial-size,19px)!important;
+  font-weight:400!important;
+}
+:global(html[data-cc-theme="clash86"]) .page .wrapCard .wrapClosing{font-weight:400!important}
 .wrapBasket{
   display:block;
   width:min(100%,270px);
