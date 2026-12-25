@@ -104,3 +104,40 @@
 .headToHeadTeam span{color:#e0e5eb;font:650 clamp(12px,1.8vw,15px)/1.4 var(--cc-font-body);text-wrap:balance}
 .headToHeadDash{font:800 clamp(23px,4vw,38px)/1.4 var(--cc-font-display);color:#f5cb66;opacity:.8}
 @media(max-width:650px){.headToHead{margin-top:24px;padding-top:18px}.headToHeadWins{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.headToHeadWins{margin-top:12px}}
+
+/* A quiet, editorial conclusion, distinct from the matchup and challenge cards. */
+.wrapCard{
+  --r4-wrap-accent:var(--cc-gold-ink,var(--cc-gold,#daba78));
+  box-sizing:border-box;
+  margin:0 0 clamp(26px,4.5vw,42px);
+  padding:clamp(26px,5vw,45px) clamp(19px,5vw,46px) clamp(25px,4.5vw,37px);
+  border:1px solid color-mix(in srgb,var(--cc-panel-border) 58%,var(--r4-wrap-accent) 42%);
+  border-radius:14px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--cc-surface,#193a30) 92%,var(--cc-gold,#daba78) 8%),var(--cc-surface,#193a30));
+  color:var(--cc-text);
+  box-shadow:0 9px 28px #0002;
+}
+.page .wrapCard :global(.article-paragraph){
+  max-width:760px;
+  margin:0 auto!important;
+  font-size:clamp(16px,2.5vw,19px)!important;
+  line-height:1.65!important;
+  color:var(--cc-text)!important;
+}
+.wrapBasket{
+  display:block;
+  width:min(100%,270px);
+  height:auto;
+  margin:clamp(20px,4vw,30px) auto 7px;
+  color:var(--r4-wrap-accent);
+}
+.wrapTagline{
+  text-align:center;
+  color:var(--r4-wrap-accent);
+  font:800 clamp(17px,4vw,24px)/1.3 var(--cc-font-display,var(--cc-font-body));
+  letter-spacing:.012em;
+  text-wrap:balance;
+}
+@media(max-width:650px){.wrapCard{border-radius:11px;padding:24px 20px 26px}.wrapBasket{width:min(100%,230px);margin-top:21px}}
+:global(html[data-cc-theme="clash86"]) .wrapCard{border-radius:3px;border-color:var(--cc-retro-cyan);--r4-wrap-accent:var(--cc-gold,#daba78)}
+@media print{.wrapCard{break-inside:avoid;box-shadow:none}}
