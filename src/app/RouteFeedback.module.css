@@ -1,1 +1,104 @@
 .shell{min-height:45vh;display:grid;place-items:center;padding:40px 18px;box-sizing:border-box}.card{width:min(100%,420px);box-sizing:border-box;display:grid;gap:14px;padding:24px;border:1px solid var(--cc-card-border,#777);border-radius:14px;background:var(--cc-card-bg,#171c1d);color:var(--cc-heading,#fff)}.eyebrow{font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--cc-gold-ink,var(--cc-gold,#d5b34c))}.card h1{font-size:22px;margin:0}.card p{font-size:14px;line-height:1.5;margin:0;color:var(--cc-muted,#b5bdba)}.progress{height:5px;border-radius:5px;overflow:hidden;background:var(--cc-card-border,#555)}.progress span{display:block;width:45%;height:100%;background:var(--cc-gold,#d5b34c);animation:loading 1.5s ease-in-out infinite alternate}@keyframes loading{from{transform:translateX(-90%)}to{transform:translateX(220%)}}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button,.actions a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;border:1px solid var(--cc-card-border,#777);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}.actions button{background:var(--cc-gold,#d5b34c);color:var(--cc-semantic-on-accent,#111)}.actions :focus-visible{outline:2px solid var(--cc-gold,#d5b34c);outline-offset:3px}@media(prefers-reduced-motion:reduce){.progress span{animation:none;width:100%}}@media(max-width:340px){.actions{grid-template-columns:1fr}}
+
+
+/* Classic and Holiday route feedback. Keep the '86 card and sunset unchanged. */
+.retroCard{display:none}
+:global(html[data-cc-theme="clash86"]) .retroCard{display:grid}
+:global(html:not([data-cc-theme="clash86"])) .loadingShell{
+  min-height:min(82vh,740px);
+  min-height:min(82svh,740px);
+  padding:32px 22px;
+}
+.classicLoader{
+  box-sizing:border-box;
+  width:min(100%,340px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:0;
+  color:var(--cc-heading,var(--cc-text,#fff));
+}
+.loadingLogo{
+  display:grid;
+  place-items:center;
+  width:112px;
+  height:112px;
+  box-sizing:border-box;
+  padding:5px;
+  border:1px solid color-mix(in srgb,var(--cc-gold,#d5b34c) 65%,transparent);
+  border-radius:16px;
+  background:#08090b;
+  box-shadow:0 6px 24px #0003,0 0 38px color-mix(in srgb,var(--cc-gold,#d5b34c) 13%,transparent);
+}
+.loadingLogo img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  border-radius:10px;
+}
+.classicLoader h1{
+  margin:23px 0 0;
+  color:inherit;
+  font-family:var(--cc-font-display,inherit);
+  font-size:clamp(25px,6.5vw,34px);
+  font-weight:750;
+  letter-spacing:-.025em;
+  line-height:1.2;
+  text-transform:none;
+}
+.classicLoader p{
+  margin:13px 0 0;
+  color:var(--cc-muted,var(--cc-text-muted,#b5bdba));
+  font:600 12px/1.5 var(--cc-font-body,inherit);
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+.flight{
+  position:relative;
+  width:min(100%,210px);
+  height:38px;
+  margin:16px 0 0;
+}
+.flight::before{
+  position:absolute;
+  content:"";
+  left:10%;
+  right:10%;
+  top:12px;
+  height:32px;
+  border-top:1px dashed color-mix(in srgb,var(--cc-gold,#d5b34c) 45%,transparent);
+  border-radius:50%;
+}
+.disc{
+  position:absolute;
+  left:9%;
+  top:23px;
+  width:28px;
+  height:8px;
+  box-sizing:border-box;
+  border:1px solid color-mix(in srgb,var(--cc-gold,#d5b34c) 75%,#fff);
+  border-bottom:2px solid color-mix(in srgb,var(--cc-gold,#d5b34c) 65%,#000);
+  border-radius:50%;
+  background:var(--cc-gold,#d5b34c);
+  transform:translateX(-50%) rotate(-16deg);
+  animation:discFlight 1.9s cubic-bezier(.35,.15,.55,.95) infinite;
+}
+.disc::after{
+  content:"";
+  position:absolute;
+  inset:1px 5px 2px;
+  border-top:1px solid #fff8;
+  border-radius:50%;
+}
+@keyframes discFlight{
+  0%{left:9%;top:23px;transform:translateX(-50%) rotate(-16deg);opacity:0}
+  12%{opacity:1}
+  48%{left:50%;top:7px;transform:translateX(-50%) rotate(0deg);opacity:1}
+  87%{left:91%;top:23px;transform:translateX(-50%) rotate(14deg);opacity:1}
+  100%{left:96%;top:26px;transform:translateX(-50%) rotate(16deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .disc{animation:none;left:50%;top:7px;transform:translateX(-50%)}
+}
