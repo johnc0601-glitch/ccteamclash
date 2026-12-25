@@ -246,13 +246,11 @@ const roundFourShortNames: Record<string,string> = {
 function PreviewJumpNav({matches}: {matches: PreviewMatch[]; teams: Record<string, RecapTeam>}) {
   return <nav aria-label="Jump to matchup" data-r4-nav className={previewStyles.jumpNav}>
     <div className={previewStyles.navHeading}>
-      <span data-r4-current>{matches.length ? '1 / ' + matches.length + ' · ' + matches[0].away + ' at ' + matches[0].home : 'Round 4'}</span>
-      <span className={previewStyles.navHint} aria-hidden="true">Match previews</span>
+      <span>Jump to matchup</span>
     </div>
-    <div className={previewStyles.progressTrack} aria-hidden="true"><div data-r4-progress className={previewStyles.progressFill}/></div>
     <div className={previewStyles.jumpGrid}>
-      {matches.map((match, index) => (
-        <a className={previewStyles.jumpTile} href={'#' + match.slug} data-r4-link={match.slug} aria-current={index === 0 ? 'location' : undefined} aria-label={match.away + ' at ' + match.home + ', ' + match.date} key={match.slug} data-featured={match.slug === SUNDAY_SHOWDOWN ? 'true' : undefined}>
+      {matches.map((match) => (
+        <a className={previewStyles.jumpTile} href={'#' + match.slug} aria-label={match.away + ' at ' + match.home + ', ' + match.date} key={match.slug} data-featured={match.slug === SUNDAY_SHOWDOWN ? 'true' : undefined}>
           {roundFourShortNames[match.away] ?? match.away}<span aria-hidden="true"> @ </span>{roundFourShortNames[match.home] ?? match.home}
         </a>
       ))}
@@ -280,7 +278,7 @@ function RoundFourChapter({match, teams, featured, children}: {match: PreviewMat
   const meetings = history ? history.awayWins + history.homeWins + history.ties : 0;
   return <section id={match.slug} data-r4-chapter data-r4-name={match.away + ' at ' + match.home} className={`${previewStyles.matchSection}${featured ? ' ' + previewStyles.featured : ''}`} aria-label={match.away + ' at ' + match.home} style={style}>
     <header className={previewStyles.chapterIntro}>
-      <div className={previewStyles.chapterInner} data-r4-reveal>
+      <div className={previewStyles.chapterInner}>
         {featured && <p className={previewStyles.showdownLabel}>Sunday showdown · Reigning champions vs. last unbeaten team</p>}
         <p className={previewStyles.chapterDate}>{match.date}</p>
         <div className={previewStyles.matchup}>
@@ -300,7 +298,7 @@ function RoundFourChapter({match, teams, featured, children}: {match: PreviewMat
         </div>}
       </div>
     </header>
-    <div className={previewStyles.chapterCopy} data-r4-reveal>{children}
+    <div className={previewStyles.chapterCopy}>{children}
       <Link className={previewStyles.matchupLink} href={'/matches/' + match.slug}>
         <span><strong>Explore the matchup</strong><small>Matchday, team stats and course info</small></span><span aria-hidden="true">→</span>
       </Link>

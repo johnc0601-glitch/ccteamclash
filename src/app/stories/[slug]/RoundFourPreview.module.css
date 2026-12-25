@@ -1,6 +1,6 @@
 
 /* Standalone Round 4 article: scroll-first, native scrolling, no changes to other stories. */
-.page {padding-top:clamp(20px,4vw,44px)!important; --r4-sticky-top:0px; --r4-nav-height:84px}
+.page {padding-top:clamp(20px,4vw,44px)!important; --r4-sticky-top:0px;}
 .page :global(.back){margin-bottom:18px}
 .cover {margin:0 auto clamp(28px,5vw,44px);width:100%;max-width:1040px}
 .coverFigure {margin:0!important}
@@ -15,20 +15,20 @@
 .page .copy {width:100%;max-width:1040px!important;margin:0 auto}
 .page .copy > :global(.article-paragraph){max-width:820px;margin-inline:auto!important;line-height:1.6!important}
 .page .copy > :global(.article-paragraph):first-child {font-size:clamp(21px,4vw,27px)!important;font-weight:800}
-.jumpNav {position:sticky;top:var(--r4-sticky-top);z-index:9;background:var(--cc-surface,#101820);color:var(--cc-text);margin:clamp(23px,4vw,38px) 0 22px;border:1px solid var(--cc-panel-border);border-radius:10px;padding:10px 12px 12px;box-shadow:0 6px 20px #0002}
-.navHeading {display:flex;justify-content:space-between;align-items:center;gap:10px;font:800 12px/1.3 var(--cc-font-body);min-height:18px}
+.jumpNav {position:relative;background:var(--cc-surface,#101820);color:var(--cc-text);margin:clamp(23px,4vw,38px) 0 22px;border:1px solid var(--cc-panel-border);border-radius:10px;padding:10px 12px 12px;box-shadow:0 6px 20px #0002}
+.navHeading {display:flex;justify-content:space-between;align-items:center;gap:10px;font:800 12px/1.3 var(--cc-font-body);min-height:18px;margin-bottom:9px}
 .navHeading > span:first-child{overflow-wrap:anywhere}
 .navHint {color:var(--cc-text-muted);font-size:11px;font-weight:650;flex:none}
-.progressTrack {height:3px;background:var(--cc-panel-border);border-radius:3px;margin:7px 0 9px;overflow:hidden}
-.progressFill{background:var(--cc-gold,#e5b942);height:100%;transform:scaleX(var(--r4-progress,0));transform-origin:left;transition:transform .15s linear}
+
+
 .jumpGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .jumpTile{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;padding:8px 5px;color:var(--cc-text)!important;border:1px solid var(--cc-panel-border);border-radius:6px;background:var(--cc-surface-raised,var(--cc-surface));font:750 clamp(10px,1.6vw,13px)/1.2 var(--cc-font-body);text-decoration:none!important;transition:background .18s,border .18s;gap:3px}
 .jumpTile[aria-current="location"]{background:var(--cc-gold,#e5b942);border-color:var(--cc-gold,#e5b942);color:#111!important}
 .jumpTile[data-featured="true"]:not([aria-current]){border-color:var(--cc-gold,#e5b942)}
 .jumpTile:hover{border-color:var(--cc-gold,#e5b942)}
 .jumpTile:focus-visible,.matchupLink:focus-visible {outline:3px solid var(--cc-gold,#e5b942);outline-offset:3px}
-.matchSection{position:relative;margin:0 0 clamp(56px,9vw,104px);scroll-margin-top:calc(var(--r4-sticky-top) + var(--r4-nav-height) + 14px)}
-.chapterIntro{position:relative;isolation:isolate;overflow:hidden;color:white;background:#111b25;border:1px solid #ffffff22;border-radius:14px;min-height:clamp(390px,62svh,580px);display:grid;align-items:center;padding:clamp(26px,6vw,70px) clamp(16px,4vw,42px);box-shadow:0 12px 40px #0002}
+.matchSection{position:relative;margin:0 0 clamp(36px,6vw,72px);scroll-margin-top:calc(var(--r4-sticky-top) + 14px);border:1px solid color-mix(in srgb,var(--cc-panel-border) 55%,var(--r4-home) 45%);border-radius:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--cc-surface,#101820) 84%,var(--r4-away) 16%),color-mix(in srgb,var(--cc-surface,#101820) 83%,var(--r4-home) 17%));box-shadow:0 10px 32px #0002}
+.chapterIntro{position:relative;isolation:isolate;overflow:hidden;color:white;background:#111b25;border:0;border-bottom:1px solid #ffffff22;border-radius:14px 14px 0 0;min-height:clamp(390px,62svh,580px);display:grid;align-items:center;padding:clamp(26px,6vw,70px) clamp(16px,4vw,42px)}
 .chapterIntro::before{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(ellipse at 2% 28%,color-mix(in srgb,var(--r4-away) 80%,#09111a) 0%,transparent 66%),radial-gradient(ellipse at 98% 28%,color-mix(in srgb,var(--r4-home) 80%,#09111a) 0%,transparent 66%),#0f1923}
 .chapterIntro::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#080e15ee 2%,#07111b33 64%),repeating-linear-gradient(125deg,transparent 0 50px,#ffffff08 51px 52px,transparent 53px 100px)}
 .chapterInner{width:100%;max-width:880px;margin:auto}
@@ -53,9 +53,9 @@
 .chapterStat + .chapterStat {border-left:1px solid #ffffff30;padding-left:12px}
 .chapterStat strong{font:900 clamp(29px,6vw,58px)/1 var(--cc-font-display);letter-spacing:-.04em;color:#f5cb66;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chapterStat span{font:600 clamp(12px,1.75vw,15px)/1.45 var(--cc-font-body);color:#e0e5eb;text-wrap:balance;max-width:230px}
-.featured .chapterIntro{border:1px solid #e9c579;box-shadow:0 0 0 1px #e9c57930,0 10px 32px #0003}
+.matchSection.featured{border-color:#e9c579;box-shadow:0 0 0 1px #e9c57930,0 10px 32px #0003}
 .page .showdownLabel{color:#f5cb66!important;letter-spacing:.04em;margin-bottom:13px!important;font-size:12px}
-.chapterCopy{width:min(100%,820px);margin:clamp(28px,5vw,44px) auto 0}
+.chapterCopy{box-sizing:border-box;width:min(100%,868px);margin:0 auto;padding:clamp(24px,4.8vw,42px) clamp(16px,3.8vw,30px) clamp(25px,4.5vw,38px)}
 .chapterCopy > :global(.article-paragraph) {margin:0 0 17px!important;line-height:1.63!important}
 .chapterCopy > [data-editorial="players"]{margin:27px 0!important}
 .chapterCopy > [data-editorial="watch"]{margin:25px 0 0!important}
@@ -65,10 +65,10 @@
 .matchupLink small {display:block;margin-top:4px;color:#e3e8ef;font:600 12px/1.4 var(--cc-font-body)}
 .matchupLink>span:last-child {font-size:22px;font-weight:900}
 .matchupLink:hover {background:#1d2b3b}
-.page [data-r4-reveal][data-r4-entered="true"]{animation:r4-enter .55s cubic-bezier(.2,.75,.3,1) both}
-@keyframes r4-enter{from{opacity:.55;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+
 @media (max-width:650px){
- .page{padding-top:18px!important;--r4-nav-height:86px}
+ .page{padding-top:18px!important}
  .coverFigure img{border-radius:8px}
  .coverContent{margin-top:20px}
  .page .cover h1{font-size:clamp(32px,8vw,45px)}
@@ -78,19 +78,21 @@
  .navHeading{font-size:11px}
  .jumpGrid{gap:4px}
  .jumpTile{padding:7px 2px;gap:2px;font-size:10px}
- .chapterIntro{min-height:0;padding:25px 12px 27px;border-radius:10px}
+ .chapterIntro{min-height:0;padding:25px 12px 27px;border-radius:10px 10px 0 0}
  .chapterTeam{gap:5px}
  .teamName{font-size:clamp(19px,5vw,27px)}
  .chapterStats{gap:9px}
  .chapterStat+.chapterStat{padding-left:8px}
- .chapterCopy{margin-top:27px}
- .matchSection{margin-bottom:48px}
+ .chapterCopy{padding:24px 15px 25px}
+ .matchSection{margin-bottom:36px;border-radius:11px}
  .page .showdownLabel{font-size:10px;line-height:1.5}
 }
 @media(max-width:365px){.jumpTile{font-size:9px}.teamName{font-size:18px}.chapterStat strong{font-size:27px}.chapterStat span{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.page [data-r4-reveal]{animation:none!important;transform:none!important}.jumpTile,.progressFill{transition:none}}
-:global(html[data-cc-theme="clash86"]) .chapterIntro,:global(html[data-cc-theme="clash86"]) .jumpNav,:global(html[data-cc-theme="clash86"]) .coverFigure img{border-radius:3px}
-@media print{.jumpNav{display:none}.chapterIntro{min-height:0;box-shadow:none}.matchSection{break-inside:avoid}.page [data-r4-reveal]{animation:none}}
+@media (prefers-reduced-motion:reduce){.jumpTile{transition:none}}
+:global(html[data-cc-theme="clash86"]) .matchSection{border-radius:3px}
+:global(html[data-cc-theme="clash86"]) .chapterIntro{border-radius:2px 2px 0 0}
+:global(html[data-cc-theme="clash86"]) .jumpNav,:global(html[data-cc-theme="clash86"]) .coverFigure img{border-radius:3px}
+@media print{.jumpNav{display:none}.chapterIntro{min-height:0;box-shadow:none}.matchSection{break-inside:avoid;box-shadow:none}}
 
 /* Round-four matchup comparison: team wins only, sized and aligned with the two teams. */
 .headToHead{margin:clamp(26px,5vw,42px) auto 0;border-top:1px solid #ffffff40;padding-top:clamp(17px,3vw,26px);max-width:680px;text-align:center}
