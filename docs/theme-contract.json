@@ -353,7 +353,8 @@
         "/history",
         "/courses",
         "/clash-index",
-        "/bring-the-clash"
+        "/bring-the-clash",
+        "/stories/round-4-magazine"
       ],
       "files": [
         "src/app/stories/page.tsx",
@@ -364,7 +365,11 @@
         "src/app/history/History.module.css",
         "src/app/courses/Courses.module.css",
         "src/app/clash-index/ClashIndex.module.css",
-        "src/app/bring-the-clash/BringTheClash.module.css"
+        "src/app/bring-the-clash/BringTheClash.module.css",
+        "src/app/stories/round-4-magazine/page.tsx",
+        "src/app/stories/round-4-magazine/Magazine.tsx",
+        "src/app/stories/round-4-magazine/Magazine.module.css",
+        "src/app/stories/round-4-magazine/magazineData.ts"
       ],
       "review": [
         "readable long-form body",
@@ -373,7 +378,8 @@
         "historical data",
         "links and forms",
         "shared retro editorial font, gold names/CI, cyan headings and muted notes; test inline style overrides",
-        "Round 4-specific winter cover, matchup jump anchors beneath sticky chrome, Sunday showcase, and preserved editorial content at phone and desktop widths"
+        "Round 4-specific winter cover, matchup jump anchors beneath sticky chrome, Sunday showcase, and preserved editorial content at phone and desktop widths",
+        "Link-only Round 4 magazine: intact logos, native jump anchors, team-series and venue strips, approved original prose, labeled archive photography and mobile typography. Original story and home unchanged."
       ]
     },
     {

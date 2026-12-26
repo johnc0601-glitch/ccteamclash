@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseMagazine,archivedSeries} from './magazineData';
+const sample=(slug:string)=>[`:::preview|Away|1–1|Home|2–1|January 2 · 9 AM|Course|${slug}`,'## MATCH HEADLINE','**Opening story.**','Context.','### Players to watch — AWAY','**Player One — CI 901**\nActual line break.','### Players to watch — HOME','**Player Two — CI 899**\\nEscaped line break.','**What to watch:** A good question?'];
+const body=['**Lead.**','Introduction.',...Object.keys(archivedSeries).flatMap(sample),'Fellowship closing.','## Think you know the Clash?','Play for fun.','[Play](https://ccteamclash.com/clash-challenge)'];
+test('preserves four chapters, both spotlight formats, the approved wrap-up and challenge',()=>{const edition=parseMagazine(body);assert.ok(edition);assert.equal(edition.chapters.length,4);assert.equal(edition.chapters[0].groups[0].players[0].text,'Actual line break.');assert.equal(edition.chapters[0].groups[1].players[0].text,'Escaped line break.');assert.deepEqual(edition.closing,['Fellowship closing.']);assert.equal(edition.challenge.length,3);assert.equal(edition.chapters[3].watch,'A good question?');});
+test('incomplete or duplicate matchup content fails safely',()=>{assert.equal(parseMagazine(body.filter(line=>line!=='**What to watch:** A good question?')),null);assert.equal(parseMagazine(['Lead.',...Array(4).fill(sample('same-match')).flat(),'Closing.']),null);});
