@@ -24,3 +24,9 @@ test('needs are independently trimmed and bounded',()=>{
  assert.equal(parseNeeds(Array(21).fill('water').join('\n')),null);
  assert.equal(parseNeeds('x'.repeat(121)),null);
 });
+test('an item with no amount is a complete valid contribution',()=>{
+ const noAmount:PotluckItem={category:'main',item:'Hot dogs',quantity:''};
+ assert.deepEqual(parseItems(JSON.stringify([noAmount])),[noAmount]);
+ assert.deepEqual(parseItems(JSON.stringify([{...noAmount,quantity:'   '}])),[noAmount]);
+ assert.equal(validatePreparation({...yes,category:'main',item:'Hot dogs',items:[noAmount]},true),null);
+});
