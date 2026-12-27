@@ -69,7 +69,7 @@ async function loadFinalContext(snapshot: FinalMatchdaySnapshot) {
 }
 
 /** Reuse the existing member-scoped read; never widen private attendance or menu visibility. */
-async function SavedPreparation({matchId}: {matchId: string}) {
+export async function SavedPreparation({matchId}: {matchId: string}) {
   const preparation = await readPreparation(matchId).catch(()=>null);
   if (!preparation) return null;
   const {initial,access,menu}=preparation;

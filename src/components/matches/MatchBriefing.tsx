@@ -11,12 +11,12 @@ const short=(t:PublicMatchdayTeam)=>t.team?.shortName||t.name;
 function Badge({team}:{team:PublicMatchdayTeam}){
   return <span className={styles.badge} data-shape={roundBadges.has(team.id)?'round':'square'}>{team.logo?<img src={team.logo} alt={team.name+' logo'} data-cc-team-logo={team.id} width={144} height={144}/>:<span>{short(team)}</span>}</span>;
 }
-function Side({team,side,stats,score,scoreLabel}:{team:PublicMatchdayTeam;side:'away'|'home';stats:BriefingSide;score?:number;scoreLabel?:string}){
+function Side({team,side,stats,score,scoreLabel}:{team:PublicMatchdayTeam;side:'away'|'home';stats?:BriefingSide;score?:number;scoreLabel?:string}){
   return <div className={styles.side} data-side={side}>
     {team.logo?<img className={styles.watermark} src={team.logo} alt="" aria-hidden="true"/>:null}
     <span className={styles.role}>{side}</span><Badge team={team}/><h2>{team.name}</h2>
-    <strong className={styles.record} data-cc-type="numeric">{score??recordText(stats.record)}</strong>
-    <span className={styles.recordLabel}>{score===undefined?'Season record':scoreLabel}</span>{score!==undefined?<span className={styles.priorRecord}>Pre-match {recordText(stats.record)}</span>:null}
+    <strong className={styles.record} data-cc-type="numeric">{score??(stats?recordText(stats.record):'—')}</strong>
+    <span className={styles.recordLabel}>{score===undefined?'Season record':scoreLabel}</span>{score!==undefined&&stats?<span className={styles.priorRecord}>Pre-match {recordText(stats.record)}</span>:null}
   </div>;
 }
 function Series({matchday,data}:{matchday:PublicMatchday;data:MatchBriefing}){
@@ -27,13 +27,13 @@ function Series({matchday,data}:{matchday:PublicMatchday;data:MatchBriefing}){
     <div className={styles.seriesTrack} aria-hidden="true">{s.wins>0?<i data-side="away" style={{flexGrow:s.wins}}/>:null}{s.ties>0?<i data-side="tie" style={{flexGrow:s.ties}}/>:null}{s.losses>0?<i data-side="home" style={{flexGrow:s.losses}}/>:null}</div></>:<p>No archived team meetings.</p>}
   </section>;
 }
-export function MatchBriefingHero({matchday,data,roundLabel,score,statusLabel}:{matchday:PublicMatchday;data:MatchBriefing;roundLabel:string;score?:{away:number;home:number;label:string};statusLabel?:string}){
+export function MatchBriefingHero({matchday,data,roundLabel,score,statusLabel}:{matchday:PublicMatchday;data:MatchBriefing|null;roundLabel:string;score?:{away:number;home:number;label:string};statusLabel?:string}){
   const course=matchday.courseDetails;
   return <section className={styles.hero} aria-label="Matchday matchup" data-matchday-briefing-hero>
     <div className={styles.meta}><span>{roundLabel} · {statusLabel??'Matchday'}</span><span>{matchday.date} · {matchday.time}</span></div>
-    <div className={styles.matchup}><Side team={matchday.awayTeam} side="away" stats={data.away} score={score?.away} scoreLabel={score?.label}/><span className={styles.vs} aria-hidden="true">VS</span><Side team={matchday.homeTeam} side="home" stats={data.home} score={score?.home} scoreLabel={score?.label}/></div>
+    <div className={styles.matchup}><Side team={matchday.awayTeam} side="away" stats={data?.away} score={score?.away} scoreLabel={score?.label}/><span className={styles.vs} aria-hidden="true">VS</span><Side team={matchday.homeTeam} side="home" stats={data?.home} score={score?.home} scoreLabel={score?.label}/></div>
     <div className={styles.venue}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 22s7-7.3 7-13a7 7 0 1 0-14 0c0 5.7 7 13 7 13Z"/><circle cx="12" cy="9" r="2.4"/></svg><div><strong>{course?.name||matchday.course}</strong>{course?.city?<span>{course.city}, {course.state}</span>:null}</div>{course?.mapUrl?<a href={course.mapUrl} target="_blank" rel="noreferrer">Directions ↗</a>:null}</div>
-    <Series matchday={matchday} data={data}/>
+    {data?<Series matchday={matchday} data={data}/>:<div className={styles.series}><p>Head-to-head statistics unavailable.</p></div>}
   </section>;
 }
 
@@ -49,7 +49,7 @@ export function MatchBriefingDetails({matchday,data,includeSeries=false}:{matchd
   return <div className={styles.details} data-matchday-briefing-details>
     {includeSeries?<Series matchday={matchday} data={data}/>:null}
     <section className={styles.panel} aria-labelledby="briefing-stats-title">
-      <div className={styles.panelHeader}><h2 id="briefing-stats-title">By the numbers</h2><span>{data.seasonLabel} season</span></div>
+      <div className={styles.panelHeader}><h2 id="briefing-stats-title">By the numbers</h2><span>{data.seasonLabel} · Before match date</span></div>
       <table className={styles.comparison}>
         <thead><tr><th scope="col" data-side="away">{short(matchday.awayTeam)}</th><th scope="col"><span className={styles.srOnly}>Statistic</span></th><th scope="col" data-side="home">{short(matchday.homeTeam)}</th></tr></thead>
         <tbody>
@@ -71,7 +71,7 @@ export function MatchBriefingDetails({matchday,data,includeSeries=false}:{matchd
     </section>
     <section className={styles.panel} aria-labelledby="briefing-course-title">
       <div className={styles.panelHeader}><h2 id="briefing-course-title">The course factor</h2><span>{matchday.courseDetails?.name||matchday.course}</span></div>
-      {matchday.courseDetails?.id==='castle-hayne-park'?<p className={styles.courseCopy}>Wooded corridors, blind tee shots and elevation changes on the front nine make Castle Hayne a test of placement and consistency. <a href="https://www.pdga.com/course-directory/course/castle-hayne-park" target="_blank" rel="noreferrer">Course profile ↗</a></p>:null}
+      {matchday.courseDetails?.id==='castle-hayne-park'?<p className={styles.courseCopy}>Wooded corridors, blind tee shots and elevation changes on the front nine make Castle Hayne a test of placement and consistency. <a href="https://www.pdga.com/course-directory/course/castle-hayne-park" target="_blank" rel="noreferrer">Course profile ↗</a></p>:matchday.courseDetails?.description?<p className={styles.courseCopy}>{matchday.courseDetails.description}</p>:null}
       <div className={styles.venueRecords}><div><span>{short(matchday.awayTeam)}</span><strong data-cc-type="numeric">{recordCount(away.venue)?recordText(away.venue):'—'}</strong><small>{recordCount(away.venue)?recordCount(away.venue)+' recorded match'+(recordCount(away.venue)===1?'':'es'):'No recorded matches'}</small></div><div><span>{short(matchday.homeTeam)}</span><strong data-cc-type="numeric">{recordCount(home.venue)?recordText(home.venue):'—'}</strong><small>{recordCount(home.venue)?recordCount(home.venue)+' recorded match'+(recordCount(home.venue)===1?'':'es'):'No recorded matches'}</small></div></div>
       <p className={styles.note}>This season at this venue. Small samples are context, not a prediction.</p>
     </section>
@@ -84,7 +84,7 @@ export function MatchBriefingEditorial({copy=BRIEFING_COPY,editor,storyUrl='/sto
     <h2>{copy.headline}</h2><p>{copy.story}</p>
     <aside className={styles.watch}><span>What to watch</span><p>{copy.watch}</p></aside>
     {editor?<div className={styles.editArea}>{editor}</div>:null}
-    <Link className={styles.storyLink} href={storyUrl}>Read the full Round 4 preview <span aria-hidden="true">→</span></Link>
+    {storyUrl?<Link className={styles.storyLink} href={storyUrl}>Read the full preview <span aria-hidden="true">→</span></Link>:null}
   </section>;
 }
 export function BriefingReviewNotice({children}:{children:ReactNode}){return <div className={styles.reviewNotice}>{children}</div>;}

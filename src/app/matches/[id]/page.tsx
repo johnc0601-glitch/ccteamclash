@@ -1,3 +1,8 @@
+import {usesStableMatchday,rosterPhase,stableStatus} from '@/services/matches/StableMatchday';
+import {StableMatchdayRosters} from '@/components/matches/StableMatchdayRosters';
+import {loadStableFinalMatchday} from '@/components/matches/StableFinalMatchday';
+import {LiveScoringLink} from '@/components/matches/LiveScoringLink';
+import rosterStyles from '@/components/matches/MatchdayRosterReview.module.css';
 import {FinalMatchdayExtras} from '@/components/matches/FinalMatchdayExtras';
 import {MatchdaySection} from '@/components/matches/MatchdaySection';
 import {MatchdayRefresh} from '@/components/matches/MatchdayRefresh';
@@ -133,9 +138,12 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     ]);
     const genders = new Map(finalPlayers.map(p => [p.id,p.gender]));
     const displaySnapshot = {...finalSnapshot, contests: finalSnapshot.contests.map(c => ({...c, awayPlayers:c.awayPlayers.map(p => ({...p,gender:genders.get(p.id)})), homePlayers:c.homePlayers.map(p => ({...p,gender:genders.get(p.id)}))}))};
+    const adapted=adaptCanarySnapshot(displaySnapshot, adjustments);
+    const stableFinal=await loadStableFinalMatchday(finalSnapshot,adapted,publishedUpsets);
+    if(stableFinal)return <><SiteHeader/>{stableFinal}<Footer/></>;
     return <>
       <SiteHeader />
-      <FinalMatchdayV2 snapshot={adaptCanarySnapshot(displaySnapshot, adjustments)} publishedUpsets={publishedUpsets}>
+      <FinalMatchdayV2 snapshot={adapted} publishedUpsets={publishedUpsets}>
         <FinalMatchdayExtras snapshot={finalSnapshot} />
       </FinalMatchdayV2>
       <Footer />
@@ -161,11 +169,14 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
   if (!event || !match || !match.homeTeamId || !match.awayTeamId || !match.courseId) notFound();
 
+  const round = await scheduleService.getRound(match.roundId);
+  const stable = usesStableMatchday(round);
   const now = new Date();
+  const phase=rosterPhase(match,Boolean(publishedResult),now);
   const showResultsFirst = resultsFirst({date: match.date, status: match.status, published: Boolean(publishedResult)}, now);
   const sourceHref = getWhiteboardHref(event);
-  const locked = isMatchRosterLocked(match, now);
-  const availabilityOpen = !locked && isMatchAttendanceOpen(match, now);
+  const locked = stable ? phase==='locked' : isMatchRosterLocked(match, now);
+  const availabilityOpen = !locked && (!stable||phase==='season'||phase==='review') && isMatchAttendanceOpen(match, now);
   const attendanceLockAt = match.date ? getPlayerAttendanceLockAt(match.date) : undefined;
   const attendanceSummary=await loadMatchAttendanceSummary(supabase,matchId).catch(()=>({privateAttendance:true,teams:[]}));
   const privateAttendance=requiresPrivatePreparation(attendanceSummary,preparationEnabled());
@@ -176,10 +187,10 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     Promise.all(teamIds.map((teamId) => launchRepository.getTeam(teamId))),
     courseRepository.getById(match.courseId),
   ]);
-  const rosterUnavailable = !locked && rosterPlayerIdsByTeam === null;
+  let rosterUnavailable = !locked && rosterPlayerIdsByTeam === null;
   const effectiveRosterIds = rosterPlayerIdsByTeam ?? new Map([[match.homeTeamId, new Set<string>()], [match.awayTeamId, new Set<string>()]]);
   const matchPlayerIds = locked ? [] : [...new Set([...effectiveRosterIds.values()].flatMap((ids) => [...ids]))];
-  const players = locked ? [] : await getPlayersByIds(supabase, matchPlayerIds);
+  const players = locked ? [] : await getPlayersByIds(supabase, matchPlayerIds).catch(error=>{if(!stable)throw error;rosterUnavailable=true;return [] as LaunchPlayer[];});
   const teams = teamResults.filter((team): team is NonNullable<typeof team> => Boolean(team));
   const courses = course ? [course] : [];
 
@@ -216,7 +227,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     }
   }
 
-  const lockedAvailability = !privateAttendance && locked && officialSnapshot?.status === 'complete'
+  const lockedAvailability = !stable && !privateAttendance && locked && officialSnapshot?.status === 'complete'
     ? await getLockedAvailability(supabase, matchId, teamIds, officialSnapshot.rosters, effectiveRosterIds)
     : undefined;
 
@@ -312,10 +323,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     managedRosters=[];
   }
 
-  const round = await scheduleService.getRound(match.roundId);
   const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
-  const pilotUpcoming = match.id===PILOT_MATCH_ID && matchday.awayTeam.id===PILOT_TEAMS.away && matchday.homeTeam.id===PILOT_TEAMS.home && match.status==='Scheduled' && !publishedResult && !showResultsFirst && !!match.date && easternDate(now)<match.date;
-  const briefing = pilotUpcoming && match.date ? await loadMatchBriefing(supabase,matchday,match.seasonId,match.date,match.courseId) : null;
+  const briefing = stable && match.date ? await loadMatchBriefing(supabase,matchday,match.seasonId,match.date,match.courseId) : null;
+
 
   const approvedCaptainTeam = actor?.profileStatus === 'Approved' && (actor.profileRole === 'Captain' || actor.profileRole === 'Commissioner') && actor.captainTeamId && teamIds.includes(actor.captainTeamId) ? actor.captainTeamId : undefined;
   const canManageAppRoster = Boolean(approvedCaptainTeam && !publishedResult && ((!locked && availabilityOpen) || (actor?.profileRole === 'Captain' && openUnlockTeamIds.has(approvedCaptainTeam))));
@@ -330,7 +340,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : null;
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
 
-  const attendanceTotals = privateAttendance && attendanceSummary?.teams.length
+  const attendanceTotals = stable ? undefined : privateAttendance && attendanceSummary?.teams.length
     ? attendanceSummary.teams.reduce<MatchdayAttendanceTotals>((totals,row)=>({yes:totals.yes+row.yes,no:totals.no+row.no,unconfirmed:totals.unconfirmed+row.unknown}),{yes:0,no:0,unconfirmed:0})
     : privateAttendance ? undefined : availability
     ? summarizeAttendance(availability)
@@ -343,12 +353,18 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
       )
       : undefined;
 
-  return (
-    <>
-      <SiteHeader />
-      <main className={styles.page} style={pageBackground}>
-        {match.status === 'Scheduled' && !publishedResult ? <MatchdayRefresh date={match.date} followClashLine={Boolean(challengeWindow && Date.parse(challengeWindow.closesAt) > now.getTime())} /> : null}
-        {appSurface ? <PwaMatchdayHub
+
+  const stableRostersReady=officialSnapshot?.status==='complete' && teamIds.every(id=>officialSnapshot.rosters.some(r=>r.teamId===id));
+  const stableRosterPlayers=phase==='locked'&&stableRostersReady&&officialSnapshot?.status==='complete'&&stable
+    ? await getPlayersByIds(supabase,officialSnapshot.rosters.flatMap(r=>r.players.map(p=>p.playerId))).catch(()=>[] as LaunchPlayer[]) : [];
+  const stableAttendance = !stable ? undefined : phase==='locked'&&stableRostersReady&&officialSnapshot?.status==='complete'
+    ? {yes:officialSnapshot.rosters.reduce((sum,r)=>sum+r.players.length,0),no:0,unconfirmed:0,teams:[matchday.awayTeam,matchday.homeTeam].map(t=>({name:t.team?.shortName||t.name,count:officialSnapshot.rosters.find(r=>r.teamId===t.id)!.players.length}))}
+    : phase==='review'&&attendanceSummary?.teams.length===2&&teamIds.every(id=>attendanceSummary.teams.some(t=>t.teamId===id))
+      ? {yes:attendanceSummary.teams.reduce((sum,r)=>sum+r.yes,0),no:attendanceSummary.teams.reduce((sum,r)=>sum+r.no,0),unconfirmed:attendanceSummary.teams.reduce((sum,r)=>sum+r.unknown,0),teams:[matchday.awayTeam,matchday.homeTeam].map(t=>({name:t.team?.shortName||t.name,count:attendanceSummary.teams.find(r=>r.teamId===t.id)!.yes}))}
+      : undefined;
+  const stableHero = <MatchBriefingHero matchday={matchday} data={briefing} roundLabel={round ? `Round ${round.number}` : 'Matchday'} statusLabel={stableStatus(match,Boolean(publishedResult),easternDate(now)===match.date,now)} score={publishedResult?.awayScore!=null&&publishedResult.homeScore!=null?{away:publishedResult.awayScore,home:publishedResult.homeScore,label:'Final score'}:undefined}/>;
+  const appHub = <PwaMatchdayHub
+          actionsOnly={stable}
           matchday={matchday}
           match={match}
           result={publishedResult}
@@ -364,23 +380,15 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           printHref={printHref}
           liveScoringHref={liveScoringHref}
           roundLabel={round ? `Round ${round.number}` : undefined}
-        /> : briefing ? <MatchBriefingHero matchday={matchday} data={briefing} roundLabel={round ? `Round ${round.number}` : 'Matchday'}/> : <MatchHero
-          matchday={matchday}
-          roundLabel={round ? `Round ${round.number}` : undefined}
-          liveScoringHref={liveScoringHref}
-        />}
-        <div className={`shell ${styles.content}`}>
-          <MatchdayInfoStrip matchday={matchday} attendance={attendanceTotals} />
-          {showResultsFirst ? <section id="app-results" aria-label="Match results">
-            {publishedResult ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={contests} /> : <h2>Awaiting official results</h2>}
-            {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a> : null}
-          </section> : null}
-          <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}>
-            {briefing ? <MatchBriefingDetails matchday={matchday} data={briefing} includeSeries={appSurface}/> : null}
-            <Suspense fallback={null}><MatchPreview matchId={matchId} matchday={matchday} readOnly={Boolean(publishedResult)||match.status==='Completed'} compact={Boolean(briefing)}/></Suspense>
+        />;
+  const previewContent = <>
+    <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}>
+            {briefing ? <MatchBriefingDetails matchday={matchday} data={briefing} includeSeries={appSurface&&!stable}/> : null}
+            <Suspense fallback={null}><MatchPreview matchId={matchId} matchday={matchday} readOnly={Boolean(publishedResult)||match.status==='Completed'} compact={stable||Boolean(briefing)}/></Suspense>
           </MatchdaySection>
-
-          {showClashChallenge && publicSpread ? (
+  </>;
+  const challengeContent = <>
+    {showClashChallenge && publicSpread ? (
             <MatchdaySection title="Clash Challenge — Make Your Picks!" collapsed={showResultsFirst}>
               <PublicMatchSpread spread={publicSpread}>
                 <Link href="/clash-challenge" className={styles.challengeLink}>Open the Clash Challenge board</Link>
@@ -402,9 +410,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
               awayLogo={matchday.awayTeam.logo} homeLogo={matchday.homeTeam.logo}
             /></MatchdaySection>
           ) : null}
-
-
-          {preparationHref ? (
+  </>;
+  const preparationContent = <>
+    {preparationHref ? (
             <section id="app-availability" className={styles.attendanceCard}>
               <h2>Matchday preparation</h2>
               <p>{(preparationContext?.access?.isHome||preparationContext?.menuAllowed) ? 'Confirm your rounds and coordinate the team potluck.' : 'Confirm your attendance and round availability.'}</p>
@@ -424,8 +432,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
               error={readParam(query.captainError)}
             /></div>
           ) : null}
-
-          <MatchdaySection id="app-match-rosters" title="Official roster" collapsed={showResultsFirst}><MatchRosterBoard
+  </>;
+  const legacyRosters = <>
+    <MatchdaySection id="app-match-rosters" title="Official roster" collapsed={showResultsFirst}><MatchRosterBoard
             matchday={matchday}
             official={officialSnapshot}
             rosterUnavailable={rosterUnavailable}
@@ -433,18 +442,18 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
             availabilityUnavailable={showAvailabilityRoster && availabilityUnavailable}
             lockedAvailability={lockedAvailability}
           /></MatchdaySection>
-
-          <MatchdaySection title={briefing ? "Detailed team statistics" : "Team information"} collapsed={showResultsFirst || Boolean(briefing)}><Suspense fallback={null}>
+  </>;
+  const teamStatsContent = <>
+    <MatchdaySection title={briefing ? "Detailed team statistics" : "Team information"} collapsed={stable || showResultsFirst || Boolean(briefing)}><Suspense fallback={null}>
             <MatchTeamStats
               awayTeam={{id: matchday.awayTeam.id, name: matchday.awayTeam.name}}
               homeTeam={{id: matchday.homeTeam.id, name: matchday.homeTeam.name}}
               seasonId={match.seasonId}
             />
           </Suspense></MatchdaySection>
-
-          {!publishedResult && !showResultsFirst ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={[]} /> : null}
-
-          {lockedControls.canUnlockRoster && officialSnapshot?.status === 'complete' ? (
+  </>;
+  const lockedContent = <>
+    {lockedControls.canUnlockRoster && officialSnapshot?.status === 'complete' ? (
             <CommissionerRosterUnlockPanel
               matchId={matchId}
               teams={[{id: matchday.awayTeam.id, name: matchday.awayTeam.name}, {id: matchday.homeTeam.id, name: matchday.homeTeam.name}]}
@@ -453,10 +462,11 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : null}
 
           {lockedControls.rosterExport?.ok ? <OfficialRosterExportPanel exportData={lockedControls.rosterExport.data} /> : null}
+  </>;
+  const courseAndFeed = <>
+    <MatchdaySection id="app-course" title="Course" collapsed={stable||showResultsFirst}><MatchCourseInfo course={matchday.courseDetails} /></MatchdaySection>
 
-          <MatchdaySection id="app-course" title="Course" collapsed={showResultsFirst}><MatchCourseInfo course={matchday.courseDetails} /></MatchdaySection>
-
-          <MatchdaySection id="app-match-feed" title="Match feed & photos" collapsed={showResultsFirst}><Suspense fallback={null}>
+          <MatchdaySection id="app-match-feed" title="Match feed & photos" collapsed={stable||showResultsFirst}><Suspense fallback={null}>
             <MatchFeed
               matchId={matchId}
               matchDate={match.date}
@@ -464,6 +474,44 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
               error={readParam(query.feedError)}
             />
           </Suspense></MatchdaySection>
+  </>;
+  return (
+    <>
+      <SiteHeader />
+      <main className={styles.page} style={pageBackground} data-stable-matchday={stable||undefined}>
+        {match.status === 'Scheduled' && !publishedResult ? <MatchdayRefresh date={match.date} rosterDeadlineAt={stable&&!userId?attendanceLockAt?.getTime():undefined} followClashLine={Boolean(challengeWindow && Date.parse(challengeWindow.closesAt) > now.getTime())} /> : null}
+        {stable?stableHero:null}
+        {appSurface && !stable ? appHub : stable ? null : <MatchHero
+          matchday={matchday}
+          roundLabel={round ? `Round ${round.number}` : undefined}
+          liveScoringHref={liveScoringHref}
+        />}
+        <div className={`shell ${styles.content}`}>
+          {stable?<><section id="app-results" className={rosterStyles.panel} aria-label="Match scoring" data-stable-matchday-results>
+            <div className={rosterStyles.sectionHead}><h2>{publishedResult?'Official results':'Results'}</h2><span className={rosterStyles.stateLabel}>{publishedResult?'Final':stableStatus(match,false,easternDate(now)===match.date,now)}</span></div>
+            {publishedResult?<MatchScoreboard matchday={matchday} result={publishedResult} contests={contests}/>:<p className={rosterStyles.statusCopy}>{showResultsFirst?'Play has ended. Official scores will appear here when published.':phase==='cancelled'?'Match cancelled.':phase==='postponed'?'Scores will follow the rescheduled fixture.':'Official scores will appear here when published.'}</p>}
+            {liveScoringHref?<LiveScoringLink href={liveScoringHref} matchup={matchday.awayTeam.name+' at '+matchday.homeTeam.name}/>:sourceHref&&publishedResult?<a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a>:null}
+          </section>
+          {appSurface?appHub:null}
+          <MatchdayInfoStrip matchday={matchday} attendance={stableAttendance} attendanceLabel={phase==='locked'?'Official roster':'Attendance'}/>
+          <StableMatchdayRosters matchday={matchday} phase={phase} date={match.date} official={phase==='locked'&&!stableRostersReady?{status:'unavailable',rosters:[]}:officialSnapshot} rosterUnavailable={rosterUnavailable} counts={phase==='review'&&stableAttendance?attendanceSummary:undefined} players={stableRosterPlayers} manageHref={canManageAppRoster?(managedRosters.length?'#app-captain-roster':'?manage=roster#app-captain-roster'):undefined}/>
+          {preparationContent}{lockedContent}
+          {challengeContent}{previewContent}{teamStatsContent}{courseAndFeed}
+          </>:<>
+          <MatchdayInfoStrip matchday={matchday} attendance={attendanceTotals} />
+          {showResultsFirst ? <section id="app-results" aria-label="Match results">
+            {publishedResult ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={contests} /> : <h2>Awaiting official results</h2>}
+            {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a> : null}
+          </section> : null}
+          {previewContent}
+          {challengeContent}
+          {preparationContent}
+          {legacyRosters}
+          {teamStatsContent}
+          {!publishedResult && !showResultsFirst ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={[]} /> : null}
+          {lockedContent}
+          {courseAndFeed}
+          </>}
         </div>
       </main>
       <Footer />

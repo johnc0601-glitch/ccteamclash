@@ -2,6 +2,7 @@ import {Suspense} from 'react';
 import type {PublicMatchday} from '@/services/matches/MatchdayService';
 import {easternDate, weatherVisible, WEATHER_TIME_ZONE} from '@/services/weather/MatchWeather';
 import {getDailyMatchWeather} from '@/services/weather/MatchWeatherServer';
+import type {FinalMatchWeather} from '@/services/matches/FinalMatchdaySnapshot';
 import {WeatherIcon} from './WeatherIcon';
 import styles from './MatchdayInfoStrip.module.css';
 
@@ -15,23 +16,25 @@ export type MatchdayAttendanceTotals = {
 export function MatchdayInfoStrip({
   matchday,
   attendance,
+  finalWeather,
+  attendanceLabel = 'Attendance',
 }: {
   matchday: PublicMatchday;
   attendance?: MatchdayAttendanceTotals;
+  finalWeather?: FinalMatchWeather | null;
+  attendanceLabel?:string;
 }) {
   return (
     <section className={styles.strip} aria-label="Matchday conditions and attendance">
       <div className={styles.weather}>
         <span className={styles.label}>Conditions</span>
-        <Suspense fallback={<strong className={styles.pending}>Loading forecast</strong>}>
-          <WeatherSegment matchday={matchday} />
-        </Suspense>
+        {finalWeather!==undefined ? finalWeather ? <div className={styles.weatherItems}><span className={styles.weatherItem}><WeatherIcon name={finalWeather.condition==='cloudy'?'cloud':finalWeather.condition}/><strong>{finalWeather.temperature}°</strong></span><span className={styles.weatherItem}><WeatherIcon name="wind"/><strong>{finalWeather.wind===null?'—':finalWeather.wind===0?'Calm':`${finalWeather.windDirection??''} ${finalWeather.wind} mph`.trim()}</strong></span></div>:<strong className={styles.pending}>Not recorded</strong>:<Suspense fallback={<strong className={styles.pending}>Loading forecast</strong>}><WeatherSegment matchday={matchday}/></Suspense>}
       </div>
 
       <div className={styles.divider} aria-hidden="true" />
 
       <div className={styles.attendance}>
-        <span className={styles.label}>Attendance</span>
+        <span className={styles.label}>{attendanceLabel}</span>
         {attendance ? (
           attendance.teams?.length ? (
             <div

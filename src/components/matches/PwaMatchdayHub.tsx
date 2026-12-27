@@ -29,6 +29,7 @@ export function PwaMatchdayHub({
   printHref,
   liveScoringHref,
   roundLabel,
+  actionsOnly=false,
 }: {
   matchday: PublicMatchday;
   match: Match;
@@ -45,6 +46,7 @@ export function PwaMatchdayHub({
   printHref?: string;
   liveScoringHref?: string;
   roundLabel?: string;
+  actionsOnly?:boolean;
 }) {
   const phase = resolvePwaMatchdayPhase(match, Boolean(result));
   const phaseCopy = getPwaMatchdayPhaseCopy(phase);
@@ -62,7 +64,7 @@ export function PwaMatchdayHub({
 
   return (
     <section className={styles.hub} data-pwa-surface="matchday" style={style} aria-label="Matchday overview">
-      <div className={styles.state}>
+      {!actionsOnly?<><div className={styles.state}>
         <span data-phase={phase}>{phase === 'final' && !result ? 'Awaiting results' : phaseCopy.label}{roundLabel ? ' · '+roundLabel : ''}</span>
         <strong>{phase === 'upcoming' ? (locked ? (lockedRostersReady ? 'Official rosters locked' : 'Roster lock passed · official rosters pending') : 'Prepare for Matchday') : phase === 'final' && !result ? 'Awaiting official results' : phaseCopy.detail}</strong>
       </div>
@@ -99,6 +101,7 @@ export function PwaMatchdayHub({
         )}
       </div>
 
+      </>:null}
       {prediction?.state === 'calculated' && awayPercent !== null && homePercent !== null ? (
         <div className={styles.prediction}>
           <div className={styles.predictionSides}>

@@ -3,7 +3,7 @@ import type {PublicMatchday} from '@/services/matches/MatchdayService';
 import {getMatchPreviewSeries} from '@/services/matches/MatchPreviewInsights';
 import {saveMatchPreview} from './matchPreviewActions';
 import styles from './MatchPreview.module.css';
-import {BRIEFING_COPY} from '@/services/matches/MatchBriefingData';
+import {PILOT_MATCH_ID} from '@/services/matches/MatchBriefingData';
 import {MatchBriefingEditorial} from './MatchBriefing';
 
 type MatchPreviewRow = {
@@ -77,8 +77,9 @@ export async function MatchPreview({matchId, matchday, readOnly = false, compact
     const parsed = excerpt.startsWith('BRIEFING\n') ? excerpt.split(/\r?\n\s*\r?\n/) : [];
     const custom = parsed.length >= 4 && parsed[1]?.trim() && parsed[2]?.trim() && /^What to watch:/i.test(parsed[3])
       ? {headline: parsed[1].trim(), story: parsed[2].trim(), watch: parsed[3].replace(/^What to watch:\s*/i,'').trim()}
-      : BRIEFING_COPY;
-    const compactUrl = parsed.length ? storyUrl || '/stories/round-4-magazine' : '/stories/round-4-magazine';
+      : null;
+    const compactUrl = storyUrl || (matchId===PILOT_MATCH_ID && excerpt ? '/stories/round-4-magazine' : '');
+    if (!custom) return <section className={styles.card}><h2 className={styles.title}>Match storyline</h2>{excerpt?<PreviewCopy excerpt={excerpt}/>:<p className={styles.empty}>No match preview has been published yet.</p>}{compactUrl?<a className={styles.storyLink} href={compactUrl}>Read Full Preview →</a>:null}{canEdit?<details className={styles.editor}><summary>{excerpt?'Edit':'Add preview'}</summary><form action={saveMatchPreview} className={styles.form}><input type="hidden" name="matchId" value={matchId}/><label>Preview text<textarea name="excerpt" defaultValue={excerpt} maxLength={2000}/></label><label>Full story link<input name="storyUrl" defaultValue={compactUrl} maxLength={600}/></label><button type="submit">Save Preview</button></form></details>:null}</section>;
     const editValue = ['BRIEFING', custom.headline, custom.story, 'What to watch: '+custom.watch].join('\n\n');
     return <MatchBriefingEditorial copy={custom} storyUrl={compactUrl} editor={canEdit ? (
       <details className={styles.editor}>

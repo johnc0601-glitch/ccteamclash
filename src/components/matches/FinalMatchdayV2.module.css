@@ -1080,3 +1080,5 @@
 :global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.adjustmentsSection,.upsetToggleBar) {background:var(--cc-score-panel)!important;border-color:var(--cc-score-border)!important;color:var(--cc-text);}
 :global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.adjustmentRow small,.upsetToggleBar small) {color:var(--cc-text-muted);}
 :global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.auditWarning,.upsetBadge) {color:var(--cc-gold);}
+
+.stableResults{display:grid;min-width:0;width:100%;max-width:none;margin:0;scroll-margin-top:100px}

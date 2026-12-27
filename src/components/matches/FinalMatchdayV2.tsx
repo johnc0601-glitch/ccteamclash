@@ -12,6 +12,7 @@ import type {
 import pageStyles from '@/app/matches/[id]/Matchday.module.css';
 import heroStyles from './MatchHeroV1.module.css';
 import styles from './FinalMatchdayV2.module.css';
+import rosterStyles from './MatchdayRosterReview.module.css';
 import {
   buildFinalScoreBreakdown,
   displaySinglesRows,
@@ -31,6 +32,20 @@ export function FinalMatchdayV2({
     '--match-home': snapshot.homeTeam.primaryColor || '#a31621',
   };
   const breakdown = buildFinalScoreBreakdown(snapshot);
+  return (
+    <main className={`${pageStyles.page} ${snapshot.awayTeam.id === 'kb' ? styles.kbAwayMuted : ''}`} style={pageStyle}>
+      <FinalHero snapshot={snapshot} breakdown={breakdown} />
+      <div className={`shell ${pageStyles.content} ${styles.finalContent}`}>
+        <FinalMatchdayResults snapshot={snapshot} publishedUpsets={publishedUpsets} />
+        {children}
+      </div>
+    </main>
+  );
+}
+
+/** The official result board is shared by archived and stable Matchday layouts. */
+export function FinalMatchdayResults({snapshot,publishedUpsets=[]}:{snapshot:FinalMatchdayV2Snapshot;publishedUpsets?:PublishedUpsetMatch[]}) {
+  const breakdown = buildFinalScoreBreakdown(snapshot);
   const unplayedSlotPoints = snapshot.adjustments
     .filter((point) => point.category === 'UnplayedSlot')
     .reduce((total, point) => total + point.points, 0);
@@ -43,10 +58,7 @@ export function FinalMatchdayV2({
   const doublesTotals = breakdown.doubles;
   const singlesTotals = breakdown.singles;
 
-  return (
-    <main className={`${pageStyles.page} ${snapshot.awayTeam.id === 'kb' ? styles.kbAwayMuted : ''}`} style={pageStyle}>
-      <FinalHero snapshot={snapshot} breakdown={breakdown} />
-      <div className={`shell ${pageStyles.content} ${styles.finalContent}`}>
+  return <>
         <div className={styles.upsetToggleBar}>
           <label className={styles.upsetToggle}>
             <input type="checkbox" aria-label="Show verified upsets" />
@@ -99,10 +111,14 @@ export function FinalMatchdayV2({
           />
         </section>
         <MatchdaySection title="Scoring adjustments"><FinalAdjustmentSummary snapshot={snapshot} breakdown={breakdown} /></MatchdaySection>
-        {children}
-      </div>
-    </main>
-  );
+  </>;
+}
+export function StableFinalResults({snapshot,publishedUpsets,sourceHref}:{snapshot:FinalMatchdayV2Snapshot;publishedUpsets:PublishedUpsetMatch[];sourceHref?:string}){
+  return <section id="app-results" className={`${rosterStyles.panel} ${styles.finalContent} ${styles.stableResults}`} data-stable-matchday-results aria-label="Official results">
+    <div className={rosterStyles.sectionHead}><h2>Official results</h2><span className={rosterStyles.stateLabel}>Final</span></div>
+    <FinalMatchdayResults snapshot={snapshot} publishedUpsets={publishedUpsets}/>
+    {sourceHref?<a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a>:null}
+  </section>;
 }
 
 function FinalHero({
