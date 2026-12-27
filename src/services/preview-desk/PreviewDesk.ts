@@ -5,12 +5,36 @@ export type Coverage={id:string;round:number;url:string;kind:string};
 export type Snapshot={captured:string;season:string;body:string[];fixtures:Fixture[];players:Candidate[];coverage:Coverage[];round4Ids:Record<string,string>;unresolved:string[];coverageNote:string};
 export type Pick={id:string;name:string;ci:string;text:string};
 export type ChapterCopy={slug:string;headline:string;paragraphs:string[];players:[Pick[],Pick[]];watch:string};
-export type Draft={round:4|5;opening:string[];chapters:ChapterCopy[];closing:string[];challenge:string[]};
+export type PhotoReference={src:string;assetId?:string};
+export type DraftPhotos={opening:PhotoReference|null;fellowship:PhotoReference|null};
+export type Draft={round:4|5;opening:string[];chapters:ChapterCopy[];closing:string[];challenge:string[];photos:DraftPhotos};
+export const REFERENCE_COVER='/stories/round-4-cougar-country.webp';
+export const REFERENCE_FELLOWSHIP='/rewind/first-half/meal-05.webp';
+export const MAX_LOCAL_PHOTO_LENGTH=450000;
+export function initialPhotos(round:number):DraftPhotos{return round===4?{opening:{src:REFERENCE_COVER},fellowship:{src:REFERENCE_FELLOWSHIP}}:{opening:null,fellowship:null};}
+function importPhoto(value:unknown,allowLocal:boolean):PhotoReference|null{
+  if(value===null)return null;
+  if(!value||typeof value!=='object')throw new Error('Invalid photo reference.');
+  const v=value as Partial<PhotoReference>;
+  if(typeof v.src!=='string')throw new Error('Invalid photo reference.');
+  const reference=v.src===REFERENCE_COVER||v.src===REFERENCE_FELLOWSHIP;
+  const local=allowLocal&&v.src.length<=MAX_LOCAL_PHOTO_LENGTH&&/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(v.src);
+  const stored=v.src.length<=1200&&/^https:\/\/smnhoxujttckdvjsrhsz\.supabase\.co\/storage\/v1\/object\/public\/league-media\/stories\/[a-zA-Z0-9/_-]+\.webp$/.test(v.src);
+  if(!reference&&!local&&!stored)throw new Error('Choose a photo directly in the photo slot. Browser-only photos cannot be saved to the Commissioner Office.');
+  if(v.assetId!==undefined&&(typeof v.assetId!=='string'||!stored||!/^[0-9a-f-]{36}$/i.test(v.assetId)))throw new Error('Invalid photo asset.');
+  return {src:v.src,...(v.assetId?{assetId:v.assetId}:{})};
+}
+export function importPhotos(raw:unknown,fallback:DraftPhotos,allowLocal=true):DraftPhotos{
+  if(raw===undefined)return {opening:importPhoto(fallback.opening,allowLocal),fellowship:importPhoto(fallback.fellowship,allowLocal)};
+  if(!raw||typeof raw!=='object')throw new Error('Invalid photo slots.');
+  const p=raw as Partial<DraftPhotos>;
+  return {opening:importPhoto(p.opening===undefined?fallback.opening:p.opening,allowLocal),fellowship:importPhoto(p.fellowship===undefined?fallback.fellowship:p.fellowship,allowLocal)};
+}
 export const originals=(facts:Snapshot)=>{const edition=parseMagazine(facts.body);if(!edition)throw new Error('The approved Round 4 story is not parseable.');return edition;};
 const blank=():Pick=>({id:'',name:'',ci:'',text:''});
 export function initialDraft(facts:Snapshot,round:4|5):Draft {
-  if(round===4){const edition=originals(facts);return {round,opening:edition.opening,closing:edition.closing,challenge:edition.challenge,chapters:edition.chapters.map(m=>({slug:m.slug,headline:m.headline,paragraphs:m.paragraphs,players:m.groups.map(group=>group.players.map(p=>({...p,id:facts.round4Ids[p.name]??''}))) as [Pick[],Pick[]],watch:m.watch}))};}
-  return {round,opening:['',''],closing:[''],challenge:[],chapters:facts.fixtures.filter(f=>f.number===round).map(f=>({slug:f.public_slug,headline:'',paragraphs:[''],players:[[blank(),blank()],[blank(),blank()]],watch:''}))};
+  if(round===4){const edition=originals(facts);return {round,opening:edition.opening,closing:edition.closing,challenge:edition.challenge,photos:initialPhotos(round),chapters:edition.chapters.map(m=>({slug:m.slug,headline:m.headline,paragraphs:m.paragraphs,players:m.groups.map(group=>group.players.map(p=>({...p,id:facts.round4Ids[p.name]??''}))) as [Pick[],Pick[]],watch:m.watch}))};}
+  return {round,opening:['',''],closing:[''],challenge:[],photos:initialPhotos(round),chapters:facts.fixtures.filter(f=>f.number===round).map(f=>({slug:f.public_slug,headline:'',paragraphs:[''],players:[[blank(),blank()],[blank(),blank()]],watch:''}))};
 }
 export function formatDate(f:Fixture){const day=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'long',day:'numeric'}).format(new Date(f.date+'T12:00:00-05:00'));const [h,m]=f.time.split(':').map(Number);return day+' · '+(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM');}
 export function projectMagazine(draft:Draft,facts:Snapshot):MagazineEdition {
@@ -58,7 +82,7 @@ export function validateDraft(draft:Draft,facts:Snapshot){
   return {errors:[...new Set(errors)],warnings:[...new Set(warnings)],women};
 }
 /** Imports editorial-only fields: fixture labels, teams, ratings and player identities are not AI-editable. */
-export function importDraft(raw:unknown,facts:Snapshot,round:4|5):Draft {
+export function importDraft(raw:unknown,facts:Snapshot,round:4|5,options?:{fallbackPhotos?:DraftPhotos;allowLocalPhotos?:boolean}):Draft {
   const base=initialDraft(facts,round);
   const o=raw as Partial<Draft>|null;
   const string=(v:unknown,max=10000):string=>{if(typeof v!=='string'||v.length>max)throw new Error('Invalid or overlong text field.');return v;};
@@ -77,9 +101,10 @@ export function importDraft(raw:unknown,facts:Snapshot,round:4|5):Draft {
     }) as [Pick[],Pick[]];
     return {slug:b.slug,headline:string(c.headline,200),paragraphs:lines(c.paragraphs),players:groups,watch:string(c.watch,2000)};
   });
-  return {round,opening:lines(o.opening),chapters,closing:lines(o.closing),challenge:lines(o.challenge)};
+  return {round,opening:lines(o.opening),chapters,closing:lines(o.closing),challenge:lines(o.challenge),photos:importPhotos(o.photos,options?.fallbackPhotos??base.photos,options?.allowLocalPhotos??true)};
 }
 export function researchPacket(facts:Snapshot,round:4|5){
   const fixtures=facts.fixtures.filter(f=>f.number===round);
-  return {snapshotDate:facts.captured,warning:'Frozen reference; re-run production read-only data checks before drafting/publishing, especially Round 5 after Round 4 and the postponed Round 3 match. Attendance is not confirmed. No private availability.',instructions:'Write neutral mascot-led team synopses, two distinct active players per team, at least one woman in the round, avoid repeated coverage, short What to Watch question, warm collective fellowship closing. Return exactly the draft schema; use player IDs, no invented stats. Use archived vs current scope and sample. No homepage placement.',coverageNote:facts.coverageNote,fixtures:fixtures.map(f=>({...f,candidates:facts.players.filter(p=>(p.team===f.away||p.team===f.home)&&!excludedInRound(p.id,round)).map(p=>({...p,archive:p.archive.filter(a=>a[0]===(p.team===f.away?f.home_id:f.away_id)),previousCoverage:coverageFor(facts,p.id,round)}))})),draft:initialDraft(facts,round)};
+  const {opening,chapters,closing,challenge}=initialDraft(facts,round);
+  return {snapshotDate:facts.captured,warning:'Frozen reference; re-run production read-only data checks before drafting/publishing, especially Round 5 after Round 4 and the postponed Round 3 match. Attendance is not confirmed. No private availability.',instructions:'Write neutral mascot-led team synopses, two distinct active players per team, at least one woman in the round, avoid repeated coverage, short What to Watch question, warm collective fellowship closing. Return exactly the draft schema; use player IDs, no invented stats. Use archived vs current scope and sample. No homepage placement. Photo slots are selected by the commissioner; omit photos from the returned draft.',coverageNote:facts.coverageNote,fixtures:fixtures.map(f=>({...f,candidates:facts.players.filter(p=>(p.team===f.away||p.team===f.home)&&!excludedInRound(p.id,round)).map(p=>({...p,archive:p.archive.filter(a=>a[0]===(p.team===f.away?f.home_id:f.away_id)),previousCoverage:coverageFor(facts,p.id,round)}))})),draft:{round,opening,chapters,closing,challenge}};
 }

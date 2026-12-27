@@ -383,6 +383,7 @@
         "src/app/stories/round-4-magazine/magazineData.ts",
         "src/app/stories/preview-desk-test/page.tsx",
         "src/services/preview-desk/PreviewDeskEditor.tsx",
+        "src/services/preview-desk/PreviewPhotoDrop.tsx",
         "src/services/preview-desk/PreviewDesk.module.css"
       ],
       "review": [

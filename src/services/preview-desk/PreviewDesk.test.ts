@@ -41,3 +41,27 @@ test('comparison reports exact fidelity independent of property order and detect
  const imported=importDraft(JSON.parse(JSON.stringify(draft)),facts,4);assert.equal(matchesOriginal(imported,facts),true);
  imported.chapters[1].watch='Edited';assert.equal(matchesOriginal(imported,facts),false);
 });
+
+test('photo slots belong to their round, with legacy defaults and no recycled Round 5 photos',()=>{
+ const d4=initialDraft(facts,4); const d5=initialDraft(facts,5);
+ assert.ok(d4.photos.opening?.src.endsWith('round-4-cougar-country.webp'));assert.ok(d4.photos.fellowship?.src.endsWith('meal-05.webp'));
+ assert.deepEqual(d5.photos,{opening:null,fellowship:null});
+ const {round,opening,chapters,closing,challenge}=d4;
+ assert.deepEqual(importDraft({round,opening,chapters,closing,challenge},facts,4).photos,d4.photos);
+});
+test('text-only AI import retains manual photos and photo removal survives save/export',()=>{
+ const d=initialDraft(facts,4);const photo={src:'data:image/jpeg;base64,YQ=='};
+ d.photos={opening:photo,fellowship:null};
+ const packet=researchPacket(facts,4);assert.ok(!('photos' in packet.draft));
+ assert.deepEqual(importDraft(packet.draft,facts,4,{fallbackPhotos:d.photos}).photos,d.photos);
+ assert.deepEqual(importDraft(JSON.parse(JSON.stringify(d)),facts,4).photos,d.photos);
+ assert.throws(()=>importDraft(d,facts,4,{allowLocalPhotos:false}));
+ assert.equal(matchesOriginal(d,facts),true);
+});
+test('rejects untrusted photo references and allows the staging media upload',()=>{
+ const d=initialDraft(facts,5);
+ d.photos.opening={src:'javascript:alert(1)'};assert.throws(()=>importDraft(d,facts,5));
+ d.photos.opening={src:'https://example.com/photo.jpg'};assert.throws(()=>importDraft(d,facts,5));
+ d.photos.opening={src:'https://smnhoxujttckdvjsrhsz.supabase.co/storage/v1/object/public/league-media/stories/unassigned/123.webp',assetId:'12345678-1234-4234-8234-123456789abc'};
+ assert.deepEqual(importDraft(d,facts,5,{allowLocalPhotos:false}).photos,d.photos);
+});
