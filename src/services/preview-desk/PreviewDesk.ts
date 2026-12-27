@@ -1,7 +1,8 @@
 import {parseMagazine,type MagazineEdition,type MagazineChapter} from '@/app/stories/round-4-magazine/magazineData';
 export type Fixture={number:number;id:string;public_slug:string;date:string;time:string;status:string;away:string;home:string;course:string;away_id:string;home_id:string;season_id:string;awayRecord:string;homeRecord:string;awayPoints:{record:string;points:number;available:number};homePoints:{record:string;points:number;available:number};series:{away:number;home:number;ties:number;meetings:{season:string;away:number;home:number}[]}};
 export type Candidate={id:string;name:string;team:string;gender:string;ci:number|null;provisional:boolean|null;pdga:number|null;pdgaEffectiveDate:string|null;current:(string|number)[][];archive:(string|number)[][]};
-export type Coverage={id:string;round:number;url:string;kind:string};
+export type CoverageKind="spotlight"|"preview mention"|"recap recognition"|"recap opponent"|"recap mention";
+export type Coverage={id:string;round:number;url:string;kind:CoverageKind};
 export type Snapshot={captured:string;season:string;body:string[];fixtures:Fixture[];players:Candidate[];coverage:Coverage[];round4Ids:Record<string,string>;unresolved:string[];coverageNote:string};
 export type Pick={id:string;name:string;ci:string;text:string};
 export type ChapterCopy={slug:string;headline:string;paragraphs:string[];players:[Pick[],Pick[]];watch:string};
@@ -55,10 +56,18 @@ export function matchesOriginal(draft:Draft,facts:Snapshot){
 /** Same compact BRIEFING format consumed by the existing stable MatchPreview renderer. */
 export function projectMatchday(m:ChapterCopy){const copy={headline:m.headline,story:m.paragraphs.map(p=>p.replace(/\*\*/g,'').trim()).filter(Boolean).join(' '),watch:m.watch};return {copy,excerpt:['BRIEFING',copy.headline,copy.story,'What to watch: '+copy.watch].join('\n\n')};}
 export function excludedInRound(id:string,round:number){return round===4&&['carson-ham','dwain-gunnels'].includes(id);}
-export function coverageFor(facts:Snapshot,id:string,round:number){return facts.coverage.filter(c=>c.id===id&&c.round<round);}
+export function coverageFor(facts:Snapshot,id:string,round:number){return facts.coverage.filter(c=>c.id===id&&c.round<round).sort((a,b)=>a.round-b.round);}
+export function spotlightCoverageFor(facts:Snapshot,id:string,round:number){return coverageFor(facts,id,round).filter(c=>c.kind==='spotlight');}
+export function informationalCoverageFor(facts:Snapshot,id:string,round:number){return coverageFor(facts,id,round).filter(c=>c.kind==='recap recognition'||c.kind==='preview mention');}
+export function coverageRounds(rows:Coverage[]){return [...new Set(rows.map(c=>c.round))].sort((a,b)=>a-b).join(', ');}
+export function coverageLabel(facts:Snapshot,id:string,round:number){
+  if(spotlightCoverageFor(facts,id,round).length)return ' · previously featured';
+  const info=informationalCoverageFor(facts,id,round);
+  return info.length?(info.some(c=>c.kind==='recap recognition')?' · recap recognition':' · earlier preview mention'):'';
+}
 export function contests(p:Candidate){return p.current.reduce((s,v)=>s+Number(v[2]),0);}
 export function validateDraft(draft:Draft,facts:Snapshot){
-  const errors:string[]=[],warnings:string[]=[];let women=0;const ids=new Set<string>();
+  const errors:string[]=[],warnings:string[]=[],notes:string[]=[];let women=0;const ids=new Set<string>();
   if(!draft.opening.some(x=>x.trim()))errors.push('Opening is missing.');
   if(!draft.closing.some(x=>x.trim()))errors.push('Closing is missing.');
   for(const ch of draft.chapters){const f=facts.fixtures.find(f=>f.public_slug===ch.slug&&f.number===draft.round);if(!f){errors.push('Unknown fixture.');continue;}
@@ -73,13 +82,18 @@ export function validateDraft(draft:Draft,facts:Snapshot){
         if(!contests(p))warnings.push(p.name+': no published contests this season; confirm recent participation.');
         if(p.ci===null||p.provisional)warnings.push(p.name+': CI missing or provisional; verify before publication.');
         if(String(p.ci??'')!==pick.ci)warnings.push(p.name+': saved CI differs from the dated snapshot. Review; historical copy is not auto-updated.');
-        const prior=coverageFor(facts,p.id,draft.round);
-        if(prior.length)warnings.push(p.name+': previous coverage in round(s) '+[...new Set(prior.map(x=>x.round))].join(', ')+'. Review before repeating.');
+        const prior=spotlightCoverageFor(facts,p.id,draft.round);
+        if(prior.length)warnings.push(p.name+': featured in Players to Watch in round(s) '+coverageRounds(prior)+'. Review before repeating.');
+        const info=informationalCoverageFor(facts,p.id,draft.round);
+        for(const kind of ['recap recognition','preview mention'] as const){
+          const rows=info.filter(c=>c.kind===kind);
+          if(rows.length)notes.push(p.name+': '+kind+' in '+(coverageRounds(rows).includes(',')?'Rounds ':'Round ')+coverageRounds(rows)+'.');
+        }
       }
     });
   }
   if(women<1)errors.push('Select at least one eligible woman this round.');
-  return {errors:[...new Set(errors)],warnings:[...new Set(warnings)],women};
+  return {errors:[...new Set(errors)],warnings:[...new Set(warnings)],notes:[...new Set(notes)],women};
 }
 /** Imports editorial-only fields: fixture labels, teams, ratings and player identities are not AI-editable. */
 export function importDraft(raw:unknown,facts:Snapshot,round:4|5,options?:{fallbackPhotos?:DraftPhotos;allowLocalPhotos?:boolean}):Draft {
@@ -106,5 +120,5 @@ export function importDraft(raw:unknown,facts:Snapshot,round:4|5,options?:{fallb
 export function researchPacket(facts:Snapshot,round:4|5){
   const fixtures=facts.fixtures.filter(f=>f.number===round);
   const {opening,chapters,closing,challenge}=initialDraft(facts,round);
-  return {snapshotDate:facts.captured,warning:'Frozen reference; re-run production read-only data checks before drafting/publishing, especially Round 5 after Round 4 and the postponed Round 3 match. Attendance is not confirmed. No private availability.',instructions:'Write neutral mascot-led team synopses, two distinct active players per team, at least one woman in the round, avoid repeated coverage, short What to Watch question, warm collective fellowship closing. Return exactly the draft schema; use player IDs, no invented stats. Use archived vs current scope and sample. No homepage placement. Photo slots are selected by the commissioner; omit photos from the returned draft.',coverageNote:facts.coverageNote,fixtures:fixtures.map(f=>({...f,candidates:facts.players.filter(p=>(p.team===f.away||p.team===f.home)&&!excludedInRound(p.id,round)).map(p=>({...p,archive:p.archive.filter(a=>a[0]===(p.team===f.away?f.home_id:f.away_id)),previousCoverage:coverageFor(facts,p.id,round)}))})),draft:{round,opening,chapters,closing,challenge}};
+  return {snapshotDate:facts.captured,warning:'Frozen reference; re-run production read-only data checks before drafting/publishing, especially Round 5 after Round 4 and the postponed Round 3 match. Attendance is not confirmed. No private availability.',instructions:'Write neutral mascot-led team synopses, two distinct active players per team, at least one woman in the round, avoid repeating explicit Players to Watch spotlights; recap recognition and earlier preview mentions are informational only; opponent-only and unclassified recap mentions do not count as spotlights, short What to Watch question, warm collective fellowship closing. Return exactly the draft schema; use player IDs, no invented stats. Use archived vs current scope and sample. No homepage placement. Photo slots are selected by the commissioner; omit photos from the returned draft.',coverageNote:facts.coverageNote,fixtures:fixtures.map(f=>({...f,candidates:facts.players.filter(p=>(p.team===f.away||p.team===f.home)&&!excludedInRound(p.id,round)).map(p=>({...p,archive:p.archive.filter(a=>a[0]===(p.team===f.away?f.home_id:f.away_id)),previousCoverage:coverageFor(facts,p.id,round)}))})),draft:{round,opening,chapters,closing,challenge}};
 }

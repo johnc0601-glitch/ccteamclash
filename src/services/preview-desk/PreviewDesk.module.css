@@ -11,3 +11,5 @@
 .photoReplace{position:absolute;bottom:8px;right:8px;background:#15382ae8;color:white;border:1px solid #b0c4ad;padding:6px 10px;border-radius:4px}
 .desk .photoRemove{justify-self:start;min-height:32px;padding:6px 10px;background:transparent;color:#774a30;border-color:#d6c7bc;font-size:12px}
 .photoSlot .warning{margin:0}
+
+.sidebar .coverageNotes summary{color:#526b59}
