@@ -1,3 +1,4 @@
+import {classifyClashVenueFromIds} from '@/domain/story-engine/ClashVenue';
 import {FinalMatchdayExtras} from '@/components/matches/FinalMatchdayExtras';
 import {MatchdaySection} from '@/components/matches/MatchdaySection';
 import {MatchdayRefresh} from '@/components/matches/MatchdayRefresh';
@@ -223,7 +224,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
       hasPublishedResult: Boolean(publishedResult),
       homeTeamId: match.homeTeamId,
       awayTeamId: match.awayTeamId,
-      matchVenue: course?.homeTeamId === match.homeTeamId ? 'Home' : 'Neutral',
+      matchVenue: classifyClashVenueFromIds(match.homeTeamId, course?.homeTeamId, match.courseId),
       homePlayers: homePredictionPlayers,
       awayPlayers: awayPredictionPlayers,
       homeAttendance: availability?.get(match.homeTeamId),

@@ -12,6 +12,7 @@ export function classifyClashVenue(
   return classifyClashVenueFromIds(
     matchday.homeTeam.id,
     matchday.courseDetails?.homeTeamId,
+    matchday.courseDetails?.id,
   );
 }
 
@@ -23,7 +24,10 @@ export function classifyClashVenue(
 export function classifyClashVenueFromIds(
   scheduledHomeTeamId: string,
   courseHomeTeamId: string | null | undefined,
+  courseId?: string | null,
 ): ClashVenue {
+  // Castle Hayne is a shared home course; preserve the canonical owner for other uses.
+  if (courseId === 'castle-hayne-park' && (scheduledHomeTeamId === 'dark-knights' || scheduledHomeTeamId === 'hayneous-og-s')) return 'Home';
   if (!courseHomeTeamId) return 'Neutral';
   return courseHomeTeamId === scheduledHomeTeamId ? 'Home' : 'Neutral';
 }

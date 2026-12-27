@@ -1,4 +1,5 @@
 import 'server-only';
+import {classifyClashVenueFromIds} from '@/domain/story-engine/ClashVenue';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {calculateMatchStageStrengthPair} from './PredictionStageStrength';
 import {calculateRosterBasedMatchPrediction} from './MatchPrediction';
@@ -195,7 +196,7 @@ export async function loadClashChallengeBoard(profileId:string|null):Promise<Cla
     }):undefined;
     const estimate=strengths?calculateRosterBasedMatchPrediction({
       team:strengths.home,opponent:strengths.away,
-      venue:courseMap.get(m.course_id)?.home_team_id===home.id?'Home':'Neutral',
+      venue:classifyClashVenueFromIds(home.id,courseMap.get(m.course_id)?.home_team_id,m.course_id),
     }):undefined;
     const computed=estimate&&estimate.readiness!=='Unavailable'
       ?roundHomeSpreadLine(estimate.expectedPointMargin):null;
