@@ -21,7 +21,6 @@ import {MatchdayInfoStrip} from './MatchdayInfoStrip';
 import {MatchdaySection} from './MatchdaySection';
 import {MatchPredictionCard} from './MatchPredictionCard';
 import {MatchPreview} from './MatchPreview';
-import {MatchTeamStats} from './MatchTeamStats';
 import {MatchCourseInfo} from './MatchCourseInfo';
 import {MatchFeed} from './MatchFeed';
 import {SavedPreparation} from './FinalMatchdayExtras';
@@ -65,7 +64,6 @@ export async function loadStableFinalMatchday(snapshot:FinalMatchdaySnapshot,dis
         <Suspense fallback={null}><SavedPreparation matchId={snapshot.matchId}/></Suspense>
         {permitted?<MatchdaySection title="Saved prematch estimates">{prediction?<MatchPredictionCard actor={actor} prediction={prediction} awayTeamName={snapshot.awayTeam.name} homeTeamName={snapshot.homeTeam.name} awayLogo={snapshot.awayTeam.logo} homeLogo={snapshot.homeTeam.logo}/>:<p>No prematch estimate was saved for this match.</p>}</MatchdaySection>:null}
         <MatchdaySection id="app-preview" title="Match preview"><>{briefing?<MatchBriefingDetails matchday={matchday} data={briefing}/>:null}<MatchPreview matchId={snapshot.matchId} matchday={matchday} readOnly compact/></></MatchdaySection>
-        <MatchdaySection title="Detailed team statistics"><p>Season statistics include results published after this match.</p><MatchTeamStats awayTeam={{id:snapshot.awayTeam.id,name:snapshot.awayTeam.name}} homeTeam={{id:snapshot.homeTeam.id,name:snapshot.homeTeam.name}} seasonId={match.seasonId}/></MatchdaySection>
         <MatchdaySection id="app-course" title="Course"><MatchCourseInfo course={course}/></MatchdaySection>
         <MatchdaySection id="app-match-feed" title="Match feed & photos"><Suspense fallback={null}><MatchFeed matchId={snapshot.matchId} matchDate={snapshot.date}/></Suspense></MatchdaySection>
       </div>

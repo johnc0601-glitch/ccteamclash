@@ -17,7 +17,7 @@ Original standard approved through the Beast Mode at Dark Knights Round 2 previe
 - Keep a compact **team** series summary in the magazine-style matchup hero. Team comparison, archive and course context belong in the briefing; no individual matchup stats in the large team cards. Do not reintroduce Proven and Swing Players summary boxes.
 - Keep full names, CI, and relevant head-to-head records in the article, with explanations rather than duplicate summary lists.
 - Bold Players to Watch headings and each player-name/CI label. Render What to Watch as a prominent callout.
-- Reuse the team statistics and briefing data services, avoiding duplicate tables or prose. Keep the detailed Team Stats section as secondary context.
+- Reuse the team statistics and briefing data services, avoiding duplicate tables or prose. Keep only the matchup-focused By the Numbers, previous meetings and course-factor sections in the redesigned Matchday; leave broader season statistics on individual team pages. Do not add a separate detailed Team Stats panel.
 
 ## Player-selection rules
 

@@ -443,8 +443,8 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
             lockedAvailability={lockedAvailability}
           /></MatchdaySection>
   </>;
-  const teamStatsContent = <>
-    <MatchdaySection title={briefing ? "Detailed team statistics" : "Team information"} collapsed={stable || showResultsFirst || Boolean(briefing)}><Suspense fallback={null}>
+  const legacyTeamStats = <>
+    <MatchdaySection title="Team information" collapsed={showResultsFirst}><Suspense fallback={null}>
             <MatchTeamStats
               awayTeam={{id: matchday.awayTeam.id, name: matchday.awayTeam.name}}
               homeTeam={{id: matchday.homeTeam.id, name: matchday.homeTeam.name}}
@@ -496,7 +496,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           <MatchdayInfoStrip matchday={matchday} attendance={stableAttendance} attendanceLabel={phase==='locked'?'Official roster':'Attendance'}/>
           <StableMatchdayRosters matchday={matchday} phase={phase} date={match.date} official={phase==='locked'&&!stableRostersReady?{status:'unavailable',rosters:[]}:officialSnapshot} rosterUnavailable={rosterUnavailable} counts={phase==='review'&&stableAttendance?attendanceSummary:undefined} players={stableRosterPlayers} manageHref={canManageAppRoster?(managedRosters.length?'#app-captain-roster':'?manage=roster#app-captain-roster'):undefined}/>
           {preparationContent}{lockedContent}
-          {challengeContent}{previewContent}{teamStatsContent}{courseAndFeed}
+          {challengeContent}{previewContent}{courseAndFeed}
           </>:<>
           <MatchdayInfoStrip matchday={matchday} attendance={attendanceTotals} />
           {showResultsFirst ? <section id="app-results" aria-label="Match results">
@@ -507,7 +507,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           {challengeContent}
           {preparationContent}
           {legacyRosters}
-          {teamStatsContent}
+          {legacyTeamStats}
           {!publishedResult && !showResultsFirst ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={[]} /> : null}
           {lockedContent}
           {courseAndFeed}
