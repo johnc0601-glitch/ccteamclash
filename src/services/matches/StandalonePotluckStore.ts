@@ -12,17 +12,20 @@ type RawPotluck={
  needs:string[]; attendanceCounts:{teamId:string;yes:number}[]|null;
 };
 export type StandalonePotluck=Omit<RawPotluck,'menu'|'attendanceCounts'>&{
- participants:PotluckParticipant[]; contributions:PotluckContribution[];homeAttending:number;awayAttending:number;
+ homeLogo:string|null;participants:PotluckParticipant[]; contributions:PotluckContribution[];homeAttending:number;awayAttending:number;
 };
 export async function readStandalonePotluck(matchId:string, client?:Awaited<ReturnType<typeof createClient>>):Promise<StandalonePotluck|null>{
  const db=client??await createClient();
  if(!client){const {data:{user}}=await db.auth.getUser();if(!user)return null;}
- const {data,error}=await (db as any).rpc('get_standalone_potluck',{target_match_id:matchId});
+ // The standalone RPC predates the generated database types. Limit the adapter to its actual signature.
+ const rpcClient=db as unknown as {rpc:(name:'get_standalone_potluck',args:{target_match_id:string})=>PromiseLike<{data:RawPotluck|null;error:{code:string;message:string}|null}>};
+ const {data,error}=await rpcClient.rpc('get_standalone_potluck',{target_match_id:matchId});
  if(error){if(['PGRST202','42883','42501'].includes(error.code))return null;throw error;}
- const raw=data as RawPotluck|null;
+ const raw=data;
  if(!raw)return null;
  const {menu,attendanceCounts,...rest}=raw;
- return {...rest,participants:menu.map(p=>({playerId:p.playerId,playerName:p.playerName,status:'Playing'})),
+ const {data:team}=await db.from('launch_teams').select('logo').eq('id',raw.homeTeamId).maybeSingle();
+ return {...rest,homeLogo:team?.logo??null,participants:menu.map(p=>({playerId:p.playerId,playerName:p.playerName,status:'Playing'})),
   contributions:menu.flatMap<PotluckContribution>(p=>p.category==='none'?[{playerId:p.playerId,category:'none',item:''}]:p.items.map(i=>({...i,playerId:p.playerId}))),
   homeAttending:attendanceCounts?.find(t=>t.teamId===raw.homeTeamId)?.yes??menu.length,
   awayAttending:attendanceCounts?.find(t=>t.teamId!==raw.homeTeamId)?.yes??0};

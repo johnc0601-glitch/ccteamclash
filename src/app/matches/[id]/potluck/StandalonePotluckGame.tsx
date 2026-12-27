@@ -7,11 +7,11 @@ import {saveStandalonePotluck} from './actions';
 import {PotluckMenu} from '@/components/matches/PotluckMenu';
 import {PotluckManageForm} from '@/components/matches/PotluckManageForm';
 import {blankPotluckItem} from '@/components/matches/PotluckItemFields';
+import {PotluckGameItemFields,PotluckResponseButtons,POTLUCK_CATEGORY_ICONS as categoryIcons} from '@/components/matches/PotluckGameControls';
 import {buildPotluckMenu} from '@/domain/match-roster/PotluckMenu';
-import {validateItems,FOOD_CATEGORIES,MAX_POTLUCK_ITEMS,type FoodCategory} from '@/domain/match-roster/PotluckInventory';
+import {validateItems,MAX_POTLUCK_ITEMS,type FoodCategory} from '@/domain/match-roster/PotluckInventory';
 import styles from './PotluckGame.module.css';
 
-const categoryIcons:Record<FoodCategory,string>={main:'🍖',side:'🥗',drink:'🥤',dessert:'🍪',supplies:'🍽️'};
 function ownDraft(data:StandalonePotluck){
  const own=data.personal;
  return {response:own?.category==='none'?'none':own?.items.length?'bringing':'',items:own?.items??[]};
@@ -54,21 +54,27 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
   catch{setMessage('Unable to save. Please try again.');}
   finally{setPending(false);}
  };
+ const neededSelected=(item:string)=>draft.response==='bringing'&&draft.items.some(entry=>entry.item.trim().toLowerCase()===item.trim().toLowerCase());
  const addNeeded=(item:string)=>{
-  if(draft.items.length>=MAX_POTLUCK_ITEMS)return;
-  setDraft(old=>({response:'bringing',items:[...(old.response==='bringing'?old.items.filter(i=>i.item.trim()):[]),{category:guessCategory(item),item,quantity:''}]}));
-  setMessage('Item added to your draft. Save your contribution when ready.');
+  const selected=neededSelected(item);
+  if(!selected&&draft.response==='bringing'&&draft.items.length>=MAX_POTLUCK_ITEMS)return;
+  setDraft(old=>{
+   const existing=old.response==='bringing'?old.items:[];
+   const index=existing.findIndex(entry=>entry.item.trim().toLowerCase()===item.trim().toLowerCase());
+   return {response:'bringing',items:index>=0?existing.filter((_,i)=>i!==index):[...existing.filter(entry=>entry.item.trim()),{category:guessCategory(item),item,quantity:''}]};
+  });
+  setMessage(selected?'Item removed from your draft.':'Item added to your draft. Save your contribution when ready.');
  };
  if(print&&canManage)return <main className={styles.printPage} data-cc-classic-only="true"><button className={styles.returnButton} onClick={()=>setPrint(false)}>Back to inventory</button><PotluckMenu {...menuProps} canManage printable/></main>;
  return <main className={styles.page} data-cc-classic-only="true">
   <header className={styles.hero}>
    <div className={styles.heroLine}>
-    <div className={styles.crest}><img src={'/themes/clash86/teams/'+data.homeTeamId+'.webp'} alt={data.teamName}/></div>
+    <div className={styles.crest}>{data.homeLogo?<img src={data.homeLogo} alt={data.teamName}/>:<span aria-label={data.teamName}>{data.teamName.split(/\s+/).map(word=>word[0]).join('').slice(0,3)}</span>}</div>
     <div><p className={styles.kicker}>Round {data.round} · Home match</p><h1>Team Potluck</h1><p className={styles.matchup}>{data.awayName} @ {data.teamName}</p><p className={styles.date}>{matchDate} · {data.course}</p></div>
    </div>
    <Link className={styles.returnButton} href={matchHref}>Back to Matchday</Link>
   </header>
-  {canManage&&playerId?<div className={styles.toolbar}><div className={styles.roles} aria-label="Potluck view"><button aria-pressed={role==='player'} onClick={()=>switchRole('player')}>Player view</button><button aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}>Captain view</button></div></div>:null}
+  {canManage&&playerId?<div className={styles.toolbar}><div className={styles.roles} aria-label="Potluck view"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div></div>:null}
   <section className={styles.hud} aria-label="Team preparation progress">
    <div className={styles.progressCard}>
     <div className={styles.progressHeading}><div><p>TEAM RESPONSE</p><strong>{answered}<small> / {menu.attendingCount}</small></strong></div><span className={styles.percent}>{Math.round(answered/denominator*100)}%</span></div>
@@ -81,28 +87,23 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
   {message?<p className={styles.status} role="status">{message}</p>:null}
   <div className={styles.columns}>
    <div className={styles.actionColumn}>
-    <section className={styles.panel}>
-     <div className={styles.sectionHeading}><div><p className={styles.kicker}>Team requests</p><h2>Still needed</h2></div><span className={styles.counter}>{needs.length}</span></div>
-     {needs.length?<div className={styles.needs}>{needs.map((need,i)=><div key={i} className={styles.need}><span className={styles.needIcon}>{categoryIcons[guessCategory(need)]}</span><strong>{need}</strong>{role==='player'&&isAttending?<button type="button" disabled={draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>addNeeded(need)}>+ Add</button>:null}</div>)}</div>:<p className={styles.muted}>No items currently requested.</p>}
-     <p className={styles.subtle}>{role==='player'&&isAttending?'Add a needed item or bring anything else.':'The captain maintains this list.'}</p>
-    </section>
     {role==='player'&&isAttending?<section className={styles.panel}>
      <div className={styles.sectionHeading}><div><p className={styles.kicker}>Your contribution</p><h2>{isAnswered?'Edit your items':'Choose your items'}</h2></div><span className={isAnswered?styles.complete:styles.waiting}>{isAnswered?'Answered':'Not answered'}</span></div>
      <div className={styles.attendance}><span>✓</span> Attending · Yes</div>
      <form className={styles.form} onSubmit={e=>{e.preventDefault();void save();}}>
       <fieldset disabled={pending} style={{border:0,padding:0,margin:0,minWidth:0,display:'grid',gap:12}}>
-      <div className={styles.choices} role="group" aria-label="Contribution response"><button type="button" aria-pressed={draft.response==='bringing'} onClick={()=>setDraft(old=>({response:'bringing',items:old.items.length?old.items:[blankPotluckItem()]}))}>🎒 Bringing items</button><button type="button" aria-pressed={draft.response==='none'} onClick={()=>setDraft(old=>({...old,response:'none'}))}>None</button></div>
-      {draft.response==='bringing'?<div className={styles.editItems}>{draft.items.map((item,i)=><div key={i} className={styles.editCard}>
-       <div className={styles.editHeading}><span>{categoryIcons[item.category]}</span><strong>Item {i+1}</strong><button aria-label={'Remove item '+(i+1)} type="button" onClick={()=>setDraft(old=>({...old,items:old.items.filter((_,index)=>index!==i)}))}>Remove</button></div>
-       <label>Category<select value={item.category} onChange={e=>{const category=e.target.value as FoodCategory;setDraft(old=>({...old,items:old.items.map((it,index)=>index===i?{...it,category}:it)}));}}>{FOOD_CATEGORIES.map(c=><option value={c.value} key={c.value}>{c.label}</option>)}</select></label>
-       <label>Item<input required maxLength={120} placeholder="e.g. Hot dogs" value={item.item} onChange={e=>{const value=e.target.value;setDraft(old=>({...old,items:old.items.map((it,index)=>index===i?{...it,item:value}:it)}));}}/></label>
-       <label>Amount <span className={styles.optional}>(optional)</span><input maxLength={80} placeholder="e.g. 2 trays or 24" value={item.quantity} onChange={e=>{const value=e.target.value;setDraft(old=>({...old,items:old.items.map((it,index)=>index===i?{...it,quantity:value}:it)}));}}/></label>
-      </div>)}<button type="button" className={styles.addItem} disabled={draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>setDraft(old=>({...old,items:[...old.items,blankPotluckItem()]}))}>+ Add another item</button></div>:null}
+      <PotluckResponseButtons value={draft.response} onChange={response=>setDraft(old=>({response,items:response==='bringing'&&!old.items.length?[blankPotluckItem()]:old.items}))}/>
+      {draft.response==='bringing'?<PotluckGameItemFields items={draft.items} onChange={items=>setDraft(old=>({...old,items}))}/>:null}
       <button type="submit" className={styles.primary} disabled={pending||!(draft.response==='none'||draft.response==='bringing'&&draft.items.length>0&&validateItems(draft.items))}>{pending?'Saving…':'Save contribution'}</button>
       </fieldset>
      </form>
      <p className={styles.subtle}>Amounts may be left blank. Edit food contributions even after attendance closes.</p>
-    </section>:role==='captain'&&canManage?<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={JSON.stringify(needs)} {...menuProps} action={saveManage}/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Food only — attendance and official rosters remain unchanged.</p></section>:<section className={styles.panel}><h2>Your contribution</h2><p>Mark your Matchday attendance Yes before adding a potluck contribution.</p><Link href={matchHref}>Open Matchday attendance</Link></section>}
+    </section>:role==='captain'&&canManage?<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={JSON.stringify(needs)} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Food only — attendance and official rosters remain unchanged.</p></section>:<section className={styles.panel}><h2>Your contribution</h2><p>Mark your Matchday attendance Yes before adding a potluck contribution.</p><Link className={styles.attendanceLink} href={matchHref}>Open Matchday attendance</Link></section>}
+    <section className={styles.panel}>
+     <div className={styles.sectionHeading}><div><p className={styles.kicker}>Team requests</p><h2>Still needed</h2></div><span className={styles.counter}>{needs.length}</span></div>
+     {needs.length?<div className={styles.needs}>{needs.map((need,i)=><div key={i} className={styles.need}><span className={styles.needIcon}>{categoryIcons[guessCategory(need)]}</span><strong>{need}</strong>{role==='player'&&isAttending?<button type="button" aria-pressed={neededSelected(need)} aria-label={neededSelected(need)?'Remove '+need+' from draft':'Add '+need+' to draft'} disabled={!neededSelected(need)&&draft.response==='bringing'&&draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>addNeeded(need)}>{neededSelected(need)?'✓ Added':'+ Add'}</button>:null}</div>)}</div>:<p className={styles.muted}>No items currently requested.</p>}
+     <p className={styles.subtle}>{role==='player'&&isAttending?'Add a needed item or bring anything else.':'The captain maintains this list.'}</p>
+    </section>
    </div>
    <section className={styles.inventory} aria-label="Shared team inventory">
     <div className={styles.sectionHeading}><div><p className={styles.kicker}>Shared inventory</p><h2>What we’re bringing</h2></div><span className={styles.counter}>{menu.itemCount}</span></div>
