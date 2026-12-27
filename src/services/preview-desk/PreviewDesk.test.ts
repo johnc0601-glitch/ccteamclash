@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {initialDraft,originals,projectMagazine,projectMatchday,importDraft,validateDraft,researchPacket,type Snapshot} from './PreviewDesk';
+const facts=JSON.parse(readFileSync(new URL('./referenceSnapshot.json',import.meta.url),'utf8')) as Snapshot;
+test('Round 4 reproduction is exact at parsed field level including every approved player and paragraph',()=>{
+ const draft=initialDraft(facts,4);assert.deepEqual(projectMagazine(draft,facts),originals(facts));
+ assert.equal(draft.chapters.length,4);assert.equal(draft.chapters.flatMap(c=>c.players.flat()).length,16);
+ assert.equal(validateDraft(draft,facts).women,1);
+ assert.deepEqual(importDraft(JSON.parse(JSON.stringify(draft)),facts,4),draft);
+});
+test('both outputs follow one edit; never change official fixture facts on editorial import',()=>{
+ const draft=initialDraft(facts,4);draft.chapters[0].headline='New approved headline';draft.chapters[0].paragraphs=['One synopsis.'];draft.chapters[0].watch='Can the team respond?';
+ const result=importDraft(JSON.parse(JSON.stringify(draft)),facts,4);
+ assert.equal(projectMagazine(result,facts).chapters[0].headline,'New approved headline');
+ assert.equal(projectMatchday(result.chapters[0]).copy.story,'One synopsis.');
+ assert.equal(projectMatchday(result.chapters[0]).copy.watch,'Can the team respond?');
+ draft.chapters[0].slug='fake';assert.throws(()=>importDraft(draft,facts,4));
+});
+test('round 5 uses actual scheduled fixture count and has no recycled spotlights or prose',()=>{
+ const draft=initialDraft(facts,5);assert.equal(draft.chapters.length,facts.fixtures.filter(f=>f.number===5).length);assert.equal(draft.chapters.flatMap(c=>c.players.flat()).filter(p=>p.id).length,0);
+ assert.ok(validateDraft(draft,facts).errors.some(e=>e.includes('woman')));
+ assert.deepEqual(importDraft(draft,facts,5),draft);
+ assert.equal(researchPacket(facts,5).fixtures.length,4);
+});
+test('draft rejects mismatched teams, duplicate players, and reuses frozen CI, not AI-made values',()=>{
+ const draft=initialDraft(facts,4);draft.chapters[0].players[0][0].ci='9999';
+ assert.notEqual(importDraft(draft,facts,4).chapters[0].players[0][0].ci,'9999');
+ draft.chapters[0].players[0][1]=draft.chapters[0].players[0][0];
+ assert.ok(validateDraft(draft,facts).errors.some(e=>e.includes('duplicate')));
+ draft.chapters[0].players[0][0].id=draft.chapters[0].players[1][0].id;
+ assert.throws(()=>importDraft(draft,facts,4));
+});
+test('Round 5 past coverage includes Round 4 and candidate lists exclude dropped players',()=>{
+ const packet=researchPacket(facts,5);assert.ok(packet.fixtures.flatMap(f=>f.candidates).some(p=>p.previousCoverage.some(c=>c.round===4)));
+ assert.ok(packet.fixtures.every(f=>f.candidates.every(p=>p.team===f.away||p.team===f.home)));
+});

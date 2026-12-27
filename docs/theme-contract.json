@@ -364,7 +364,8 @@
         "/courses",
         "/clash-index",
         "/bring-the-clash",
-        "/stories/round-4-magazine"
+        "/stories/round-4-magazine",
+        "/stories/preview-desk-test"
       ],
       "files": [
         "src/app/stories/page.tsx",
@@ -379,7 +380,10 @@
         "src/app/stories/round-4-magazine/page.tsx",
         "src/app/stories/round-4-magazine/Magazine.tsx",
         "src/app/stories/round-4-magazine/Magazine.module.css",
-        "src/app/stories/round-4-magazine/magazineData.ts"
+        "src/app/stories/round-4-magazine/magazineData.ts",
+        "src/app/stories/preview-desk-test/page.tsx",
+        "src/services/preview-desk/PreviewDeskEditor.tsx",
+        "src/services/preview-desk/PreviewDesk.module.css"
       ],
       "review": [
         "readable long-form body",
@@ -526,6 +530,7 @@
     "/office/members",
     "/office/model-lab",
     "/office/players",
+    "/office/preview-desk",
     "/office/playoffs",
     "/office/results",
     "/office/schedule",

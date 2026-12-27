@@ -1,0 +1,80 @@
+import {parseMagazine,type MagazineEdition,type MagazineChapter} from '@/app/stories/round-4-magazine/magazineData';
+export type Fixture={number:number;id:string;public_slug:string;date:string;time:string;status:string;away:string;home:string;course:string;away_id:string;home_id:string;season_id:string;awayRecord:string;homeRecord:string;awayPoints:{record:string;points:number;available:number};homePoints:{record:string;points:number;available:number};series:{away:number;home:number;ties:number;meetings:{season:string;away:number;home:number}[]}};
+export type Candidate={id:string;name:string;team:string;gender:string;ci:number|null;provisional:boolean|null;pdga:number|null;pdgaEffectiveDate:string|null;current:(string|number)[][];archive:(string|number)[][]};
+export type Coverage={id:string;round:number;url:string;kind:string};
+export type Snapshot={captured:string;season:string;body:string[];fixtures:Fixture[];players:Candidate[];coverage:Coverage[];round4Ids:Record<string,string>;unresolved:string[];coverageNote:string};
+export type Pick={id:string;name:string;ci:string;text:string};
+export type ChapterCopy={slug:string;headline:string;paragraphs:string[];players:[Pick[],Pick[]];watch:string};
+export type Draft={round:4|5;opening:string[];chapters:ChapterCopy[];closing:string[];challenge:string[]};
+export const originals=(facts:Snapshot)=>{const edition=parseMagazine(facts.body);if(!edition)throw new Error('The approved Round 4 story is not parseable.');return edition;};
+const blank=():Pick=>({id:'',name:'',ci:'',text:''});
+export function initialDraft(facts:Snapshot,round:4|5):Draft {
+  if(round===4){const edition=originals(facts);return {round,opening:edition.opening,closing:edition.closing,challenge:edition.challenge,chapters:edition.chapters.map(m=>({slug:m.slug,headline:m.headline,paragraphs:m.paragraphs,players:m.groups.map(group=>group.players.map(p=>({...p,id:facts.round4Ids[p.name]??''}))) as [Pick[],Pick[]],watch:m.watch}))};}
+  return {round,opening:['',''],closing:[''],challenge:[],chapters:facts.fixtures.filter(f=>f.number===round).map(f=>({slug:f.public_slug,headline:'',paragraphs:[''],players:[[blank(),blank()],[blank(),blank()]],watch:''}))};
+}
+export function formatDate(f:Fixture){const day=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'long',day:'numeric'}).format(new Date(f.date+'T12:00:00-05:00'));const [h,m]=f.time.split(':').map(Number);return day+' · '+(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM');}
+export function projectMagazine(draft:Draft,facts:Snapshot):MagazineEdition {
+  const historical=draft.round===4?originals(facts):undefined;
+  const chapters=draft.chapters.map(m=>{
+    const f=facts.fixtures.find(f=>f.number===draft.round&&f.public_slug===m.slug)!;
+    const old=historical?.chapters.find(v=>v.slug===m.slug);
+    const fixture={away:f.away,home:f.home,awayRecord:f.awayRecord,homeRecord:f.homeRecord,course:f.course,date:formatDate(f),slug:f.public_slug};
+    return {...fixture,...(old?{away:old.away,home:old.home,awayRecord:old.awayRecord,homeRecord:old.homeRecord,date:old.date,course:old.course}:{}),headline:m.headline,paragraphs:m.paragraphs,watch:m.watch,groups:m.players.map((list,i)=>({team:old?.groups[i]?.team??(i===0?f.away:f.home),players:list.filter(p=>p.id||p.name).map(({name,ci,text})=>({name,ci,text}))}))} satisfies MagazineChapter;
+  });
+  return {opening:draft.opening,chapters,closing:draft.closing,challenge:draft.challenge};
+}
+/** Same compact BRIEFING format consumed by the existing stable MatchPreview renderer. */
+export function projectMatchday(m:ChapterCopy){const copy={headline:m.headline,story:m.paragraphs.map(p=>p.replace(/\*\*/g,'').trim()).filter(Boolean).join(' '),watch:m.watch};return {copy,excerpt:['BRIEFING',copy.headline,copy.story,'What to watch: '+copy.watch].join('\n\n')};}
+export function excludedInRound(id:string,round:number){return round===4&&['carson-ham','dwain-gunnels'].includes(id);}
+export function coverageFor(facts:Snapshot,id:string,round:number){return facts.coverage.filter(c=>c.id===id&&c.round<round);}
+export function contests(p:Candidate){return p.current.reduce((s,v)=>s+Number(v[2]),0);}
+export function validateDraft(draft:Draft,facts:Snapshot){
+  const errors:string[]=[],warnings:string[]=[];let women=0;const ids=new Set<string>();
+  if(!draft.opening.some(x=>x.trim()))errors.push('Opening is missing.');
+  if(!draft.closing.some(x=>x.trim()))errors.push('Closing is missing.');
+  for(const ch of draft.chapters){const f=facts.fixtures.find(f=>f.public_slug===ch.slug&&f.number===draft.round);if(!f){errors.push('Unknown fixture.');continue;}
+    if(!ch.headline.trim()||!ch.paragraphs.some(x=>x.trim())||!ch.watch.trim())errors.push(f.away+' at '+f.home+': finish headline, synopsis and What to Watch.');
+    if(projectMatchday(ch).excerpt.length>2000)errors.push(f.away+' at '+f.home+': Matchday excerpt exceeds 2,000 characters.');
+    ch.players.forEach((group,i)=>{const team=i===0?f.away:f.home;if(group.length!==2)errors.push(team+': select two players.');
+      for(const pick of group){const p=facts.players.find(p=>p.id===pick.id&&p.team===team);
+        if(!p||!pick.text.trim()){errors.push(team+': select and write two verified players.');continue;}
+        if(excludedInRound(p.id,draft.round))errors.push(p.name+': explicitly excluded from Round 4 by the commissioner.');
+        if(p.gender==='Female')women++;
+        if(ids.has(p.id))errors.push(p.name+': duplicate selection.');ids.add(p.id);
+        if(!contests(p))warnings.push(p.name+': no published contests this season; confirm recent participation.');
+        if(p.ci===null||p.provisional)warnings.push(p.name+': CI missing or provisional; verify before publication.');
+        if(String(p.ci??'')!==pick.ci)warnings.push(p.name+': saved CI differs from the dated snapshot. Review; historical copy is not auto-updated.');
+        const prior=coverageFor(facts,p.id,draft.round);
+        if(prior.length)warnings.push(p.name+': previous coverage in round(s) '+[...new Set(prior.map(x=>x.round))].join(', ')+'. Review before repeating.');
+      }
+    });
+  }
+  if(women<1)errors.push('Select at least one eligible woman this round.');
+  return {errors:[...new Set(errors)],warnings:[...new Set(warnings)],women};
+}
+/** Imports editorial-only fields: fixture labels, teams, ratings and player identities are not AI-editable. */
+export function importDraft(raw:unknown,facts:Snapshot,round:4|5):Draft {
+  const base=initialDraft(facts,round);
+  const o=raw as Partial<Draft>|null;
+  const string=(v:unknown,max=10000):string=>{if(typeof v!=='string'||v.length>max)throw new Error('Invalid or overlong text field.');return v;};
+  const lines=(v:unknown):string[]=>{if(!Array.isArray(v)||v.length>20)throw new Error('Expected an array of paragraphs.');return v.map(x=>string(x));};
+  if(!o||o.round!==round||!Array.isArray(o.chapters)||o.chapters.length!==base.chapters.length)throw new Error('Round or fixture count does not match the verified schedule.');
+  const chapters=base.chapters.map((b,i)=>{const c=o.chapters![i];const f=facts.fixtures.find(f=>f.public_slug===b.slug)!;
+    if(c?.slug!==b.slug||!Array.isArray(c.players)||c.players.length!==2)throw new Error('Fixture order or player groups do not match the schedule.');
+    const groups=c.players.map((g,side)=>{if(!Array.isArray(g)||g.length!==2)throw new Error('Two player slots per team are required.');
+      return g.map(p=>{const id=string(p?.id,160);const text=string(p?.text,3000);if(!id)return {...blank(),text};
+        const original=b.players[side].find(p=>p.id===id);const candidate=facts.players.find(x=>x.id===id&&x.team===(side===0?f.away:f.home));
+        if(excludedInRound(id,round))throw new Error('This player was excluded from Round 4 by the commissioner.');
+        if(!candidate)throw new Error('Player does not belong to the verified active team: '+id);
+        if(original)return {...original,text};
+        return {id,name:candidate.name,ci:candidate.ci===null?'':String(candidate.ci),text};
+      });
+    }) as [Pick[],Pick[]];
+    return {slug:b.slug,headline:string(c.headline,200),paragraphs:lines(c.paragraphs),players:groups,watch:string(c.watch,2000)};
+  });
+  return {round,opening:lines(o.opening),chapters,closing:lines(o.closing),challenge:lines(o.challenge)};
+}
+export function researchPacket(facts:Snapshot,round:4|5){
+  const fixtures=facts.fixtures.filter(f=>f.number===round);
+  return {snapshotDate:facts.captured,warning:'Frozen reference; re-run production read-only data checks before drafting/publishing, especially Round 5 after Round 4 and the postponed Round 3 match. Attendance is not confirmed. No private availability.',instructions:'Write neutral mascot-led team synopses, two distinct active players per team, at least one woman in the round, avoid repeated coverage, short What to Watch question, warm collective fellowship closing. Return exactly the draft schema; use player IDs, no invented stats. Use archived vs current scope and sample. No homepage placement.',coverageNote:facts.coverageNote,fixtures:fixtures.map(f=>({...f,candidates:facts.players.filter(p=>(p.team===f.away||p.team===f.home)&&!excludedInRound(p.id,round)).map(p=>({...p,archive:p.archive.filter(a=>a[0]===(p.team===f.away?f.home_id:f.away_id)),previousCoverage:coverageFor(facts,p.id,round)}))})),draft:initialDraft(facts,round)};
+}

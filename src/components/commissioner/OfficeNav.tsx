@@ -9,7 +9,7 @@ export function OfficeNav() {
 
   return (
     <nav className="office-nav" aria-label="Commissioner Office">
-      {OFFICE_NAV_ITEMS.map((item) => {
+      {(process.env.NEXT_PUBLIC_VERCEL_ENV==='preview'?[...OFFICE_NAV_ITEMS,{title:'Preview Desk',description:'Round editorial drafts',href:'/office/preview-desk'}]:OFFICE_NAV_ITEMS).map((item) => {
         const isActive = item.href === '/office'
           ? pathname === item.href
           : pathname.startsWith(item.href);
