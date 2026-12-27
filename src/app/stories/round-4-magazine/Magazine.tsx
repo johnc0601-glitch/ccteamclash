@@ -73,7 +73,42 @@ function Chapter({match,teams,course}:{match:MagazineChapter;teams:Map<string,Te
     </div>
   </section>;
 }
-function Basket(){return <svg className={styles.basket} viewBox="0 0 260 100" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="M4 55H92 M168 55H256" opacity=".48"/><path d="M130 8V94 M115 94H145" strokeWidth="2.7"/><ellipse cx="130" cy="13" rx="28" ry="5" fill="currentColor"/><path d="M102 13V22Q130 28 158 22V13" fill="currentColor"/><path d="M107 24Q109 45 126 59M115 25Q116 46 128 60M123 26L130 60M137 26L130 60M145 25Q144 46 132 60M153 24Q151 45 134 59" strokeDasharray="2.2 1.4" strokeWidth="1.7"/><ellipse cx="130" cy="58" rx="34" ry="7" strokeWidth="2.4"/><path d="M96 58L103 76Q130 89 157 76L164 58M103 65L107 78M114 65L117 81M124 65L126 83M136 65L134 83M146 65L143 81M157 65L153 78M100 69Q130 81 160 69" strokeWidth="1.6"/></svg>}
+function BasketChain({from,to,opacity}:{from:[number,number];to:[number,number];opacity:number}){
+  const [x0,y0]=from,[x1,y1]=to,dx=x1-x0,dy=y1-y0;
+  const count=Math.floor(Math.hypot(dx,dy)/3)+1;
+  const round=(value:number)=>Math.round(value*100)/100;
+  return <g opacity={opacity} strokeWidth=".7">{Array.from({length:count},(_,i)=>{
+    const t=i/count, x=round(x0+dx*t-Math.sign(dx)*3*Math.sin(Math.PI*t)),y=round(y0+dy*t);
+    const angle=round(-Math.atan2(dx-Math.sign(dx)*3*Math.PI*Math.cos(Math.PI*t),dy)*180/Math.PI);
+    return <ellipse key={i} cx={x} cy={y} rx={i%2===0?.81:.43} ry={1.74} transform={`rotate(${angle} ${x} ${y})`}/>;
+  })}</g>;
+}
+function Basket(){
+  return <svg className={styles.basket} viewBox="0 0 260 116" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 66H78M182 66H255" strokeWidth=".75" opacity=".45"/>
+      <g strokeWidth="1.05">
+        <path d="M128.3 9V103M131.7 9V103" opacity=".8"/><path d="M128.3 99H131.7M130 103L110 110M130 103L151 110M130 103L129 113" strokeWidth="1.7"/><path d="M110 110h-7M151 110h6M126 113h6" strokeWidth="1.35"/>
+      </g>
+      {[-33,-21,-9,9,21,33].map((offset,i)=><BasketChain key={offset} from={[130+offset,22-3*Math.sin(Math.PI*i/5)]} to={[130+[-8,-5,-2,2,5,8][i],62]} opacity={.40}/>)}
+      <g strokeWidth=".88" opacity=".38"><path d="M171.53 64.67L160.91 82.45"/><path d="M167.24 62.5L157.71 81"/><path d="M160.41 60.64L152.63 79.76"/><path d="M151.5 59.21L146 78.8"/><path d="M141.13 58.31L138.28 78.2"/><path d="M130 58L130 78"/><path d="M118.87 58.31L121.72 78.2"/><path d="M108.5 59.21L114 78.8"/><path d="M99.59 60.64L107.37 79.76"/><path d="M92.76 62.5L102.29 81"/><path d="M88.47 64.67L99.09 82.45"/><path d="M87 67C87 62 106 58 130 58C154 58 173 62 173 67M98 84C98 81 112 78 130 78C148 78 162 81 162 84"/></g>
+      <g strokeWidth=".78" opacity=".52"><path d="M91 64L118 66M102 61L122 65M114 59L126 65M169 64L142 66M158 61L138 65M146 59L134 65"/></g>
+      {[-36,-26,-15,-5,5,15,26,36].map((offset,i)=><BasketChain key={offset} from={[130+offset,25+4*Math.sin(Math.PI*i/7)]} to={[130+[-10,-7,-4,-1,1,4,7,10][i],65]} opacity={.96}/>)}
+      <ellipse cx="130" cy="65" rx="12" ry="3.2" strokeWidth="1.3"/>
+      <path d="M87 67L98 84M173 67L162 84" strokeWidth="1.5"/>
+      <g strokeWidth=".95"><path d="M88.47 69.33L99.09 85.55"/><path d="M92.76 71.5L102.29 87"/><path d="M99.59 73.36L107.37 88.24"/><path d="M108.5 74.79L114 89.2"/><path d="M118.87 75.69L121.72 89.8"/><path d="M130 76L130 90"/><path d="M141.13 75.69L138.28 89.8"/><path d="M151.5 74.79L146 89.2"/><path d="M160.41 73.36L152.63 88.24"/><path d="M167.24 71.5L157.71 87"/><path d="M171.53 69.33L160.91 85.55"/></g>
+      <path d="M92 75C92 79 109 83 130 83C151 83 168 79 168 75" strokeWidth="1" opacity=".83"/>
+      <ellipse cx="130" cy="67" rx="43" ry="9" strokeWidth="1.65"/>
+      <path d="M87.5 69C91 74 108 78 130 78C152 78 169 74 172.5 69" strokeWidth=".85" opacity=".83"/>
+      <path d="M98 84C98 87.3 112.4 90 130 90C147.6 90 162 87.3 162 84" strokeWidth="1.55"/>
+      <path d="M105 87C110 89 119 91 130 91C141 91 150 89 155 87" strokeWidth=".7" opacity=".5"/>
+      <path d="M94 15V22C94 26 110 29 130 29C150 29 166 26 166 22V15" fill="currentColor" fillOpacity=".09" strokeWidth="1.3"/>
+      <ellipse cx="130" cy="15" rx="36" ry="7" fill="currentColor" fillOpacity=".13" strokeWidth="1.5"/>
+      <ellipse cx="130" cy="14" rx="31.5" ry="4.2" strokeWidth=".65" opacity=".7"/>
+      <path d="M94 20C94 24 110 27 130 27C150 27 166 24 166 20" opacity=".6" strokeWidth=".65"/>
+      <path d="M123 8H137M130 5V8" strokeWidth="1.1"/>
+      <g fill="currentColor" stroke="none"><circle cx="100" cy="23" r=".8"/><circle cx="113" cy="26" r=".8"/><circle cx="147" cy="26" r=".8"/><circle cx="160" cy="23" r=".8"/></g>
+    </svg>;
+}
 
 export function Magazine({edition,directory}:{edition:MagazineEdition;directory:PublicDirectoryData|null}){
   const teams=new Map((directory?.teams??[]).map(t=>[t.id,t]));
