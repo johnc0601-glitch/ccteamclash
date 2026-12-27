@@ -12,7 +12,7 @@ import styles from './PotluckGame.module.css';
 const matchId='dark-knights-potluck-demo';
 const playerId='demo-you';
 const matchDate='Sunday, January 3, 2027';
-const participants:PotluckParticipant[]=[{playerId,playerName:'You (test player)',status:'Playing'},...Array.from({length:14},(_,i)=>({playerId:'demo-'+(i+1),playerName:'Demo player '+String(i+1).padStart(2,'0'),status:'Playing' as const}))];
+const initialParticipants:PotluckParticipant[]=[{playerId,playerName:'You (test player)',status:'Unconfirmed'},...Array.from({length:14},(_,i)=>({playerId:'demo-'+(i+1),playerName:'Demo player '+String(i+1).padStart(2,'0'),status:'Playing' as const}))];
 const initialContributions:PotluckContribution[]=[
  {playerId:'demo-1',category:'main',item:'Pulled pork',quantity:'2 trays'},
  {playerId:'demo-1',category:'supplies',item:'Serving utensils',quantity:'2 sets'},
@@ -46,6 +46,7 @@ function guessCategory(item:string):FoodCategory{
 }
 export function PotluckGame(){
  const [role,setRole]=useState<'player'|'captain'>('player');
+ const [participants,setParticipants]=useState(initialParticipants);
  const [contributions,setContributions]=useState(initialContributions);
  const [needs,setNeeds]=useState(initialNeeds);
  const [draft,setDraft]=useState(()=>ownDraft(initialContributions));
@@ -57,6 +58,7 @@ export function PotluckGame(){
  const coverage=menu.groups.filter(g=>g.items.length>0).length;
  const own=contributions.filter(c=>c.playerId===playerId);
  const isAnswered=own.length>0;
+ const isAttending=participants.some(p=>p.playerId===playerId&&p.status==='Playing');
  const menuProps={teamName:'Dark Knights',matchDate,participants,contributions,needs,awayAttending:16,matchId};
  const switchRole=(next:'player'|'captain')=>{if(next==='player'&&role==='captain')setDraft(ownDraft(contributions));setRole(next);setMessage('');};
  const saveManage=async (_prev:{error:string},form:FormData)=>{
@@ -64,13 +66,13 @@ export function PotluckGame(){
    const next=parseNeeds(read(form,'needs'));if(!next)return {error:'Use up to 20 lines of 120 characters each.'};setNeeds(next);
   }else{
    const id=read(form,'playerId'),response=read(form,'response'),items=parseItems(read(form,'items'));
-   if(!participants.some(p=>p.playerId===id)||!items||!['bringing','none','unanswered'].includes(response)||(response==='bringing')!==Boolean(items.length))return {error:'Select an attending player and valid items.'};
+   if(!participants.some(p=>p.playerId===id&&p.status==='Playing')||!items||!['bringing','none','unanswered'].includes(response)||(response==='bringing')!==Boolean(items.length))return {error:'Select an attending player and valid items.'};
    setContributions(old=>replaceContribution(old,id,response,items));
   }
   setMessage('Test inventory updated.');return {error:''};
  };
- const reset=()=>{setContributions(initialContributions);setNeeds(initialNeeds);setDraft(ownDraft(initialContributions));setResetKey(k=>k+1);setMessage('Sample inventory restored.');};
- const save=()=>{const items=draft.response==='bringing'?draft.items:[];if(draft.response!=='none'&&(!items.length||!validateItems(items)))return;setContributions(old=>replaceContribution(old,playerId,draft.response,items));setMessage('Contribution saved. Team inventory updated.');};
+ const reset=()=>{setParticipants(initialParticipants);setContributions(initialContributions);setNeeds(initialNeeds);setDraft(ownDraft(initialContributions));setResetKey(k=>k+1);setMessage('Sample inventory restored.');};
+ const save=()=>{const items=draft.response==='bringing'?draft.items:[];if(draft.response!=='none'&&(!items.length||!validateItems(items)))return;setParticipants(old=>old.map(p=>p.playerId===playerId?{...p,status:'Playing'}:p));setContributions(old=>replaceContribution(old,playerId,draft.response,items));setMessage(isAttending?'Contribution saved. Team inventory updated.':'Contribution saved. Your attendance is confirmed.');};
  const neededSelected=(item:string)=>draft.response==='bringing'&&draft.items.some(entry=>entry.item.trim().toLowerCase()===item.trim().toLowerCase());
  const addNeeded=(item:string)=>{
   const selected=neededSelected(item);
@@ -109,14 +111,14 @@ export function PotluckGame(){
    <div className={styles.actionColumn}>
     {role==='player'?<section className={styles.panel}>
      <div className={styles.sectionHeading}><div><p className={styles.kicker}>Your contribution</p><h2>{isAnswered?'Edit your items':'Choose your items'}</h2></div><span className={isAnswered?styles.complete:styles.waiting}>{isAnswered?'Answered':'Not answered'}</span></div>
-     <div className={styles.attendance}><span>✓</span> Attending · Yes</div>
+     {isAttending?<div className={styles.attendance}><span>✓</span> Attending · Yes</div>:<p className={styles.subtle}>Saving your response also confirms your Matchday attendance.</p>}
      <form className={styles.form} onSubmit={e=>{e.preventDefault();save();}}>
       <PotluckResponseButtons value={draft.response} onChange={response=>setDraft(old=>({response,items:response==='bringing'&&!old.items.length?[blankPotluckItem()]:old.items}))}/>
       {draft.response==='bringing'?<PotluckGameItemFields items={draft.items} onChange={items=>setDraft(old=>({...old,items}))}/>:null}
       <button type="submit" className={styles.primary} disabled={!(draft.response==='none'||draft.response==='bringing'&&draft.items.length>0&&validateItems(draft.items))}>Save contribution</button>
      </form>
      <p className={styles.subtle}>Amounts may be left blank. Edit food contributions even after attendance closes.</p>
-    </section>:<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={resetKey} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Food only — attendance and official rosters remain unchanged.</p></section>}
+    </section>:<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={resetKey} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Captain food edits do not confirm other players’ attendance or change official roster selections.</p></section>}
     <section className={styles.panel}>
      <div className={styles.sectionHeading}><div><p className={styles.kicker}>Team requests</p><h2>Still needed</h2></div><span className={styles.counter}>{needs.length}</span></div>
      {needs.length?<div className={styles.needs}>{needs.map((need,i)=><div key={i} className={styles.need}><span className={styles.needIcon}>{categoryIcons[guessCategory(need)]}</span><strong>{need}</strong>{role==='player'?<button type="button" aria-pressed={neededSelected(need)} aria-label={neededSelected(need)?'Remove '+need+' from draft':'Add '+need+' to draft'} disabled={!neededSelected(need)&&draft.response==='bringing'&&draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>addNeeded(need)}>{neededSelected(need)?'✓ Added':'+ Add'}</button>:null}</div>)}</div>:<p className={styles.muted}>No items currently requested.</p>}

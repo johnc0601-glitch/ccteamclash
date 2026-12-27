@@ -22,7 +22,11 @@ export async function saveStandalonePotluck(_previous:{error:string},form:FormDa
    const {error}=await (db as any).rpc('save_standalone_potluck_contribution',{target_match_id:matchId,target_player_id:playerId,p_response:response,p_items:items});
    if(error)throw error;
   }else return {error:'Unknown potluck action.'};
- }catch{return {error:'Unable to save. Check your attendance, access and connection, then try again.'};}
+ }catch(error){
+  if(typeof error==='object'&&error!==null&&'message' in error&&error.message==='Player responses closed Friday at noon.')return {error:'Attendance closed Friday at noon. Contact your captain to confirm attendance.'};
+  return {error:'Unable to save. Check your access and connection, then try again.'};
+ }
  revalidatePath('/matches/'+encodeURIComponent(matchId)+'/potluck');
+ if(kind==='contribution')revalidatePath('/matches/'+encodeURIComponent(matchId));
  return {error:''};
 }

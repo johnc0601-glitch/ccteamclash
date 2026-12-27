@@ -8,7 +8,7 @@ export const POTLUCK_CATEGORY_ICONS:Record<FoodCategory,string>={main:'🍖',sid
 type Response='bringing'|'none'|'unanswered';
 const responses:{value:Response;label:string}[]=[
  {value:'bringing',label:'Bringing items'},
- {value:'none',label:'Not bringing anything'},
+ {value:'none',label:'Coming, not bringing anything'},
  {value:'unanswered',label:'Unanswered'},
 ];
 
