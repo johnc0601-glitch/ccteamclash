@@ -26,6 +26,7 @@ The old automated Proven/Swing summary selections are retired from the public pr
 ### Players to Watch in the article
 
 - Feature two players per team with short explanations, using a mix of CI and relevant head-to-head history.
+- Feature at least one verified eligible woman across each weekly/round preview edition, not one per individual matchup. Apply the same activity, evidence and new-coverage criteria to every selection. Additional women are welcome; if no suitable candidate can be verified, ask the commissioner before publishing.
 - Choose the strongest supported storylines; do not duplicate them in separate Proven/Swing summary boxes.
 - Explain whether a head-to-head record covers an opposing team or an individual. Identify singles, doubles, or combined results as applicable.
 - Include the CI check date and an attendance/pairings qualification until confirmed.
