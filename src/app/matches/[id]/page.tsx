@@ -12,6 +12,7 @@ import {Suspense, type CSSProperties} from 'react';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
+import {readStandalonePotluck} from '@/services/matches/StandalonePotluckStore';
 import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
 import {MatchBriefingHero,MatchBriefingDetails,MatchBriefingEditorial,BriefingReviewNotice} from '@/components/matches/MatchBriefing';
@@ -340,6 +341,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : null;
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
 
+  const standalonePotluck = userId && !publishedResult && match.status !== 'Completed'
+    ? await readStandalonePotluck(matchId,supabase).catch(()=>null) : null;
+  const standalonePotluckHref=standalonePotluck?'/matches/'+encodeURIComponent(matchId)+'/potluck':undefined;
   const attendanceTotals = stable ? undefined : privateAttendance && attendanceSummary?.teams.length
     ? attendanceSummary.teams.reduce<MatchdayAttendanceTotals>((totals,row)=>({yes:totals.yes+row.yes,no:totals.no+row.no,unconfirmed:totals.unconfirmed+row.unknown}),{yes:0,no:0,unconfirmed:0})
     : privateAttendance ? undefined : availability
@@ -372,6 +376,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           attendance={personalAttendance}
           preparationUnavailable={privateAttendance&&!preparationHref&&Boolean(personalAttendance)}
           preparationHref={preparationHref??undefined}
+          potluckHref={standalonePotluckHref}
           hasPotluckMenu={Boolean(preparationContext?.menuAllowed)}
           hasManagedRoster={managedRosters.length > 0}
           locked={locked}
@@ -412,6 +417,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : null}
   </>;
   const preparationContent = <>
+    {!appSurface&&standalonePotluckHref?<section className={styles.attendanceCard}><h2>Team Potluck</h2><p>Coordinate the home team’s food and supplies.</p><Link href={standalonePotluckHref} className={styles.challengeLink}>Open Team Potluck</Link></section>:null}
     {preparationHref ? (
             <section id="app-availability" className={styles.attendanceCard}>
               <h2>Matchday preparation</h2>

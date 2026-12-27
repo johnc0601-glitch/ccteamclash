@@ -15,7 +15,7 @@ export function getPreparationAccess(actor:AttendanceActor|undefined,match:Atten
 export function authorizePreparationSave(access:NonNullable<ReturnType<typeof getPreparationAccess>>,submitted:PreparationResponse,current:PreparationResponse){
   if(!access.attendanceOpen){
     if(!access.potluckOpen||current.status!=='Playing'||submitted.status!=='Playing')return {ok:false as const,message:'Attendance responses are closed.'};
-    const response=normalizePreparation({...current,category:submitted.category,item:submitted.item},true);
+    const response=normalizePreparation({...current,category:submitted.category,item:submitted.item,items:submitted.items},true);
     const error=validatePreparation({...response,singlesAvailable:true,doublesAvailable:true},true);
     return error?{ok:false as const,message:error}:{ok:true as const,response,menuOnly:true};
   }

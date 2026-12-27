@@ -7,10 +7,11 @@ import {SeasonAwareMatchRosterRepository} from '@/domain/match-roster/SeasonAwar
 import {getPreparationAccess} from '@/domain/match-roster/PreparationServerPolicy';
 import {isPreparationPilotTeam} from '@/domain/match-roster/PreparationPilot';
 import type {PreparationResponse,PotluckCategory} from '@/domain/match-roster/MatchdayPreparation';
+import type {PotluckItem} from '@/domain/match-roster/PotluckInventory';
 import type {PotluckParticipant,PotluckContribution} from '@/domain/match-roster/PotluckMenu';
 
-type MenuRow={playerId:string;playerName:string;category:PotluckCategory|null;item:string};
-type PreparationRpc={personal:PreparationResponse|null;teamId:string|null;homeTeamId:string;isHome:boolean;attendanceOpen:boolean;canManage:boolean;menu:MenuRow[]|null};
+type MenuRow={playerId:string;playerName:string;category:PotluckCategory|null;item:string;items:PotluckItem[]};
+type PreparationRpc={personal:PreparationResponse|null;teamId:string|null;homeTeamId:string;isHome:boolean;attendanceOpen:boolean;canManage:boolean;menu:MenuRow[]|null;needs?:string[];attendanceCounts?:Array<{teamId:string;yes:number;no:number;unknown:number}>};
 
 // Both the isolated deployment and the database must explicitly enable the pilot.
 export function preparationEnabled(){
@@ -30,7 +31,7 @@ export async function getPreparationContext(matchId:string){
   const repository=new SeasonAwareMatchRosterRepository(client);
   const [actor,match,rpc]=await Promise.all([
     repository.getAttendanceActor(user.id,matchId),repository.getAttendanceMatch(matchId),
-    (client as any).rpc('get_matchday_preparation',{target_match_id:matchId}),
+    (client as any).rpc('get_matchday_potluck_inventory',{target_match_id:matchId}),
   ]);
   if(rpc.error)throw rpc.error;
   const raw=rpc.data as PreparationRpc|null;
@@ -53,8 +54,8 @@ export async function readPreparation(matchId:string){
     const {data:team,error}=await client.from('launch_teams').select('name').eq('id',raw.homeTeamId).single();
     if(error||!team)throw error??new Error('Hosting team unavailable');
     const participants:PotluckParticipant[]=raw.menu.map(row=>({playerId:row.playerId,playerName:row.playerName,status:'Playing'}));
-    const contributions:PotluckContribution[]=raw.menu.flatMap(row=>row.category?[{playerId:row.playerId,category:row.category,item:row.item}]:[]);
-    menu={participants,contributions,teamName:team.name,matchDate:match.date??'',canManage:raw.canManage};
+    const contributions:PotluckContribution[]=raw.menu.flatMap<PotluckContribution>(row=>row.category==='none'?[{playerId:row.playerId,category:'none' as const,item:''}]:row.items.map(item=>({...item,playerId:row.playerId})));
+    menu={participants,contributions,teamName:team.name,matchDate:match.date??'',canManage:raw.canManage,needs:raw.needs??[],homeAttending:raw.attendanceCounts?.find(t=>t.teamId===raw.homeTeamId)?.yes??participants.length,awayAttending:raw.attendanceCounts?.find(t=>t.teamId!==raw.homeTeamId)?.yes??0};
   }
   return {initial:access?raw.personal:null,access,menu};
 }

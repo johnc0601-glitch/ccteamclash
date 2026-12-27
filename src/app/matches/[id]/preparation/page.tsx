@@ -3,7 +3,7 @@ import {notFound} from 'next/navigation';
 import {readPreparation,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 import {MatchdayPreparationForm} from '@/components/matches/MatchdayPreparationForm';
 import {PotluckMenu} from '@/components/matches/PotluckMenu';
-import {saveMatchdayPreparation} from './actions';
+import {saveMatchdayPreparation,managePotluck} from './actions';
 import styles from './PreparationPage.module.css';
 
 export const dynamic='force-dynamic';
@@ -31,7 +31,7 @@ export default async function PreparationPage({params,searchParams}:{
     <header><small>{access?.isHome||(!access&&menu)?'Home match':'Away match'}</small><h1>Matchday preparation</h1></header>
     {query.saved==='1' ? <p role="status" className={styles.notice}>Your response has been saved.</p> : null}
     {query.error ? <p role="alert" className={styles.error}>{query.error}</p> : null}
-    {menu ? <details id="potluck-menu" open={query.menu==='1'||menu.canManage}><summary>View shared potluck menu</summary><PotluckMenu {...menu} printHref={base+'?print=1'}/></details> : null}
+    {menu ? <details id="potluck-menu" open={query.menu==='1'||menu.canManage}><summary>View shared potluck menu</summary><PotluckMenu {...menu} printHref={base+'?print=1'} matchId={id} manageAction={managePotluck}/></details> : null}
     {access&&initial?<section className={styles.card}>
       <MatchdayPreparationForm key={id+JSON.stringify(initial)} matchId={id} initial={initial} isHome={access.isHome}
         attendanceOpen={access.attendanceOpen} potluckOpen={access.potluckOpen} saveAction={saveMatchdayPreparation}/>

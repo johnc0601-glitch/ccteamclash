@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
+import {readStandalonePotluck} from '@/services/matches/StandalonePotluckStore';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
 import {createServerScheduleService} from '@/core/createServerScheduleService';
 import {getPreparationContext,loadMatchAttendanceSummary,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
@@ -54,6 +55,13 @@ export async function GET(){
     }else if(preparationEnabled()&&match.scheduledDate&&match.lifecycle!=='Postponed'){
       complete=false;
     }
+    if(match.homeTeamId===context.teamId){
+      const potluck=await readStandalonePotluck(match.id,db).catch(()=>null);
+      if(potluck){
+        potluckHref='/matches/'+encodeURIComponent(match.id)+'/potluck';
+        if(potluck.personal?.status==='Playing'&&!potluck.personal.category&&!responseTasks.some(task=>task.kind==='potluck'))responseTasks.push({id:'potluck:'+match.id,kind:'potluck',title:'Choose a potluck contribution',detail:'Add items or select None. Amounts are optional.',href:potluckHref});
+      }
+    }
     if(countsResult.status==='rejected'||ownResult.status==='rejected'||!own||!counts||prepResult.status==='rejected')complete=false;
   }
   // Only return the authenticated member's own state and public fixture details.
@@ -65,3 +73,4 @@ export async function GET(){
   return NextResponse.json({error:'Team actions unavailable'},{headers,status:503});
  }
 }
+
