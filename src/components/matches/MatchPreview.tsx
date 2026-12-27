@@ -3,6 +3,8 @@ import type {PublicMatchday} from '@/services/matches/MatchdayService';
 import {getMatchPreviewSeries} from '@/services/matches/MatchPreviewInsights';
 import {saveMatchPreview} from './matchPreviewActions';
 import styles from './MatchPreview.module.css';
+import {BRIEFING_COPY} from '@/services/matches/MatchBriefingData';
+import {MatchBriefingEditorial} from './MatchBriefing';
 
 type MatchPreviewRow = {
   excerpt: string;
@@ -29,13 +31,13 @@ const APPROVED_COPY: Record<string, {story: string; battle: string; proven?: str
   },
 };
 
-export async function MatchPreview({matchId, matchday, readOnly = false}: {matchId: string; matchday: PublicMatchday; readOnly?: boolean}) {
+export async function MatchPreview({matchId, matchday, readOnly = false, compact = false}: {matchId: string; matchday: PublicMatchday; readOnly?: boolean; compact?: boolean}) {
   const supabase = await createClient();
   const db = supabase as any;
   const [previewResult, claimsResult, series] = await Promise.all([
     db.from('launch_match_previews').select('excerpt,story_url').eq('match_id', matchId).maybeSingle(),
     supabase.auth.getClaims(),
-    getMatchPreviewSeries({
+    compact ? Promise.resolve('') : getMatchPreviewSeries({
       awayName: matchday.awayTeam.name,
       homeName: matchday.homeTeam.name,
     }),
@@ -67,10 +69,31 @@ export async function MatchPreview({matchId, matchday, readOnly = false}: {match
   }
 
   const excerpt = preview?.excerpt?.trim() ?? '';
-  if (!excerpt && !canEdit) return readOnly ? <p>No saved preview is available for this match.</p> : null;
+  if (!compact && !excerpt && !canEdit) return readOnly ? <p>No saved preview is available for this match.</p> : null;
 
   const storyUrl = safeStoryUrl(preview?.story_url);
   const approved = APPROVED_COPY[pairKey(matchday.awayTeam.name, matchday.homeTeam.name)];
+  if (compact) {
+    const parsed = excerpt.startsWith('BRIEFING\n') ? excerpt.split(/\r?\n\s*\r?\n/) : [];
+    const custom = parsed.length >= 4 && parsed[1]?.trim() && parsed[2]?.trim() && /^What to watch:/i.test(parsed[3])
+      ? {headline: parsed[1].trim(), story: parsed[2].trim(), watch: parsed[3].replace(/^What to watch:\s*/i,'').trim()}
+      : BRIEFING_COPY;
+    const compactUrl = parsed.length ? storyUrl || '/stories/round-4-magazine' : '/stories/round-4-magazine';
+    const editValue = ['BRIEFING', custom.headline, custom.story, 'What to watch: '+custom.watch].join('\n\n');
+    return <MatchBriefingEditorial copy={custom} storyUrl={compactUrl} editor={canEdit ? (
+      <details className={styles.editor}>
+        <summary>Edit</summary>
+        <form action={saveMatchPreview} className={styles.form}>
+          <input type="hidden" name="matchId" value={matchId}/>
+          <label>Briefing copy<textarea name="excerpt" defaultValue={editValue} maxLength={2000}/></label>
+          <small>Keep BRIEFING as the first line, followed by a headline, one paragraph, and What to watch.</small>
+          <label>Full story link<input name="storyUrl" defaultValue={compactUrl} maxLength={600}/></label>
+          <button type="submit">Save Preview</button>
+        </form>
+      </details>
+    ) : undefined}/>;
+  }
+
 
   return (
     <div className={styles.wrap} id="match-preview">

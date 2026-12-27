@@ -9,6 +9,9 @@ import {notFound} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
+import {MatchBriefingHero,MatchBriefingDetails,MatchBriefingEditorial,BriefingReviewNotice} from '@/components/matches/MatchBriefing';
+import {PILOT_MATCH_ID,PILOT_PUBLIC_SLUG,PILOT_TEAMS,VERIFIED_PILOT} from '@/services/matches/MatchBriefingData';
+import {loadMatchBriefing} from '@/services/matches/loadMatchBriefing';
 import {FinalMatchdayV2} from '@/components/matches/FinalMatchdayV2';
 import {MatchPredictionCard} from '@/components/matches/MatchPredictionCard';
 import {PublicMatchSpread} from '@/components/matches/PublicMatchSpread';
@@ -64,6 +67,7 @@ type MatchdayPageProps = {
   params: Promise<{id: string}>;
   searchParams: Promise<{
     manage?: string | string[];
+    design?: string | string[];
     attendanceNotice?: string | string[];
     attendanceError?: string | string[];
     captainNotice?: string | string[];
@@ -86,6 +90,26 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const {id: matchId} = await params;
   const query = await searchParams;
   const supabase = await createClient();
+  if ((process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development') && readParam(query.design)==='verified' && [PILOT_MATCH_ID,PILOT_PUBLIC_SLUG].includes(matchId)) {
+    const launch = new SupabaseLaunchRepository(supabase);
+    const courseRepo = new SupabaseCourseRepository(supabase);
+    const schedule = await createServerScheduleService();
+    const [event,match,away,home,course]=await Promise.all([schedule.getPublishedEventById(PILOT_MATCH_ID),schedule.getMatch(PILOT_MATCH_ID),launch.getTeam(PILOT_TEAMS.away),launch.getTeam(PILOT_TEAMS.home),courseRepo.getById('castle-hayne-park')]);
+    if (!event||!match||!away||!home||!course) notFound();
+    const reviewMatchday=resolveMatchday({...event,date:'Saturday, January 2',time:'9:00 AM',scheduledDate:'2027-01-02',dateTime:new Date('2027-01-02T09:00:00-05:00')},{...match,date:'2027-01-02',status:'Scheduled'},[away,home],[],[course],false,new Map());
+    if (!reviewMatchday) notFound();
+    const reviewColors={'--match-away':away.primaryColor||'#006f71','--match-home':home.primaryColor||'#0161fd'} as CSSProperties;
+    return <><SiteHeader/><main className={styles.page} style={reviewColors}>
+      <MatchBriefingHero matchday={reviewMatchday} data={VERIFIED_PILOT} roundLabel="Round 4"/>
+      <div className={`shell ${styles.content}`}>
+        <BriefingReviewNotice>Design review · Verified league results as of December 26, 2026. Attendance and other live controls are not active in this read-only review.</BriefingReviewNotice>
+        <MatchdayInfoStrip matchday={reviewMatchday}/>
+        <div id="app-preview"><MatchBriefingDetails matchday={reviewMatchday} data={VERIFIED_PILOT}/></div>
+        <MatchBriefingEditorial/>
+        <section id="app-course"><MatchCourseInfo course={reviewMatchday.courseDetails}/></section>
+      </div>
+    </main><Footer/></>;
+  }
   const finalSnapshot = await getFinalMatchdaySnapshot(supabase, matchId);
 
   if (finalSnapshot) {
@@ -277,6 +301,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
   const round = await scheduleService.getRound(match.roundId);
   const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
+  const pilotUpcoming = match.id===PILOT_MATCH_ID && matchday.awayTeam.id===PILOT_TEAMS.away && matchday.homeTeam.id===PILOT_TEAMS.home && match.status==='Scheduled' && !publishedResult && !showResultsFirst && !!match.date && easternDate(now)<match.date;
+  const briefing = pilotUpcoming && match.date ? await loadMatchBriefing(supabase,matchday,match.seasonId,match.date,match.courseId) : null;
+
   const approvedCaptainTeam = actor?.profileStatus === 'Approved' && (actor.profileRole === 'Captain' || actor.profileRole === 'Commissioner') && actor.captainTeamId && teamIds.includes(actor.captainTeamId) ? actor.captainTeamId : undefined;
   const canManageAppRoster = Boolean(approvedCaptainTeam && !publishedResult && ((!locked && availabilityOpen) || (actor?.profileRole === 'Captain' && openUnlockTeamIds.has(approvedCaptainTeam))));
   const lockedRostersReady = officialSnapshot?.status === 'complete';
@@ -324,7 +351,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           printHref={printHref}
           liveScoringHref={liveScoringHref}
           roundLabel={round ? `Round ${round.number}` : undefined}
-        /> : <MatchHero
+        /> : briefing ? <MatchBriefingHero matchday={matchday} data={briefing} roundLabel={round ? `Round ${round.number}` : 'Matchday'}/> : <MatchHero
           matchday={matchday}
           roundLabel={round ? `Round ${round.number}` : undefined}
           liveScoringHref={liveScoringHref}
@@ -335,9 +362,10 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
             {publishedResult ? <MatchScoreboard matchday={matchday} result={publishedResult} contests={contests} /> : <h2>Awaiting official results</h2>}
             {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">View scoring on TCWhiteboard</a> : null}
           </section> : null}
-          <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}><Suspense fallback={null}>
-            <MatchPreview matchId={matchId} matchday={matchday} readOnly={Boolean(publishedResult)||match.status==='Completed'} />
-          </Suspense></MatchdaySection>
+          <MatchdaySection id="app-preview" title="Match preview" collapsed={showResultsFirst}>
+            {briefing ? <MatchBriefingDetails matchday={matchday} data={briefing} includeSeries={appSurface}/> : null}
+            <Suspense fallback={null}><MatchPreview matchId={matchId} matchday={matchday} readOnly={Boolean(publishedResult)||match.status==='Completed'} compact={Boolean(briefing)}/></Suspense>
+          </MatchdaySection>
 
           {showClashChallenge && publicSpread ? (
             <MatchdaySection title="Clash Challenge — Make Your Picks!" collapsed={showResultsFirst}>
@@ -393,7 +421,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
             lockedAvailability={lockedAvailability}
           /></MatchdaySection>
 
-          <MatchdaySection title="Team information" collapsed={showResultsFirst}><Suspense fallback={null}>
+          <MatchdaySection title={briefing ? "Detailed team statistics" : "Team information"} collapsed={showResultsFirst || Boolean(briefing)}><Suspense fallback={null}>
             <MatchTeamStats
               awayTeam={{id: matchday.awayTeam.id, name: matchday.awayTeam.name}}
               homeTeam={{id: matchday.homeTeam.id, name: matchday.homeTeam.name}}

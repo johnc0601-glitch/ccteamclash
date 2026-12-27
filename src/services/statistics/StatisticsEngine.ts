@@ -155,7 +155,7 @@ export class StatisticsEngine {
 }
 
 
-function calculateTeamFormatStatistics(
+export function calculateTeamFormatStatistics(
   teamId: string,
   seasonId: string,
   results: ChallengeResult[],
