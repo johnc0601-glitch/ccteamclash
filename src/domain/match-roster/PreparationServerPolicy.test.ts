@@ -59,3 +59,10 @@ test('Friday noon stops player edits exactly; home menu-only saves preserve stor
  if(result.ok){assert.equal(result.menuOnly,true);assert.equal(result.response.singlesAvailable,true);assert.equal(result.response.doublesAvailable,false);}
  assert.equal(authorizePreparationSave(access,yes,{...yes,status:'Unconfirmed'}).ok,false);
 });
+test('post-noon multiple contribution saves preserve existing rounds',()=>{
+ const access=getPreparationAccess(actor,match,'home',after)!;
+ const current={...yes,doublesAvailable:false};
+ const result=authorizePreparationSave(access,{...yes,category:'side',item:'Beans',items:[{category:'side',item:'Beans',quantity:'1 tray'},{category:'drink',item:'Water',quantity:'24'}]},current);
+ assert.ok(result.ok);
+ if(result.ok){assert.equal(result.response.items?.length,2);assert.equal(result.response.doublesAvailable,false);assert.equal(result.menuOnly,true);}
+});

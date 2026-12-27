@@ -1,5 +1,5 @@
 import type {PreparationResponse} from '@/domain/match-roster/MatchdayPreparation';
-import {POTLUCK_CATEGORIES} from '@/domain/match-roster/MatchdayPreparation';
+import {responseItems,validateItems} from '@/domain/match-roster/PotluckInventory';
 import type {OrganizationData} from '@/services/clubhouse/OrganizationStore';
 
 export type HomeAction={id:string;kind:'attendance'|'rounds'|'potluck'|'announcement'|'poll';title:string;detail:string;href:string};
@@ -17,7 +17,8 @@ export function preparationTasks(input:PreparationTaskInput|null):HomeAction[]{
  if(r.status!=='Playing')return [];
  const tasks:HomeAction[]=[];
  if(attendanceOpen&&!r.singlesAvailable&&!r.doublesAvailable)tasks.push({id:'rounds:'+matchId,kind:'rounds',title:'Select your rounds',detail,href});
- const valid=POTLUCK_CATEGORIES.some(c=>c.value===r.category)&&(r.category==='none'||Boolean(r.item.trim())&&r.item.trim().length<=120);
+ const items=responseItems(r);
+ const valid=r.category==='none'?items.length===0:items.length>0&&validateItems(items);
  if(isHome&&potluckOpen&&!valid)tasks.push({id:'potluck:'+matchId,kind:'potluck',title:'Choose a potluck contribution',detail:'Select a dish, supplies or None.',href});
  return tasks;
 }

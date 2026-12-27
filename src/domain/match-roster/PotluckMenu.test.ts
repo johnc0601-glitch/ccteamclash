@@ -23,3 +23,15 @@ test('invalid empty dish is unanswered rather than a contribution',()=>{
  assert.equal(menu.contributingCount,0);
  assert.equal(menu.unanswered.length,3);
 });
+test('counts people once across multiple categories and keeps each quantity',()=>{
+ const menu=buildPotluckMenu(participants,[
+  {playerId:'a',category:'main',item:'BBQ',quantity:'2 trays'},
+  {playerId:'a',category:'side',item:'Beans',quantity:' 12 servings '},
+  {playerId:'a',category:'side',item:'Chips',quantity:'3 bags'},
+  {playerId:'b',category:'none',item:''},
+  {playerId:'d',category:'drink',item:'Water',quantity:'24'}
+ ]);
+ assert.equal(menu.contributingCount,1);assert.equal(menu.itemCount,3);
+ assert.equal(menu.groups.find(g=>g.value==='side')?.items[0].quantity,'12 servings');
+ assert.equal(menu.groups.find(g=>g.value==='drink')?.items.length,0);
+});
