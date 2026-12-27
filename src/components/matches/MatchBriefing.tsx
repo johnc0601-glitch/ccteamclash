@@ -11,12 +11,12 @@ const short=(t:PublicMatchdayTeam)=>t.team?.shortName||t.name;
 function Badge({team}:{team:PublicMatchdayTeam}){
   return <span className={styles.badge} data-shape={roundBadges.has(team.id)?'round':'square'}>{team.logo?<img src={team.logo} alt={team.name+' logo'} data-cc-team-logo={team.id} width={144} height={144}/>:<span>{short(team)}</span>}</span>;
 }
-function Side({team,side,stats}:{team:PublicMatchdayTeam;side:'away'|'home';stats:BriefingSide}){
+function Side({team,side,stats,score,scoreLabel}:{team:PublicMatchdayTeam;side:'away'|'home';stats:BriefingSide;score?:number;scoreLabel?:string}){
   return <div className={styles.side} data-side={side}>
     {team.logo?<img className={styles.watermark} src={team.logo} alt="" aria-hidden="true"/>:null}
     <span className={styles.role}>{side}</span><Badge team={team}/><h2>{team.name}</h2>
-    <strong className={styles.record} data-cc-type="numeric">{recordText(stats.record)}</strong>
-    <span className={styles.recordLabel}>Season record</span>
+    <strong className={styles.record} data-cc-type="numeric">{score??recordText(stats.record)}</strong>
+    <span className={styles.recordLabel}>{score===undefined?'Season record':scoreLabel}</span>{score!==undefined?<span className={styles.priorRecord}>Pre-match {recordText(stats.record)}</span>:null}
   </div>;
 }
 function Series({matchday,data}:{matchday:PublicMatchday;data:MatchBriefing}){
@@ -27,11 +27,11 @@ function Series({matchday,data}:{matchday:PublicMatchday;data:MatchBriefing}){
     <div className={styles.seriesTrack} aria-hidden="true">{s.wins>0?<i data-side="away" style={{flexGrow:s.wins}}/>:null}{s.ties>0?<i data-side="tie" style={{flexGrow:s.ties}}/>:null}{s.losses>0?<i data-side="home" style={{flexGrow:s.losses}}/>:null}</div></>:<p>No archived team meetings.</p>}
   </section>;
 }
-export function MatchBriefingHero({matchday,data,roundLabel}:{matchday:PublicMatchday;data:MatchBriefing;roundLabel:string}){
+export function MatchBriefingHero({matchday,data,roundLabel,score,statusLabel}:{matchday:PublicMatchday;data:MatchBriefing;roundLabel:string;score?:{away:number;home:number;label:string};statusLabel?:string}){
   const course=matchday.courseDetails;
   return <section className={styles.hero} aria-label="Matchday matchup" data-matchday-briefing-hero>
-    <div className={styles.meta}><span>{roundLabel} · Matchday</span><span>{matchday.date} · {matchday.time}</span></div>
-    <div className={styles.matchup}><Side team={matchday.awayTeam} side="away" stats={data.away}/><span className={styles.vs} aria-hidden="true">VS</span><Side team={matchday.homeTeam} side="home" stats={data.home}/></div>
+    <div className={styles.meta}><span>{roundLabel} · {statusLabel??'Matchday'}</span><span>{matchday.date} · {matchday.time}</span></div>
+    <div className={styles.matchup}><Side team={matchday.awayTeam} side="away" stats={data.away} score={score?.away} scoreLabel={score?.label}/><span className={styles.vs} aria-hidden="true">VS</span><Side team={matchday.homeTeam} side="home" stats={data.home} score={score?.home} scoreLabel={score?.label}/></div>
     <div className={styles.venue}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 22s7-7.3 7-13a7 7 0 1 0-14 0c0 5.7 7 13 7 13Z"/><circle cx="12" cy="9" r="2.4"/></svg><div><strong>{course?.name||matchday.course}</strong>{course?.city?<span>{course.city}, {course.state}</span>:null}</div>{course?.mapUrl?<a href={course.mapUrl} target="_blank" rel="noreferrer">Directions ↗</a>:null}</div>
     <Series matchday={matchday} data={data}/>
   </section>;

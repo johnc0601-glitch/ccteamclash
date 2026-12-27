@@ -86,3 +86,4 @@
 .editArea{margin-top:14px;min-width:0}
 .editArea details{min-width:0;max-width:100%}
 .editArea :is(textarea,input){box-sizing:border-box;max-width:100%}
+.priorRecord{font:600 11px/1.3 var(--cc-font-body,Arial,sans-serif);color:#c1cbd0}

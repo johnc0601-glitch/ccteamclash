@@ -11,6 +11,8 @@ import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
 import {MatchBriefingHero,MatchBriefingDetails,MatchBriefingEditorial,BriefingReviewNotice} from '@/components/matches/MatchBriefing';
 import {PILOT_MATCH_ID,PILOT_PUBLIC_SLUG,PILOT_TEAMS,VERIFIED_PILOT} from '@/services/matches/MatchBriefingData';
+import {MatchdayReviewControls,MatchdayReviewRosters,MatchdayReviewScore} from '@/components/matches/MatchdayRosterReview';
+import {reviewStage,reviewRole,reviewState,sampleRoster,sampleCounts} from '@/services/matches/MatchdayRosterReview';
 import {loadMatchBriefing} from '@/services/matches/loadMatchBriefing';
 import {FinalMatchdayV2} from '@/components/matches/FinalMatchdayV2';
 import {MatchPredictionCard} from '@/components/matches/MatchPredictionCard';
@@ -68,6 +70,8 @@ type MatchdayPageProps = {
   searchParams: Promise<{
     manage?: string | string[];
     design?: string | string[];
+    stage?: string | string[];
+    role?: string | string[];
     attendanceNotice?: string | string[];
     attendanceError?: string | string[];
     captainNotice?: string | string[];
@@ -99,11 +103,20 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     const reviewMatchday=resolveMatchday({...event,date:'Saturday, January 2',time:'9:00 AM',scheduledDate:'2027-01-02',dateTime:new Date('2027-01-02T09:00:00-05:00')},{...match,date:'2027-01-02',status:'Scheduled'},[away,home],[],[course],false,new Map());
     if (!reviewMatchday) notFound();
     const reviewColors={'--match-away':away.primaryColor||'#006f71','--match-home':home.primaryColor||'#0161fd'} as CSSProperties;
+    const stage=reviewStage(readParam(query.stage)),role=reviewRole(readParam(query.role)),state=reviewState(stage);
+    const attendance=state.totalsVisible?{
+      yes:sampleCounts(sampleRoster('away')).yes+sampleCounts(sampleRoster('home')).yes,no:0,unconfirmed:0,
+      teams:[{name:'WT',count:sampleCounts(sampleRoster('away')).yes},{name:'OG’s',count:sampleCounts(sampleRoster('home')).yes}],
+    }:undefined;
+    const statusLabel=stage==='final'?'Final · sample':stage==='live'?'Live · sample':stage==='awaiting'?'Awaiting results':stage==='postponed'?'Postponed':'Matchday';
     return <><SiteHeader/><main className={styles.page} style={reviewColors}>
-      <MatchBriefingHero matchday={reviewMatchday} data={VERIFIED_PILOT} roundLabel="Round 4"/>
+      <MatchdayReviewControls stage={stage} role={role}/>
+      <MatchBriefingHero matchday={reviewMatchday} data={VERIFIED_PILOT} roundLabel="Round 4" score={state.score} statusLabel={statusLabel}/>
       <div className={`shell ${styles.content}`}>
-        <BriefingReviewNotice>Design review · Verified league results as of December 26, 2026. Attendance and other live controls are not active in this read-only review.</BriefingReviewNotice>
-        <MatchdayInfoStrip matchday={reviewMatchday}/>
+        <MatchdayReviewScore stage={stage}/>
+        <MatchdayInfoStrip matchday={reviewMatchday} attendance={attendance}/>
+        <MatchdayReviewRosters matchday={reviewMatchday} stage={stage} role={role}/>
+        <BriefingReviewNotice>Verified pre-match team statistics as of December 26, 2026. All roster scenarios and scores above are synthetic and do not change league records.</BriefingReviewNotice>
         <div id="app-preview"><MatchBriefingDetails matchday={reviewMatchday} data={VERIFIED_PILOT}/></div>
         <MatchBriefingEditorial/>
         <section id="app-course"><MatchCourseInfo course={reviewMatchday.courseDetails}/></section>
