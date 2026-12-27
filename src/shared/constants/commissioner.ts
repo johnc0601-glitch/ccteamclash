@@ -70,6 +70,11 @@ export const OFFICE_SECTIONS = {
     description: 'Review league facts, manage the Pulse Queue, and publish Clash Pulse updates.',
     href: '/office/clash-pulse',
   },
+  previewDesk: {
+    title: 'Preview Desk',
+    description: 'Prepare and save round editorial drafts and check coverage.',
+    href: '/office/preview-desk',
+  },
   media: {
     title: 'Media',
     description: 'Coordinate league stories, photos, and publishing assets.',

@@ -1,0 +1,14 @@
+# Preview Desk — production draft-only rollout
+
+The commissioner-approved Round 4/5 editor is now a private Office workflow. It does not publish or alter any public story, individual Matchday excerpt, homepage, results, attendance or roster.
+
+- `/office/preview-desk`: approved commissioners only; the active published schedule determines editable round editions. For 2026–27, Round 4 and 5 are the authorized rollout. In future seasons, published rounds appear automatically without creating individual pages or seed rows.
+- Every opening reads current published schedule and roster membership, exact CI (rounded for display), published result contests before each fixture date, prior-season archive, and published article/excerpt coverage. No private availability is read. A failed required read shows an explicit error rather than falling back to stale sample data.
+- The existing published Round 4 magazine is loaded as the editable original when its fixture identities match. Its approved words and selections are retained. New rounds start blank. Existing public articles and excerpts are not edited.
+- Prior explicit Players to Watch headings are repeat warnings; recap recognition and prior prose are informational; opponent-only mentions are not warnings. Name aliases and ambiguous names still need human review. Distinct active player per slot; two per team and at least one woman per round.
+- The opening course photo and fellowship photo each use a simple drop/select/replace/remove flow. Approved commissioner uploads use the existing story-media library; saved references are checked against the current environment's actual asset row. AI text-only imports preserve selected photos.
+- Draft save is append-only and season-scoped. Each saved revision is independent of publication. Restoring saved copy retains the saved CI so stale values remain visible to the editor; new AI imports use the latest verified CI. Versions incompatible with a materially changed schedule are retained for manual recovery. No deletes or updates are allowed through the draft table.
+- Deployment guard binds production to the production Supabase project and preview to staging. RLS uses the established approved-commissioner check. Authenticated users cannot bypass the Office gate through direct table access. The production change is additive; the old staging-only table remains separate.
+- Publish/link-only is still a separate authorized workflow. No automatic publishing button, automatic homepage placement, email, challenge activation or future scheduling is included.
+
+Database: `docs/preview-desk-production.sql` (applied through Supabase migrations). The staging test route is unavailable in production. The live desk must not serve sample fixtures or old static data. See AI_PREVIEW_PLAYBOOK.md and MATCHUP_PREVIEW_STANDARD.md.
