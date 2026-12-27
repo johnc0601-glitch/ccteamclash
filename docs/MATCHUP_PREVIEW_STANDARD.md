@@ -1,23 +1,23 @@
 # Matchup preview standard
 
-Approved through the Beast Mode at Dark Knights Round 2 preview, October 30, 2026. Use this as the default for future matchup previews and related page changes. Later user instructions take precedence.
+Original standard approved through the Beast Mode at Dark Knights Round 2 preview, October 30, 2026. Updated direction: read `AI_PREVIEW_PLAYBOOK.md` first for the Round 4-approved permanent Matchday layout and future round magazine workflow. Keep the data, evidence and player writing guidance below; newer directions in the playbook take precedence.
 
 ## Publication plan
 
 - Publish a separate brief preview on each matchup page early, including Players to Watch. Do not hold player selections until attendance is confirmed.
-- Publish the expanded preview on the Friday before the match, informed by attendance. Add useful player comparisons and possible matchup storylines to give readers a reason to return.
+- Refine the preview Friday before the match when verified information supports a useful update. Keep public storylines centered on teams; do not speculate about individual pairings or expose private availability.
 - Update the same matchup page. Keep early selections distinct from confirmed attendance; do not describe possible pairings as confirmed.
-- Early closing copy: "Check back Friday for our expanded preview, with a closer look at who's coming and the matchups that could decide this one."
+- Invite readers to check back Friday only if an update is actually planned; do not promise specific attendance or pairings.
 - Replace that invitation when the expansion is actually published. Do not promise automated publication unless separately configured.
 
 ## Page layout
 
-- Keep the preview directly in the page, always visible. No preview dropdown or accordion.
+- Keep the preview directly in the page before play. After publication of results, lower editorial sections may collapse in place while the permanent hero, results and rosters remain in the same order.
 - Retain the existing site colors and typography.
-- Keep only a compact Series summary above the writeup. Remove the Proven and Swing Players summary boxes; the editorial Players to Watch paragraphs provide that analysis more professionally (user update November 2, 2026).
+- Keep a compact **team** series summary in the magazine-style matchup hero. Team comparison, archive and course context belong in the briefing; no individual matchup stats in the large team cards. Do not reintroduce Proven and Swing Players summary boxes.
 - Keep full names, CI, and relevant head-to-head records in the article, with explanations rather than duplicate summary lists.
 - Bold Players to Watch headings and each player-name/CI label. Render What to Watch as a prominent callout.
-- Reuse the existing Team Stats section instead of duplicating the same table in preview text.
+- Reuse the team statistics and briefing data services, avoiding duplicate tables or prose. Keep the detailed Team Stats section as secondary context.
 
 ## Player-selection rules
 
@@ -45,9 +45,9 @@ The old automated Proven/Swing summary selections are retired from the public pr
 2. Roughly 75-100 words establishing recent results, stakes, and one compelling angle.
 3. Players to Watch: two brief entries per team, away first.
 4. What to Watch: one clear question the match will answer.
-5. Friday return invitation for the early version.
+5. Optional Friday return invitation when a further update is genuinely planned.
 
-Write in the established rivalry/story-driven style. Keep early coverage concise; save attendance-informed detail and potential pairings for Friday.
+Write in the established neutral, mascot-centered team-story style. Keep early coverage concise; use Friday only for verified updates. Do not call out individual matchups or disclose private responses. Check prior season preview coverage, player activity and representation before selecting any spotlight.
 
 ## Player wording and corrections
 

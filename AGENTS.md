@@ -6,7 +6,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Matchup previews
 
-Before drafting, editing, or implementing matchup previews, read `docs/MATCHUP_PREVIEW_STANDARD.md`. Verify fresh data for each matchup; dated example players are not permanent selections.
+Before drafting, editing, implementing, or publishing any round or matchup preview, read `docs/AI_PREVIEW_PLAYBOOK.md` and `docs/MATCHUP_PREVIEW_STANDARD.md`. The playbook is the current Round 4-approved workflow and supersedes older layout examples. Verify fresh data and prior-season/current-season player coverage for each matchup; dated example players are not permanent selections. Publish link-only unless the commissioner expressly requests homepage placement.
 
 ## Website and app themes
 

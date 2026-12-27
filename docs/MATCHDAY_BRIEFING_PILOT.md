@@ -1,4 +1,8 @@
-# Upcoming Matchday briefing pilot
+# Matchday briefing pilot and Round 4/5 rollout
+
+> The original single-fixture pilot described below was superseded by the approved stable layout for all current-season Round 4 and Round 5 fixtures. The ongoing workflow is in [AI_PREVIEW_PLAYBOOK.md](AI_PREVIEW_PLAYBOOK.md). The real layout preserves the same results/rosters/preview order before and after the match; the synthetic Wild Turkey review remains non-production only. Production release is separately authorized by the commissioner; never activate private preparation or alter database policies as part of this UI change.
+
+## Historical pilot
 Scope: development branch only, Wild Turkey at Hayneous OG’s, Round 4. The prior magazine and other matches are unchanged. The public Matchday route uses the new card, season comparison, archive scorelines, course context and short team-centric editorial before match day; on match day/after results the established presentation returns. The PWA retains its action hub, with the briefing below it.
 Statistics reuse published-results team and format calculation, excluding matches on/after the fixture date, drafts, and the fixture itself; player rows are counted once per contest/team. Archived scorelines are reoriented to the current home/away teams, with ties separate. Course records reflect only this season's scheduled course IDs, not a modeled advantage. Course characteristics reference the PDGA Castle Hayne Park profile.
 Staging is behind live. The explicit non-production `?design=verified` review mode uses audited public aggregate results and match details from December 26, 2026 and shows no live roster or editing controls. Normal staging Matchday still uses staging data and all existing permissioned interactions. No database or production changes.
