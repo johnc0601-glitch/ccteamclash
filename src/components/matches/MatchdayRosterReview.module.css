@@ -27,3 +27,7 @@
 @media(max-width:640px){.reviewControls{padding:10px}.choices a,.roleChoices a{padding:8px;min-height:36px}.rosterGrid{gap:8px}.teamHead{padding:7px;gap:6px;flex-direction:column;justify-content:center;text-align:center;min-height:110px}.teamHead img{width:44px;height:44px}.teamHead h3{min-height:2.25em;display:grid;align-items:center;font-size:16px}.teamBody{padding:9px}.sectionHead h2{font-size:22px}.split,.roundCounts{gap:4px}.stateLabel{font-size:10px;padding:6px}.rosterList summary{font-size:11px}}
 :global(html[data-cc-theme="clash86"]) :is(.reviewControls,.panel,.teamCard,.rolePanel,.stateLabel,.choices a,.roleChoices a,.statusChoices button,.action){border-radius:0}
 :global(html[data-cc-theme="clash86"]) :is(.sectionHead h2,.sectionHead h3,.teamHead h3,.numberBlock strong,.split b,.roundCounts b,.scoreTable strong){font-weight:400}
+/* The legacy route link palette has important rules; an active gold control
+   must retain a dark ink even when inherited holiday link styles apply. */
+.reviewControls .choices a[aria-current],.reviewControls .roleChoices a[aria-current],.rolePanel .statusChoices button[aria-pressed=true],.rolePanel .action{color:#16221e!important}
+.rosterGrid{align-items:start}
