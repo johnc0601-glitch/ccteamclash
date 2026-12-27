@@ -25,6 +25,7 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
  const router=useRouter();
  const {playerId,participants,contributions,needs,homeAttending,awayAttending,canManage}=data;
  const isAttending=data.personal?.status==='Playing'&&Boolean(playerId);
+ const canContribute=Boolean(playerId)&&(isAttending||data.attendanceOpen);
  const matchDate=new Date(data.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
  const matchHref='/matches/'+encodeURIComponent(matchId);
  const [role,setRole]=useState<'player'|'captain'>(canManage&&!playerId?'captain':'player');
@@ -46,11 +47,11 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
  };
  const save=async ()=>{
   const items=draft.response==='bringing'?draft.items:[];
-  if(!isAttending||!playerId||pending||draft.response!=='none'&&(!items.length||!validateItems(items)))return;
+  if(!canContribute||!playerId||pending||draft.response!=='none'&&(!items.length||!validateItems(items)))return;
   const form=new FormData();
   for(const [key,value] of Object.entries({matchId,kind:'contribution',playerId,response:draft.response,items:JSON.stringify(items)}))form.set(key,value);
   setPending(true);
-  try{const result=await saveStandalonePotluck({error:''},form);setMessage(result.error||'Contribution saved. Team inventory updated.');if(!result.error)router.refresh();}
+  try{const result=await saveStandalonePotluck({error:''},form);setMessage(result.error||(isAttending?'Contribution saved. Team inventory updated.':'Contribution saved. Your attendance is confirmed.'));if(!result.error)router.refresh();}
   catch{setMessage('Unable to save. Please try again.');}
   finally{setPending(false);}
  };
@@ -87,9 +88,9 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
   {message?<p className={styles.status} role="status">{message}</p>:null}
   <div className={styles.columns}>
    <div className={styles.actionColumn}>
-    {role==='player'&&isAttending?<section className={styles.panel}>
+    {role==='player'&&canContribute?<section className={styles.panel}>
      <div className={styles.sectionHeading}><div><p className={styles.kicker}>Your contribution</p><h2>{isAnswered?'Edit your items':'Choose your items'}</h2></div><span className={isAnswered?styles.complete:styles.waiting}>{isAnswered?'Answered':'Not answered'}</span></div>
-     <div className={styles.attendance}><span>✓</span> Attending · Yes</div>
+     {isAttending?<div className={styles.attendance}><span>✓</span> Attending · Yes</div>:<p className={styles.subtle}>Saving your response also confirms your Matchday attendance.</p>}
      <form className={styles.form} onSubmit={e=>{e.preventDefault();void save();}}>
       <fieldset disabled={pending} style={{border:0,padding:0,margin:0,minWidth:0,display:'grid',gap:12}}>
       <PotluckResponseButtons value={draft.response} onChange={response=>setDraft(old=>({response,items:response==='bringing'&&!old.items.length?[blankPotluckItem()]:old.items}))}/>
@@ -98,11 +99,11 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
       </fieldset>
      </form>
      <p className={styles.subtle}>Amounts may be left blank. Edit food contributions even after attendance closes.</p>
-    </section>:role==='captain'&&canManage?<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={JSON.stringify(needs)} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Food only — attendance and official rosters remain unchanged.</p></section>:<section className={styles.panel}><h2>Your contribution</h2><p>Mark your Matchday attendance Yes before adding a potluck contribution.</p><Link className={styles.attendanceLink} href={matchHref}>Open Matchday attendance</Link></section>}
+    </section>:role==='captain'&&canManage?<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={JSON.stringify(needs)} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Captain food edits do not confirm other players’ attendance or change official roster selections.</p></section>:<section className={styles.panel}><h2>Your contribution</h2><p>Player attendance is closed. Contact your captain if you need to confirm attendance.</p><Link className={styles.attendanceLink} href={matchHref}>Open Matchday attendance</Link></section>}
     <section className={styles.panel}>
      <div className={styles.sectionHeading}><div><p className={styles.kicker}>Team requests</p><h2>Still needed</h2></div><span className={styles.counter}>{needs.length}</span></div>
-     {needs.length?<div className={styles.needs}>{needs.map((need,i)=><div key={i} className={styles.need}><span className={styles.needIcon}>{categoryIcons[guessCategory(need)]}</span><strong>{need}</strong>{role==='player'&&isAttending?<button type="button" aria-pressed={neededSelected(need)} aria-label={neededSelected(need)?'Remove '+need+' from draft':'Add '+need+' to draft'} disabled={!neededSelected(need)&&draft.response==='bringing'&&draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>addNeeded(need)}>{neededSelected(need)?'✓ Added':'+ Add'}</button>:null}</div>)}</div>:<p className={styles.muted}>No items currently requested.</p>}
-     <p className={styles.subtle}>{role==='player'&&isAttending?'Add a needed item or bring anything else.':'The captain maintains this list.'}</p>
+     {needs.length?<div className={styles.needs}>{needs.map((need,i)=><div key={i} className={styles.need}><span className={styles.needIcon}>{categoryIcons[guessCategory(need)]}</span><strong>{need}</strong>{role==='player'&&canContribute?<button type="button" aria-pressed={neededSelected(need)} aria-label={neededSelected(need)?'Remove '+need+' from draft':'Add '+need+' to draft'} disabled={!neededSelected(need)&&draft.response==='bringing'&&draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>addNeeded(need)}>{neededSelected(need)?'✓ Added':'+ Add'}</button>:null}</div>)}</div>:<p className={styles.muted}>No items currently requested.</p>}
+     <p className={styles.subtle}>{role==='player'&&canContribute?'Add a needed item or bring anything else.':'The captain maintains this list.'}</p>
     </section>
    </div>
    <section className={styles.inventory} aria-label="Shared team inventory">
@@ -116,6 +117,6 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
     <p className={styles.subtle}>Menu quantities are optional. Counts show pledged items and responses, not guaranteed meal servings.</p>
    </section>
   </div>
-  <p className={styles.footer}>Food planning only. Your attendance and official roster are managed separately.</p>
+  <p className={styles.footer}>Confirming attendance does not select you for the official match roster.</p>
  </main>;
 }

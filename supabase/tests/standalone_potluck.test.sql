@@ -105,6 +105,42 @@ do $$ begin
  if not exists(select 1 from public.launch_match_attendance where match_id='preparation-test-match' and status='Playing') or not exists(select 1 from public.launch_match_round_availability where match_id='preparation-test-match' and singles_available and not doubles_available) then raise exception 'Attendance changed'; end if;
  if exists(select 1 from private.launch_app_release) or exists(select 1 from private.launch_preparation_pilot_teams) then raise exception 'Attendance gates changed'; end if;
 end $$;
+-- No response corresponds to no attendance row. A valid own food response must
+-- confirm attendance atomically; an invalid one cannot add an attendance record.
+delete from public.launch_match_round_availability where match_id='preparation-test-match';
+delete from public.launch_match_attendance where match_id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,status}' is distinct from 'Unconfirmed' or r#>>'{attendanceOpen}' is distinct from 'true' then raise exception 'Unconfirmed self cannot contribute'; end if;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[]'); raise exception 'Invalid empty pledge saved'; exception when invalid_parameter_value then null; end;
+ if public.get_standalone_potluck('preparation-test-match')#>>'{personal,status}' is distinct from 'Unconfirmed' then raise exception 'Invalid pledge changed attendance'; end if;
+ perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":"BBQ","quantity":""}]');
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,status}' is distinct from 'Playing' or r#>>'{personal,items,0,item}' is distinct from 'BBQ' or jsonb_array_length(r->'menu')<>1 then raise exception 'Bringing did not confirm attendance and inventory'; end if;
+end $$;
+reset role;
+do $$ begin
+ if not exists(select 1 from public.launch_match_attendance where match_id='preparation-test-match' and status='Playing' and updated_by='preparation-profile-player') then raise exception 'Attendance audit missing'; end if;
+ if exists(select 1 from public.launch_match_round_availability where match_id='preparation-test-match') then raise exception 'Unexpected round restrictions'; end if;
+ if exists(select 1 from public.launch_match_rosters where match_id='preparation-test-match') or exists(select 1 from public.launch_match_roster_snapshots where match_id='preparation-test-match') then raise exception 'Official roster created by potluck'; end if;
+end $$;
+update public.launch_match_attendance set status='NotPlaying' where match_id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Captain food edit changed another player attendance'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,status}' is distinct from 'NotPlaying' or r#>>'{attendanceOpen}' is distinct from 'true' then raise exception 'No cannot change while attendance open'; end if;
+ perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]');
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,status}' is distinct from 'Playing' or r#>>'{personal,category}' is distinct from 'none' then raise exception 'Coming without food did not confirm attendance'; end if;
+end $$;
+reset role;
 update public.launch_schedule_matches set date='2020-01-04' where id='preparation-test-match';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
@@ -117,8 +153,9 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
 do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')#>>'{attendanceOpen}' is distinct from 'false' then raise exception 'Read ignored attendance cutoff'; end if;
  begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Nonattendee wrote'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
-select 'ok - standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, cleanup' as tap;
+select 'ok - standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
 rollback;
