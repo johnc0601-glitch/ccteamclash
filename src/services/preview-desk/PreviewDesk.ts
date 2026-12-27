@@ -23,6 +23,11 @@ export function projectMagazine(draft:Draft,facts:Snapshot):MagazineEdition {
   });
   return {opening:draft.opening,chapters,closing:draft.closing,challenge:draft.challenge};
 }
+/** Compare semantic data, not object insertion order. */
+export function matchesOriginal(draft:Draft,facts:Snapshot){
+  const canonical=(value:unknown)=>JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
+  return draft.round===4&&canonical(projectMagazine(draft,facts))===canonical(originals(facts));
+}
 /** Same compact BRIEFING format consumed by the existing stable MatchPreview renderer. */
 export function projectMatchday(m:ChapterCopy){const copy={headline:m.headline,story:m.paragraphs.map(p=>p.replace(/\*\*/g,'').trim()).filter(Boolean).join(' '),watch:m.watch};return {copy,excerpt:['BRIEFING',copy.headline,copy.story,'What to watch: '+copy.watch].join('\n\n')};}
 export function excludedInRound(id:string,round:number){return round===4&&['carson-ham','dwain-gunnels'].includes(id);}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {initialDraft,originals,projectMagazine,projectMatchday,importDraft,validateDraft,researchPacket,type Snapshot} from './PreviewDesk';
+import {initialDraft,originals,matchesOriginal,projectMagazine,projectMatchday,importDraft,validateDraft,researchPacket,type Snapshot} from './PreviewDesk';
 const facts=JSON.parse(readFileSync(new URL('./referenceSnapshot.json',import.meta.url),'utf8')) as Snapshot;
 test('Round 4 reproduction is exact at parsed field level including every approved player and paragraph',()=>{
  const draft=initialDraft(facts,4);assert.deepEqual(projectMagazine(draft,facts),originals(facts));
@@ -34,4 +34,10 @@ test('draft rejects mismatched teams, duplicate players, and reuses frozen CI, n
 test('Round 5 past coverage includes Round 4 and candidate lists exclude dropped players',()=>{
  const packet=researchPacket(facts,5);assert.ok(packet.fixtures.flatMap(f=>f.candidates).some(p=>p.previousCoverage.some(c=>c.round===4)));
  assert.ok(packet.fixtures.every(f=>f.candidates.every(p=>p.team===f.away||p.team===f.home)));
+});
+
+test('comparison reports exact fidelity independent of property order and detects edited copy',()=>{
+ const draft=initialDraft(facts,4);assert.equal(matchesOriginal(draft,facts),true);
+ const imported=importDraft(JSON.parse(JSON.stringify(draft)),facts,4);assert.equal(matchesOriginal(imported,facts),true);
+ imported.chapters[1].watch='Edited';assert.equal(matchesOriginal(imported,facts),false);
 });
