@@ -20,6 +20,7 @@ export function PwaMatchdayHub({
   prediction,
   attendance,
   preparationHref,
+  potluckHref,
   preparationUnavailable=false,
   hasPotluckMenu=false,
   hasManagedRoster,
@@ -37,6 +38,7 @@ export function PwaMatchdayHub({
   prediction: PublicMatchPrediction | undefined;
   attendance: PersonalAttendance | undefined;
   preparationHref?:string;
+  potluckHref?:string;
   preparationUnavailable?:boolean;
   hasPotluckMenu?:boolean;
   hasManagedRoster: boolean;
@@ -52,7 +54,7 @@ export function PwaMatchdayHub({
   const phaseCopy = getPwaMatchdayPhaseCopy(phase);
   const directionsHref = matchday.courseDetails?.mapUrl || matchday.directionsUrl;
   const preparationLabel = hasPotluckMenu ? 'Attendance & potluck' : 'My attendance & rounds';
-  const showPrimaryActions = Boolean(liveScoringHref || result || canManageRoster || preparationHref || attendance || directionsHref);
+  const showPrimaryActions = Boolean(liveScoringHref || result || canManageRoster || preparationHref || potluckHref || attendance || directionsHref);
   const awayChance = prediction?.state === 'calculated' ? prediction.awayChanceOfVictory : null;
   const homeChance = prediction?.state === 'calculated' ? prediction.homeChanceOfVictory : null;
   const awayPercent = awayChance === null ? null : formatPwaPredictionPercent(awayChance);
@@ -138,6 +140,7 @@ export function PwaMatchdayHub({
         {result ? <a className={styles.mainAction} href="#app-results">Official results</a> : null}
         {canManageRoster ? <Link className={styles.mainAction} href={hasManagedRoster ? '#app-captain-roster' : '?manage=roster#app-captain-roster'}>Manage Matchday roster</Link> : null}
         {preparationHref ? <Link className={styles.mainAction} href={preparationHref}>{preparationLabel}</Link> : attendance ? <a className={styles.mainAction} href="#app-availability">{preparationUnavailable ? 'Open preparation' : 'My attendance'}</a> : null}
+        {potluckHref ? <Link className={styles.mainAction} href={potluckHref}>Team Potluck</Link> : null}
         {directionsHref ? <a className={styles.directionsAction} href={directionsHref} target="_blank" rel="noopener noreferrer">Course directions <span aria-hidden="true">↗</span></a> : null}
       </nav> : null}
       <nav className={styles.shortcuts} aria-label="More match information">
@@ -182,3 +185,4 @@ function Team({
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
 }
+

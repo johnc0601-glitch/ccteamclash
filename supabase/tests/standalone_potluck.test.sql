@@ -1,0 +1,124 @@
+begin;
+
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password,
+  email_confirmed_at, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values
+  ('00000000-0000-0000-0000-000000000000', '30000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'preparation-player@example.test', '', now(), now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '30000000-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'preparation-captain@example.test', '', now(), now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '30000000-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'preparation-opponent@example.test', '', now(), now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '30000000-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'preparation-commissioner@example.test', '', now(), now(), now(), '', '', '', '');
+
+insert into public.launch_players(id, name, gender, pdga_number, current_team_id, active)
+values ('preparation-test-player', 'Round Availability Player', 'Male', '', 'dark-knights', true);
+
+insert into public.launch_profiles(id, user_id, display_name, role, status, player_id, captain_team_id)
+values
+  ('preparation-profile-player', '30000000-0000-0000-0000-000000000001', 'Round Player', 'Player', 'Approved', 'preparation-test-player', null),
+  ('preparation-profile-captain', '30000000-0000-0000-0000-000000000002', 'Round Captain', 'Captain', 'Approved', null, 'dark-knights'),
+  ('preparation-profile-opponent', '30000000-0000-0000-0000-000000000003', 'Round Opponent', 'Captain', 'Approved', null, 'ninjas'),
+  ('preparation-profile-commissioner', '30000000-0000-0000-0000-000000000004', 'Round Commissioner', 'Commissioner', 'Approved', null, null);
+
+insert into public.launch_season_teams(season_id, team_id, added_by)
+values ('summer-team-clash-2026', 'dark-knights', 'preparation-profile-commissioner')
+on conflict (season_id, team_id) do nothing;
+
+insert into public.launch_season_roster_memberships(
+  season_id, team_id, player_id, roster_category, status, added_by
+) values (
+  'summer-team-clash-2026', 'dark-knights', 'preparation-test-player',
+  'Men', 'Active', 'preparation-profile-commissioner'
+);
+
+insert into public.launch_rounds(id, schedule_id, season_id, number, name, date, published)
+values ('preparation-test-round', 'summer-2026-championship', 'summer-team-clash-2026', 997, 'Preparation Test', '2099-08-01', true);
+
+insert into public.launch_schedule_matches(
+  id, round_id, season_id, home_team_id, away_team_id, course_id, date, time, status, notes
+) values (
+  'preparation-test-match', 'preparation-test-round', 'summer-team-clash-2026',
+  'dark-knights', 'ninjas', 'castle-hayne-park', '2099-08-01', '09:00', 'Scheduled', ''
+);
+
+insert into public.launch_match_attendance(match_id, team_id, player_id, status, updated_by)
+values ('preparation-test-match', 'dark-knights', 'preparation-test-player', 'Playing', 'preparation-profile-commissioner');
+
+insert into public.launch_match_round_availability(
+  match_id, team_id, player_id, singles_available, doubles_available, updated_by
+) values (
+  'preparation-test-match', 'dark-knights', 'preparation-test-player', true, false, 'preparation-profile-commissioner'
+);
+
+
+do $$ begin
+ if exists(select 1 from private.launch_app_release) or exists(select 1 from private.launch_preparation_pilot_teams) then raise exception 'Existing release gates must remain disabled'; end if;
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match') is not null then raise exception 'Disabled data leak'; end if;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Disabled write'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+insert into private.launch_match_standalone_potluck(match_id,home_team_id) values ('preparation-test-match','dark-knights');
+set local role anon;
+do $$ begin
+ begin perform public.get_standalone_potluck('preparation-test-match'); raise exception 'Anonymous access'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,status}' is distinct from 'Playing' or r#>>'{menu,0,playerId}' is distinct from 'anonymous-unanswered-1' then raise exception 'Initial state or privacy failed'; end if;
+ perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":" BBQ ","quantity":""},{"category":"side","item":"Beans","quantity":"2 trays"}]');
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,items,0,item}' is distinct from 'BBQ' or r#>>'{personal,items,0,quantity}' is distinct from '' or jsonb_array_length(r#>'{menu,0,items}') is distinct from 2 then raise exception 'Items missing'; end if;
+ begin perform public.save_standalone_potluck_needs('preparation-test-match','["Ice"]'); raise exception 'Player managed needs'; exception when insufficient_privilege then null; end;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','some-other-player','none','[]'); raise exception 'Forged player write'; exception when insufficient_privilege then null; end;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','unanswered','[]'); raise exception 'Player cleared response'; exception when insufficient_privilege then null; end;
+ perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]');
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{menu,0,playerId}' is distinct from 'anonymous-none-1' or r#>>'{personal,category}' is distinct from 'none' then raise exception 'None privacy failed'; end if;
+ if public.get_matchday_preparation('preparation-test-match') is not null then raise exception 'Preparation gate changed'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match') is not null then raise exception 'Opponent leak'; end if;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Opponent write'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')#>>'{menu,0,playerId}' is distinct from 'preparation-test-player' then raise exception 'Captain cannot see player'; end if;
+ perform public.save_standalone_potluck_needs('preparation-test-match','["Ice","Napkins"]');
+ perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"drink","item":"Water","quantity":""}]');
+ if public.get_standalone_potluck('preparation-test-match')#>>'{needs,0}' is distinct from 'Ice' then raise exception 'Needs missing'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000004',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')#>>'{canManage}' is distinct from 'true' then raise exception 'Commissioner missing'; end if;
+end $$;
+reset role;
+do $$ begin
+ if not exists(select 1 from public.launch_match_attendance where match_id='preparation-test-match' and status='Playing') or not exists(select 1 from public.launch_match_round_availability where match_id='preparation-test-match' and singles_available and not doubles_available) then raise exception 'Attendance changed'; end if;
+ if exists(select 1 from private.launch_app_release) or exists(select 1 from private.launch_preparation_pilot_teams) then raise exception 'Attendance gates changed'; end if;
+end $$;
+update public.launch_schedule_matches set date='2020-01-04' where id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+select public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"dessert","item":"Cookies","quantity":""}]');
+reset role;
+update public.launch_match_attendance set status='NotPlaying' where match_id='preparation-test-match';
+do $$ begin
+ if exists(select 1 from private.launch_match_potluck where match_id='preparation-test-match') then raise exception 'Stale food pledge'; end if;
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Nonattendee wrote'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select 'ok - standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, cleanup' as tap;
+rollback;

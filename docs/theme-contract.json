@@ -504,6 +504,7 @@
     "/dev/matchday-preview",
     "/dev/potluck-dark-knights",
     "/dev/potluck-dark-knights-game",
+    "/matches/[id]/potluck",
     "/leaderboard",
     "/levelup",
     "/levelup/coming-soon",
