@@ -23,11 +23,12 @@ import {MatchPredictionCard} from './MatchPredictionCard';
 import {MatchPreview} from './MatchPreview';
 import {MatchCourseInfo} from './MatchCourseInfo';
 import {MatchFeed} from './MatchFeed';
+import {MatchdayPotluckShortcut} from './PersonalAttendanceCard';
 import {SavedPreparation} from './FinalMatchdayExtras';
 import styles from '@/app/matches/[id]/Matchday.module.css';
 
 /** Read-only final path. If archived context is missing, retain the original final display. */
-export async function loadStableFinalMatchday(snapshot:FinalMatchdaySnapshot,displaySnapshot:FinalMatchdayV2Snapshot,publishedUpsets:PublishedUpsetMatch[]){
+export async function loadStableFinalMatchday(snapshot:FinalMatchdaySnapshot,displaySnapshot:FinalMatchdayV2Snapshot,publishedUpsets:PublishedUpsetMatch[],potluckHref?:string){
   if(snapshot.roundNumber!==4&&snapshot.roundNumber!==5)return null;
   try {
     const client=await createClient(),schedule=await createServerScheduleService();
@@ -61,6 +62,7 @@ export async function loadStableFinalMatchday(snapshot:FinalMatchdaySnapshot,dis
         <StableFinalResults snapshot={displaySnapshot} publishedUpsets={publishedUpsets} sourceHref={sourceHref}/>
         <MatchdayInfoStrip matchday={matchday} attendance={totals} attendanceLabel="Official roster" finalWeather={snapshot.weather}/>
         <StableMatchdayRosters matchday={matchday} phase="locked" date={snapshot.date} players={rosterPlayers} official={complete?{status:'complete',rosters}:{status:'unavailable',rosters:[]}}/>
+        {potluckHref?<MatchdayPotluckShortcut href={potluckHref} readOnly/>:null}
         <Suspense fallback={null}><SavedPreparation matchId={snapshot.matchId}/></Suspense>
         {permitted?<MatchdaySection title="Saved prematch estimates">{prediction?<MatchPredictionCard actor={actor} prediction={prediction} awayTeamName={snapshot.awayTeam.name} homeTeamName={snapshot.homeTeam.name} awayLogo={snapshot.awayTeam.logo} homeLogo={snapshot.homeTeam.logo}/>:<p>No prematch estimate was saved for this match.</p>}</MatchdaySection>:null}
         <MatchdaySection id="app-preview" title="Match preview"><>{briefing?<MatchBriefingDetails matchday={matchday} data={briefing}/>:null}<MatchPreview matchId={snapshot.matchId} matchday={matchday} readOnly compact/></></MatchdaySection>
@@ -75,3 +77,4 @@ function formatTime(value:string){
   const [hour,minute]=value.split(':').map(Number);
   return Number.isFinite(hour)&&Number.isFinite(minute)?new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(new Date(Date.UTC(2000,0,1,hour,minute))):value;
 }
+

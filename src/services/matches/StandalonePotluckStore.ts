@@ -5,7 +5,7 @@ import type {PotluckCategory} from '@/domain/match-roster/MatchdayPreparation';
 import type {PotluckParticipant,PotluckContribution} from '@/domain/match-roster/PotluckMenu';
 
 type RawPotluck={
- teamName:string; awayName:string; homeTeamId:string; date:string; course:string|null; round:number;
+ teamName:string; awayName:string; homeTeamId:string; date:string|null; publicSlug:string|null; readOnly:boolean; course:string|null; round:number;
  playerId:string|null; canManage:boolean; attendanceOpen:boolean;
  personal:{status:PotluckParticipant['status'];category:PotluckCategory;items:PotluckItem[]}|null;
  menu:{playerId:string;playerName:string;category:PotluckCategory|null;items:PotluckItem[]}[];
@@ -25,7 +25,7 @@ export async function readStandalonePotluck(matchId:string, client?:Awaited<Retu
  if(!raw)return null;
  const {menu,attendanceCounts,...rest}=raw;
  const {data:team}=await db.from('launch_teams').select('logo').eq('id',raw.homeTeamId).maybeSingle();
- return {...rest,attendanceOpen:raw.attendanceOpen===true,homeLogo:team?.logo??null,participants:menu.map(p=>({playerId:p.playerId,playerName:p.playerName,status:'Playing'})),
+ return {...rest,publicSlug:raw.publicSlug??null,readOnly:raw.readOnly===true,attendanceOpen:raw.attendanceOpen===true,homeLogo:team?.logo??null,participants:menu.map(p=>({playerId:p.playerId,playerName:p.playerName,status:'Playing'})),
   contributions:menu.flatMap<PotluckContribution>(p=>p.category==='none'?[{playerId:p.playerId,category:'none',item:''}]:p.items.map(i=>({...i,playerId:p.playerId}))),
   homeAttending:attendanceCounts?.find(t=>t.teamId===raw.homeTeamId)?.yes??menu.length,
   awayAttending:attendanceCounts?.find(t=>t.teamId!==raw.homeTeamId)?.yes??0};

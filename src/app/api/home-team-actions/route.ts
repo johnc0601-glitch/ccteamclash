@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
+import {potluckSharePath} from '@/domain/match-roster/PotluckLink';
 import {readStandalonePotluck} from '@/services/matches/StandalonePotluckStore';
 import {getOwnClubhouseContext} from '@/lib/clubhouse';
 import {createServerScheduleService} from '@/core/createServerScheduleService';
@@ -58,8 +59,8 @@ export async function GET(){
     if(match.homeTeamId===context.teamId){
       const potluck=await readStandalonePotluck(match.id,db).catch(()=>null);
       if(potluck){
-        potluckHref='/matches/'+encodeURIComponent(match.id)+'/potluck';
-        if(potluck.personal?.status==='Playing'&&!potluck.personal.category&&!responseTasks.some(task=>task.kind==='potluck'))responseTasks.push({id:'potluck:'+match.id,kind:'potluck',title:'Choose a potluck contribution',detail:'Add items or select None. Amounts are optional.',href:potluckHref});
+        potluckHref=potluckSharePath(match.id,potluck.publicSlug);
+        if(!potluck.readOnly&&potluck.personal?.status==='Playing'&&!potluck.personal.category&&!responseTasks.some(task=>task.kind==='potluck'))responseTasks.push({id:'potluck:'+match.id,kind:'potluck',title:'Choose a potluck contribution',detail:'Add items or select None. Amounts are optional.',href:potluckHref});
       }
     }
     if(countsResult.status==='rejected'||ownResult.status==='rejected'||!own||!counts||prepResult.status==='rejected')complete=false;

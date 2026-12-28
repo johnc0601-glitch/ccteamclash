@@ -6,14 +6,22 @@ import {setOwnPlayerAvailability} from '@/app/matches/[id]/playerAvailabilityAct
 import {createClient} from '@/lib/supabase/server';
 import styles from '@/app/matches/[id]/Matchday.module.css';
 
+export function MatchdayPotluckShortcut({href, readOnly=false}:{href:string;readOnly?:boolean}) {
+  return <Link className={styles.potluckShortcut} href={href}>{readOnly?'View Team Potluck':'Team Potluck'} <span aria-hidden="true">›</span></Link>;
+}
+
 export async function PersonalAttendanceCard({
   attendance,
   notice,
   error,
+  potluckHref,
+  potluckReadOnly,
 }: {
   attendance: PersonalAttendance;
   notice?: string;
   error?: string;
+  potluckHref?: string;
+  potluckReadOnly?: boolean;
 }) {
   let current = attendance;
   let canManageRoster = false;
@@ -93,6 +101,7 @@ export async function PersonalAttendanceCard({
             {noSelected ? '✓ No' : 'No'}
           </button>
         </form>
+        {potluckHref?<MatchdayPotluckShortcut href={potluckHref} readOnly={potluckReadOnly}/>:null}
         {canManageRoster ? (
           <Link
             href="?manage=roster"

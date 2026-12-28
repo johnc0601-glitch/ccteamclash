@@ -12,6 +12,7 @@ import {Suspense, type CSSProperties} from 'react';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
+import {potluckSharePath} from '@/domain/match-roster/PotluckLink';
 import {readStandalonePotluck} from '@/services/matches/StandalonePotluckStore';
 import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
@@ -34,7 +35,7 @@ import {MatchPreview} from '@/components/matches/MatchPreview';
 import {MatchdayInfoStrip, type MatchdayAttendanceTotals} from '@/components/matches/MatchdayInfoStrip';
 import {MatchCourseInfo} from '@/components/matches/MatchCourseInfo';
 import {MatchTeamStats} from '@/components/matches/MatchTeamStats';
-import {PersonalAttendanceCard} from '@/components/matches/PersonalAttendanceCard';
+import {PersonalAttendanceCard,MatchdayPotluckShortcut} from '@/components/matches/PersonalAttendanceCard';
 import {requiresPrivatePreparation} from '@/domain/match-roster/PreparationFallbackPolicy';
 import {getPreparationContext,loadMatchAttendanceSummary,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 import {CaptainRosterPanel} from '@/components/matches/CaptainRosterPanel';
@@ -140,11 +141,14 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     const genders = new Map(finalPlayers.map(p => [p.id,p.gender]));
     const displaySnapshot = {...finalSnapshot, contests: finalSnapshot.contests.map(c => ({...c, awayPlayers:c.awayPlayers.map(p => ({...p,gender:genders.get(p.id)})), homePlayers:c.homePlayers.map(p => ({...p,gender:genders.get(p.id)}))}))};
     const adapted=adaptCanarySnapshot(displaySnapshot, adjustments);
-    const stableFinal=await loadStableFinalMatchday(finalSnapshot,adapted,publishedUpsets);
+    const finalPotluck=await readStandalonePotluck(finalSnapshot.matchId).catch(()=>null);
+    const finalPotluckHref=finalPotluck?.readOnly?potluckSharePath(finalSnapshot.matchId,finalPotluck.publicSlug):undefined;
+    const stableFinal=await loadStableFinalMatchday(finalSnapshot,adapted,publishedUpsets,finalPotluckHref);
     if(stableFinal)return <><SiteHeader/>{stableFinal}<Footer/></>;
     return <>
       <SiteHeader />
       <FinalMatchdayV2 snapshot={adapted} publishedUpsets={publishedUpsets}>
+        {finalPotluckHref?<MatchdayPotluckShortcut href={finalPotluckHref} readOnly/>:null}
         <FinalMatchdayExtras snapshot={finalSnapshot} />
       </FinalMatchdayV2>
       <Footer />
@@ -341,9 +345,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : null;
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
 
-  const standalonePotluck = userId && !publishedResult && match.status !== 'Completed'
+  const standalonePotluck = userId
     ? await readStandalonePotluck(matchId,supabase).catch(()=>null) : null;
-  const standalonePotluckHref=standalonePotluck?'/matches/'+encodeURIComponent(matchId)+'/potluck':undefined;
+  const standalonePotluckHref=standalonePotluck&&(!publishedResult||standalonePotluck.readOnly)?potluckSharePath(matchId,standalonePotluck.publicSlug):undefined;
   const attendanceTotals = stable ? undefined : privateAttendance && attendanceSummary?.teams.length
     ? attendanceSummary.teams.reduce<MatchdayAttendanceTotals>((totals,row)=>({yes:totals.yes+row.yes,no:totals.no+row.no,unconfirmed:totals.unconfirmed+row.unknown}),{yes:0,no:0,unconfirmed:0})
     : privateAttendance ? undefined : availability
@@ -417,7 +421,6 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : null}
   </>;
   const preparationContent = <>
-    {!appSurface&&standalonePotluckHref?<section className={styles.attendanceCard}><h2>Team Potluck</h2><p>Coordinate the home team’s food and supplies.</p><Link href={standalonePotluckHref} className={styles.challengeLink}>Open Team Potluck</Link></section>:null}
     {preparationHref ? (
             <section id="app-availability" className={styles.attendanceCard}>
               <h2>Matchday preparation</h2>
@@ -427,9 +430,10 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : personalAttendance && privateAttendance ? (
             <section id="app-availability" className={styles.attendanceCard}><h2>Matchday preparation</h2><p role="status">Your response could not be loaded. Reopen preparation to check again.</p><Link href={'/matches/'+encodeURIComponent(matchId)+'/preparation'}>Open your response</Link></section>
           ) : personalAttendance ? (
-            <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
+            <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} potluckHref={!appSurface?standalonePotluckHref:undefined} potluckReadOnly={standalonePotluck?.readOnly} /></div>
           ) : null}
 
+          {!appSurface&&standalonePotluckHref&&(preparationHref||!personalAttendance||privateAttendance)?<MatchdayPotluckShortcut href={standalonePotluckHref} readOnly={standalonePotluck?.readOnly}/>:null}
           {managedRosters.length ? (
             <div id="app-captain-roster"><CaptainRosterPanel
               rosters={managedRosters}

@@ -1,4 +1,6 @@
 begin;
+set local lock_timeout='3s';
+set local statement_timeout='15s';
 
 
 insert into auth.users (
@@ -36,10 +38,10 @@ insert into public.launch_rounds(id, schedule_id, season_id, number, name, date,
 values ('preparation-test-round', 'summer-2026-championship', 'summer-team-clash-2026', 997, 'Preparation Test', '2099-08-01', true);
 
 insert into public.launch_schedule_matches(
-  id, round_id, season_id, home_team_id, away_team_id, course_id, date, time, status, notes
+  id, round_id, season_id, home_team_id, away_team_id, course_id, date, time, status, notes, public_slug
 ) values (
   'preparation-test-match', 'preparation-test-round', 'summer-team-clash-2026',
-  'dark-knights', 'ninjas', 'castle-hayne-park', '2099-08-01', '09:00', 'Scheduled', ''
+  'dark-knights', 'ninjas', 'castle-hayne-park', '2099-08-01', '09:00', 'Scheduled', '', 'potluck-test-stable-link'
 );
 
 insert into public.launch_match_attendance(match_id, team_id, player_id, status, updated_by)
@@ -157,5 +159,45 @@ do $$ begin
  begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Nonattendee wrote'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
-select 'ok - standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
+-- Completed and undated matches remain readable to eligible members only.
+update public.launch_schedule_matches set status='Scheduled',date='2099-08-01' where id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+select public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":"Chili","quantity":""}]');
+reset role;
+update public.launch_schedule_matches set status='Completed' where id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r->>'readOnly' is distinct from 'true' or r->>'attendanceOpen' is distinct from 'false' or r->>'publicSlug' is distinct from 'potluck-test-stable-link' or r#>>'{personal,items,0,item}' is distinct from 'Chili' then raise exception 'Completed inventory missing'; end if;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Completed match accepted food edit'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')->>'readOnly' is distinct from 'true' then raise exception 'Captain cannot read final inventory'; end if;
+ begin perform public.save_standalone_potluck_needs('preparation-test-match','["Ice"]'); raise exception 'Completed match accepted captain edit'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match') is not null then raise exception 'Opponent can read closed inventory'; end if;
+end $$;
+reset role;
+update public.launch_schedule_matches set status='Postponed',date=null where id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')->>'readOnly' is distinct from 'true' then raise exception 'Undated postponement missing'; end if;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Undated match accepted contribution'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+update public.launch_schedule_matches set status='Scheduled',date='2099-08-08' where id='preparation-test-match';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')->>'readOnly' is distinct from 'false' or public.get_standalone_potluck('preparation-test-match')->>'publicSlug' is distinct from 'potluck-test-stable-link' then raise exception 'Rescheduled link not preserved'; end if;
+ perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]');
+end $$;
+reset role;
+select 'ok - lifecycle, stable reference, closed reads and write denial, standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
 rollback;
