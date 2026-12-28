@@ -31,7 +31,7 @@ export function isPublicThemeRoute(path: string | null): boolean {
   const normalized = path.replace(/\/$/, '') || '/';
   return PUBLIC_ROUTES.has(normalized)
     || /^\/(matches|matchday|stories|teams|courses)\/[^/]+$/.test(normalized)
-    || /^\/matches\/[^/]+\/preparation$/.test(normalized);
+    || /^\/matches\/[^/]+\/(preparation|potluck)$/.test(normalized);
 }
 
 export function isMatchThemeRoute(path: string | null): boolean {

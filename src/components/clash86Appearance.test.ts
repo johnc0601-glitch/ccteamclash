@@ -54,7 +54,7 @@ test('app league hub inherits the selected appearance while account and Office r
 });
 
 test('signed-in Matchday and captain tools retain the theme; print marker opts out',()=>{
- for(const route of ['/matches/round-3','/matches/round-3/preparation','/captain','/captain/scouting','/captain/free-agents']){
+ for(const route of ['/matches/round-3','/matches/round-3/preparation','/matches/round-3/potluck','/captain','/captain/scouting','/captain/free-agents']){
   assert.equal(effectiveAppearance(route,'clash86',false),'clash86',route);
   assert.equal(effectiveAppearance(route,'clash86',true),'classic',route);
  }
@@ -62,7 +62,7 @@ test('signed-in Matchday and captain tools retain the theme; print marker opts o
 
 test('Christmas Clash uses shared routes and preserves Classic safeguards', () => {
   assert.equal(resolveAppearance('christmas'), 'christmas');
-  for (const route of ['/', '/schedule', '/matchday', '/matches/round-3', '/players', '/league', '/captain', '/matches/round-3/preparation']) {
+  for (const route of ['/', '/schedule', '/matchday', '/matches/round-3', '/players', '/league', '/captain', '/matches/round-3/preparation', '/matches/round-3/potluck']) {
     assert.equal(effectiveAppearance(route, 'christmas', false), 'christmas', route);
     assert.equal(effectiveAppearance(route, 'christmas', true), 'classic', route);
   }
@@ -138,4 +138,14 @@ test('holiday launch temporarily supersedes older choices and honors newly selec
     }
   }
   assert.equal(deviceAppearanceSnapshot('classic', 'invalid', start), 'automatic:christmas');
+});
+
+test('standalone potluck follows every registered appearance but print and development pages stay Classic',()=>{
+ for(const theme of THEME_REGISTRY){
+  assert.equal(effectiveAppearance('/matches/riptide-at-dark-knights-2026-r4/potluck',theme.id,false),theme.id);
+  assert.equal(effectiveAppearance('/matches/riptide-at-dark-knights-2026-r4/potluck/',theme.id,true),'classic');
+  for(const route of ['/dev/potluck-dark-knights','/dev/potluck-dark-knights-game','/matches/x/potluck/unknown','/captain/email']){
+   assert.equal(effectiveAppearance(route,theme.id,false),'classic');
+  }
+ }
 });

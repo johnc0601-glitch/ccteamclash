@@ -91,3 +91,7 @@ The Holiday Edition branch is integrated against current main while preserving t
 Footer refinement: the photographic garland is the sole decorative greenery in the footer. The former illustrated pine sprig was removed from the footer wrapper to keep the greeting and logo uncluttered; the shared loading card retains its own small illustration.
 
 December 20 automatic launch: the Christmas window now applies to returning and first-time visitors; visitors may opt out any time via the existing selector. The seasonal override marker is independent of navigation and the existing Classic-only safeguards.
+
+## Standalone team potluck
+
+The signed-in standalone potluck at `/matches/[id]/potluck` uses the shared theme registry, palette, fonts and radii (including Classic). The compact layout and colored selection outlines are retained; shared inventory, response, request and captain controls inherit the route palette. The printable inventory opts out via the existing Classic-only marker, and development-only demo routes and unrelated management pages remain excluded. No attendance, inventory, sign-in, email or roster logic changes.

@@ -69,10 +69,10 @@ export function StandalonePotluckGame({matchId,data,canEmailTeam=false}:{matchId
   setMessage(selected?'Item removed from your draft.':'Item added to your draft. Save your contribution when ready.');
  };
  if(print&&canManage)return <main className={styles.printPage} data-cc-classic-only="true"><button className={styles.returnButton} onClick={()=>setPrint(false)}>Back to inventory</button><PotluckMenu {...menuProps} canManage printable/></main>;
- return <main className={styles.page} data-cc-classic-only="true">
+ return <main className={styles.page}>
   <header className={styles.hero}>
    <div className={styles.heroLine}>
-    <div className={styles.crest}>{data.homeLogo?<img src={data.homeLogo} alt={data.teamName}/>:<span aria-label={data.teamName}>{data.teamName.split(/\s+/).map(word=>word[0]).join('').slice(0,3)}</span>}</div>
+    <div className={styles.crest}>{data.homeLogo?<img src={data.homeLogo} alt={data.teamName} data-cc-team-logo={data.homeTeamId}/>:<span aria-label={data.teamName}>{data.teamName.split(/\s+/).map(word=>word[0]).join('').slice(0,3)}</span>}</div>
     <div><p className={styles.kicker}>Round {data.round} · Home match</p><h1>Team Potluck</h1><p className={styles.matchup}>{data.awayName} @ {data.teamName}</p><p className={styles.date}>{matchDate}{data.course?' · '+data.course:''}</p></div>
    </div>
    <Link className={styles.returnButton} href={matchHref}>Back to Matchday</Link>
