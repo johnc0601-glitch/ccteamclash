@@ -34,7 +34,7 @@ import {MatchPreview} from '@/components/matches/MatchPreview';
 import {MatchdayInfoStrip, type MatchdayAttendanceTotals} from '@/components/matches/MatchdayInfoStrip';
 import {MatchCourseInfo} from '@/components/matches/MatchCourseInfo';
 import {MatchTeamStats} from '@/components/matches/MatchTeamStats';
-import {PersonalAttendanceCard} from '@/components/matches/PersonalAttendanceCard';
+import {PersonalAttendanceCard,MatchdayPotluckShortcut} from '@/components/matches/PersonalAttendanceCard';
 import {requiresPrivatePreparation} from '@/domain/match-roster/PreparationFallbackPolicy';
 import {getPreparationContext,loadMatchAttendanceSummary,preparationEnabled} from '@/services/matches/MatchdayPreparationStore';
 import {CaptainRosterPanel} from '@/components/matches/CaptainRosterPanel';
@@ -417,7 +417,6 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : null}
   </>;
   const preparationContent = <>
-    {!appSurface&&standalonePotluckHref?<section className={styles.attendanceCard}><h2>Team Potluck</h2><p>Coordinate the home team’s food and supplies.</p><Link href={standalonePotluckHref} className={styles.challengeLink}>Open Team Potluck</Link></section>:null}
     {preparationHref ? (
             <section id="app-availability" className={styles.attendanceCard}>
               <h2>Matchday preparation</h2>
@@ -427,8 +426,10 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
           ) : personalAttendance && privateAttendance ? (
             <section id="app-availability" className={styles.attendanceCard}><h2>Matchday preparation</h2><p role="status">Your response could not be loaded. Reopen preparation to check again.</p><Link href={'/matches/'+encodeURIComponent(matchId)+'/preparation'}>Open your response</Link></section>
           ) : personalAttendance ? (
-            <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
+            <div id="app-availability"><PersonalAttendanceCard attendance={personalAttendance} potluckHref={!appSurface?standalonePotluckHref:undefined} notice={readParam(query.attendanceNotice)} error={readParam(query.attendanceError)} /></div>
           ) : null}
+
+          {!appSurface&&standalonePotluckHref&&(preparationHref||!personalAttendance||privateAttendance)?<MatchdayPotluckShortcut href={standalonePotluckHref}/>:null}
 
           {managedRosters.length ? (
             <div id="app-captain-roster"><CaptainRosterPanel
