@@ -6,6 +6,7 @@ import type {StandalonePotluck} from '@/services/matches/StandalonePotluckStore'
 import {saveStandalonePotluck} from './actions';
 import {PotluckMenu} from '@/components/matches/PotluckMenu';
 import {CompactPotluckInventory} from '@/components/matches/CompactPotluckInventory';
+import {PotluckSummaryStrip} from '@/components/matches/PotluckSummaryStrip';
 import {PotluckManageForm} from '@/components/matches/PotluckManageForm';
 import {blankPotluckItem} from '@/components/matches/PotluckItemFields';
 import {PotluckGameItemFields,PotluckResponseButtons,POTLUCK_CATEGORY_ICONS as categoryIcons} from '@/components/matches/PotluckGameControls';
@@ -25,7 +26,7 @@ function guessCategory(item:string):FoodCategory{
 }
 export function StandalonePotluckGame({matchId,data}:{matchId:string;data:StandalonePotluck}){
  const router=useRouter();
- const {playerId,participants,contributions,needs,homeAttending,awayAttending,canManage}=data;
+ const {playerId,participants,contributions,needs,canManage}=data;
  const isAttending=data.personal?.status==='Playing'&&Boolean(playerId);
  const canContribute=!data.readOnly&&Boolean(playerId)&&(isAttending||data.attendanceOpen);
  const matchDate=data.date?new Date(data.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}):'Date TBD';
@@ -37,11 +38,8 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
  const [pending,setPending]=useState(false);
  const [print,setPrint]=useState(false);
  const menu=buildPotluckMenu(participants,contributions);
- const answered=menu.contributingCount+menu.none.length;
- const coverage=menu.groups.filter(g=>g.items.length>0).length;
- const denominator=menu.attendingCount||1;
  const isAnswered=Boolean(data.personal?.category);
- const menuProps={teamName:data.teamName,matchDate,participants,contributions,needs,homeAttending,awayAttending,matchId};
+ const menuProps={teamName:data.teamName,matchDate,participants,contributions,needs,matchId,showAttendanceTotals:false};
  const switchRole=(next:'player'|'captain')=>{if(next==='player'&&role==='captain')setDraft(ownDraft(data));setRole(next);setMessage('');};
  const saveManage=async (prev:{error:string},form:FormData)=>{
   if(data.readOnly)return {error:'This inventory is read-only.'};
@@ -80,15 +78,7 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
    <Link className={styles.returnButton} href={matchHref}>Back to Matchday</Link>
   </header>
   {canManage&&playerId?<div className={styles.toolbar}><div className={styles.roles} aria-label="Potluck view"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div></div>:null}
-  <section className={styles.hud} aria-label="Team preparation progress">
-   <div className={styles.progressCard}>
-    <div className={styles.progressHeading}><div><p>TEAM RESPONSE</p><strong>{answered}<small> / {menu.attendingCount}</small></strong></div><span className={styles.percent}>{Math.round(answered/denominator*100)}%</span></div>
-    <div className={styles.progressTrack} aria-label={answered+' of '+menu.attendingCount+' responded'}><span style={{width:menu.contributingCount/denominator*100+'%'}}/><span style={{width:menu.none.length/denominator*100+'%'}}/></div>
-    <div className={styles.metrics}><span><i/>{menu.contributingCount} bringing</span><span><i/>{menu.none.length} none</span><span><i/>{menu.unanswered.length} awaiting</span></div>
-   </div>
-   <div className={styles.hudStat}><span>CONFIRMED PLAYERS</span><strong>{homeAttending+awayAttending}</strong><small>{homeAttending} home · {awayAttending} away</small></div>
-   <div className={styles.hudStat}><span>INVENTORY</span><strong>{menu.itemCount}</strong><small>{coverage} of 5 categories represented</small></div>
-  </section>
+  <PotluckSummaryStrip menu={menu}/>
   {message?<p className={styles.status} role="status">{message}</p>:null}
   {message==='Sign in again to save your potluck.'?<Link className={styles.returnButton} href={accountSignInHref(shareHref)}>Sign in and return to potluck</Link>:null}
   <div className={styles.columns}>
