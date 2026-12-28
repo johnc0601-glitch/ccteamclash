@@ -207,7 +207,7 @@ export function ScheduleSpreadsheetManagement() {
             savingId={savingId}
             onSave={handleSave}
           />
-          <p className={styles.helpText}>On a phone, swipe the grid sideways. Round and matchup stay pinned while you edit the remaining columns.</p>
+          <p className={styles.helpText}>On a phone, edit each match date directly, or tap More fields to change its course, time, status or notes. Save each match after editing.</p>
         </>
       ) : null}
     </section>

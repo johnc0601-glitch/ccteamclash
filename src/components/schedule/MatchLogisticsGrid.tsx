@@ -40,6 +40,7 @@ export function MatchLogisticsGrid({
   onSave,
 }: MatchLogisticsGridProps) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [expandedMatches, setExpandedMatches] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setDrafts(Object.fromEntries(matches.map((match) => [match.id, toDraft(match)])));
@@ -90,19 +91,7 @@ export function MatchLogisticsGrid({
             <th>Time</th>
             <th>Status</th>
             <th>Notes</th>
-            <th
-              style={{
-                position: 'sticky',
-                right: 0,
-                zIndex: 9,
-                minWidth: 96,
-                width: 96,
-                background: '#141719',
-                boxShadow: '-10px 0 14px -14px rgba(0, 0, 0, .9)',
-              }}
-            >
-              Save
-            </th>
+            <th className={styles.gridSaveHeader}>Save</th>
           </tr>
         </thead>
         {roundGroups.map(({round, matches: roundMatches}) => (
@@ -124,9 +113,14 @@ export function MatchLogisticsGrid({
               const awayName = getTeamName(match.awayTeamId, teams);
               const homeName = getTeamName(match.homeTeamId, teams);
               const dateIsTbd = draft.date === null;
+              const expanded = Boolean(expandedMatches[match.id]);
 
               return (
-                <tr key={match.id} className={dirty ? styles.dirtyRow : undefined}>
+                <tr
+                  key={match.id}
+                  className={`${styles.matchRow}${dirty ? ` ${styles.dirtyRow}` : ''}`}
+                  data-expanded={expanded}
+                >
                   <td className={styles.gridStickyRound}>
                     <strong>R{round.number}</strong>
                   </td>
@@ -138,8 +132,9 @@ export function MatchLogisticsGrid({
                       <small className={styles.homeTag}>Home</small>
                     </span>
                   </td>
-                  <td style={{minWidth: 205}}>
-                    <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
+                  <td className={styles.dateCell}>
+                    <span className={styles.mobileFieldLabel} aria-hidden="true">Match date</span>
+                    <div className={styles.dateControls}>
                       <input
                         aria-label={`Date for ${awayName} at ${homeName}`}
                         type="date"
@@ -151,29 +146,20 @@ export function MatchLogisticsGrid({
                         type="button"
                         aria-label={`Set date TBD for ${awayName} at ${homeName}`}
                         aria-pressed={dateIsTbd}
+                        className={styles.tbdButton}
                         disabled={!editable || saving}
                         onClick={() => setDraftField(
                           match.id,
                           'date',
                           dateIsTbd ? (match.date ?? round.date) : null,
                         )}
-                        style={{
-                          minHeight: 38,
-                          minWidth: 54,
-                          padding: '0 9px',
-                          borderRadius: 6,
-                          border: dateIsTbd ? '1px solid #c88b00' : '1px solid #c9c9c2',
-                          background: dateIsTbd ? '#ffc400' : '#f6f6f2',
-                          color: '#171a1c',
-                          fontWeight: 800,
-                          cursor: !editable || saving ? 'default' : 'pointer',
-                        }}
                       >
                         TBD
                       </button>
                     </div>
                   </td>
-                  <td>
+                  <td className={`${styles.mobileExtra} ${styles.courseCell}`}>
+                    <span className={styles.mobileFieldLabel} aria-hidden="true">Course</span>
                     <select
                       aria-label={`Course for ${awayName} at ${homeName}`}
                       value={draft.courseId ?? ''}
@@ -186,7 +172,8 @@ export function MatchLogisticsGrid({
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td className={styles.mobileExtra}>
+                    <span className={styles.mobileFieldLabel} aria-hidden="true">Time</span>
                     <input
                       aria-label={`Time for ${awayName} at ${homeName}`}
                       type="time"
@@ -195,7 +182,8 @@ export function MatchLogisticsGrid({
                       onChange={(event) => setDraftField(match.id, 'time', event.target.value)}
                     />
                   </td>
-                  <td>
+                  <td className={styles.mobileExtra}>
+                    <span className={styles.mobileFieldLabel} aria-hidden="true">Status</span>
                     <select
                       aria-label={`Status for ${awayName} at ${homeName}`}
                       className={styles.statusSelect}
@@ -207,7 +195,8 @@ export function MatchLogisticsGrid({
                       {MATCH_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
                     </select>
                   </td>
-                  <td style={{minWidth: 190, width: 190}}>
+                  <td className={`${styles.mobileExtra} ${styles.notesCell}`}>
+                    <span className={styles.mobileFieldLabel} aria-hidden="true">Notes</span>
                     <input
                       aria-label={`Notes for ${awayName} at ${homeName}`}
                       type="text"
@@ -217,20 +206,20 @@ export function MatchLogisticsGrid({
                       onChange={(event) => setDraftField(match.id, 'notes', event.target.value)}
                     />
                   </td>
-                  <td
-                    style={{
-                      position: 'sticky',
-                      right: 0,
-                      zIndex: 4,
-                      minWidth: 96,
-                      width: 96,
-                      background: dirty ? '#fff9e7' : '#fff',
-                      boxShadow: '-10px 0 14px -14px rgba(0, 0, 0, .9)',
-                    }}
-                  >
+                  <td className={styles.gridSaveCell}>
+                    <button
+                      type="button"
+                      className={styles.mobileDetailsButton}
+                      aria-expanded={expanded}
+                      aria-label={`${expanded ? 'Fewer' : 'More'} fields for ${awayName} at ${homeName}`}
+                      onClick={() => setExpandedMatches((current) => ({...current, [match.id]: !expanded}))}
+                    >
+                      {expanded ? 'Fewer fields' : 'More fields'} <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+                    </button>
                     <button
                       type="button"
                       className={styles.gridSaveButton}
+                      aria-label={`${saving ? 'Saving' : dirty ? 'Save' : 'Saved'} ${awayName} at ${homeName}`}
                       data-dirty={dirty ? 'true' : 'false'}
                       disabled={!editable || !dirty || saving}
                       onClick={() => void onSave(match, draft)}

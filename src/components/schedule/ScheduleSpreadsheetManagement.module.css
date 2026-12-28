@@ -391,6 +391,72 @@ th.gridStickyMatchup {
   color: #7b2828;
 }
 
+.dateControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logisticsGrid .dateControls input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.tbdButton {
+  flex: 0 0 auto;
+  min-height: 38px;
+  min-width: 54px;
+  padding: 0 9px;
+  border: 1px solid #c9c9c2;
+  border-radius: 6px;
+  background: #f6f6f2;
+  color: #171a1c;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tbdButton[aria-pressed="true"] {
+  border-color: #c88b00;
+  background: #ffc400;
+}
+
+.tbdButton:disabled {
+  cursor: default;
+}
+
+.logisticsGrid td.dateCell {
+  min-width: 205px;
+}
+
+.logisticsGrid td.notesCell {
+  width: 190px;
+  min-width: 190px;
+}
+
+.logisticsGrid .gridSaveHeader,
+.logisticsGrid .gridSaveCell {
+  position: sticky;
+  right: 0;
+  min-width: 96px;
+  width: 96px;
+  box-shadow: -10px 0 14px -14px rgba(0, 0, 0, .9);
+}
+
+.logisticsGrid thead .gridSaveHeader {
+  z-index: 9;
+  background: #141719;
+}
+
+.logisticsGrid .gridSaveCell {
+  z-index: 4;
+}
+
+.mobileFieldLabel,
+.mobileDetailsButton {
+  display: none;
+}
+
 .gridSaveButton {
   min-width: 78px;
   min-height: 40px;
@@ -463,78 +529,196 @@ th.gridStickyMatchup {
     margin-left: 0;
   }
 
+}
+
+/* The pinned desktop columns occupy almost the entire phone viewport. Keep
+   one set of inputs/drafts, but present those same controls as a date-first
+   card on narrow screens. No horizontal scrolling or overlapping columns. */
+@media (max-width: 1000px) {
   .logisticsGridWrap {
+    min-width: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .logisticsGrid,
+  .logisticsGrid tbody,
+  .logisticsGrid .roundDivider,
+  .logisticsGrid .roundDivider th {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .logisticsGrid thead,
+  .logisticsGrid .gridStickyRound {
+    display: none;
+  }
+
+  .roundGroup + .roundGroup {
+    margin-top: 18px;
+  }
+
+  .roundGroup + .roundGroup .roundDivider th {
+    border-top: 0;
+  }
+
+  .logisticsGrid .roundDivider th {
+    border: 1px solid #d7d1ba;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .roundDividerContent {
+    min-height: 40px;
+    padding: 7px 10px;
+  }
+
+  /* The round's nominal date isn't each match's date after a reschedule. */
+  .roundDividerContent span:nth-of-type(1),
+  .roundDividerContent span:nth-of-type(2) {
+    display: none;
+  }
+
+  .roundDividerContent span:last-child {
+    display: inline;
+    margin-left: auto;
+  }
+
+  .logisticsGrid .matchRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+    margin-top: 9px;
+    padding: 12px;
+    border: 1px solid #d3d4ce;
     border-radius: 10px;
+    background: #fff;
   }
 
-  .logisticsGrid {
-    min-width: 1015px;
-    font-size: .84rem;
+  .logisticsGrid .matchRow.dirtyRow {
+    border-color: #c99a00;
+    background: #fff9e7;
+    box-shadow: inset 3px 0 #c99a00;
   }
 
-  .gridStickyRound {
-    width: 48px;
-    min-width: 48px;
-    max-width: 48px;
+  .logisticsGrid .matchRow > td {
+    display: block;
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    box-shadow: none;
   }
 
-  .gridStickyMatchup {
-    left: 48px;
-    width: 154px;
-    min-width: 154px;
-    max-width: 154px;
+  .logisticsGrid .matchRow > .gridStickyRound {
+    display: none;
+  }
+
+  .logisticsGrid .matchRow > .gridStickyMatchup {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e2e3de;
   }
 
   .matchupTeam {
-    font-size: .78rem;
+    font-size: 1rem;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .matchupAt {
+    margin: 0;
+    font-size: .8rem;
   }
 
   .homeTag {
     display: none;
   }
 
-  .roundDividerContent {
-    gap: 8px;
-    min-height: 38px;
-    padding: 7px 9px;
+  .logisticsGrid .dateCell,
+  .logisticsGrid .courseCell,
+  .logisticsGrid .notesCell,
+  .logisticsGrid .gridSaveCell {
+    grid-column: 1 / -1;
   }
 
-  .roundDividerContent span:nth-of-type(1) {
-    max-width: 145px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .mobileFieldLabel {
+    display: block;
+    margin-bottom: 5px;
+    color: #555d54;
+    font-size: .78rem;
+    font-weight: 850;
   }
 
-  .roundDividerContent span:last-child {
+  .logisticsGrid .matchRow[data-expanded="false"] > .mobileExtra {
     display: none;
-  }
-
-  .logisticsGrid th,
-  .logisticsGrid td {
-    padding: 6px;
   }
 
   .logisticsGrid input,
   .logisticsGrid select,
-  .gridSaveButton {
+  .tbdButton,
+  .gridSaveButton,
+  .mobileDetailsButton {
+    min-width: 0;
     min-height: 44px;
+    font-size: 16px;
   }
 
-  .logisticsGrid th:nth-child(3),
-  .logisticsGrid td:nth-child(3) {
-    width: 140px;
-    min-width: 140px;
+  .tbdButton {
+    min-width: 54px;
   }
 
-  .logisticsGrid th:nth-child(4),
-  .logisticsGrid td:nth-child(4) {
-    width: 190px;
-    min-width: 190px;
+  .logisticsGrid .matchRow > .gridSaveCell {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .logisticsGrid th:nth-child(7),
-  .logisticsGrid td:nth-child(7) {
-    width: 205px;
-    min-width: 205px;
+  .gridSaveButton,
+  .mobileDetailsButton {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: .9rem;
+  }
+
+  .mobileDetailsButton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    border: 1px solid #c9c9c2;
+    border-radius: 7px;
+    background: #f7f7f4;
+    color: #292e29;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .mobileDetailsButton:focus-visible,
+  .tbdButton:focus-visible,
+  .gridSaveButton:focus-visible {
+    outline: 2px solid #987400;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 420px) {
+  .logisticsGrid .mobileExtra {
+    grid-column: 1 / -1;
   }
 }
