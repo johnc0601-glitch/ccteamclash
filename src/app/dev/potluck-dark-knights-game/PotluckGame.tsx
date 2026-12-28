@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {PotluckMenu} from '@/components/matches/PotluckMenu';
+import {CompactPotluckInventory} from '@/components/matches/CompactPotluckInventory';
 import {PotluckManageForm} from '@/components/matches/PotluckManageForm';
 import {blankPotluckItem} from '@/components/matches/PotluckItemFields';
 import {PotluckGameItemFields,PotluckResponseButtons,POTLUCK_CATEGORY_ICONS as categoryIcons} from '@/components/matches/PotluckGameControls';
@@ -126,12 +127,7 @@ export function PotluckGame(){
     </section>
    </div>
    <section className={styles.inventory} aria-label="Shared team inventory">
-    <div className={styles.sectionHeading}><div><p className={styles.kicker}>Shared inventory</p><h2>What we’re bringing</h2></div><span className={styles.counter}>{menu.itemCount}</span></div>
-    <div className={styles.inventoryGrid}>
-     {menu.groups.map(group=><section key={group.value} className={styles.slot} data-category={group.value}><div className={styles.slotHead}><span className={styles.slotIcon}>{categoryIcons[group.value as FoodCategory]}</span><h3>{group.label}</h3><span className={styles.slotCount}>{group.items.length}</span></div>
-      {group.items.length?<ul>{group.items.map((item,i)=><li key={item.playerId+'-'+i}><div className={styles.itemMain}><strong>{item.item}</strong>{item.quantity?<span className={styles.amount}>{item.quantity}</span>:null}</div><small>{item.playerName}</small></li>)}</ul>:<p className={styles.empty}>No items pledged yet</p>}
-     </section>)}
-    </div>
+    <CompactPotluckInventory menu={menu}/>
     {role==='captain'?<div className={styles.followup}><h3>Follow up</h3><div><strong>None ({menu.none.length})</strong><p>{menu.none.map(p=>p.playerName).join(', ')||'None recorded'}</p></div><div><strong>Awaiting response ({menu.unanswered.length})</strong><p>{menu.unanswered.map(p=>p.playerName).join(', ')||'All answered'}</p></div></div>:null}
     <p className={styles.subtle}>Menu quantities are optional. Counts show pledged items and responses, not guaranteed meal servings.</p>
    </section>
