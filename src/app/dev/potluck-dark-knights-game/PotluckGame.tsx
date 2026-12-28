@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import {PotluckMenu} from '@/components/matches/PotluckMenu';
 import {CompactPotluckInventory} from '@/components/matches/CompactPotluckInventory';
+import {PotluckSummaryStrip} from '@/components/matches/PotluckSummaryStrip';
 import {PotluckManageForm} from '@/components/matches/PotluckManageForm';
 import {blankPotluckItem} from '@/components/matches/PotluckItemFields';
 import {PotluckGameItemFields,PotluckResponseButtons,POTLUCK_CATEGORY_ICONS as categoryIcons} from '@/components/matches/PotluckGameControls';
@@ -55,8 +56,6 @@ export function PotluckGame(){
  const [print,setPrint]=useState(false);
  const [resetKey,setResetKey]=useState(0);
  const menu=buildPotluckMenu(participants,contributions);
- const answered=menu.contributingCount+menu.none.length;
- const coverage=menu.groups.filter(g=>g.items.length>0).length;
  const own=contributions.filter(c=>c.playerId===playerId);
  const isAnswered=own.length>0;
  const isAttending=participants.some(p=>p.playerId===playerId&&p.status==='Playing');
@@ -98,15 +97,7 @@ export function PotluckGame(){
    <div className={styles.roles} aria-label="Test as"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div>
    <button className={styles.reset} onClick={reset}>Reset demo</button>
   </div>
-  <section className={styles.hud} aria-label="Team preparation progress">
-   <div className={styles.progressCard}>
-    <div className={styles.progressHeading}><div><p>TEAM RESPONSE</p><strong>{answered}<small> / {menu.attendingCount}</small></strong></div><span className={styles.percent}>{Math.round(answered/menu.attendingCount*100)}%</span></div>
-    <div className={styles.progressTrack} aria-label={answered+' of '+menu.attendingCount+' responded'}><span style={{width:menu.contributingCount/menu.attendingCount*100+'%'}}/><span style={{width:menu.none.length/menu.attendingCount*100+'%'}}/></div>
-    <div className={styles.metrics}><span><i/>{menu.contributingCount} bringing</span><span><i/>{menu.none.length} none</span><span><i/>{menu.unanswered.length} awaiting</span></div>
-   </div>
-   <div className={styles.hudStat}><span>EXPECTED PLAYERS</span><strong>{menu.attendingCount+16}</strong><small>{menu.attendingCount} home · 16 away (sample)</small></div>
-   <div className={styles.hudStat}><span>INVENTORY</span><strong>{menu.itemCount}</strong><small>{coverage} of 5 categories represented</small></div>
-  </section>
+  <PotluckSummaryStrip menu={menu} homeAttending={menu.attendingCount} awayAttending={16} sample/>
   {message?<p className={styles.status} role="status">{message}</p>:null}
   <div className={styles.columns}>
    <div className={styles.actionColumn}>
