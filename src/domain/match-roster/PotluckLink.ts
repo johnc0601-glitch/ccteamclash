@@ -6,6 +6,9 @@ export function safePotluckReturnPath(value: unknown): string | undefined {
 export function potluckPath(reference: string): string | undefined {
   return safePotluckReturnPath('/matches/' + reference + '/potluck');
 }
+export function potluckSharePath(matchId: string, publicSlug?: string | null): string {
+  return (publicSlug && potluckPath(publicSlug)) || potluckPath(matchId) || '/matches/'+encodeURIComponent(matchId)+'/potluck';
+}
 export function accountSignInHref(next?: string, error?: string): string {
   const params = new URLSearchParams();
   const destination = safePotluckReturnPath(next);
