@@ -112,6 +112,7 @@ function CaptainDashboard({events, pendingApplications, roster, season, team, sh
           <span>Team Scouting<small>Explore any team</small></span><span aria-hidden="true">›</span>
         </Link>
       </nav>}
+      <nav className={styles.scoutingEntry} aria-label="Team communication"><Link className={styles.scoutingAction} href="/captain/email" prefetch={false}><span>Email team</span><span aria-hidden="true">›</span></Link></nav>
       <details id="team-administration" className={styles.adminDetails} open={showAdmin || pendingApplications.length > 0 ? true : undefined}>
         <summary className={styles.adminSummary}><div>Team Administration<br/><small>{roster.length} players · {pendingApplications.length} pending registrations</small></div><span aria-hidden="true">⌄</span></summary>
       <div className={styles.grid}>

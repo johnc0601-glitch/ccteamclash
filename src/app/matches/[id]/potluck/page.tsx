@@ -41,5 +41,12 @@ export default async function PotluckPage({params}:{params:Promise<{id:string}>}
     : 'This potluck is not available to your account or this match. Only authorized home-team members, captains and commissioners can access an enabled inventory.'}/>;
   }
  }catch{return <AccessNotice matchHref={matchHref} message="The inventory is temporarily unavailable. Please try again."/>;}
- return <StandalonePotluckGame matchId={resolved.matchId} data={data}/>;
+ let canEmailTeam=false;
+ if(data.canManage&&!data.readOnly){
+  try{
+   const {data:profile}=await db.from('launch_profiles').select('role,status,captain_team_id').eq('user_id',userId).maybeSingle();
+   canEmailTeam=profile?.status==='Approved'&&['Captain','Commissioner'].includes(profile.role)&&profile.captain_team_id===data.homeTeamId;
+  }catch{/* Do not block inventory if team email metadata is unavailable. */}
+ }
+ return <StandalonePotluckGame matchId={resolved.matchId} data={data} canEmailTeam={canEmailTeam}/>;
 }
