@@ -12,7 +12,7 @@ type RawPotluck={
  needs:string[]; attendanceCounts:{teamId:string;yes:number}[]|null;
 };
 export type StandalonePotluck=Omit<RawPotluck,'menu'|'attendanceCounts'>&{
- homeLogo:string|null;participants:PotluckParticipant[]; contributions:PotluckContribution[];homeAttending:number;awayAttending:number;
+ homeLogo:string|null;participants:PotluckParticipant[]; contributions:PotluckContribution[];
 };
 export async function readStandalonePotluck(matchId:string, client?:Awaited<ReturnType<typeof createClient>>):Promise<StandalonePotluck|null>{
  const db=client??await createClient();
@@ -23,10 +23,9 @@ export async function readStandalonePotluck(matchId:string, client?:Awaited<Retu
  if(error){if(['PGRST202','42883','42501'].includes(error.code))return null;throw error;}
  const raw=data;
  if(!raw)return null;
- const {menu,attendanceCounts,...rest}=raw;
+ // Only potluck-specific information is returned to the standalone client.
+ const {menu,teamName,awayName,homeTeamId,date,publicSlug,readOnly,course,round,playerId,canManage,attendanceOpen,personal,needs}=raw;
  const {data:team}=await db.from('launch_teams').select('logo').eq('id',raw.homeTeamId).maybeSingle();
- return {...rest,publicSlug:raw.publicSlug??null,readOnly:raw.readOnly===true,attendanceOpen:raw.attendanceOpen===true,homeLogo:team?.logo??null,participants:menu.map(p=>({playerId:p.playerId,playerName:p.playerName,status:'Playing'})),
-  contributions:menu.flatMap<PotluckContribution>(p=>p.category==='none'?[{playerId:p.playerId,category:'none',item:''}]:p.items.map(i=>({...i,playerId:p.playerId}))),
-  homeAttending:attendanceCounts?.find(t=>t.teamId===raw.homeTeamId)?.yes??menu.length,
-  awayAttending:attendanceCounts?.find(t=>t.teamId!==raw.homeTeamId)?.yes??0};
+ return {teamName,awayName,homeTeamId,date,course,round,playerId,canManage,personal,needs,publicSlug:publicSlug??null,readOnly:readOnly===true,attendanceOpen:attendanceOpen===true,homeLogo:team?.logo??null,participants:menu.map(p=>({playerId:p.playerId,playerName:p.playerName,status:'Playing'})),
+  contributions:menu.flatMap<PotluckContribution>(p=>p.category==='none'?[{playerId:p.playerId,category:'none',item:''}]:p.items.map(i=>({...i,playerId:p.playerId})))};
 }

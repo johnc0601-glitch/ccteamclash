@@ -26,7 +26,7 @@ function guessCategory(item:string):FoodCategory{
 }
 export function StandalonePotluckGame({matchId,data}:{matchId:string;data:StandalonePotluck}){
  const router=useRouter();
- const {playerId,participants,contributions,needs,homeAttending,awayAttending,canManage}=data;
+ const {playerId,participants,contributions,needs,canManage}=data;
  const isAttending=data.personal?.status==='Playing'&&Boolean(playerId);
  const canContribute=!data.readOnly&&Boolean(playerId)&&(isAttending||data.attendanceOpen);
  const matchDate=data.date?new Date(data.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}):'Date TBD';
@@ -39,7 +39,7 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
  const [print,setPrint]=useState(false);
  const menu=buildPotluckMenu(participants,contributions);
  const isAnswered=Boolean(data.personal?.category);
- const menuProps={teamName:data.teamName,matchDate,participants,contributions,needs,homeAttending,awayAttending,matchId};
+ const menuProps={teamName:data.teamName,matchDate,participants,contributions,needs,matchId,showAttendanceTotals:false};
  const switchRole=(next:'player'|'captain')=>{if(next==='player'&&role==='captain')setDraft(ownDraft(data));setRole(next);setMessage('');};
  const saveManage=async (prev:{error:string},form:FormData)=>{
   if(data.readOnly)return {error:'This inventory is read-only.'};
@@ -78,7 +78,7 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
    <Link className={styles.returnButton} href={matchHref}>Back to Matchday</Link>
   </header>
   {canManage&&playerId?<div className={styles.toolbar}><div className={styles.roles} aria-label="Potluck view"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div></div>:null}
-  <PotluckSummaryStrip menu={menu} homeAttending={homeAttending} awayAttending={awayAttending}/>
+  <PotluckSummaryStrip menu={menu}/>
   {message?<p className={styles.status} role="status">{message}</p>:null}
   {message==='Sign in again to save your potluck.'?<Link className={styles.returnButton} href={accountSignInHref(shareHref)}>Sign in and return to potluck</Link>:null}
   <div className={styles.columns}>

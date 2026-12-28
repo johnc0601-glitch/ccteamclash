@@ -59,7 +59,7 @@ export function PotluckGame(){
  const own=contributions.filter(c=>c.playerId===playerId);
  const isAnswered=own.length>0;
  const isAttending=participants.some(p=>p.playerId===playerId&&p.status==='Playing');
- const menuProps={teamName:'Dark Knights',matchDate,participants,contributions,needs,awayAttending:16,matchId};
+ const menuProps={teamName:'Dark Knights',matchDate,participants,contributions,needs,matchId,showAttendanceTotals:false};
  const switchRole=(next:'player'|'captain')=>{if(next==='player'&&role==='captain')setDraft(ownDraft(contributions));setRole(next);setMessage('');};
  const saveManage=async (_prev:{error:string},form:FormData)=>{
   if(read(form,'kind')==='needs'){
@@ -97,7 +97,7 @@ export function PotluckGame(){
    <div className={styles.roles} aria-label="Test as"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div>
    <button className={styles.reset} onClick={reset}>Reset demo</button>
   </div>
-  <PotluckSummaryStrip menu={menu} homeAttending={menu.attendingCount} awayAttending={16} sample/>
+  <PotluckSummaryStrip menu={menu}/>
   {message?<p className={styles.status} role="status">{message}</p>:null}
   <div className={styles.columns}>
    <div className={styles.actionColumn}>

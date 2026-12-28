@@ -3,9 +3,7 @@ import styles from './PotluckSummaryStrip.module.css';
 
 type Menu = ReturnType<typeof buildPotluckMenu>;
 
-export function PotluckSummaryStrip({menu,homeAttending,awayAttending,sample=false}:{
-  menu:Menu;homeAttending:number;awayAttending:number;sample?:boolean;
-}) {
+export function PotluckSummaryStrip({menu}:{menu:Menu}) {
   const bringing=menu.contributingCount;
   const none=menu.none.length;
   const answered=bringing+none;
@@ -27,10 +25,6 @@ export function PotluckSummaryStrip({menu,homeAttending,awayAttending,sample=fal
         <span><i aria-hidden="true"/>{none} none</span>
         <span><i aria-hidden="true"/>{menu.unanswered.length} awaiting</span>
       </div>
-    </div>
-    <div className={styles.attendance}>
-      <strong>{homeAttending+awayAttending} {sample?'expected':'confirmed'}</strong>
-      <span>{homeAttending} home · {awayAttending} away{sample?' (sample)':''}</span>
     </div>
   </section>;
 }
