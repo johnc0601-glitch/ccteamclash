@@ -17,7 +17,7 @@
   overflow-wrap: anywhere;
 }
 .total {
-  color: #a4e2bf;
+  color: var(--potluck-side, #a4e2bf);
   font-size: 13px;
   font-weight: 750;
   overflow-wrap: anywhere;
@@ -38,11 +38,11 @@
   min-width: 0;
 }
 .category:first-child { padding-top: 0; }
-.category[data-category="main"] { --category-color: #f2c283; }
-.category[data-category="side"] { --category-color: #94d9a7; }
-.category[data-category="drink"] { --category-color: #8dd6f6; }
-.category[data-category="dessert"] { --category-color: #e5bde9; }
-.category[data-category="supplies"] { --category-color: #cbd1e4; }
+.category[data-category="main"] { --category-color: var(--potluck-main, #f2c283); }
+.category[data-category="side"] { --category-color: var(--potluck-side, #94d9a7); }
+.category[data-category="drink"] { --category-color: var(--potluck-drink, #8dd6f6); }
+.category[data-category="dessert"] { --category-color: var(--potluck-dessert, #e5bde9); }
+.category[data-category="supplies"] { --category-color: var(--potluck-supplies, #cbd1e4); }
 .icon {
   font-size: 23px;
   line-height: 1.2;
@@ -90,14 +90,14 @@
   font-size: 13px;
   line-height: 1.3;
   font-weight: 650;
-  color: #f4d09b;
+  color: var(--potluck-main, #f4d09b);
   overflow-wrap: anywhere;
   min-width: 0;
 }
 .contributor {
   font-size: 14px;
   line-height: 1.35;
-  color: #c5d2df;
+  color: var(--potluck-muted, #c5d2df);
   overflow-wrap: anywhere;
 }
 .unpledged {
@@ -109,7 +109,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 650;
-  color: #c5d2df;
+  color: var(--potluck-muted, #c5d2df);
   line-height: 1.35;
 }
 .emptyCategories {
@@ -127,11 +127,11 @@
   min-width: 0;
   max-width: 100%;
   padding: 4px 8px;
-  background: #192836;
-  border-radius: 5px;
+  background: var(--potluck-raised, #192836);
+  border-radius: var(--potluck-radius-sm, 5px);
   font-size: 13px;
   font-weight: 600;
-  color: #c5d2df;
+  color: var(--potluck-muted, #c5d2df);
   overflow-wrap: anywhere;
 }
 .emptyCategories li span { flex: 0 0 auto; }

@@ -4,12 +4,12 @@
 
 /* Only the standalone game inventory uses this captain-control treatment. */
 .manage[data-game=true] details{border:0;border-radius:0;padding:0}
-.manage[data-game=true] summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 12px;background:#172b3c;border:2px solid #83d5ff;border-radius:8px;color:#c1ecff;font-weight:800;font-size:14px}
+.manage[data-game=true] summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 12px;background:var(--potluck-raised,#172b3c);border:2px solid var(--potluck-action,#83d5ff);border-radius:var(--potluck-radius,8px);color:var(--potluck-action,#c1ecff);font-weight:800;font-size:14px}
 .manage[data-game=true] summary::-webkit-details-marker{display:none}
 .manage[data-game=true] summary::after{content:'+';font-size:20px}
-.manage[data-game=true] details[open] summary{border-color:#c2b7e8;color:#e7dcff;background:#302a43}
+.manage[data-game=true] details[open] summary{border-color:var(--potluck-main,#c2b7e8);color:var(--potluck-main,#e7dcff);background:var(--potluck-deep,#302a43)}
 .manage[data-game=true] details[open] summary::after{content:'−'}
-.manage[data-game=true] select,.manage[data-game=true] textarea{background:#101d2b;color:#eef5fb;border:1px solid #647f96;min-height:46px;font-size:16px;width:100%;box-sizing:border-box}
-.manage[data-game=true] select option{background:#101d2b;color:#eef5fb}
-.manage[data-game=true] form>button[type=submit]{background:#f4c86d;color:#281b0d;border:2px solid #f4c86d;border-radius:8px;font-weight:850;min-height:46px}
-.manage[data-game=true] summary:focus-visible,.manage[data-game=true] select:focus-visible,.manage[data-game=true] textarea:focus-visible{outline:3px solid #f4c86d;outline-offset:2px}
+.manage[data-game=true] select,.manage[data-game=true] textarea{background:var(--potluck-surface,#101d2b);color:var(--potluck-text,#eef5fb);border:1px solid var(--potluck-control-border,#647f96);min-height:46px;font-size:16px;width:100%;box-sizing:border-box}
+.manage[data-game=true] select option{background:var(--potluck-surface,#101d2b);color:var(--potluck-text,#eef5fb)}
+.manage[data-game=true] form>button[type=submit]{background:var(--potluck-accent,#f4c86d);color:var(--potluck-on-accent,#281b0d);border:2px solid var(--potluck-accent,#f4c86d);border-radius:var(--potluck-radius,8px);font-weight:850;min-height:46px}
+.manage[data-game=true] summary:focus-visible,.manage[data-game=true] select:focus-visible,.manage[data-game=true] textarea:focus-visible{outline:3px solid var(--potluck-accent,#f4c86d);outline-offset:2px}

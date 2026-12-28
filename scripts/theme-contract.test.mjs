@@ -154,3 +154,17 @@ test('Holiday Edition footer uses only the photographic garland, not the illustr
   assert.ok(header.includes('Happy Holidays from the Clash'));
   assert.ok(css.includes('url("/themes/christmas/holiday-photo-strip.webp")'));
 });
+
+test('standalone potluck inherits shared theme roles while its print view opts out',()=>{
+  const page=read('src/app/matches/[id]/potluck/page.tsx');
+  const game=read('src/app/matches/[id]/potluck/StandalonePotluckGame.tsx');
+  const css=read('src/app/matches/[id]/potluck/PotluckGame.module.css');
+  const choices=read('src/components/matches/PotluckGameControls.module.css');
+  assert.ok(groups.find(group=>group.id==='matchday').routes.includes('/matches/[id]/potluck'));
+  assert.ok(!classicOnlyRoutes.includes('/matches/[id]/potluck'));
+  assert.doesNotMatch(page,/data-cc-classic-only/);
+  assert.equal((game.match(/data-cc-classic-only="true"/g)||[]).length,1);
+  assert.match(game,/className=\{styles\.printPage\} data-cc-classic-only="true"/);
+  for(const role of ['--cc-surface','--cc-surface-raised','--cc-text','--cc-panel-border','--cc-gold','--cc-font-body','--cc-radius-md'])assert.ok(css.includes(role),role);
+  assert.match(choices,/\[aria-pressed=true\].*border-color:var\(--selection\)/);
+});

@@ -10,7 +10,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Team Potluck',robots:{index:false,follow:false}};
 
 function AccessNotice({message,matchHref='/matchday',account=false}:{message:string;matchHref?:string;account?:boolean}){
- return <main className={styles.page} data-cc-classic-only="true"><section className={styles.panel}><h1>Team Potluck</h1><p role="status">{message}</p>{account?<Link href="/account" className={styles.returnButton}>Open My Profile</Link>:null}<Link href={matchHref} className={styles.returnButton}>Back to Matchday</Link></section></main>;
+ return <main className={styles.page}><section className={styles.panel}><h1>Team Potluck</h1><p role="status">{message}</p>{account?<Link href="/account" className={styles.attendanceLink}>Open My Profile</Link>:null}<Link href={matchHref} className={styles.attendanceLink}>Back to Matchday</Link></section></main>;
 }
 export default async function PotluckPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;

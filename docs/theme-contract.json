@@ -212,7 +212,8 @@
       ],
       "routes": [
         "/matchday",
-        "/matches/[id]"
+        "/matches/[id]",
+        "/matches/[id]/potluck"
       ],
       "files": [
         "src/app/matchday/page.tsx",
@@ -222,6 +223,12 @@
         "src/components/matches/MatchHeroV1.module.css",
         "src/components/matches/PwaMatchdayHub.tsx",
         "src/components/matches/PersonalAttendanceCard.tsx",
+        "src/app/matches/[id]/potluck/page.tsx",
+        "src/app/matches/[id]/potluck/StandalonePotluckGame.tsx",
+        "src/app/matches/[id]/potluck/PotluckGame.module.css",
+        "src/components/matches/PotluckGameControls.tsx",
+        "src/components/matches/PotluckGameControls.module.css",
+        "src/components/matches/PotluckMenu.module.css",
         "src/components/matches/CompactPotluckInventory.tsx",
         "src/components/matches/CompactPotluckInventory.module.css",
         "src/components/matches/PotluckSummaryStrip.tsx",
@@ -259,7 +266,7 @@
         "fractional scores and ties",
         "weather icons and readable wind direction",
         "attendance links and compact web potluck shortcut, including read-only final inventories; preserve existing app shortcut",
-        "Classic-only standalone potluck (website and PWA) and game demo share a compact inventory with readable contributors, optional amounts, compact empty categories, and one slim home-team potluck response strip; omit overall and opposing-team attendance totals from standalone page and its print preview; retain selection controls and legacy preparation layout",
+        "Standalone potluck (website and PWA) inherits the active website appearance through shared palette tokens; print and game demos stay Classic-only. Both use a compact inventory with readable contributors, optional amounts, compact empty categories, and one slim home-team potluck response strip; omit overall and opposing-team attendance totals from standalone page and its print preview; retain selection controls and legacy preparation layout",
         "signed-in roster management and commissioner controls retain selected theme",
         "official results and intro",
         "retro preview paragraph readability, player/CI labels and team-watch headings",
@@ -518,7 +525,6 @@
     "/dev/matchday-preview",
     "/dev/potluck-dark-knights",
     "/dev/potluck-dark-knights-game",
-    "/matches/[id]/potluck",
     "/leaderboard",
     "/levelup",
     "/levelup/coming-soon",
