@@ -2,6 +2,8 @@ import {formatCiRating} from '@/domain/story-engine/ClashIndexSource';
 import {requestStatisticsSnapshot} from '@/services/statistics/requestStatisticsSnapshot';
 import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import Link from 'next/link';
+import {redirect} from 'next/navigation';
+import {safePotluckReturnPath} from '@/domain/match-roster/PotluckLink';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
 import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {ThemeToggle} from '@/components/ThemeToggle';
@@ -63,6 +65,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   const params = searchParams ? await searchParams : {};
   const notice = readAccountParam(params.notice);
   const error = readAccountParam(params.error);
+  const next = safePotluckReturnPath(readAccountParam(params.next));
 
   if (!hasSupabaseConfig()) {
     return (
@@ -86,7 +89,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   if (!user) {
     return (
       <AccountPageLayout
-        description="Use your email and password to open your league account."
+        description={next ? 'Sign in with your existing league account. You will return directly to Team Potluck.' : 'Use your email and password to open your league account.'}
         error={error}
         narrow
         notice={notice}
@@ -94,6 +97,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
       >
         <article className={styles.panel}>
           <form className={styles.form} action={signInWithPassword}>
+            {next ? <input type="hidden" name="next" value={next}/> : null}
             <label htmlFor="signinEmail">Email address</label>
             <input id="signinEmail" name="email" type="email" autoComplete="email" required />
             <PasswordField
@@ -115,6 +119,8 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
       </AccountPageLayout>
     );
   }
+
+  if(next)redirect(next);
 
   let profile = await repository.getProfileByUserId(user.id);
   let profileSetupError: string | undefined;
