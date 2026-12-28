@@ -199,5 +199,21 @@ do $$ begin
  perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]');
 end $$;
 reset role;
-select 'ok - lifecycle, stable reference, closed reads and write denial, standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
+-- Actual league publishing often leaves the schedule status Scheduled.
+insert into public.launch_match_results(match_id,home_score,away_score,status,published_at,home_base_points_available,away_base_points_available,home_gender_bonus_available,away_gender_bonus_available,home_points_available,away_points_available)
+values ('preparation-test-match',20,16,'Published',now(),36,36,0,0,36,36);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r->>'readOnly' is distinct from 'true' or r->>'attendanceOpen' is distinct from 'false' or r#>>'{personal,category}' is distinct from 'none' then raise exception 'Published result did not preserve and close inventory'; end if;
+ begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":"Pizza","quantity":""}]'); raise exception 'Published result accepted food edit'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')->>'readOnly' is distinct from 'true' then raise exception 'Captain cannot read published inventory'; end if;
+ begin perform public.save_standalone_potluck_needs('preparation-test-match','["Ice"]'); raise exception 'Published result accepted captain edit'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select 'ok - lifecycle, published result safeguard, stable reference, closed reads and write denial, standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
 rollback;

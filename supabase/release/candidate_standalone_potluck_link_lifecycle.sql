@@ -1,4 +1,4 @@
--- Authorized read-only inventory on completed/undated fixtures. Writes and release gates remain unchanged.
+-- Authorized read-only inventory on completed, result-published or undated fixtures. Release gates and save RPCs remain unchanged.
 begin;
 set local lock_timeout='5s';
 set local statement_timeout='60s';
@@ -20,6 +20,18 @@ language sql stable security definer set search_path='' as $$
  where pl.id=p.player_id and pl.active and m.season_id=s.season_id and m.team_id=s.home_team_id and m.status='Active')));
 $$;
 revoke all on function private.standalone_potluck_read_actor(text) from public,anon,authenticated,service_role;
+
+-- Publishing scores does not necessarily change launch_schedule_matches.status.
+-- Both write RPCs use this actor after locking the fixture row.
+create or replace function private.standalone_potluck_actor(target_match_id text)
+returns table(profile_id text, player_id text, can_manage boolean, home_team_id text)
+language sql stable security definer set search_path='' as $$
+ select a.* from private.standalone_potluck_read_actor(target_match_id) a
+ where exists(select 1 from public.launch_schedule_matches s where s.id=target_match_id
+ and s.date is not null and s.status in ('Scheduled','Postponed','Rain Delay'))
+ and not exists(select 1 from public.launch_match_results r where r.match_id=target_match_id and r.status='Published');
+$$;
+
 
 create or replace function private.get_standalone_potluck(target_match_id text) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
@@ -47,11 +59,12 @@ begin
   union all select 'anonymous-unanswered-'||n,'',null,'[]'::jsonb from generate_series(1,(select count(*)::integer from responses where category is null)) n where not actor.can_manage
  )
  select coalesce(jsonb_agg(jsonb_build_object('playerId',player_id,'playerName',player_name,'category',category,'items',items)),'[]'::jsonb) into menu_rows from visible;
- select jsonb_build_object('teamName',h.name,'awayName',v.name,'homeTeamId',h.id,'date',s.date,'publicSlug',s.public_slug,'readOnly',(s.status='Completed' or s.date is null),'course',c.name,'round',r.number)
+ select jsonb_build_object('teamName',h.name,'awayName',v.name,'homeTeamId',h.id,'date',s.date,'publicSlug',s.public_slug,'readOnly',(s.status='Completed' or s.date is null or exists(select 1 from public.launch_match_results final where final.match_id=s.id and final.status='Published')),'course',c.name,'round',r.number)
  into match_details from public.launch_schedule_matches s join public.launch_teams h on h.id=s.home_team_id join public.launch_teams v on v.id=s.away_team_id join public.launch_rounds r on r.id=s.round_id left join public.launch_courses c on c.id=s.course_id where s.id=target_match_id;
  select n.needs into needs from private.launch_match_potluck_needs n where n.match_id=target_match_id;
  return match_details||jsonb_build_object('playerId',actor.player_id,'canManage',actor.can_manage,'personal',own_response,'attendanceOpen',(
-  actor.player_id is not null
+  not coalesce((match_details->>'readOnly')::boolean,true)
+  and actor.player_id is not null
   and private.is_launch_player_attendance_open(target_match_id)
   and private.is_launch_active_player_for_team(actor.player_id,actor.home_team_id)
   and not exists(select 1 from public.launch_match_attendance a where a.match_id=target_match_id and a.player_id=actor.player_id and a.team_id<>actor.home_team_id)
