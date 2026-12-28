@@ -496,11 +496,13 @@
         "locked and disabled actions",
         "official print worksheets stay Classic",
         "original logo upload preview",
+        "captain team email link and Classic-only composer",
         "unchanged permissions and roster deadlines"
       ]
     }
   ],
   "classicOnlyRoutes": [
+    "/captain/email",
     "/account/check-email",
     "/account/create",
     "/account/forgot-password",

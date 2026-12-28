@@ -1,4 +1,5 @@
 import 'server-only';
+import {sendTeamEmailBatchRequest} from './TeamEmailBatch';
 
 export type ReminderEmail = {
   to: string;
@@ -40,4 +41,8 @@ export async function sendReminderBatch(emails: ReminderEmail[]): Promise<void> 
     const detail = await response.text().catch(() => '');
     throw new Error(`Resend batch failed (${response.status})${detail ? `: ${detail.slice(0, 300)}` : ''}`);
   }
+}
+
+export async function sendCaptainTeamEmailBatch(input:Parameters<typeof sendTeamEmailBatchRequest>[0]) {
+  return sendTeamEmailBatchRequest(input,process.env.RESEND_API_KEY?.trim()||'',DEFAULT_FROM);
 }

@@ -24,7 +24,7 @@ function guessCategory(item:string):FoodCategory{
  if(/napkin|plate|fork|utensil|cup|supply/i.test(item))return 'supplies';
  return 'side';
 }
-export function StandalonePotluckGame({matchId,data}:{matchId:string;data:StandalonePotluck}){
+export function StandalonePotluckGame({matchId,data,canEmailTeam=false}:{matchId:string;data:StandalonePotluck;canEmailTeam?:boolean}){
  const router=useRouter();
  const {playerId,participants,contributions,needs,canManage}=data;
  const isAttending=data.personal?.status==='Playing'&&Boolean(playerId);
@@ -94,7 +94,7 @@ export function StandalonePotluckGame({matchId,data}:{matchId:string;data:Standa
       </fieldset>
      </form>
      <p className={styles.subtle}>Amounts may be left blank. Edit food contributions even after attendance closes.</p>
-    </section>:role==='captain'&&canManage?<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div><PotluckManageForm key={JSON.stringify(needs)} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Captain food edits do not confirm other players’ attendance or change official roster selections.</p></section>:<section className={styles.panel}><h2>Your contribution</h2><p>Player attendance is closed. Contact your captain if you need to confirm attendance.</p><Link className={styles.attendanceLink} href={matchHref}>Open Matchday attendance</Link></section>}
+    </section>:role==='captain'&&canManage?<section className={styles.panel}><div className={styles.sectionHeading}><h2>Captain tools</h2></div>{canEmailTeam?<Link className={styles.attendanceLink} href={'/captain/email?match='+encodeURIComponent(matchId)} prefetch={false}>Email team</Link>:null}<PotluckManageForm key={JSON.stringify(needs)} {...menuProps} action={saveManage} gameStyle/><button className={styles.primary} onClick={()=>setPrint(true)}>Preview printable inventory</button><p className={styles.subtle}>Captain food edits do not confirm other players’ attendance or change official roster selections.</p></section>:<section className={styles.panel}><h2>Your contribution</h2><p>Player attendance is closed. Contact your captain if you need to confirm attendance.</p><Link className={styles.attendanceLink} href={matchHref}>Open Matchday attendance</Link></section>}
     <section className={styles.panel}>
      <div className={styles.sectionHeading}><div><p className={styles.kicker}>Team requests</p><h2>{data.readOnly?'Recorded requests':'Still needed'}</h2></div><span className={styles.counter}>{needs.length}</span></div>
      {needs.length?<div className={styles.needs}>{needs.map((need,i)=><div key={i} className={styles.need}><span className={styles.needIcon}>{categoryIcons[guessCategory(need)]}</span><strong>{need}</strong>{role==='player'&&canContribute?<button type="button" aria-pressed={neededSelected(need)} aria-label={neededSelected(need)?'Remove '+need+' from draft':'Add '+need+' to draft'} disabled={!neededSelected(need)&&draft.response==='bringing'&&draft.items.length>=MAX_POTLUCK_ITEMS} onClick={()=>addNeeded(need)}>{neededSelected(need)?'✓ Added':'+ Add'}</button>:null}</div>)}</div>:<p className={styles.muted}>No items currently requested.</p>}
