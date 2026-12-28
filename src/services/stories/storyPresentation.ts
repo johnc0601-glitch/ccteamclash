@@ -36,3 +36,8 @@ export function storyDateInputValue(publishedAt: string | null): string {
   if (Number.isNaN(date.getTime())) return '';
   return date.toISOString().slice(0, 10);
 }
+
+/** The approved Round 4 magazine is the homepage's reader-facing edition. */
+export function homepageStoryHref(slug: string): string {
+  return slug === '2026-27-round-4-preview' ? '/stories/round-4-magazine' : `/stories/${slug}`;
+}

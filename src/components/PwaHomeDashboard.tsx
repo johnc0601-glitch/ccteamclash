@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import {homepageStoryHref} from '@/services/stories/storyPresentation';
 import {ThemeTrophy} from '@/components/PixelIcon';
 import {type CSSProperties, type ReactNode, useEffect, useMemo, useState} from 'react';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
@@ -236,7 +237,7 @@ export function PwaHomeDashboard({
             <h2>{story.title}</h2>
             <p>{story.preview}</p>
           </div>
-          <Link href={`/stories/${story.slug}`}>Read story →</Link>
+          <Link href={homepageStoryHref(story.slug)}>Read story →</Link>
         </article>
       ) : null}
 

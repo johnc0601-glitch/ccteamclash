@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {ThemeTrophy} from '@/components/PixelIcon';
 import {PwaHomeDashboard} from '@/components/PwaHomeDashboard';
 import {createPublicStandingsService} from '@/core/createPublicStandingsService';
-import {getStoryPreview} from '@/services/stories/storyPresentation';
+import {getStoryPreview, homepageStoryHref} from '@/services/stories/storyPresentation';
 import Image from 'next/image';
 import styles from './matchday.module.css';
 import type {ReactNode} from 'react';
@@ -103,7 +103,7 @@ export default async function Home() {
           ) : <>
           <strong>Fun. Fellowship. Disc Golf.</strong>
           <div className="home-actions">
-            <Link href={storyData.lead ? `/stories/${storyData.lead.slug}` : '/schedule'} className="button gold-button">
+            <Link href={storyData.lead ? homepageStoryHref(storyData.lead.slug) : '/schedule'} className="button gold-button">
               {storyData.lead ? 'Read the story' : 'View the schedule'} <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -148,7 +148,7 @@ export default async function Home() {
                 <div>
                   <small>{formatStoryDate(story.publishedAt)}</small>
                   <h3>{story.title}</h3>
-                  <Link href={`/stories/${story.slug}`}>Read more -&gt;</Link>
+                  <Link href={homepageStoryHref(story.slug)}>Read more -&gt;</Link>
                 </div>
               </article>
             ))}
