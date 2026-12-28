@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Published official logos and approved article photography must retain their native aspect ratios. */
 import Link from 'next/link';
+import {EditorialBasket} from '@/components/stories/EditorialBasket';
 import {Fragment,type CSSProperties,type ReactNode} from 'react';
 import type {PublicDirectoryData} from '@/services/public/PublicDirectoryDataService';
 import type {Team} from '@/models/Team';
@@ -75,7 +76,7 @@ function Chapter({match,teams,course,presentation}:{match:MagazineChapter;teams:
     </div>
   </section>;
 }
-function Basket(){return <svg className={styles.basket} viewBox="0 0 260 100" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="M4 55H92 M168 55H256" opacity=".48"/><path d="M130 8V94 M115 94H145" strokeWidth="2.7"/><ellipse cx="130" cy="13" rx="28" ry="5" fill="currentColor"/><path d="M102 13V22Q130 28 158 22V13" fill="currentColor"/><path d="M107 24Q109 45 126 59M115 25Q116 46 128 60M123 26L130 60M137 26L130 60M145 25Q144 46 132 60M153 24Q151 45 134 59" strokeDasharray="2.2 1.4" strokeWidth="1.7"/><ellipse cx="130" cy="58" rx="34" ry="7" strokeWidth="2.4"/><path d="M96 58L103 76Q130 89 157 76L164 58M103 65L107 78M114 65L117 81M124 65L126 83M136 65L134 83M146 65L143 81M157 65L153 78M100 69Q130 81 160 69" strokeWidth="1.6"/></svg>}
+
 
 export function Magazine({edition,directory,presentation}:{edition:MagazineEdition;directory:PublicDirectoryData|null;presentation?:MagazinePresentation}){
   const round=presentation?.round??4;
@@ -92,7 +93,7 @@ export function Magazine({edition,directory,presentation}:{edition:MagazineEditi
     <div className={styles.opening}>{edition.opening.map((p,i)=><p key={i} className={i===0?styles.openingLead:undefined}>{i===0?strip(p):inline(p)}</p>)}</div>
     <nav className={styles.fixtures} aria-label={'Jump to a Round '+round+' matchup'}>{edition.chapters.map(m=><a key={m.slug} href={'#'+m.slug} className={styles.fixture}><span className={styles.fixtureLogos}><Badge name={m.away} team={teams.get(teamIds[m.away])??[...teams.values()].find(t=>t.name===m.away)} mini/><span>at</span><Badge name={m.home} team={teams.get(teamIds[m.home])??[...teams.values()].find(t=>t.name===m.home)} mini/></span><strong>{shorthand[m.away]??m.away} @ {shorthand[m.home]??m.home}</strong><small>{m.date}</small></a>)}</nav>
     {edition.chapters.map((match,i)=><Fragment key={match.slug}><Chapter match={match} teams={teams} course={courseFor(match.course)} presentation={presentation}/>{i===1&&presentation?.referencePhotos&&<figure className={styles.photoSpread}><div><img width={960} height={540} loading="lazy" src="/rewind/first-half/matchday-wooded-throw.webp" alt="A disc golfer releasing a pink disc down a wooded fairway"/><img width={960} height={540} loading="lazy" src="/rewind/first-half/matchday-sandy-fairway.webp" alt="A player following through on a throw from a green tee pad"/></div><figcaption>From around the Clash · First-half matchday photography</figcaption></figure>}</Fragment>)}
-    <section className={styles.closing} aria-label={'Round '+round+' closing note'} style={presentation&&!presentation.closingPhoto?{gridTemplateColumns:'1fr'}:undefined}>{(!presentation||presentation.closingPhoto)&&<figure><img src={presentation?.closingPhoto??"/rewind/first-half/meal-05.webp"} alt={!presentation||presentation.closingPhoto==="/rewind/first-half/meal-05.webp"?"League players sharing a potluck meal":"Team Clash fellowship"} width={800} height={500} loading="lazy"/></figure>}<div>{edition.closing.map((p,i)=><p key={i}>{inline(p)}</p>)}<Basket/><strong>Fun. Fellowship. Disc Golf.</strong></div></section>
+    <section className={styles.closing} aria-label={'Round '+round+' closing note'} style={presentation&&!presentation.closingPhoto?{gridTemplateColumns:'1fr'}:undefined}>{(!presentation||presentation.closingPhoto)&&<figure><img src={presentation?.closingPhoto??"/rewind/first-half/meal-05.webp"} alt={!presentation||presentation.closingPhoto==="/rewind/first-half/meal-05.webp"?"League players sharing a potluck meal":"Team Clash fellowship"} width={800} height={500} loading="lazy"/></figure>}<div>{edition.closing.map((p,i)=><p key={i}>{inline(p)}</p>)}<EditorialBasket className={styles.basket}/><strong>Fun. Fellowship. Disc Golf.</strong></div></section>
     {edition.challenge.length>0&&<section className={styles.challenge}><div><h2>{edition.challenge[0].replace(/^##\s+/,'')}</h2>{edition.challenge.slice(1).filter(p=>!/^\[.*\]\(https:\/\/ccteamclash\.com\/clash-challenge\)$/.test(p)).map((p,i)=><p key={i}>{inline(p)}</p>)}</div><Link href="/clash-challenge">Play Clash Challenge <span aria-hidden="true">→</span></Link></section>}
     {(!presentation||presentation.originalUrl)&&<div className={styles.endLink}><Link href={originalUrl}>Read the original Round {round} preview</Link></div>}
   </main>;

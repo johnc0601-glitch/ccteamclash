@@ -379,6 +379,7 @@
         "src/app/bring-the-clash/BringTheClash.module.css",
         "src/app/stories/round-4-magazine/page.tsx",
         "src/app/stories/round-4-magazine/Magazine.tsx",
+        "src/components/stories/EditorialBasket.tsx",
         "src/app/stories/round-4-magazine/Magazine.module.css",
         "src/app/stories/round-4-magazine/magazineData.ts",
         "src/app/stories/preview-desk-test/page.tsx",

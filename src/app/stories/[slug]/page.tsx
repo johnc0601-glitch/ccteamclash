@@ -6,6 +6,7 @@ import {unstable_cache} from 'next/cache';
 import {createPublicClient} from '@/lib/supabase/public';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {StoryComments} from '@/components/stories/StoryComments';
+import {EditorialBasket} from '@/components/stories/EditorialBasket';
 import {isRoundRecapBlock, RoundRecapBlock} from '@/components/stories/RoundRecapBlock';
 import type {RecapTeam} from '@/components/stories/RecapMatchdayHeader';
 import challengeStyles from '@/app/clash-challenge/ClashChallenge.module.css';
@@ -314,20 +315,7 @@ function RoundFourWrapUp({paragraph}: {paragraph: string}) {
   return <section className={previewStyles.wrapCard} data-r4-wrap-up aria-label="Round 4 closing note">
     <p className={previewStyles.wrapProse}>{renderInline(closing?.[1] ?? paragraph)}</p>
     {closing && <p className={previewStyles.wrapClosing}>{renderInline(closing[2])}</p>}
-    <svg className={previewStyles.wrapBasket} viewBox="0 0 300 110" width="300" height="110" aria-hidden="true" focusable="false">
-      <g stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 57H106 M194 57H288" strokeWidth="1" opacity=".6"/>
-        <path d="M150 9V101" strokeWidth="3.5"/>
-        <path d="M138 101H162" strokeWidth="3"/>
-        <ellipse cx="150" cy="14" rx="29" ry="5" fill="currentColor" strokeWidth="1"/>
-        <path d="M121 14V22Q150 32 179 22V14" fill="currentColor" opacity=".84" strokeWidth="1.5"/>
-        {[-24,-17,-10,0,10,17,24].map(x=><path key={x} d={`M${150+x} 24 Q${150+x*.9} 47 ${150+x*.25} 62`} strokeWidth="1.5" strokeDasharray="3 1.6"/>)}
-        <ellipse cx="150" cy="60" rx="32" ry="7" strokeWidth="2.5"/>
-        <path d="M118 60L124 75Q150 86 176 75L182 60" strokeWidth="2.5"/>
-        <path d="M122 69Q150 82 178 69" strokeWidth="1.5"/>
-        {[-23,-15,-7,0,7,15,23].map(x=><path key={x} d={`M${150+x} ${64+3*(1-Math.abs(x)/23)}L${150+x*.8} ${76+5*(1-Math.abs(x)/23)}`} strokeWidth="1.3"/>)}
-      </g>
-    </svg>
+    <EditorialBasket className={previewStyles.wrapBasket}/>
     <div className={previewStyles.wrapTagline}>Fun. Fellowship. Disc Golf.</div>
   </section>;
 }

@@ -151,9 +151,9 @@
 :global(html[data-cc-theme="clash86"]) .page .wrapCard .wrapClosing{font-weight:400!important}
 .wrapBasket{
   display:block;
-  width:min(100%,270px);
+  width:min(100%,144px);
   height:auto;
-  margin:clamp(20px,4vw,30px) auto 7px;
+  margin:clamp(12px,3vw,18px) auto 6px;
   color:var(--r4-wrap-accent);
 }
 .wrapTagline{
@@ -163,6 +163,6 @@
   letter-spacing:.012em;
   text-wrap:balance;
 }
-@media(max-width:650px){.wrapCard{border-radius:11px;padding:24px 20px 26px}.wrapBasket{width:min(100%,230px);margin-top:21px}}
+@media(max-width:650px){.wrapCard{border-radius:11px;padding:24px 20px 26px}.wrapBasket{margin-top:14px}}
 :global(html[data-cc-theme="clash86"]) .wrapCard{border-radius:3px;border-color:var(--cc-retro-cyan);--r4-wrap-accent:var(--cc-gold,#daba78)}
 @media print{.wrapCard{break-inside:avoid;box-shadow:none}}
