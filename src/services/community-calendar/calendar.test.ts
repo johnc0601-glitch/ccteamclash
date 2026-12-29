@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calendarDates, easternDate, onDate, registrationState, shiftMonth, sortEvents, isUpcoming, type CalendarEvent} from './calendar';
+import {clubSources, externalEvents} from './catalog';
+
+const example: CalendarEvent = {id:'multi',title:'Two-day tournament',category:'tournament',host:'Organizer',course:'Course',locality:'Town',region:'Region',startDate:'2027-02-20',endDate:'2027-02-21',source:'Disc Golf Scene',url:'https://www.discgolfscene.com/tournaments/NC'};
+test('calendar is Eastern-date anchored at UTC midnight and handles year rollover',()=>{
+  assert.equal(easternDate(new Date('2027-01-01T02:30:00Z')),'2026-12-31');
+  assert.equal(shiftMonth('2026-12',1),'2027-01');
+  assert.equal(shiftMonth('2027-01',-1),'2026-12');
+  assert.equal(calendarDates('2027-01')[0],'2026-12-27');
+  assert.equal(calendarDates('2027-01').at(-1),'2027-02-06');
+  assert.equal(calendarDates('2027-01').length,42);
+});
+test('multi-day tournament appears on both dates; cancelled and completed are not upcoming',()=>{
+  assert.ok(onDate(example,'2027-02-20'));
+  assert.ok(onDate(example,'2027-02-21'));
+  assert.ok(!onDate(example,'2027-02-22'));
+  assert.ok(isUpcoming(example,'2027-02-21'));
+  assert.ok(!isUpcoming({...example,status:'cancelled'},'2027-02-21'));
+  assert.ok(!isUpcoming({...example,status:'completed'},'2027-02-21'));
+});
+test('opening-date snapshots never auto-promise open registration',()=>{
+  const event={...example,registration:'opening' as const,opensOn:'2027-01-11'};
+  assert.equal(registrationState(event,'2027-01-10'),'opening');
+  assert.equal(registrationState(event,'2027-01-11'),'check');
+  assert.equal(registrationState({...example,registration:'waitlist',closesOn:'2027-02-18'},'2027-02-19'),'closed');
+});
+test('external catalogue is unique, source-linked, checked and sorted without mutation',()=>{
+  assert.equal(new Set(externalEvents.map(event=>event.id)).size,externalEvents.length);
+  for(const event of externalEvents){assert.ok(event.url.startsWith('https://'));assert.match(event.startDate,/^\d{4}-\d{2}-\d{2}$/);assert.equal(event.checkedOn,'2026-12-29');assert.ok(!event.endDate||event.endDate>=event.startDate);}
+  assert.ok(clubSources.some(club=>club.name==='JDC of NC'));
+  const sorted=sortEvents(externalEvents);
+  assert.notEqual(sorted,externalEvents);
+  assert.ok(sorted.every((event,i)=>i===0||sorted[i-1].startDate<=event.startDate));
+});

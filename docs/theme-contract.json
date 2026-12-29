@@ -510,6 +510,7 @@
     }
   ],
   "classicOnlyRoutes": [
+    "/calendar",
     "/captain/email",
     "/account/check-email",
     "/account/create",

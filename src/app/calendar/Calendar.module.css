@@ -1,0 +1,112 @@
+.page { max-width: 1440px; padding-top: 28px; padding-bottom: 64px; }
+.hub { --tournament: #bd4b21; --tournament-dark: #8e3215; --clash: #275d9f; --monthly: #31814b; --weekly: #167c82; --youth: #8050a1; --community: #9a7212; --pro: #64737b; min-width: 0; color: var(--cc-text); }
+.hero { padding: 26px 30px; background: #152b31; color: #fff; border-radius: 14px 14px 0 0; border-left: 6px solid #e7a35e; position: relative; overflow: hidden; }
+.hero:after { content: ''; position: absolute; inset: 0 0 0 auto; width: min(38%,420px); opacity: .65; background: repeating-linear-gradient(146deg,transparent 0 38px,#35545a 39px 40px,transparent 41px 80px); pointer-events: none; }
+.hero > div { position: relative; z-index: 1; }
+.hero h1 { margin: 7px 0 7px; color: #fff; font-size: clamp(34px,4.8vw,62px); line-height: .98; letter-spacing: -.045em; font-weight: 850; }
+.hero p:not(.eyebrow) { color: #dce5e6; font-size: 15px; margin: 10px 0 0; }
+.eyebrow { color: #efb77e; margin: 0; font-size: 11px; font-weight: 850; letter-spacing: .13em; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; background: var(--cc-surface); border: 1px solid var(--cc-panel-border); border-top: 0; padding: 6px; scrollbar-width: thin; border-radius: 0 0 12px 12px; }
+.tabs button,.registrationTabs button { flex: 0 0 auto; appearance: none; border: 0; font: inherit; font-size: 13px; font-weight: 800; padding: 12px 16px; min-height: 44px; color: var(--cc-text-muted); background: transparent; border-radius: 7px; cursor: pointer; }
+.tabs button[aria-pressed=true] { background: #152b31; color: #fff; }
+.tabs button:hover:not([aria-pressed=true]),.registrationTabs button:hover:not([aria-pressed=true]) { background: var(--cc-surface-deep); color: var(--cc-text); }
+.filters { margin: 18px 0 24px; display: flex; flex-wrap: wrap; gap: 9px; align-items: flex-end; }
+.filters label { display: grid; gap: 4px; min-width: 135px; flex: 1 1 155px; }
+.filters .search { flex: 2 1 260px; }
+.filters label > span { font-size: 11px; color: var(--cc-text-muted); font-weight: 800; }
+.filters input,.filters select { appearance: auto; min-width: 0; width: 100%; background: var(--cc-surface); color: var(--cc-text); border: 1px solid var(--cc-panel-border); border-radius: 8px; min-height: 44px; padding: 9px 11px; font: inherit; font-size: 14px; }
+.clear,.textAction { border: 0; background: none; color: #27565e; font: inherit; font-weight: 850; font-size: 13px; cursor: pointer; min-height: 44px; padding: 6px 4px; }
+.clear { text-decoration: underline; text-underline-offset: 3px; }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.sectionHeading h2,.directory h2,.calendarToolbar h2 { font-size: clamp(19px,2vw,26px); line-height: 1.1; font-weight: 850; letter-spacing: -.025em; margin: 0; color: var(--cc-text); }
+.featuredSection { margin: 0 0 24px; }
+.featuredGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.eventCard { --event-color: var(--community); position: relative; display: grid; grid-template-columns: 58px minmax(0,1fr); gap: 0; border: 1px solid var(--cc-panel-border); border-left: 4px solid var(--event-color); border-radius: 9px; background: var(--cc-surface); overflow: hidden; min-width: 0; }
+.eventCard[data-category=tournament] { --event-color: var(--tournament); }
+.eventCard[data-category=monthly] { --event-color: var(--monthly); }
+.eventCard[data-category=weekly] { --event-color: var(--weekly); }
+.eventCard[data-category=clash] { --event-color: var(--clash); }
+.eventCard[data-category=youth] { --event-color: var(--youth); }
+.eventCard[data-category=pro] { --event-color: var(--pro); }
+.featuredCard { border-top: 4px solid var(--tournament); border-left: 1px solid var(--cc-panel-border); min-height: 158px; box-shadow: 0 4px 12px #2025230b; }
+.dateRail { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 0; border-right: 1px solid var(--cc-panel-border); padding: 15px 3px 10px; background: var(--cc-surface-raised); }
+.dateRail > span { color: var(--event-color); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
+.dateRail strong { display: block; font-size: 30px; font-weight: 900; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--cc-text); margin: 3px 0 5px; }
+.dateRail small { font-size: 10px; font-weight: 750; color: var(--cc-text-muted); text-align: center; }
+.eventContent { min-width: 0; padding: 12px 13px; display: flex; flex-direction: column; align-items: flex-start; }
+.eventMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+.categoryLabel { font-size: 10px; font-weight: 900; color: var(--event-color); letter-spacing: .04em; text-transform: uppercase; }
+.registration { font-size: 10px; font-weight: 850; padding: 3px 6px; border-radius: 4px; line-height: 1.25; color: #4b5559; background: #e9eeeb; }
+.registration[data-registration=open] { color: #155b34; background: #e0f1e5; }
+.registration[data-registration=opening] { color: #174a83; background: #e0ecfc; }
+.registration[data-registration=waitlist] { color: #884616; background: #fff0dc; }
+.registration[data-registration=closed] { color: #85362c; background: #f8e8e4; }
+.eventContent h3 { font-size: 15px; font-weight: 850; line-height: 1.17; letter-spacing: -.018em; overflow-wrap: anywhere; margin: 7px 0 5px; color: var(--cc-text); }
+.featuredCard h3 { font-size: 17px; }
+.venue,.eventDetails,.opening { margin: 0 0 4px; color: var(--cc-body-text); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.eventDetails { color: var(--cc-text-muted); font-size: 11px; }
+.opening { color: #174a83; font-weight: 800; }
+.eventFooter { margin-top: auto; padding-top: 7px; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; width: 100%; }
+.sourceLink { color: #27565e; font-size: 12px; font-weight: 850; text-decoration: underline; text-underline-offset: 2px; padding: 4px 0; }
+.sourceLink:hover { color: var(--cc-text); }
+.checked { font-size: 10px; color: var(--cc-text-muted); }
+.calendarLayout { display: grid; grid-template-columns: minmax(0,1.75fr) minmax(0,1fr); gap: 14px; align-items: start; }
+.calendarPanel,.dayPanel,.listPanel { min-width: 0; border: 1px solid var(--cc-panel-border); border-radius: 12px; background: var(--cc-surface); }
+.calendarPanel { padding: 14px; }
+.dayPanel { padding: 15px; }
+.calendarToolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; }
+.calendarToolbar p { color: var(--cc-text-muted); margin: 4px 0 0; font-size: 11px; }
+.monthControls { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+.monthControls button { border: 1px solid var(--cc-panel-border); background: var(--cc-surface-raised); color: var(--cc-text); border-radius: 6px; min-width: 38px; min-height: 44px; padding: 0 8px; cursor: pointer; font-weight: 850; font-size: 12px; }
+.monthControls button:first-child,.monthControls button:last-child { font-size: 24px; line-height: 1; }
+.weekdays,.calendarGrid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.weekdays { margin-bottom: 5px; }
+.weekdays span { text-align: center; font-weight: 750; color: var(--cc-text-muted); font-size: 11px; }
+.day { --day-bg: var(--cc-surface-raised); box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; min-width: 0; min-height: 94px; padding: 5px; background: var(--day-bg); color: var(--cc-text); border: 1px solid var(--cc-panel-border); border-radius: 7px; cursor: pointer; overflow: hidden; font: inherit; }
+.day[data-outside=true] { opacity: .52; }
+.day[data-today=true] .dayNumber { color: #20636c; text-decoration: underline; text-underline-offset: 3px; }
+.day[data-tournament=true] { --day-bg: #fff5ec; border-color: #e5bc9f; }
+.day[aria-pressed=true] { opacity: 1; outline: 2px solid #27565e; outline-offset: -2px; box-shadow: inset 0 0 0 1px #27565e; }
+.day:focus-visible { outline: 3px solid #27565e; outline-offset: 1px; }
+.dayNumber { display: block; font-size: 13px; font-weight: 850; line-height: 1.2; }
+.tournamentBlock,.moreTournaments { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; background: var(--tournament-dark); color: #fff; border-radius: 3px; font-size: 10px; font-weight: 850; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; padding: 4px 3px; }
+.tournamentBlock[data-continuation=true] { border-radius: 0 3px 3px 0; }
+.moreTournaments { background: #f4dbca; color: #702b11; }
+.otherEvents { display: flex; align-items: center; gap: 3px; margin-top: auto; font-size: 10px; font-weight: 850; color: var(--cc-text-muted); flex-wrap: wrap; }
+.otherEvents i,.legend i { display: inline-block; background: var(--community); border-radius: 3px; width: 8px; height: 8px; flex: 0 0 auto; }
+.otherEvents i[data-category=tournament],.legend i[data-category=tournament] { background: var(--tournament-dark); }
+.otherEvents i[data-category=clash],.legend i[data-category=clash] { background: var(--clash); }
+.otherEvents i[data-category=monthly],.legend i[data-category=monthly] { background: var(--monthly); }
+.otherEvents i[data-category=weekly],.legend i[data-category=weekly] { background: var(--weekly); }
+.otherEvents i[data-category=youth],.legend i[data-category=youth] { background: var(--youth); }
+.otherEvents i[data-category=pro],.legend i[data-category=pro] { background: var(--pro); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; }
+.legend span { display: flex; align-items: center; gap: 4px; color: var(--cc-text-muted); font-size: 10px; font-weight: 750; }
+.count { flex-shrink: 0; color: #27565e; font-size: 11px; font-weight: 850; background: #e6eeec; border-radius: 5px; padding: 5px 7px; }
+.eventList { display: grid; gap: 8px; }
+.listPanel { padding: 18px; }
+.listPanel .eventCard { grid-template-columns: 78px minmax(0,1fr); }
+.listPanel .eventContent { padding: 14px 17px; }
+.listPanel .eventContent h3 { font-size: 19px; }
+.listPanel .dateRail strong { font-size: 37px; }
+.registrationTabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; }
+.registrationTabs button { min-height: 40px; border: 1px solid var(--cc-panel-border); font-size: 12px; padding: 7px 10px; }
+.registrationTabs button[aria-pressed=true] { background: #152b31; border-color: #152b31; color: #fff; }
+.sourceNote,.directory > p,.notice { color: var(--cc-text-muted); font-size: 12px; line-height: 1.5; margin: 8px 0 12px; }
+.notice { border-left: 3px solid var(--tournament); background: var(--cc-surface); padding: 8px 12px; }
+.notice a { text-decoration: underline; }
+.empty { padding: 16px 12px; border: 1px dashed var(--cc-panel-border); border-radius: 8px; font-size: 13px; color: var(--cc-text-muted); margin: 0; }
+.regionLinks { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 17px; font-size: 13px; font-weight: 850; color: #27565e; }
+.regionLinks a { text-decoration: underline; text-underline-offset: 3px; }
+.directory { border-top: 1px solid var(--cc-panel-border); margin-top: 24px; padding-top: 18px; }
+.clubGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.clubCard { display: grid; gap: 4px; align-content: start; padding: 12px; min-width: 0; border: 1px solid var(--cc-panel-border); border-radius: 8px; background: var(--cc-surface-raised); }
+.clubCard strong { font-weight: 850; font-size: 14px; overflow-wrap: anywhere; }
+.clubCard small { color: var(--cc-text-muted); font-size: 11px; }
+.clubCard > span:not(.sourceLink) { color: var(--cc-body-text); font-size: 12px; line-height: 1.4; }
+.sourcesFooter { color: var(--cc-text-muted); border-top: 1px solid var(--cc-panel-border); margin-top: 26px; padding: 12px 0 0; font-size: 12px; line-height: 1.5; }
+.sourcesFooter p { margin: 3px 0; }
+.hub :is(button,a,input,select):focus-visible { outline: 2px solid #27565e; outline-offset: 3px; }
+@media(max-width: 1020px){.calendarLayout{grid-template-columns:1fr}.dayPanel .eventList{grid-template-columns:repeat(2,minmax(0,1fr))}.featuredGrid{gap:7px}.featuredCard{grid-template-columns:48px minmax(0,1fr)}.featuredCard .eventContent{padding:9px}.featuredCard h3{font-size:15px}.clubGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width: 680px){.page{width:calc(100% - 20px);padding:14px 0 40px}.hero{padding:20px 17px}.hero h1{font-size:34px;line-height:1.05}.hero p:not(.eyebrow){font-size:13px}.tabs{padding:4px}.tabs button{padding:10px 12px;font-size:12px}.filters{margin:12px 0 16px;gap:7px}.filters .search{flex-basis:100%}.filters label{flex-basis:calc(50% - 6px);min-width:0}.filters select,.filters input{font-size:16px}.featuredSection{margin-bottom:18px}.featuredGrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:1px 1px 8px;scrollbar-width:thin}.featuredCard{flex:0 0 min(92%,330px);scroll-snap-align:start;min-height:150px}.calendarPanel{padding:8px}.calendarToolbar{padding:3px 2px}.calendarToolbar h2{font-size:21px}.monthControls{gap:3px}.monthControls button{min-width:32px;padding:0 6px}.calendarGrid,.weekdays{gap:2px}.day{min-height:68px;padding:3px 2px;gap:2px;border-radius:4px}.dayNumber{font-size:12px}.tournamentBlock,.moreTournaments{font-size:9px;line-height:1.1;padding:3px 2px;min-height:0;overflow-wrap:normal;word-break:break-word;-webkit-line-clamp:2}.otherEvents{gap:2px;font-size:9px}.otherEvents i{width:6px;height:6px}.legend{gap:5px 9px}.legend span{font-size:9px}.dayPanel{padding:12px}.dayPanel .eventList{grid-template-columns:1fr}.sectionHeading h2,.directory h2{font-size:20px}.listPanel{padding:12px}.listPanel .eventCard{grid-template-columns:54px minmax(0,1fr)}.listPanel .eventContent{padding:10px}.listPanel .eventContent h3{font-size:16px}.listPanel .dateRail strong{font-size:29px}.clubGrid{grid-template-columns:1fr}.sourceLink{display:inline-flex;align-items:center;min-height:32px}.regionLinks a{padding:5px 0}.registrationTabs{gap:4px}.registrationTabs button{font-size:11px}.count{font-size:10px}}
+@media(max-width:360px){.hero h1{font-size:30px}.calendarToolbar h2{font-size:19px}.monthControls button{min-width:29px}.day{min-height:62px}.tournamentBlock,.moreTournaments{font-size:8px}.sectionHeading h2{font-size:18px}}
