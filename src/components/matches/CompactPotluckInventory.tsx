@@ -11,7 +11,7 @@ export function CompactPotluckInventory({menu,readOnly=false}:{menu:Menu;readOnl
 
   return <>
     <div className={styles.heading}>
-      <h2>{readOnly?'Recorded contributions':'Team inventory'}</h2>
+      <h2>{readOnly?'Recorded contributions':'What we’re bringing'}</h2>
       <span className={styles.total}>{menu.itemCount} {menu.itemCount===1?'item':'items'} · {filled.length}/{menu.groups.length} categories</span>
     </div>
     {filled.length>0?<div className={styles.menu}>

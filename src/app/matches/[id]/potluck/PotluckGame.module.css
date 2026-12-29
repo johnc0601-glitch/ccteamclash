@@ -135,3 +135,8 @@
 }
 @media(max-width:360px) { .crest { width: 56px; height: 56px; } .crest img { width: 50px; height: 50px; } .heroLine { gap: 8px; } }
 @media print { .printPage .returnButton { display: none; } .printPage { padding: 0; } }
+
+/* Player view: browse the menu before contributing; mobile keeps DOM order. */
+@media(min-width:721px) {
+  .columns[data-view="player"] { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+}
