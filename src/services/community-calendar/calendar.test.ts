@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarDates, easternDate, onDate, registrationState, shiftMonth, sortEvents, isUpcoming, type CalendarEvent} from './calendar';
+import {calendarDates, easternDate, onDate, registrationState, shiftMonth, sortEvents, isUpcoming, needsVerification, withinPilot, type CalendarEvent} from './calendar';
 import {clubSources, externalEvents} from './catalog';
 
 const example: CalendarEvent = {id:'multi',title:'Two-day tournament',category:'tournament',host:'Organizer',course:'Course',locality:'Town',region:'Region',startDate:'2027-02-20',endDate:'2027-02-21',source:'Disc Golf Scene',url:'https://www.discgolfscene.com/tournaments/NC'};
@@ -21,7 +21,7 @@ test('multi-day tournament appears on both dates; cancelled and completed are no
   assert.ok(!isUpcoming({...example,status:'completed'},'2027-02-21'));
 });
 test('opening-date snapshots never auto-promise open registration',()=>{
-  const event={...example,registration:'opening' as const,opensOn:'2027-01-11'};
+  const event={...example,registration:'opening' as const,opensOn:'2027-01-11',checkedOn:'2027-01-10'};
   assert.equal(registrationState(event,'2027-01-10'),'opening');
   assert.equal(registrationState(event,'2027-01-11'),'check');
   assert.equal(registrationState({...example,registration:'waitlist',closesOn:'2027-02-18'},'2027-02-19'),'closed');
@@ -34,3 +34,7 @@ test('external catalogue is unique, source-linked, checked and sorted without mu
   assert.notEqual(sorted,externalEvents);
   assert.ok(sorted.every((event,i)=>i===0||sorted[i-1].startDate<=event.startDate));
 });
+
+import {duplicateEvent,mergeEvents,validateCalendarEvent} from './maintenance';
+test('verification windows and stale registration are conservative',()=>{ const event={...example,startDate:'2027-01-12',endDate:'2027-01-12',registration:'open' as const,checkedOn:'2027-01-02'};assert.equal(needsVerification(event,'2027-01-05'),true);assert.equal(registrationState(event,'2027-01-05'),'check');assert.equal(needsVerification({...event,checkedOn:'2027-01-05'},'2027-01-05'),false);assert.equal(needsVerification({...event,source:'CCTeamClash'},'2027-01-05'),false);assert.ok(withinPilot(event));assert.ok(!withinPilot({...event,startDate:'2027-04-01',endDate:'2027-04-01'}));});
+test('validated edits override seeds, retain cancellation, and prevent duplicate dates',()=>{const changed=validateCalendarEvent({...example,status:'cancelled'});assert.equal(mergeEvents([example],[changed])[0].status,'cancelled');assert.ok(duplicateEvent({...example,id:'other'},[example]));assert.throws(()=>validateCalendarEvent({...example,url:'javascript:alert(1)'}));assert.throws(()=>validateCalendarEvent({...example,startDate:'2027-02-30'}));assert.throws(()=>validateCalendarEvent({...example,category:'clash'}));});

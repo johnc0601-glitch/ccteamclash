@@ -40,6 +40,7 @@ export const OFFICE_SECTIONS = {
     description: 'Plan league dates, matchups, and course assignments.',
     href: '/office/schedule',
   },
+  communityCalendar: {title:'Community Calendar',description:'Maintain source-linked regional events and review stale listings.',href:'/office/community-calendar'},
   results: {
     title: 'Results',
     description: 'Record completed matches and review submitted scores.',

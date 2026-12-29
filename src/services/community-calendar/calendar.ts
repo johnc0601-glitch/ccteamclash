@@ -1,5 +1,5 @@
 export type Category = 'tournament' | 'monthly' | 'weekly' | 'clash' | 'youth' | 'community' | 'pro';
-export type Source = 'Disc Golf Scene' | 'UDisc' | 'CCTeamClash' | 'Club website' | 'DGPT';
+export type Source = 'Disc Golf Scene' | 'UDisc' | 'CCTeamClash' | 'Club website' | 'Facebook' | 'DGPT';
 export type Registration = 'open' | 'opening' | 'waitlist' | 'closed' | 'invite' | 'check';
 
 /** Dates are Eastern local calendar dates, not UTC timestamps. End date is inclusive. */
@@ -19,6 +19,7 @@ export type CalendarEvent = {
   source: Source;
   url: string;
   checkedOn?: string;
+  previousDate?: string;
   registration?: Registration;
   opensOn?: string;
   opensTime?: string;
@@ -75,9 +76,22 @@ export function isUpcoming(event: CalendarEvent, today: string) {
 export function sortEvents(events: CalendarEvent[]) {
   return [...events].sort((a,b) => a.startDate.localeCompare(b.startDate) || Number(b.category === 'tournament') - Number(a.category === 'tournament') || a.title.localeCompare(b.title));
 }
+export const PILOT_START = '2027-01-01';
+export const PILOT_END = '2027-03-31';
+export function withinPilot(event: CalendarEvent) {
+  return event.startDate <= PILOT_END && (event.endDate ?? event.startDate) >= PILOT_START;
+}
+/** Recheck dates are calendar days, not evidence that a source was updated. */
+export function needsVerification(event: CalendarEvent, today: string): boolean {
+  if(event.source==='CCTeamClash'||event.status==='completed'||event.status==='cancelled'||(event.endDate??event.startDate)<today) return false;
+  if(!event.checkedOn || event.checkedOn>today) return true;
+  const due = event.startDate <= addDays(today,7) ? 1 : event.startDate <= addDays(today,30) ? 3 : 7;
+  return addDays(event.checkedOn,due)<=today || Boolean(event.registration==='opening'&&event.opensOn&&event.opensOn<=today&&event.checkedOn<event.opensOn);
+}
 export function registrationState(event: CalendarEvent, today: string): Registration {
   if (event.status === 'cancelled' || event.status === 'completed' || (event.endDate ?? event.startDate) < today || (event.closesOn && event.closesOn < today)) return 'closed';
   if (event.registration === 'opening' && event.opensOn && event.opensOn <= today) return 'check';
+  if (needsVerification(event,today)) return 'check';
   return event.registration ?? 'check';
 }
 export function formatDate(iso: string, options: Intl.DateTimeFormatOptions = {weekday:'short', month:'short', day:'numeric'}) {
