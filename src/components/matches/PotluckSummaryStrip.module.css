@@ -55,12 +55,47 @@
   line-height: 1.25;
   color: var(--potluck-muted, #c3d2df);
 }
-.breakdown span {
+.breakdown > span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
 }
 .breakdown i { width: 6px; height: 6px; border-radius: 2px; background: var(--potluck-side, #79d9ad); }
-.breakdown span:nth-child(2) i { background: var(--potluck-action, #a1bbcf); }
-.breakdown span:nth-child(3) i { background: var(--potluck-deep, #26374a); border: 1px solid var(--potluck-action, #a1bbcf); }
+.breakdown > span:nth-child(2) i { background: var(--potluck-action, #a1bbcf); }
+.unansweredCount i, .unansweredToggle i { background: var(--potluck-deep, #26374a); border: 1px solid var(--potluck-action, #a1bbcf); }
+
+/* Native disclosure keeps the response strip compact until a captain opens it. */
+.unansweredDetails { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.unansweredDetails[open] { flex-basis: 100%; }
+.unansweredToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--potluck-action, #a1bbcf);
+  border-radius: var(--potluck-radius-sm, 6px);
+  background: var(--potluck-raised, var(--panel, #182738));
+  color: var(--ink, #eef5fb);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.unansweredToggle::-webkit-details-marker { display: none; }
+.unansweredToggle:focus-visible {
+  outline: 2px solid var(--potluck-focus, var(--gold, #f4c86d));
+  outline-offset: 2px;
+}
+.chevron { font-size: 16px; line-height: 1; }
+.unansweredDetails[open] .chevron { transform: rotate(180deg); }
+.unansweredList {
+  margin: 6px 0 0;
+  padding: 5px 10px 5px 26px;
+  border: 1px solid var(--edge, #34485c);
+  border-radius: var(--potluck-radius-sm, 6px);
+  background: var(--potluck-raised, var(--panel, #182738));
+  color: var(--ink, #eef5fb);
+  overflow-wrap: anywhere;
+}
+.unansweredList li { padding: 4px 0; font-size: 13px; }
