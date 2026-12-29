@@ -6,7 +6,7 @@ import type {PublicDirectoryData} from '@/services/public/PublicDirectoryDataSer
 import type {Team} from '@/models/Team';
 import type {Course} from '@/domain/course/Course';
 import {RoundFourMotion} from '../[slug]/RoundFourMotion';
-import {archivedSeries,ORIGINAL_URL,SUNDAY_SLUG,type MagazineChapter,type MagazineEdition} from './magazineData';
+import {archivedSeries,ORIGINAL_URL,SUNDAY_SLUG,roundFourCoverDate,type MagazineChapter,type MagazineEdition} from './magazineData';
 import styles from './Magazine.module.css';
 
 const cover='/stories/round-4-cougar-country.webp';
@@ -87,7 +87,7 @@ export function Magazine({edition,directory,presentation}:{edition:MagazineEditi
     <RoundFourMotion/>
     <div className={styles.editionNav}>{(!presentation||presentation.originalUrl)&&<Link href={originalUrl}><span aria-hidden="true">←</span> Original preview</Link>}<span>{presentation?.season??"2026–27"} Season</span></div>
     <header className={styles.cover} style={presentation&&!presentation.cover?{gridTemplateColumns:'1fr'}:undefined}>
-      <div className={styles.coverText}><div className={styles.kicker}>Matchday Magazine</div><h1>Round {round}<span>Preview</span></h1><div className={styles.coverRule}/><p className={styles.coverDeck}>{presentation?.deck??'Four matches. Three courses.'}</p><span className={styles.coverDate}>{presentation?.date??'January 2–3, 2027'}</span></div>
+      <div className={styles.coverText}><div className={styles.kicker}>Matchday Magazine</div><h1>Round {round}<span>Preview</span></h1><div className={styles.coverRule}/><p className={styles.coverDeck}>{presentation?.deck??'Four matches. Three courses.'}</p><span className={styles.coverDate}>{presentation?.date??roundFourCoverDate(edition.chapters)??'See matchup dates below'}</span></div>
       {(!presentation||presentation.cover)&&<figure className={styles.coverPhoto}><img src={presentation?.cover?.src??cover} alt={presentation?.cover?.alt??"Cougar Country hole 7, winter artwork with the official Team Clash logo"} width={1672} height={941} fetchPriority="high"/>{(!presentation||presentation.cover?.src===cover)&&<figcaption>AI-assisted winter artwork · Source: hotrod62 via <a href="https://udisc.com/courses/cougar-country-7ZvT" target="_blank" rel="noreferrer">UDisc</a></figcaption>}</figure>}
     </header>
     <div className={styles.opening}>{edition.opening.map((p,i)=><p key={i} className={i===0?styles.openingLead:undefined}>{i===0?strip(p):inline(p)}</p>)}</div>

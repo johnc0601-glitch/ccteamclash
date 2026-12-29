@@ -1,6 +1,6 @@
 'use server';
 
-import {revalidatePath, revalidateTag} from 'next/cache';
+import {revalidatePath, updateTag} from 'next/cache';
 import type {Course} from '@/domain/course/Course';
 import {SupabaseCourseRepository} from '@/domain/course/SupabaseCourseRepository';
 import {SupabaseLaunchRepository} from '@/domain/launch/SupabaseLaunchRepository';
@@ -99,8 +99,9 @@ export async function saveMatchLogistics(
   const identities = await getMatchPublicIdentities(supabase as any, [match.id]);
   const identity = identities.get(match.id) ?? {matchId: match.id, publicSlug: null};
 
-  revalidateTag('public:schedule', 'max');
-  revalidateTag('public:homepage', 'max');
+  // Logistics edits must be visible on the next read, not stale-while-revalidate.
+  updateTag('public:schedule');
+  updateTag('public:homepage');
   revalidatePath('/');
   revalidatePath('/schedule');
   revalidatePath(`/matches/${encodeURIComponent(match.id)}`);

@@ -1,6 +1,8 @@
 import type {Metadata} from 'next';
 import {getPublicDirectoryData} from '@/services/public/PublicDirectoryDataService';
-import {requireStoryCommissioner} from '@/services/stories/StoryEditorAccess';
+import {requireStoryCommissioner,StoryAccessError} from '@/services/stories/StoryEditorAccess';
+import {redirect} from 'next/navigation';
+import {accountReturnSignInHref} from '@/domain/auth/AccountReturnPath';
 import {PreviewDeskEditor} from '@/services/preview-desk/PreviewDeskEditor';
 import {availableRounds,importDraft,type Draft} from '@/services/preview-desk/PreviewDesk';
 import {loadPreviewDeskFacts} from '@/services/preview-desk/loadPreviewDeskFacts';
@@ -9,7 +11,11 @@ import {saveDraftVersion} from './actions';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:'Preview Desk | Commissioner Office',robots:{index:false,follow:false}};
 export default async function Page(){
- const {supabase}=await requireStoryCommissioner();
+ const access=await requireStoryCommissioner().catch(error=>{
+  if(error instanceof StoryAccessError)redirect(accountReturnSignInHref(error.status===401?'/office/preview-desk':undefined,error.status===401?'Commissioner sign-in required.':'Approved commissioner access is required.'));
+  throw error;
+ });
+ const {supabase}=access;
  if(!isDeskEnvironment())return <p role="alert">The Preview Desk database is not configured for this deployment.</p>;
  let facts:Awaited<ReturnType<typeof loadPreviewDeskFacts>>;
  try{facts=await loadPreviewDeskFacts(supabase);}catch(error){console.error('Preview Desk data unavailable',error instanceof Error?error.message:'Database read failed');return <section><h1>Preview Desk</h1><p role="alert">Current league data could not be loaded. Reload the page before editing; no stale or sample data will be substituted.</p></section>;}

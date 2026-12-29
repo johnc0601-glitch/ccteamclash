@@ -8,7 +8,7 @@ export function createAccessRequestGuard(){
  };
 }
 
-/** Suppress overlapping passive events and recently successful reads. Explicit invalidations bypass the window. */
+/** Coalesce overlapping reads; explicit invalidations bypass only the cooldown. */
 export function shouldRefreshAccess({inFlight,lastSuccess,now,force=false}:{inFlight:boolean;lastSuccess:number|null;now:number;force?:boolean}){
- return force||(!inFlight&&(lastSuccess===null||now-lastSuccess>=5000||now<lastSuccess));
+ return !inFlight&&(force||lastSuccess===null||now-lastSuccess>=5000||now<lastSuccess);
 }

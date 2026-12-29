@@ -9,6 +9,8 @@ on:
       - 'next.config.ts'
       - '.github/workflows/staging-runtime-smoke.yml'
       - 'package*.json'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       authenticated:
@@ -19,10 +21,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: staging-runtime-smoke
+  group: staging-runtime-smoke-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

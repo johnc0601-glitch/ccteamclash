@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import type {HeaderAccessState} from '@/components/HeaderAccessProvider';
 import {createClient} from '@/lib/supabase/server';
+import {isAuthRefreshConflict} from '@/lib/supabase/authRefreshConflict';
 import {readOrganization,organizationEnabled} from '@/services/clubhouse/OrganizationStore';
 import {organizationTasks,unansweredPolls} from '@/services/home/HomeTeamActions';
 
@@ -22,8 +23,9 @@ export async function GET() {
   // Clubhouse tables are newer than the checked-in generated database types.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const clubhouseDb = supabase as any;
-  const {data: {user}} = await supabase.auth.getUser();
+  const {data: {user},error:authError} = await supabase.auth.getUser();
 
+  if (isAuthRefreshConflict(authError)) return NextResponse.json({error:'Session refreshing'},{status:503,headers:{...headers,'Retry-After':'1'}});
   if (!user) return NextResponse.json(SIGNED_OUT,{headers});
 
   const signedIn: HeaderAccessState = {...SIGNED_OUT, isSignedIn: true};

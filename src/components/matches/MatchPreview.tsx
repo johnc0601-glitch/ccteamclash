@@ -5,6 +5,10 @@ import {saveMatchPreview} from './matchPreviewActions';
 import styles from './MatchPreview.module.css';
 import {PILOT_MATCH_ID} from '@/services/matches/MatchBriefingData';
 import {MatchBriefingEditorial} from './MatchBriefing';
+import {readerPreviewHref} from '@/services/stories/storyPresentation';
+import {getStoryBySlug} from '@/services/stories/StoryService';
+import {getPublicMatchHref} from '@/services/matches/MatchPublicIdentity';
+import {parseMagazine,synchronizePreviewSpotlights} from '@/app/stories/round-4-magazine/magazineData';
 
 type MatchPreviewRow = {
   excerpt: string;
@@ -71,7 +75,19 @@ export async function MatchPreview({matchId, matchday, readOnly = false, compact
   const excerpt = preview?.excerpt?.trim() ?? '';
   if (!compact && !excerpt && !canEdit) return readOnly ? <p>No saved preview is available for this match.</p> : null;
 
-  const storyUrl = safeStoryUrl(preview?.story_url);
+  const savedStoryUrl = safeStoryUrl(preview?.story_url);
+  const storyUrl = savedStoryUrl ? readerPreviewHref(savedStoryUrl) : undefined;
+  let displayExcerpt=excerpt;
+  let sharesSpotlights=false;
+  // Existing saved excerpts retain their editorial independence except for the
+  // approved player highlights. Never infer the fixture from its legacy ID.
+  if(!readOnly&&excerpt&&storyUrl?.split(/[?#]/)[0]==='/stories/round-4-magazine'){
+    try{
+      const [story,href]=await Promise.all([getStoryBySlug('2026-27-round-4-preview'),getPublicMatchHref(db,matchId)]);
+      const chapter=story&&parseMagazine(story.body)?.chapters.find(c=>href==='/matches/'+c.slug);
+      if(chapter){displayExcerpt=synchronizePreviewSpotlights(excerpt,chapter);sharesSpotlights=displayExcerpt!==excerpt;}
+    }catch{ /* Keep the saved excerpt if the published edition is unavailable. */ }
+  }
   const approved = APPROVED_COPY[pairKey(matchday.awayTeam.name, matchday.homeTeam.name)];
   if (compact) {
     const parsed = excerpt.startsWith('BRIEFING\n') ? excerpt.split(/\r?\n\s*\r?\n/) : [];
@@ -79,7 +95,7 @@ export async function MatchPreview({matchId, matchday, readOnly = false, compact
       ? {headline: parsed[1].trim(), story: parsed[2].trim(), watch: parsed[3].replace(/^What to watch:\s*/i,'').trim()}
       : null;
     const compactUrl = storyUrl || (matchId===PILOT_MATCH_ID && excerpt ? '/stories/round-4-magazine' : '');
-    if (!custom) return <section className={styles.card}><h2 className={styles.title}>Match storyline</h2>{excerpt?<PreviewCopy excerpt={excerpt}/>:<p className={styles.empty}>No match preview has been published yet.</p>}{compactUrl?<a className={styles.storyLink} href={compactUrl}>Read Full Preview →</a>:null}{canEdit?<details className={styles.editor}><summary>{excerpt?'Edit':'Add preview'}</summary><form action={saveMatchPreview} className={styles.form}><input type="hidden" name="matchId" value={matchId}/><label>Preview text<textarea name="excerpt" defaultValue={excerpt} maxLength={2000}/></label><label>Full story link<input name="storyUrl" defaultValue={compactUrl} maxLength={600}/></label><button type="submit">Save Preview</button></form></details>:null}</section>;
+    if (!custom) return <section className={styles.card}><h2 className={styles.title}>Match storyline</h2>{excerpt?<PreviewCopy excerpt={displayExcerpt}/>:<p className={styles.empty}>No match preview has been published yet.</p>}{compactUrl?<a className={styles.storyLink} href={compactUrl}>Read Full Preview →</a>:null}{canEdit?<details className={styles.editor}><summary>{excerpt?'Edit':'Add preview'}</summary><form action={saveMatchPreview} className={styles.form}><input type="hidden" name="matchId" value={matchId}/><label>Preview text<textarea name="excerpt" defaultValue={excerpt} maxLength={2000}/></label><label>Full story link<input name="storyUrl" defaultValue={compactUrl} maxLength={600}/></label>{sharesSpotlights?<small>Published magazine spotlights are shared with this matchup.</small>:null}<button type="submit">Save Preview</button></form></details>:null}</section>;
     const editValue = ['BRIEFING', custom.headline, custom.story, 'What to watch: '+custom.watch].join('\n\n');
     return <MatchBriefingEditorial copy={custom} storyUrl={compactUrl} editor={canEdit ? (
       <details className={styles.editor}>
@@ -115,7 +131,7 @@ export async function MatchPreview({matchId, matchday, readOnly = false, compact
                 </label>
                 <label>
                   Full story link (optional)
-                  <input name="storyUrl" defaultValue={preview?.story_url ?? ''} maxLength={600} placeholder="/stories/..." />
+                  <input name="storyUrl" defaultValue={storyUrl ?? ''} maxLength={600} placeholder="/stories/..." />
                 </label>
                 <small>Leave the preview text blank and save to remove this block from the public match page.</small>
                 <button type="submit">Save Preview</button>
@@ -131,7 +147,7 @@ export async function MatchPreview({matchId, matchday, readOnly = false, compact
             <p className={styles.battleLine} data-preview-part="battle">{approved?.battle ?? `${matchday.awayTeam.name} meets ${matchday.homeTeam.name}.`}</p>
             <div className={styles.fullPreview}>
               <div className={styles.fullPreviewBody}>
-                <PreviewCopy excerpt={excerpt} />
+                <PreviewCopy excerpt={displayExcerpt} />
                 {storyUrl ? <a className={styles.storyLink} href={storyUrl}>Read Full Preview →</a> : null}
               </div>
             </div>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type {ReactNode} from 'react';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {getStoryArchive} from '@/services/stories/StoryArchiveService';
-import {formatStoryDate, getStoryPreview} from '@/services/stories/storyPresentation';
+import {formatStoryDate, getStoryPreview, homepageStoryHref} from '@/services/stories/storyPresentation';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +62,7 @@ export default async function Page({searchParams}: {searchParams: SearchParams})
                   <small>{story.category} | {formatStoryDate(story.publishedAt)}</small>
                   <h3>{story.title}</h3>
                   <p>{getStoryPreview(story)}</p>
-                  <Link href={`/stories/${story.slug}`}>Read story -&gt;</Link>
+                  <Link href={homepageStoryHref(story.slug)}>Read story -&gt;</Link>
                 </div>
               </article>
             ))}

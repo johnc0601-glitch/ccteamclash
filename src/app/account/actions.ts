@@ -6,7 +6,7 @@ import {revalidatePath} from 'next/cache';
 import {LaunchService} from '@/domain/launch/LaunchService';
 import {SupabaseLaunchRepository} from '@/domain/launch/SupabaseLaunchRepository';
 import {createClient} from '@/lib/supabase/server';
-import {accountSignInHref,safePotluckReturnPath} from '@/domain/match-roster/PotluckLink';
+import {accountReturnSignInHref,safeAccountReturnPath} from '@/domain/auth/AccountReturnPath';
 
 const FREE_AGENT_TEAM_VALUE = '__free_agent__';
 
@@ -171,18 +171,18 @@ export async function submitSeasonApplication(formData: FormData) {
 }
 
 export async function signInWithPassword(formData: FormData) {
-  const next = safePotluckReturnPath(formData.get('next'));
+  const next = safeAccountReturnPath(formData.get('next'));
   const email = readFormValue(formData, 'email');
   const password = readFormValue(formData, 'password');
-  if (!email) redirect(accountSignInHref(next,'Enter your email address.'));
-  if (!password) redirect(accountSignInHref(next,'Enter your password.'));
+  if (!email) redirect(accountReturnSignInHref(next,'Enter your email address.'));
+  if (!password) redirect(accountReturnSignInHref(next,'Enter your password.'));
   const supabase = await createClient();
   const {error} = await supabase.auth.signInWithPassword({email, password});
   if (error) {
     if (isEmailNotConfirmed(error)) {
       redirect(`/account/check-email?email=${encodeURIComponent(email)}&error=${encodeURIComponent('Your account exists, but your email has not been confirmed. Open the confirmation email we sent you before signing in.')}`);
     }
-    redirect(accountSignInHref(next,getAuthErrorMessage(error)));
+    redirect(accountReturnSignInHref(next,getAuthErrorMessage(error)));
   }
   revalidatePath('/account');
   redirect(next ?? '/account?notice=You are signed in.');

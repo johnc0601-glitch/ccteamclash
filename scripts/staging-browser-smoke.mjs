@@ -19,20 +19,21 @@ for(const profile of profiles){
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await context.route('**/*',route=>{
-   const url=new URL(route.request().url());
-   // Permit localhost and the exact staging API only; block third-party analytics,
-   // external links and any accidental production requests.
-   if(url.origin===base||url.origin===expected)return route.continue();
-   return route.abort();
-  });
+  // Do not intercept allowed same-origin requests. WebKit can reject an
+  // intercepted request while a document is unloading. Continue to block
+  // every third-party or accidental production request.
+  await context.route(url=>url.origin!==base&&url.origin!==expected,route=>route.abort());
   for(const route of routes){
    const response=await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:60000});
    assert.ok(response&&response.ok(),profile.name+' '+route+' returned '+response?.status());
    const nav=page.getByRole('navigation',{name:'Team Clash app navigation'});
    if(app){
+    // The guest Matchday shortcut streams a redirect to Schedule. Test the
+    // settled destination, rather than count links during the redirect.
+    if(route==='/matchday')await page.waitForURL(url=>url.pathname==='/schedule',{timeout:30000});
     await page.locator('html[data-app-surface="true"]').waitFor();
     await nav.waitFor({state:'visible'});
+    await nav.getByRole('link').nth(4).waitFor({state:'visible'});
     assert.equal(await nav.getByRole('link').count(),5);
    }else{
     assert.notEqual(await page.locator('html').getAttribute('data-app-surface'),'true');
@@ -80,7 +81,7 @@ for(const profile of profiles){
   await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cc-theme'));
   console.log('PASS',profile.name,'theme selection and persistence');
   // Guest access is denied independently of optional signed-in QA accounts.
-  for(const path of ['/office','/account/notifications']){
+  for(const path of ['/office','/office/preview-desk','/account/notifications']){
    const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
    assert.ok(response?.ok());
    // App Router may stream a redirect after DOMContentLoaded.
@@ -94,6 +95,12 @@ for(const profile of profiles){
   await page.getByText('Sign in to open Captain Home.',{exact:true}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Pending registrations',exact:true,includeHidden:true}).count(),0);
   console.log('PASS',profile.name,'guest denied /captain');
+  const returnLink=page.getByRole('link',{name:'Open account page'});
+  await returnLink.click();
+  await page.waitForURL(url=>url.pathname==='/account'&&url.searchParams.get('next')==='/captain');
+  await page.locator('#signinEmail:visible').waitFor();
+  assert.equal(await page.locator('input[name=next]').getAttribute('value'),'/captain');
+  console.log('PASS',profile.name,'captain sign-in return path');
   assert.deepEqual(errors,[],profile.name+' uncaught browser errors');
   await context.close();
  }finally{await browser.close();}
