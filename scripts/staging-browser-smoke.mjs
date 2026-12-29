@@ -80,6 +80,15 @@ for(const profile of profiles){
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cc-theme'));
   console.log('PASS',profile.name,'theme selection and persistence');
+  // Read the approved public article seeded in staging; verify the cover and chapter navigation.
+  const magazine=await page.goto(base+'/stories/round-4-magazine',{waitUntil:'domcontentloaded'});
+  assert.ok(magazine?.ok(),profile.name+' Round 4 magazine');
+  const fixtures=page.getByRole('navigation',{name:'Jump to a Round 4 matchup'});
+  await fixtures.waitFor({state:'visible'});
+  assert.equal(await fixtures.getByRole('link').count(),4);
+  assert.equal(await page.locator('[data-r4-chapter]').count(),4);
+  assert.match(await fixtures.innerText(),/January 9|Jan\.? 9/i);
+  console.log('PASS',profile.name,'Round 4 magazine and chapter dates');
   // Guest access is denied independently of optional signed-in QA accounts.
   for(const path of ['/office','/office/preview-desk','/account/notifications']){
    const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
@@ -92,10 +101,10 @@ for(const profile of profiles){
    console.log('PASS',profile.name,'guest denied',path);
   }
   await page.goto(base+'/captain',{waitUntil:'domcontentloaded'});
-  await page.getByText('Sign in to open Captain Home.',{exact:true}).waitFor();
+  await page.locator('main').getByText('Sign in to open Captain Home.',{exact:true}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Pending registrations',exact:true,includeHidden:true}).count(),0);
   console.log('PASS',profile.name,'guest denied /captain');
-  const returnLink=page.getByRole('link',{name:'Open account page'});
+  const returnLink=page.locator('main').getByRole('link',{name:'Open account page'});
   await returnLink.click();
   await page.waitForURL(url=>url.pathname==='/account'&&url.searchParams.get('next')==='/captain');
   await page.locator('#signinEmail:visible').waitFor();
