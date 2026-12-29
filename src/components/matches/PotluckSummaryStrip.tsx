@@ -3,11 +3,12 @@ import styles from './PotluckSummaryStrip.module.css';
 
 type Menu = ReturnType<typeof buildPotluckMenu>;
 
-export function PotluckSummaryStrip({menu}:{menu:Menu}) {
+export function PotluckSummaryStrip({menu,showUnansweredPlayers=false}:{menu:Menu;showUnansweredPlayers?:boolean}) {
   const bringing=menu.contributingCount;
   const none=menu.none.length;
   const answered=bringing+none;
   const attending=menu.attendingCount;
+  const unanswered=menu.unanswered.length;
   const denominator=attending||1;
   const percent=Math.round(answered/denominator*100);
   return <section className={styles.summary} aria-label="Team preparation progress">
@@ -23,7 +24,12 @@ export function PotluckSummaryStrip({menu}:{menu:Menu}) {
       <div className={styles.breakdown}>
         <span><i aria-hidden="true"/>{bringing} bringing</span>
         <span><i aria-hidden="true"/>{none} none</span>
-        <span><i aria-hidden="true"/>{menu.unanswered.length} awaiting</span>
+        {showUnansweredPlayers&&unanswered>0?<details className={styles.unansweredDetails}>
+          <summary className={styles.unansweredToggle}><i aria-hidden="true"/>{unanswered} not answered <span className={styles.chevron} aria-hidden="true">⌄</span></summary>
+          <ul className={styles.unansweredList} aria-label="Attending players who have not answered the potluck question">
+            {[...menu.unanswered].sort((a,b)=>a.playerName.localeCompare(b.playerName)).map(player=><li key={player.playerId}>{player.playerName}</li>)}
+          </ul>
+        </details>:<span className={styles.unansweredCount}><i aria-hidden="true"/>{unanswered} not answered</span>}
       </div>
     </div>
   </section>;

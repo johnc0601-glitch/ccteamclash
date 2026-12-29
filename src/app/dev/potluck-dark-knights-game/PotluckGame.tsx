@@ -97,7 +97,7 @@ export function PotluckGame(){
    <div className={styles.roles} aria-label="Test as"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div>
    <button className={styles.reset} onClick={reset}>Reset demo</button>
   </div>
-  <PotluckSummaryStrip menu={menu}/>
+  <PotluckSummaryStrip key={role} menu={menu} showUnansweredPlayers={role==='captain'}/>
   {message?<p className={styles.status} role="status">{message}</p>:null}
   <div className={styles.columns}>
    <div className={styles.actionColumn}>
@@ -119,7 +119,7 @@ export function PotluckGame(){
    </div>
    <section className={styles.inventory} aria-label="Shared team inventory">
     <CompactPotluckInventory menu={menu}/>
-    {role==='captain'?<div className={styles.followup}><h3>Follow up</h3><div><strong>None ({menu.none.length})</strong><p>{menu.none.map(p=>p.playerName).join(', ')||'None recorded'}</p></div><div><strong>Awaiting response ({menu.unanswered.length})</strong><p>{menu.unanswered.map(p=>p.playerName).join(', ')||'All answered'}</p></div></div>:null}
+    {role==='captain'&&menu.none.length>0?<div className={styles.followup}><strong>Not bringing anything ({menu.none.length})</strong><p>{menu.none.map(p=>p.playerName).join(', ')}</p></div>:null}
     <p className={styles.subtle}>Menu quantities are optional. Counts show pledged items and responses, not guaranteed meal servings.</p>
    </section>
   </div>

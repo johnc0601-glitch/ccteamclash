@@ -266,7 +266,7 @@
         "fractional scores and ties",
         "weather icons and readable wind direction",
         "attendance links and compact web potluck shortcut, including read-only final inventories; preserve existing app shortcut",
-        "Standalone potluck (website and PWA) inherits the active website appearance through shared palette tokens; print and game demos stay Classic-only. Both use a compact inventory with readable contributors, optional amounts, compact empty categories, and one slim home-team potluck response strip; omit overall and opposing-team attendance totals from standalone page and its print preview; retain selection controls and legacy preparation layout",
+        "Standalone potluck (website and PWA) inherits the active website appearance through shared palette tokens; print and game demos stay Classic-only. Both use a compact inventory with readable contributors, optional amounts, compact empty categories, and one slim home-team potluck response strip with a captain-only expandable Not answered list; omit overall and opposing-team attendance totals from standalone page and its print preview; retain selection controls and legacy preparation layout",
         "signed-in roster management and commissioner controls retain selected theme",
         "official results and intro",
         "retro preview paragraph readability, player/CI labels and team-watch headings",

@@ -78,7 +78,7 @@ export function StandalonePotluckGame({matchId,data,canEmailTeam=false}:{matchId
    <Link className={styles.returnButton} href={matchHref}>Back to Matchday</Link>
   </header>
   {canManage&&playerId?<div className={styles.toolbar}><div className={styles.roles} aria-label="Potluck view"><button type="button" data-view="player" aria-pressed={role==='player'} onClick={()=>switchRole('player')}><span aria-hidden="true">{role==='player'?'✓':'○'}</span> Player view</button><button type="button" data-view="captain" aria-pressed={role==='captain'} onClick={()=>switchRole('captain')}><span aria-hidden="true">{role==='captain'?'✓':'○'}</span> Captain view</button></div></div>:null}
-  <PotluckSummaryStrip menu={menu}/>
+  <PotluckSummaryStrip key={role} menu={menu} showUnansweredPlayers={role==='captain'&&canManage}/>
   {message?<p className={styles.status} role="status">{message}</p>:null}
   {message==='Sign in again to save your potluck.'?<Link className={styles.returnButton} href={accountSignInHref(shareHref)}>Sign in and return to potluck</Link>:null}
   <div className={styles.columns}>
@@ -103,7 +103,7 @@ export function StandalonePotluckGame({matchId,data,canEmailTeam=false}:{matchId
    </div>
    <section className={styles.inventory} aria-label="Shared team inventory">
     <CompactPotluckInventory menu={menu} readOnly={data.readOnly}/>
-    {role==='captain'&&canManage?<div className={styles.followup}><h3>{data.readOnly?'Response summary':'Follow up'}</h3><div><strong>None ({menu.none.length})</strong><p>{menu.none.map(p=>p.playerName).join(', ')||'None recorded'}</p></div><div><strong>Awaiting response ({menu.unanswered.length})</strong><p>{menu.unanswered.map(p=>p.playerName).join(', ')||'All answered'}</p></div></div>:null}
+    {role==='captain'&&canManage&&menu.none.length>0?<div className={styles.followup}><strong>Not bringing anything ({menu.none.length})</strong><p>{menu.none.map(p=>p.playerName).join(', ')}</p></div>:null}
     <p className={styles.subtle}>Menu quantities are optional. Counts show pledged items and responses, not guaranteed meal servings.</p>
    </section>
   </div>
