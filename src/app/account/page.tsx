@@ -3,7 +3,7 @@ import {requestStatisticsSnapshot} from '@/services/statistics/requestStatistics
 import {SupabaseStatisticsRepository} from '@/services/statistics/SupabaseStatisticsRepository';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
-import {safePotluckReturnPath} from '@/domain/match-roster/PotluckLink';
+import {safeAccountReturnPath} from '@/domain/auth/AccountReturnPath';
 import {PlayerRecordSelect} from '@/components/launch/PlayerRecordSelect';
 import {InstallTeamClashCard} from '@/components/InstallTeamClashCard';
 import {ThemeToggle} from '@/components/ThemeToggle';
@@ -65,7 +65,7 @@ export default async function AccountPage({searchParams}: AccountPageProps) {
   const params = searchParams ? await searchParams : {};
   const notice = readAccountParam(params.notice);
   const error = readAccountParam(params.error);
-  const next = safePotluckReturnPath(readAccountParam(params.next));
+  const next = safeAccountReturnPath(readAccountParam(params.next));
 
   if (!hasSupabaseConfig()) {
     return (

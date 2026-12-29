@@ -6,6 +6,8 @@ on:
       - integration/unified-app-2026-12-02
       - release/unified-app-2026-12-03
       - main
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,6 +15,7 @@ permissions:
 
 jobs:
   verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,6 +45,8 @@ jobs:
         run: node --loader ./scripts/ts-paths-loader.mjs --test src/services/statistics/SupabaseStatisticsRepository.test.ts src/services/statistics/requestStatisticsSnapshot.test.ts src/services/public/PublicPlayerService.test.ts src/services/playerHistory/PlayerMatchHistoryService.test.ts src/core/resultPublicationRefresh.test.ts src/domain/history/SupabaseHistoricalPlayerMatchupRepository.test.ts
       - name: Matchday import and presentation tests
         run: npm run test:matchday-review
+      - name: Stabilization regression tests
+        run: node --loader ./scripts/ts-paths-loader.mjs --test src/lib/supabase/authRefreshConflict.test.ts src/domain/auth/AccountReturnPath.test.ts src/app/stories/round-4-magazine/magazineData.test.ts src/services/stories/storyPresentation.test.ts
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Website compilation

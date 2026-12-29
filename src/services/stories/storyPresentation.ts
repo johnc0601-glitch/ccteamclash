@@ -41,3 +41,16 @@ export function storyDateInputValue(publishedAt: string | null): string {
 export function homepageStoryHref(slug: string): string {
   return slug === '2026-27-round-4-preview' ? '/stories/round-4-magazine' : `/stories/${slug}`;
 }
+
+/** Replace the legacy Round 4 link only on our own origins. Preserve anchors. */
+export function readerPreviewHref(value: string): string {
+  try {
+    const url = new URL(value,'https://ccteamclash.com');
+    const local = value.startsWith('/')&&!value.startsWith('//') ||
+      ['https://ccteamclash.com','https://www.ccteamclash.com','https://app.ccteamclash.com'].includes(url.origin);
+    if (local && url.pathname === '/stories/2026-27-round-4-preview') {
+      return homepageStoryHref('2026-27-round-4-preview')+url.search+url.hash;
+    }
+  } catch { /* Preserve existing safe links. */ }
+  return value;
+}

@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
+import {accountReturnSignInHref} from '@/domain/auth/AccountReturnPath';
 import {OfficeNav} from '@/components/commissioner/OfficeNav';
 import {SupabaseLaunchRepository} from '@/domain/launch/SupabaseLaunchRepository';
 import {hasSupabaseConfig} from '@/lib/supabase';
@@ -51,7 +52,7 @@ async function requireCommissionerAccess() {
   const {data: {user}} = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/account?error=Sign%20in%20with%20an%20approved%20commissioner%20account.');
+    redirect(accountReturnSignInHref('/office','Sign in with an approved commissioner account.'));
   }
 
   const repository = new SupabaseLaunchRepository(supabase);

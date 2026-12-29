@@ -224,7 +224,7 @@ function easternDateKey(date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-function AccessMessage({message}: {message: string}) {return <section className={styles.alert}><strong>{message}</strong><p className={styles.muted}>Sign in with the account your commissioner approved for captain access.</p><Link href="/account">Open account page</Link></section>;}
+function AccessMessage({message}: {message: string}) {return <section className={styles.alert}><strong>{message}</strong><p className={styles.muted}>Sign in with the account your commissioner approved for captain access.</p><Link href={message==='Sign in to open Captain Home.'?'/account?next=%2Fcaptain':'/account'}>Open account page</Link></section>;}
 
 async function getCaptainData(): Promise<{ok: true; team: LaunchTeam; roster: CaptainRosterPlayer[]; events: CaptainMatchEvent[]; pendingApplications: TeamApplication[]; season: CaptainSeason | null} | {ok: false; message: string}> {
   if (!hasSupabaseConfig()) return {ok: false, message: 'League accounts are not configured yet.'};

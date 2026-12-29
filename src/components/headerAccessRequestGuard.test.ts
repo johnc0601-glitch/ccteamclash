@@ -19,5 +19,6 @@ test('passive refresh events coalesce without delaying explicit invalidation',()
  assert.equal(shouldRefreshAccess({inFlight:true,lastSuccess:null,now:1000}),false);
  assert.equal(shouldRefreshAccess({inFlight:false,lastSuccess:1000,now:1100}),false);
  assert.equal(shouldRefreshAccess({inFlight:false,lastSuccess:1000,now:6000}),true);
- assert.equal(shouldRefreshAccess({inFlight:true,lastSuccess:1000,now:1100,force:true}),true);
+ assert.equal(shouldRefreshAccess({inFlight:true,lastSuccess:1000,now:1100,force:true}),false);
+ assert.equal(shouldRefreshAccess({inFlight:false,lastSuccess:1000,now:1100,force:true}),true);
 });

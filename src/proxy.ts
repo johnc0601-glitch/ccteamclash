@@ -1,6 +1,7 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse, type NextRequest} from 'next/server';
 import {getSupabaseConfig, hasSupabaseConfig} from '@/lib/supabase/config';
+import {isAuthRefreshConflict,refreshClaimsWithRetry} from '@/lib/supabase/authRefreshConflict';
 import type {Database} from '@/lib/supabase/database';
 import {resolveMatchPublicReference} from '@/services/matches/MatchPublicIdentity';
 
@@ -88,12 +89,16 @@ export async function proxy(request: NextRequest) {
   // Public league pages keep personalized access state client-side. A rotated or
   // revoked refresh token is a normal signed-out state, not a request failure.
   try {
-    const {error} = await supabase.auth.getClaims();
-    if (error) {
-      if (!isRefreshTokenNotFound(error)) throw error;
-      pendingCookies = clearStaleSupabaseAuthCookies(request, url, pendingCookies);
-    }
+    await refreshClaimsWithRetry(() => supabase.auth.getClaims());
   } catch (error) {
+    if (isAuthRefreshConflict(error)) {
+      // Another request may be rotating this session. Do not delete its cookies,
+      // admit unverified users, or replay a mutation. Return a retryable response.
+      return new NextResponse('Your session is refreshing. Please try again in a moment.', {
+        status: 503,
+        headers: {'Cache-Control': 'private, no-store', 'Retry-After': '1'},
+      });
+    }
     if (!isRefreshTokenNotFound(error)) throw error;
     pendingCookies = clearStaleSupabaseAuthCookies(request, url, pendingCookies);
   }

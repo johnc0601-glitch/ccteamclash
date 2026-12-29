@@ -51,3 +51,29 @@ export function parseMagazine(body:readonly string[]): MagazineEdition|null {
   if(out.chapters.length!==4 || out.chapters.some(c=>!c.headline||!c.paragraphs.length||!c.watch||c.groups.length!==2||c.groups.some(g=>!g.players.length))||!out.opening.length||!out.closing.length) return null;
   return out;
 }
+
+/** Cover date is derived from the published chapters; never hard-code a two-day range. */
+export function roundFourCoverDate(chapters: readonly Pick<PreviewFixture,'date'>[]): string | undefined {
+  const days=new Set<number>();
+  for(const chapter of chapters){
+    const match=chapter.date.match(/^January\s+(\d{1,2})\s*·/i);
+    const day=match?Number(match[1]):0;
+    if(day<1||day>31)return undefined;
+    days.add(day);
+  }
+  const ordered=[...days].sort((a,b)=>a-b);
+  if(!ordered.length)return undefined;
+  return 'January '+(ordered.length===1?ordered[0]:ordered.length===2?ordered.join(' & '):ordered.slice(0,-1).join(', ')+ ' & '+ordered[ordered.length-1])+', 2027';
+}
+
+/** Share the approved players between the distinct full and concise previews.
+ * Only replace an explicit spotlight block; preserve the saved storyline, watch
+ * question and provenance. The caller must match the canonical fixture slug.
+ */
+export function synchronizePreviewSpotlights(excerpt:string,chapter:MagazineChapter):string {
+  const start=excerpt.search(/^PLAYERS TO WATCH\s+—\s+.+$/im);
+  const end=excerpt.search(/^What to watch:/im);
+  if(start<0||end<=start||chapter.groups.length!==2||chapter.groups.some(g=>!g.players.length))return excerpt;
+  const groups=chapter.groups.map(group=>['PLAYERS TO WATCH — '+group.team.toUpperCase(),...group.players.map(p=>p.name+' — CI '+p.ci+'\n'+p.text)].join('\n\n')).join('\n\n');
+  return excerpt.slice(0,start).trimEnd()+'\n\n'+groups+'\n\n'+excerpt.slice(end);
+}

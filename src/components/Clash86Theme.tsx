@@ -16,6 +16,10 @@ function readAppearance(): AppearanceSnapshot {
 
 // Stable during hydration, including when prerendered before the season.
 function serverAppearance(): AppearanceSnapshot { return 'automatic:classic'; }
+// Do not expose a live-looking selector until its change handler is hydrated.
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 
 function subscribe(callback: () => void) {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -101,6 +105,7 @@ export function ThemeController() {
 export function ThemeSwitcher({allowAccount = false, inMenu = false}: {allowAccount?: boolean; inMenu?: boolean} = {}) {
   const pathname = usePathname();
   const {appearance, preference} = useAppearance();
+  const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
   // Explicit settings/menu mounts must not disappear while App Router resolves
   // the pathname. ThemeController still enforces which routes can be themed.
   if (!allowAccount && !inMenu && !isPublicThemeRoute(pathname)) return null;
@@ -110,6 +115,7 @@ export function ThemeSwitcher({allowAccount = false, inMenu = false}: {allowAcco
       aria-label="Team Clash appearance"
       title="Automatic follows the seasonal theme. Manual choices are saved on this device; account and Office stay Classic."
       data-selected-theme={appearance}
+      disabled={!hydrated}
       value={preference}
       onChange={event => saveAppearance(resolvePreference(event.target.value))}
     >

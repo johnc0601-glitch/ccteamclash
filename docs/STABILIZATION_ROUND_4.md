@@ -1,0 +1,11 @@
+# Round 4 stabilization — December 28, 2026
+- Production website and separate app origin currently use distinct hosting projects. App domain is attached to another Vercel project unavailable to the connected team. Do not change DNS or promote the unified app until both surfaces pass staging and the commissioner approves the app release.
+- Expire home/schedule cache tags immediately on logistics edits. Independent deployments still require their own rollout and cannot share a Next.js cache invalidation.
+- Retry the specific 409 auth refresh conflict once; a persistent conflict returns 503 with Retry-After, without clearing credentials or admitting unverified users. Header access forced refreshes coalesce.
+- Preserve original story/archive URLs and separate match summaries; reader links target the published Round 4 magazine. Its cover date and explicit featured players use the approved article, not copied values.
+- Only the allowed destinations survive password login. All protected pages retain existing authorization. Preview Desk handles expected authorization failures as redirects.
+- Mobile staging smoke runs for same-repository PRs. A redirected guest Matchday route must settle before checking all five app tabs; genuine browser errors still fail the test. Never run this workflow against production. Authenticated staging smoke remains separately opt-in.
+- Staging podcast compatibility: previously missing the table and editor permission schema. Applied existing 20261012104000 and 20261012123500 migrations together as staging_clash_cast_status_schema, and the schema-only portion of 20261020090000 as staging_clash_cast_editor_schema_no_personal_grant (no named account grant). Verified both tables have RLS, one status marker and zero editor grants. Do not reapply on production; the production status table and title column already exist.
+- Do not change roster locks, role rules, scoring logic, email/push delivery, or real production data to stabilize pathways.
+
+- Seeded only the published public Round 4 article in staging with homepage listing disabled, without altering fixtures, accounts, or attendance. Added a rendered magazine and chapter-date smoke check. The appearance selector remains disabled during hydration to prevent lost early input.

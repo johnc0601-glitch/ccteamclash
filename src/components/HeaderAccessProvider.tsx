@@ -45,19 +45,32 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
     let userId:string|null|undefined;
     let request:AbortController|null=null;
     let lastSuccess:number|null=null;
+    let queuedRefresh=false;
+    let retryTimer:ReturnType<typeof setTimeout>|undefined;
     const guard=createAccessRequestGuard();
     const clear=()=>{
-      guard.invalidate();request?.abort();request=null;lastSuccess=null;
+      guard.invalidate();request?.abort();request=null;lastSuccess=null;queuedRefresh=false;
+      if(retryTimer!==undefined){clearTimeout(retryTimer);retryTimer=undefined;}
       if(mounted)setAccess(EMPTY_ACCESS);
     };
-    const refresh=async(force=false)=>{
+    const refresh=async(force=false,retry=false)=>{
       if(!mounted||document.visibilityState==='hidden'||userId===null||!navigator.onLine)return;
+      // A read-triggered update arriving during another request is handled after
+      // it finishes, instead of aborting a request that may be rotating auth cookies.
+      if(request&&force){queuedRefresh=true;return;}
       if(!shouldRefreshAccess({inFlight:Boolean(request),lastSuccess,now:Date.now(),force}))return;
-      request?.abort();
       const controller=new AbortController();request=controller;
       const generation=guard.begin();
       try{
         const response=await fetch('/api/header-access',{cache:'no-store',signal:controller.signal});
+        if(response.status===503&&!retry&&mounted&&guard.current(generation)&&!controller.signal.aborted){
+          // One bounded retry of a transient session-refresh conflict. A
+          // persistent failure still clears access rather than trusting it.
+          setAccess(EMPTY_ACCESS);
+          if(retryTimer!==undefined)clearTimeout(retryTimer);
+          retryTimer=setTimeout(()=>{retryTimer=undefined;void refresh(true,true);},1000);
+          return;
+        }
         if(!response.ok)throw new Error('Access unavailable');
         const next=await response.json() as HeaderAccessState;
         if(mounted&&guard.current(generation)&&!controller.signal.aborted){lastSuccess=Date.now();setAccess(next);}
@@ -65,7 +78,12 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
         // Never retain privileged navigation or private identity on a failed
         // authoritative refresh. A subsequent focus or reconnect retries.
         if(mounted&&guard.current(generation)&&!controller.signal.aborted){lastSuccess=null;setAccess(EMPTY_ACCESS);}
-      }finally{if(request===controller)request=null;}
+      }finally{
+        if(request===controller){
+          request=null;
+          if(queuedRefresh&&mounted){queuedRefresh=false;void refresh(true);}
+        }
+      }
     };
     const passive=()=>{void refresh();};
     const handleRead=()=>{void refresh(true);};
@@ -90,6 +108,7 @@ export function HeaderAccessProvider({children}: {children: ReactNode}) {
     return ()=>{
       mounted=false;guard.invalidate();request?.abort();
       window.clearInterval(timer);
+      if(retryTimer!==undefined)clearTimeout(retryTimer);
       window.removeEventListener('clubhouse-read',handleRead);
       window.removeEventListener('focus',passive);
       window.removeEventListener('pageshow',passive);
