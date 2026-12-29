@@ -16,3 +16,8 @@
 .need button[aria-pressed=true]{background:#1d3e34;color:#a9f0c9;border-color:#79d9ad;box-shadow:inset 0 0 0 1px #79d9ad}
 .page a:focus-visible,.page textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:720px){.hero .returnButton{width:100%}.roles button{font-size:14px}}
+
+/* Player view: browse the menu before contributing; mobile keeps DOM order. */
+@media(min-width:721px) {
+  .columns[data-view="player"] { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+}
