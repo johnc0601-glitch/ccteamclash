@@ -52,8 +52,9 @@ test('persistent singles and doubles contests map into canonical player history 
 
 type Rows = Record<string, Array<Record<string, unknown>>>;
 
-function fakeClient(rows: Rows,cap=1000): SupabaseClient<Database> {
+function fakeClient(rows: Rows,cap=1000,onRead?:(table:string)=>void): SupabaseClient<Database> {
  return {from(table:string){
+  onRead?.(table);
   let selected=[...(rows[table]??[])];
   const orders:string[]=[];
   const query={
@@ -99,4 +100,30 @@ test('all published results survive server row caps and ID batching',async()=>{
  assert.equal(snapshot.statistics[1].overallRecord.losses,65);
  assert.equal(snapshot.ciMovements.get('home-1')?.ciGain,65);
  assert.equal(snapshot.ciMovements.get('away-1'),undefined);
+});
+
+
+test('briefing reads only requested published matches, preserving format facts and avoiding CI queries',async()=>{
+ const rows:Rows={launch_match_results:[],launch_schedule_matches:[],launch_result_contests:[],launch_result_contest_players:[],clash_contest_rating_facts:[]};
+ for(const id of ['match-1','match-2','draft']){
+  rows.launch_match_results.push({match_id:id,home_score:1,away_score:1,status:id==='draft'?'Draft':'Published',published_at:'2026-11-07T20:00Z'});
+  rows.launch_schedule_matches.push({id,season_id:'s',date:'2026-11-07',home_team_id:'home',away_team_id:'away'});
+  rows.launch_result_contests.push({...contest(id+'-d','Doubles','T','T',null,null),match_id:id});
+  rows.launch_result_contest_players.push(player(id+'-d','home-1','Home',1,'Home One','home'),player(id+'-d','away-1','Away',1,'Away One','away'));
+  rows.clash_contest_rating_facts.push({contest_id:id+'-d',match_id:id,player_id:'home-1',ci_delta:3});
+ }
+ const reads:string[]=[];
+ const repository=new SupabaseStatisticsRepository(fakeClient(rows,1,table=>reads.push(table)));
+ const scoped=await repository.getPublishedChallengeResults({matchIds:['match-1','match-1','draft'],includeRatingFacts:false});
+ assert.equal(scoped.length,1);
+ assert.equal(scoped[0].challengeId,'match-1');
+ assert.equal(scoped[0].playerResults.length,2);
+ assert.ok(scoped[0].playerResults.every(p=>p.outcome==='Tie'&&p.format==='Doubles'&&p.ciDelta===undefined));
+ assert.ok(!reads.includes('clash_contest_rating_facts'));
+ reads.length=0;
+ assert.deepEqual(await repository.getPublishedChallengeResults({matchIds:[],includeRatingFacts:false}),[]);
+ assert.deepEqual(reads,[]);
+ const full=await repository.getPublishedChallengeResults();
+ assert.deepEqual(full.map(r=>r.challengeId),['match-1','match-2']);
+ assert.equal(full[0].playerResults.find(p=>p.playerId==='home-1')?.ciDelta,3);
 });

@@ -60,17 +60,17 @@ export async function SiteHeader() {
             <nav className="desktop-nav primary-nav" aria-label="Primary navigation">
               <HeaderPodcastPlayer isNew={podcastIsNew} episodeTitle={podcast.latestEpisodeTitle} episodeUrl={podcast.latestEpisodeUrl} />
               <Link href="/clash-challenge" prefetch={false}>Clash Challenge</Link>
-              <Link href="/schedule" prefetch={false}>Schedule</Link>
-              <Link href="/standings" prefetch={false}>Standings</Link>
-              <Link href="/stats" prefetch={false}>Players</Link>
+              <Link href="/schedule">Schedule</Link>
+              <Link href="/standings">Standings</Link>
+              <Link href="/stats">Players</Link>
               <details className="desktop-more desktop-league" name="cc-desktop-navigation">
                 <summary>League <span aria-hidden="true">▾</span></summary>
                 <div className="desktop-more-menu">
-                  <Link href="/teams" prefetch={false}>Teams</Link>
+                  <Link href="/teams">Teams</Link>
                   <Link href="/stories" prefetch={false}>Stories</Link>
-                  <Link href="/courses" prefetch={false}>Courses</Link>
+                  <Link href="/courses">Courses</Link>
                   <Link href="/history" prefetch={false}>History</Link>
-                  <Link href="/rules" prefetch={false}>Rules</Link>
+                  <Link href="/rules">Rules</Link>
                   <Link href="/bring-the-clash" prefetch={false}>Bring the Clash</Link>
                   <div className="desktop-more-community"><FacebookLink size={20} /><span>Facebook</span></div>
                 </div>

@@ -48,3 +48,9 @@ export function getAppShellTabs(pathname: string, activeTeamId: string | null): 
     },
   ];
 }
+
+/** The app's private team, Matchday and account routes stay on-demand.
+ * Use Next's adaptive static prefetch only for exact public destinations. */
+export function appTabPrefetch(href:string): 'auto' | false {
+  return href==='/' || href==='/teams' || href==='/league' ? 'auto' : false;
+}
