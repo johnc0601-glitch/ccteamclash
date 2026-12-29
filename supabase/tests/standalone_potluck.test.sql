@@ -111,6 +111,42 @@ end $$;
 -- confirm attendance atomically; an invalid one cannot add an attendance record.
 delete from public.launch_match_round_availability where match_id='preparation-test-match';
 delete from public.launch_match_attendance where match_id='preparation-test-match';
+-- Manual captain entry is a separate authorized workflow.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ if public.get_standalone_potluck('preparation-test-match')->'managerPlayers' is distinct from '[]'::jsonb then raise exception 'Manager roster leaked'; end if;
+ begin perform public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":"Chili","quantity":""}]'); raise exception 'Player used captain writer'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',true);
+do $$ begin
+ begin perform public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":"Chili","quantity":""}]'); raise exception 'Opponent used captain writer'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if not exists(select 1 from jsonb_array_elements(r->'managerPlayers') p where p->>'playerId'='preparation-test-player' and p->>'status'='Unconfirmed') or jsonb_array_length(r->'menu')<>0 then raise exception 'Captain picker or shared inventory incorrect'; end if;
+ begin perform public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','bringing','[]'); raise exception 'Invalid captain pledge accepted'; exception when invalid_parameter_value then null; end;
+ begin perform public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Captain no-food response confirmed attendance'; exception when invalid_parameter_value then null; end;
+ begin perform public.save_standalone_potluck_captain_contribution('preparation-test-match','some-other-player','bringing','[{"category":"main","item":"Chili","quantity":""}]'); raise exception 'Captain edited non-team player'; exception when insufficient_privilege then null; end;
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if jsonb_array_length(r->'menu')<>0 then raise exception 'Invalid captain pledge changed attendance'; end if;
+ perform public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"main","item":"Chili","quantity":""},{"category":"side","item":"Rolls","quantity":""}]');
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if not exists(select 1 from jsonb_array_elements(r->'managerPlayers') p where p->>'playerId'='preparation-test-player' and p->>'status'='Playing') or r#>>'{menu,0,items,0,item}' is distinct from 'Chili' or jsonb_array_length(r#>'{menu,0,items}')<>2 then raise exception 'Captain meal or attendance not saved'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+do $$ declare r jsonb; begin
+ r:=public.get_standalone_potluck('preparation-test-match');
+ if r#>>'{personal,status}' is distinct from 'Playing' or r#>>'{personal,items,1,item}' is distinct from 'Rolls' then raise exception 'Captain meal not readable by player'; end if;
+end $$;
+reset role;
+do $$ begin
+ if not exists(select 1 from public.launch_match_attendance where match_id='preparation-test-match' and status='Playing' and updated_by='preparation-profile-captain') then raise exception 'Captain attendance audit missing'; end if;
+ if exists(select 1 from public.launch_match_round_availability where match_id='preparation-test-match') or exists(select 1 from public.launch_match_rosters where match_id='preparation-test-match') or exists(select 1 from public.launch_match_roster_snapshots where match_id='preparation-test-match') then raise exception 'Captain meal altered official roster'; end if;
+end $$;
+delete from public.launch_match_attendance where match_id='preparation-test-match';
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
 do $$ declare r jsonb; begin
@@ -145,6 +181,11 @@ end $$;
 reset role;
 update public.launch_schedule_matches set date='2020-01-04' where id='preparation-test-match';
 set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+select public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"drink","item":"Tea","quantity":""}]');
+reset role;
+
+set local role authenticated;
 select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
 select public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"dessert","item":"Cookies","quantity":""}]');
 reset role;
@@ -157,6 +198,14 @@ select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001'
 do $$ begin
  if public.get_standalone_potluck('preparation-test-match')#>>'{attendanceOpen}' is distinct from 'false' then raise exception 'Read ignored attendance cutoff'; end if;
  begin perform public.save_standalone_potluck_contribution('preparation-test-match','preparation-test-player','none','[]'); raise exception 'Nonattendee wrote'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if exists(select 1 from jsonb_array_elements(public.get_standalone_potluck('preparation-test-match')->'managerPlayers') p where p->>'playerId'='preparation-test-player') then raise exception 'Late captain picker includes nonattendee'; end if;
+ begin perform public.save_standalone_potluck_captain_contribution('preparation-test-match','preparation-test-player','bringing','[{"category":"drink","item":"Tea","quantity":""}]'); raise exception 'Captain confirmed attendance after cutoff'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
 -- Completed and undated matches remain readable to eligible members only.
@@ -215,5 +264,5 @@ do $$ begin
  begin perform public.save_standalone_potluck_needs('preparation-test-match','["Ice"]'); raise exception 'Published result accepted captain edit'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
-select 'ok - lifecycle, published result safeguard, stable reference, closed reads and write denial, standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
+select 'ok - manual captain meals, lifecycle, published result safeguard, stable reference, closed reads and write denial, standalone gate, roles, optional amount, multi-item, privacy, captain, post-lock, attendance unchanged, atomic self-confirmation, rollback, captain safeguards, roster separation, cleanup' as tap;
 rollback;
