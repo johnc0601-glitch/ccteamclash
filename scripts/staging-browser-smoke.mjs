@@ -86,7 +86,13 @@ for(const profile of profiles){
   const fixtures=page.getByRole('navigation',{name:'Jump to a Round 4 matchup'});
   await fixtures.waitFor({state:'visible'});
   assert.equal(await fixtures.getByRole('link').count(),4);
-  assert.equal(await page.locator('[data-r4-chapter]').count(),4);
+  // Suspense can retain a hidden streamed copy while replacing the document.
+  // Count only chapters the reader can actually see, and verify their unique IDs.
+  const chapters=page.locator('[data-r4-chapter]:visible');
+  await chapters.nth(3).waitFor({state:'visible'});
+  const chapterIds=await chapters.evaluateAll(elements=>elements.map(el=>el.id));
+  assert.equal(chapterIds.length,4);
+  assert.equal(new Set(chapterIds).size,4);
   assert.match(await fixtures.innerText(),/January 9|Jan\.? 9/i);
   console.log('PASS',profile.name,'Round 4 magazine and chapter dates');
   // Guest access is denied independently of optional signed-in QA accounts.
@@ -101,7 +107,7 @@ for(const profile of profiles){
    console.log('PASS',profile.name,'guest denied',path);
   }
   await page.goto(base+'/captain',{waitUntil:'domcontentloaded'});
-  await page.locator('main').getByText('Sign in to open Captain Home.',{exact:true}).waitFor();
+  await page.locator('main strong:visible').filter({hasText:/^Sign in to open Captain Home\.$/}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Pending registrations',exact:true,includeHidden:true}).count(),0);
   console.log('PASS',profile.name,'guest denied /captain');
   const returnLink=page.locator('main').getByRole('link',{name:'Open account page'});
