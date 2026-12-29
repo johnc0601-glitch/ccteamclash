@@ -23,8 +23,13 @@ for(const profile of profiles){
   // intercepted request while a document is unloading. Continue to block
   // every third-party or accidental production request.
   await context.route(url=>url.origin!==base&&url.origin!==expected,route=>route.abort());
+  // WebKit reports interrupted same-origin RSC prefetch requests as page errors
+  // when a test jumps away before hydration has settled. Exercise real user
+  // interactions after pending work settles; do not suppress browser errors.
+  const settle=async()=>{if(profile.engine===webkit)await page.waitForLoadState('networkidle',{timeout:15000});};
+  const navigate=async(path,options={waitUntil:'domcontentloaded'})=>{await settle(); return page.goto(base+path,options);};
   for(const route of routes){
-   const response=await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:60000});
+   const response=await navigate(route,{waitUntil:'domcontentloaded',timeout:60000});
    assert.ok(response&&response.ok(),profile.name+' '+route+' returned '+response?.status());
    const nav=page.getByRole('navigation',{name:'Team Clash app navigation'});
    if(app){
@@ -52,18 +57,19 @@ for(const profile of profiles){
   }
   // Both surfaces expose a guest theme preference. Verify the visible account
   // control, the saved value, Classic-only settings and actual themed Home.
-  await page.goto(base+'/account?manage=1',{waitUntil:'domcontentloaded'});
+  await navigate('/account?manage=1',{waitUntil:'domcontentloaded'});
   const theme=page.locator('main select.cc-appearance-switch:visible');
   await theme.waitFor({state:'visible'});
   await theme.selectOption('clash86');
   await page.waitForFunction(()=>localStorage.getItem('cc-appearance')==='clash86');
   assert.equal(await page.locator('html').getAttribute('data-cc-theme'),null);
-  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+  await navigate('/',{waitUntil:'domcontentloaded'});
   await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
-  await page.reload({waitUntil:'domcontentloaded'});
+  await settle();
+   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
   for(const route of ['/stats','/players']){
-   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+   const response=await navigate(route,{waitUntil:'domcontentloaded'});
    assert.ok(response?.ok(),profile.name+' '+route);
    await page.locator('html[data-cc-theme="clash86"]').waitFor({state:'attached'});
    const search=route==='/stats'?page.getByRole('textbox',{name:'Search players'}):page.getByPlaceholder('Search by player name');
@@ -72,16 +78,16 @@ for(const profile of profiles){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth<=2),profile.name+' '+route+' themed overflow');
    assert.match(await search.evaluate(el=>getComputedStyle(el).fontFamily),/Clash Terminal/);
   }
-  await page.goto(base+'/account',{waitUntil:'domcontentloaded'});
+  await navigate('/account',{waitUntil:'domcontentloaded'});
   await theme.waitFor({state:'visible'});
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('main select.cc-appearance-switch')).some(el=>el.getClientRects().length&&el.value==='clash86'));
   await theme.selectOption('classic');
   await page.waitForFunction(()=>localStorage.getItem('cc-appearance')==='classic');
-  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+  await navigate('/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-cc-theme'));
   console.log('PASS',profile.name,'theme selection and persistence');
   // Read the approved public article seeded in staging; verify the cover and chapter navigation.
-  const magazine=await page.goto(base+'/stories/round-4-magazine',{waitUntil:'domcontentloaded'});
+  const magazine=await navigate('/stories/round-4-magazine',{waitUntil:'domcontentloaded'});
   assert.ok(magazine?.ok(),profile.name+' Round 4 magazine');
   const fixtures=page.getByRole('navigation',{name:'Jump to a Round 4 matchup'});
   await fixtures.waitFor({state:'visible'});
@@ -97,7 +103,7 @@ for(const profile of profiles){
   console.log('PASS',profile.name,'Round 4 magazine and chapter dates');
   // Guest access is denied independently of optional signed-in QA accounts.
   for(const path of ['/office','/office/preview-desk','/account/notifications']){
-   const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
+   const response=await navigate(path,{waitUntil:'domcontentloaded'});
    assert.ok(response?.ok());
    // App Router may stream a redirect after DOMContentLoaded.
    await page.waitForURL(url=>url.pathname==='/account',{timeout:30000});
@@ -106,17 +112,19 @@ for(const profile of profiles){
    assert.equal(await page.locator('.commissioner-office').count(),0);
    console.log('PASS',profile.name,'guest denied',path);
   }
-  await page.goto(base+'/captain',{waitUntil:'domcontentloaded'});
+  await navigate('/captain',{waitUntil:'domcontentloaded'});
   await page.locator('main strong:visible').filter({hasText:/^Sign in to open Captain Home\.$/}).waitFor();
   assert.equal(await page.getByRole('heading',{name:'Pending registrations',exact:true,includeHidden:true}).count(),0);
   console.log('PASS',profile.name,'guest denied /captain');
   const returnLink=page.locator('main').getByRole('link',{name:'Open account page'});
-  await returnLink.click();
+  await settle();
+   await returnLink.click();
   await page.waitForURL(url=>url.pathname==='/account'&&url.searchParams.get('next')==='/captain');
   await page.locator('#signinEmail:visible').waitFor();
   assert.equal(await page.locator('input[name=next]').getAttribute('value'),'/captain');
   console.log('PASS',profile.name,'captain sign-in return path');
-  assert.deepEqual(errors,[],profile.name+' uncaught browser errors');
+  await settle();
+   assert.deepEqual(errors,[],profile.name+' uncaught browser errors');
   await context.close();
  }finally{await browser.close();}
 }
