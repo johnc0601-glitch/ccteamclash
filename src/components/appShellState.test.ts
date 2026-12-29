@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {getAppShellTabs} from '@/components/appShellState';
+import {getAppShellTabs,appTabPrefetch} from '@/components/appShellState';
 
 function active(pathname: string, activeTeamId: string | null) {
   return getAppShellTabs(pathname, activeTeamId).filter((tab) => tab.active).map((tab) => tab.label);
@@ -48,4 +48,13 @@ test('every app tab is unique and has a destination',()=>{
   const tabs=getAppShellTabs('/','dark-knights');
   assert.deepEqual(tabs.map(t=>t.label),['Home','Team','Matchday','League','Me']);
   assert.equal(new Set(tabs.map(t=>t.href)).size,5);
+});
+
+
+test('only exact public app destinations are prefetched; personalized and Matchday routes stay on demand',()=>{
+ const guest=getAppShellTabs('/',null);
+ assert.deepEqual(guest.filter(tab=>appTabPrefetch(tab.href)==='auto').map(tab=>tab.label),['Home','Team','League']);
+ const member=getAppShellTabs('/','dark-knights');
+ assert.deepEqual(member.filter(tab=>appTabPrefetch(tab.href)==='auto').map(tab=>tab.label),['Home','League']);
+ for(const href of ['/matches/id','/matchday','/account','/captain','/office','/teams/dark-knights','/league?private=true'])assert.equal(appTabPrefetch(href),false);
 });

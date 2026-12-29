@@ -78,8 +78,8 @@ export class ScheduleService {
   constructor(
     private readonly repository: ScheduleRepository,
     private readonly seasonService: SeasonService,
-    private readonly teamService: TeamService,
-    private readonly courseRepository: CourseRepository,
+    protected readonly teamService: TeamService,
+    protected readonly courseRepository: CourseRepository,
     rules: Partial<ScheduleRules> = {},
   ) {
     this.validator = new ScheduleValidator(rules);
@@ -884,7 +884,7 @@ export class ScheduleService {
     return eventDay.getTime() >= cutoff.getTime() ? 'recent' : 'past';
   }
 
-  private formatEventDate(value: string): string {
+  protected formatEventDate(value: string): string {
     return new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
       month: 'long',
@@ -893,7 +893,7 @@ export class ScheduleService {
     }).format(new Date(`${value}T00:00:00.000Z`));
   }
 
-  private formatEventTime(value: string): string {
+  protected formatEventTime(value: string): string {
     const [hours, minutes] = value.split(':').map(Number);
     return new Intl.DateTimeFormat('en-US', {
       hour: 'numeric',

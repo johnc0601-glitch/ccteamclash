@@ -19,11 +19,19 @@ type ClashRatingFact = {
 export class SupabaseStatisticsRepository implements StatisticsRepository {
   constructor(private readonly supabase: Client) {}
 
-  async getPublishedChallengeResults(): Promise<ChallengeResult[]> {
-    const results=await readAllPages((from,to)=>this.supabase
-      .from('launch_match_results')
-      .select('match_id,home_score,away_score,published_at')
-      .eq('status','Published').order('match_id').range(from,to));
+  async getPublishedChallengeResults(options: {
+    matchIds?: readonly string[];
+    includeRatingFacts?: boolean;
+  } = {}): Promise<ChallengeResult[]> {
+    const readPublishedResults = (ids?: string[]) => readAllPages((from,to) => {
+      let query = this.supabase.from('launch_match_results')
+        .select('match_id,home_score,away_score,published_at').eq('status','Published');
+      if (ids) query = query.in('match_id', ids);
+      return query.order('match_id').range(from,to);
+    });
+    const results = options.matchIds
+      ? await readIdBatches(options.matchIds, ids => readPublishedResults(ids))
+      : await readPublishedResults();
     if (!results.length) return [];
 
     const matchIds = results.map(result=>result.match_id);
@@ -37,10 +45,11 @@ export class SupabaseStatisticsRepository implements StatisticsRepository {
         .from('launch_result_contests')
         .select('id,match_id,format,home_outcome,away_outcome,home_score,away_score')
         .in('match_id',ids).order('id').range(from,to))),
-      readIdBatches(matchIds,ids=>readAllPages((from,to)=>ratingClient
-        .from('clash_contest_rating_facts')
-        .select('contest_id,match_id,player_id,ci_delta')
-        .in('match_id',ids).order('contest_id').order('player_id').range(from,to))),
+      options.includeRatingFacts === false ? Promise.resolve([]) :
+        readIdBatches(matchIds,ids=>readAllPages((from,to)=>ratingClient
+          .from('clash_contest_rating_facts')
+          .select('contest_id,match_id,player_id,ci_delta')
+          .in('match_id',ids).order('contest_id').order('player_id').range(from,to))),
     ]);
     const ratingFacts=ratingFactsData as ClashRatingFact[];
     const ciDeltaByContestPlayer=new Map(ratingFacts.map(fact=>[`${fact.contest_id}:${fact.player_id}`,fact.ci_delta]));

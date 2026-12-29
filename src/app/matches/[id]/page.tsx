@@ -13,7 +13,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {potluckSharePath} from '@/domain/match-roster/PotluckLink';
-import {readStandalonePotluck} from '@/services/matches/StandalonePotluckStore';
+import {readStandalonePotluckLink} from '@/services/matches/StandalonePotluckStore';
 import {PwaMatchdayHub} from '@/components/matches/PwaMatchdayHub';
 import {MatchHero} from '@/components/matches/MatchHero';
 import {MatchBriefingHero,MatchBriefingDetails,MatchBriefingEditorial,BriefingReviewNotice} from '@/components/matches/MatchBriefing';
@@ -141,7 +141,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     const genders = new Map(finalPlayers.map(p => [p.id,p.gender]));
     const displaySnapshot = {...finalSnapshot, contests: finalSnapshot.contests.map(c => ({...c, awayPlayers:c.awayPlayers.map(p => ({...p,gender:genders.get(p.id)})), homePlayers:c.homePlayers.map(p => ({...p,gender:genders.get(p.id)}))}))};
     const adapted=adaptCanarySnapshot(displaySnapshot, adjustments);
-    const finalPotluck=await readStandalonePotluck(finalSnapshot.matchId).catch(()=>null);
+    const finalPotluck=await readStandalonePotluckLink(finalSnapshot.matchId).catch(()=>null);
     const finalPotluckHref=finalPotluck?.readOnly?potluckSharePath(finalSnapshot.matchId,finalPotluck.publicSlug):undefined;
     const stableFinal=await loadStableFinalMatchday(finalSnapshot,adapted,publishedUpsets,finalPotluckHref);
     if(stableFinal)return <><SiteHeader/>{stableFinal}<Footer/></>;
@@ -174,7 +174,15 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
   if (!event || !match || !match.homeTeamId || !match.awayTeamId || !match.courseId) notFound();
 
-  const round = await scheduleService.getRound(match.roundId);
+  const teamIds = [match.homeTeamId, match.awayTeamId];
+  // These reads depend on the fixture, not on each other.
+  const [round, attendanceSummary, rosterPlayerIdsByTeam, teamResults, course] = await Promise.all([
+    scheduleService.getRound(match.roundId),
+    loadMatchAttendanceSummary(supabase,matchId).catch(()=>({privateAttendance:true,teams:[]})),
+    getSeasonRosterPlayerIdsByTeam(supabase, match.seasonId, teamIds, matchId),
+    Promise.all(teamIds.map((teamId) => launchRepository.getTeam(teamId))),
+    courseRepository.getById(match.courseId),
+  ]);
   const stable = usesStableMatchday(round);
   const now = new Date();
   const phase=rosterPhase(match,Boolean(publishedResult),now);
@@ -183,15 +191,8 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const locked = stable ? phase==='locked' : isMatchRosterLocked(match, now);
   const availabilityOpen = !locked && (!stable||phase==='season'||phase==='review') && isMatchAttendanceOpen(match, now);
   const attendanceLockAt = match.date ? getPlayerAttendanceLockAt(match.date) : undefined;
-  const attendanceSummary=await loadMatchAttendanceSummary(supabase,matchId).catch(()=>({privateAttendance:true,teams:[]}));
   const privateAttendance=requiresPrivatePreparation(attendanceSummary,preparationEnabled());
   const showAvailabilityRoster = Boolean(!privateAttendance&&availabilityOpen && attendanceLockAt && now.getTime() >= attendanceLockAt.getTime());
-  const teamIds = [match.homeTeamId, match.awayTeamId];
-  const [rosterPlayerIdsByTeam, teamResults, course] = await Promise.all([
-    getSeasonRosterPlayerIdsByTeam(supabase, match.seasonId, teamIds, matchId),
-    Promise.all(teamIds.map((teamId) => launchRepository.getTeam(teamId))),
-    courseRepository.getById(match.courseId),
-  ]);
   let rosterUnavailable = !locked && rosterPlayerIdsByTeam === null;
   const effectiveRosterIds = rosterPlayerIdsByTeam ?? new Map([[match.homeTeamId, new Set<string>()], [match.awayTeamId, new Set<string>()]]);
   const matchPlayerIds = locked ? [] : [...new Set([...effectiveRosterIds.values()].flatMap((ids) => [...ids]))];
@@ -201,6 +202,9 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
 
   const matchday = resolveMatchday(event, match, teams, players, courses, Boolean(publishedResult), effectiveRosterIds);
   if (!matchday) notFound();
+
+  const briefingPromise = stable && match.date
+    ? loadMatchBriefing(matchday,match.seasonId,match.date,match.courseId) : Promise.resolve(null);
 
   const awayColor = matchday.awayTeam.team?.primaryColor || '#0b4fb3';
   const homeColor = matchday.homeTeam.team?.primaryColor || '#a20b78';
@@ -237,8 +241,10 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : undefined;
 
   const attendanceRepository = new SupabaseMatchRosterRepository(supabase);
-  const actor = userId ? await attendanceRepository.getAttendanceActor(userId) : undefined;
-  const openUnlockTeamIds = locked ? await getOpenRosterUnlockTeamIds(supabase, matchId) : new Set<string>();
+  const [actor, openUnlockTeamIds] = await Promise.all([
+    userId ? attendanceRepository.getAttendanceActor(userId) : undefined,
+    locked ? getOpenRosterUnlockTeamIds(supabase, matchId) : new Set<string>(),
+  ]);
 
   const canViewPrediction = canViewMatchPrediction('Commissioner', actor);
   let matchPrediction: ReturnType<typeof buildPublicMatchPrediction> = undefined;
@@ -307,10 +313,13 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     isEarlyEstimate: false,
   } : modelSpread?.points === 0 ? modelSpread : undefined;
 
-  const personalAttendance = !publishedResult && match.status!=='Completed' && !locked && userId ? await matchRosterService.getPersonalAttendance(userId, matchId) : undefined;
-  let managedRosters = userId && readParam(query.manage) === 'roster'
-    ? await matchRosterService.getManagedTeamRosters(userId, matchId)
-    : [];
+  const [personalAttendance, requestedManagedRosters] = await Promise.all([
+    !publishedResult && match.status!=='Completed' && !locked && userId
+      ? matchRosterService.getPersonalAttendance(userId, matchId) : undefined,
+    userId && readParam(query.manage) === 'roster'
+      ? matchRosterService.getManagedTeamRosters(userId, matchId) : [],
+  ]);
+  let managedRosters = requestedManagedRosters;
   if (locked) {
     const allowedTeamId = actor?.profileRole === 'Captain' && actor.captainTeamId && openUnlockTeamIds.has(actor.captainTeamId)
       ? actor.captainTeamId
@@ -329,7 +338,11 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   }
 
   const appSurface = process.env.NEXT_PUBLIC_APP_SURFACE === 'true';
-  const briefing = stable && match.date ? await loadMatchBriefing(supabase,matchday,match.seasonId,match.date,match.courseId) : null;
+  const [briefing, preparationContext, standalonePotluck] = await Promise.all([
+    briefingPromise,
+    userId && !publishedResult && match.status !== 'Completed' ? getPreparationContext(matchId).catch(()=>null) : null,
+    userId ? readStandalonePotluckLink(matchId,supabase).catch(()=>null) : null,
+  ]);
 
 
   const approvedCaptainTeam = actor?.profileStatus === 'Approved' && (actor.profileRole === 'Captain' || actor.profileRole === 'Commissioner') && actor.captainTeamId && teamIds.includes(actor.captainTeamId) ? actor.captainTeamId : undefined;
@@ -340,13 +353,8 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
     : undefined;
   const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined;
 
-  const preparationContext = userId && !publishedResult && match.status !== 'Completed'
-    ? await getPreparationContext(matchId).catch(()=>null)
-    : null;
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
 
-  const standalonePotluck = userId
-    ? await readStandalonePotluck(matchId,supabase).catch(()=>null) : null;
   const standalonePotluckHref=standalonePotluck&&(!publishedResult||standalonePotluck.readOnly)?potluckSharePath(matchId,standalonePotluck.publicSlug):undefined;
   const attendanceTotals = stable ? undefined : privateAttendance && attendanceSummary?.teams.length
     ? attendanceSummary.teams.reduce<MatchdayAttendanceTotals>((totals,row)=>({yes:totals.yes+row.yes,no:totals.no+row.no,unconfirmed:totals.unconfirmed+row.unknown}),{yes:0,no:0,unconfirmed:0})

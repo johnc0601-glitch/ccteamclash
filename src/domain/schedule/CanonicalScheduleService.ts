@@ -162,6 +162,51 @@ export class CanonicalScheduleService extends ScheduleService {
     });
   }
 
+  /** A single Matchday does not need to enumerate every published season and round. */
+  override async getPublishedEventById(
+    id: string,
+    referenceDate = new Date(),
+  ): Promise<CanonicalPublicScheduleEvent | undefined> {
+    const match = await this.getMatch(id);
+    if (!match || !match.homeTeamId || !match.awayTeamId || !match.courseId || !match.time) return undefined;
+    const round = await this.getRound(match.roundId);
+    if (!round?.published) return undefined;
+    // For date-TBD fixtures, retain the canonical list's round anchor without
+    // exposing that anchor as a confirmed match date.
+    const anchorDate = match.date ?? round.date;
+    if (!anchorDate) return undefined;
+    const [schedule, home, away, course, identities] = await Promise.all([
+      this.getSchedule(round.scheduleId),
+      this.teamService.getById(match.homeTeamId),
+      this.teamService.getById(match.awayTeamId),
+      this.courseRepository.getById(match.courseId),
+      getMatchPublicIdentities(this.identityClient, [id]),
+    ]);
+    if (!schedule?.published) return undefined;
+    const dateTime = new Date(`${anchorDate}T${match.time}:00`);
+    const safeDateTime = Number.isNaN(dateTime.getTime())
+      ? new Date(`${anchorDate}T00:00:00`) : dateTime;
+    const bucket = resolvePublicScheduleBucket(match.status, safeDateTime, referenceDate);
+    return {
+      id,
+      href: publicMatchHref(identities.get(id) ?? {matchId:id,publicSlug:null}),
+      date: match.date ? this.formatEventDate(match.date) : 'TBD',
+      ...(match.date ? {scheduledDate:match.date} : {}),
+      time: this.formatEventTime(match.time),
+      course: course?.name ?? match.courseId,
+      directionsUrl: course?.mapUrl ?? '',
+      home: home?.name ?? match.homeTeamId,
+      away: away?.name ?? match.awayTeamId,
+      homeTeamId: match.homeTeamId,
+      awayTeamId: match.awayTeamId,
+      dateTime: safeDateTime,
+      bucket,
+      status: bucket === 'upcoming' ? 'Scheduled' : bucket === 'recent' ? 'Recent' : 'Past',
+      lifecycle: match.status,
+      roundId: round.id,
+    };
+  }
+
   override async getHomePageEvents(referenceDate = new Date()): Promise<CanonicalPublicScheduleEvent[]> {
     const events = (await this.getPublishedEvents(referenceDate))
       .filter((event) => isHomepageScheduleEventVisible(event.lifecycle));

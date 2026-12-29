@@ -5,7 +5,7 @@ import {PixelIcon} from '@/components/PixelIcon';
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 import {useHeaderAccess} from '@/components/HeaderAccessProvider';
-import {getAppShellTabs, type AppTabIcon} from '@/components/appShellState';
+import {getAppShellTabs, appTabPrefetch, type AppTabIcon} from '@/components/appShellState';
 import styles from './AppBottomNav.module.css';
 
 export function AppBottomNav() {
@@ -40,7 +40,7 @@ export function AppBottomNav() {
           <Link
             key={tab.label}
             href={tab.href}
-            prefetch={false}
+            prefetch={appTabPrefetch(tab.href)}
             className={tab.active ? styles.active : undefined}
             aria-current={tab.active ? 'page' : undefined}
             aria-label={tab.icon==='team'&&teamNeedsAttention?tab.label+' — updates need attention':tab.label}

@@ -45,7 +45,7 @@ export async function loadStableFinalMatchday(snapshot:FinalMatchdaySnapshot,dis
     const current=resolveMatchday({...event,date,time:snapshot.time?formatTime(snapshot.time):event.time,scheduledDate:snapshot.date,course:snapshot.course.name,directionsUrl:snapshot.course.mapUrl??''},{...match,courseId:snapshot.course.id,homeTeamId:snapshot.homeTeam.id,awayTeamId:snapshot.awayTeam.id},[away,home].filter((team):team is NonNullable<typeof team>=>Boolean(team)),[],course?[{...course,name:snapshot.course.name,mapUrl:snapshot.course.mapUrl??''}]:[],true,new Map());
     if(!current)return null;
     const matchday={...current,awayTeam:{...current.awayTeam,name:snapshot.awayTeam.name,logo:snapshot.awayTeam.logo},homeTeam:{...current.homeTeam,name:snapshot.homeTeam.name,logo:snapshot.homeTeam.logo}};
-    const briefing=await loadMatchBriefing(client,matchday,match.seasonId,snapshot.date,snapshot.course.id);
+    const briefingPromise=loadMatchBriefing(matchday,match.seasonId,snapshot.date,snapshot.course.id);
     const userId=claims.data?.claims?.sub;
     const actor=typeof userId==='string'?await rosterRepository.getAttendanceActor(userId):undefined;
     const permitted=canViewMatchPrediction('Commissioner',actor);
@@ -56,6 +56,7 @@ export async function loadStableFinalMatchday(snapshot:FinalMatchdaySnapshot,dis
     const totals=complete?{yes:rosters.reduce((sum,r)=>sum+r.players.length,0),no:0,unconfirmed:0,teams:[matchday.awayTeam,matchday.homeTeam].map(t=>({name:t.team?.shortName||t.name,count:rosters.find(r=>r.teamId===t.id)!.players.length}))}:undefined;
     const ids=rosters.flatMap(r=>r.players.map(p=>p.playerId));
     const rosterPlayers=ids.length?await client.from('launch_players').select('id,gender').in('id',ids).then(({data})=>(data??[]).map(p=>({id:p.id,gender:p.gender as 'Male'|'Female'|'Unknown'}))):[];
+    const briefing=await briefingPromise;
     return <main className={styles.page} style={colors} data-stable-matchday>
       <MatchBriefingHero matchday={matchday} data={briefing} roundLabel={'Round '+snapshot.roundNumber} statusLabel="Final" score={{away:snapshot.awayScore,home:snapshot.homeScore,label:'Final score'}}/>
       <div className={`shell ${styles.content}`}>
