@@ -102,7 +102,7 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
         <div className={styles.calendarPanel}>
           <div className={styles.calendarToolbar}>
             <div><h2>{formatDate(`${month}-01`,{month:'long',year:'numeric'})}</h2><p>{monthEvents.length} listed events</p></div>
-            <div className={styles.monthControls}><button type="button" disabled={month===PILOT_START.slice(0,7)} onClick={()=>changeMonth(-1)} aria-label="Previous month">‹</button><button type="button" onClick={()=>chooseDate(initialDate)}> {today<PILOT_START?'January':today>PILOT_END?'March':'Today'}</button><button type="button" disabled={month===PILOT_END.slice(0,7)} onClick={()=>changeMonth(1)} aria-label="Next month">›</button></div>
+            <div className={styles.monthControls}><button type="button" disabled={month===PILOT_START.slice(0,7)} onClick={()=>changeMonth(-1)} aria-label="Previous month">‹</button><button type="button" disabled={today<PILOT_START||today>PILOT_END} onClick={()=>chooseDate(today)} aria-label="Go to today" title={today<PILOT_START||today>PILOT_END?'Today is outside the January–March pilot':'Go to today'}>Today</button><button type="button" disabled={month===PILOT_END.slice(0,7)} onClick={()=>changeMonth(1)} aria-label="Next month">›</button></div>
           </div>
           <div className={styles.weekdays} aria-hidden="true">{WEEKDAYS.map(day=><span key={day}>{day}</span>)}</div>
           <div className={styles.calendarGrid}>
