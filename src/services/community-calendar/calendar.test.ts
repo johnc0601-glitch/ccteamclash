@@ -38,3 +38,20 @@ test('external catalogue is unique, source-linked, checked and sorted without mu
 import {duplicateEvent,mergeEvents,validateCalendarEvent} from './maintenance';
 test('verification windows and stale registration are conservative',()=>{ const event={...example,startDate:'2027-01-12',endDate:'2027-01-12',registration:'open' as const,checkedOn:'2027-01-02'};assert.equal(needsVerification(event,'2027-01-05'),true);assert.equal(registrationState(event,'2027-01-05'),'check');assert.equal(needsVerification({...event,checkedOn:'2027-01-05'},'2027-01-05'),false);assert.equal(needsVerification({...event,source:'CCTeamClash'},'2027-01-05'),false);assert.ok(withinPilot(event));assert.ok(!withinPilot({...event,startDate:'2027-04-01',endDate:'2027-04-01'}));});
 test('validated edits override seeds, retain cancellation, and prevent duplicate dates',()=>{const changed=validateCalendarEvent({...example,status:'cancelled'});assert.equal(mergeEvents([example],[changed])[0].status,'cancelled');assert.ok(duplicateEvent({...example,id:'other'},[example]));assert.throws(()=>validateCalendarEvent({...example,url:'javascript:alert(1)'}));assert.throws(()=>validateCalendarEvent({...example,startDate:'2027-02-30'}));assert.throws(()=>validateCalendarEvent({...example,category:'clash'}));});
+
+import {CLUB_GROUPS,calendarMarker,clubForHost,markersForEvents,organizerIdentity,organizerMarker} from './groups';
+test('club colors stay consistent across weekly and monthly events and aliases',()=>{
+ const weekly={...example,category:'weekly' as const,host:'Pleasure Island Disc Golf 458'};
+ const monthly={...weekly,category:'monthly' as const,host:'PIDGC'};
+ assert.equal(calendarMarker(weekly).id,'pleasure-island');
+ assert.equal(calendarMarker(weekly).color,calendarMarker(monthly).color);
+ assert.equal(organizerIdentity('Pleasure Island Disc Golf Club').id,organizerIdentity(monthly.host).id);
+ assert.equal(markersForEvents([weekly,monthly]).length,1);
+ assert.notEqual(calendarMarker({...weekly,host:'Tuesday Night Glow Dubs'}).color,calendarMarker(weekly).color);
+ assert.equal(new Set(CLUB_GROUPS.map(group=>group.color)).size,CLUB_GROUPS.length);
+ assert.equal(clubForHost('Unverified host near Kure Beach'),undefined);
+ assert.equal(calendarMarker({...weekly,host:'Unknown organizer'}).id,'other');
+ assert.equal(calendarMarker({...monthly,category:'tournament'}).id,'tournament');
+ assert.equal(organizerMarker({...monthly,category:'tournament'}).id,'pleasure-island');
+ assert.equal(calendarMarker({...monthly,category:'clash',host:'CCTeamClash'}).id,'clash');
+});

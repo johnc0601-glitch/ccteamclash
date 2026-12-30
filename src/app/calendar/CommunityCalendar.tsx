@@ -1,21 +1,25 @@
 'use client';
 
-import {useMemo, useState} from 'react';
+import {useMemo, useState, type CSSProperties} from 'react';
 import Link from 'next/link';
 import {calendarDates, CATEGORY_LABELS, needsVerification, withinPilot, PILOT_START, PILOT_END, formatDate, isUpcoming, onDate, registrationState, REGISTRATION_LABELS, shiftMonth, sortEvents, type CalendarEvent, type Registration} from '@/services/community-calendar/calendar';
 import {clubSources} from '@/services/community-calendar/catalog';
+import {calendarMarker, clubForHost, markersForEvents, organizerIdentity, organizerMarker, type GroupMarker} from '@/services/community-calendar/groups';
 import styles from './Calendar.module.css';
 
 const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const STATUS_LABELS = {postponed:'Postponed',cancelled:'Cancelled',completed:'Completed','rain-delay':'Rain delay'};
 
+const markerStyle=(marker:GroupMarker)=>({'--marker-color':marker.color} as CSSProperties);
 function EventCard({event,today,featured=false}:{event:CalendarEvent;today:string;featured?:boolean}) {
   const tournament = event.category === 'tournament';
   const status = registrationState(event,today);
   const external = event.url.startsWith('https://');
   const heading = event.source === 'CCTeamClash' ? 'Matchday' : event.source;
   const stale = needsVerification(event,today);
-  return <article className={`${styles.eventCard} ${featured ? styles.featuredCard : ''}`} data-category={event.category}>
+  const organizer=organizerMarker(event);
+  const marker=calendarMarker(event);
+  return <article className={`${styles.eventCard} ${featured ? styles.featuredCard : ''}`} data-category={event.category} style={tournament?undefined:({'--event-color':marker.color} as CSSProperties)}>
     <div className={styles.dateRail}>
       <span>{formatDate(event.startDate,{month:'short'})}</span>
       <strong>{event.startDate.slice(8)}</strong>
@@ -30,7 +34,7 @@ function EventCard({event,today,featured=false}:{event:CalendarEvent;today:strin
       {stale&&<p className={styles.stale}>Needs confirmation · check source</p>}
       {event.previousDate&&<p className={styles.eventDetails}>Rescheduled from {formatDate(event.previousDate)}</p>}
       <p className={styles.venue}>{event.course}{event.locality ? ` · ${event.locality}` : ''}</p>
-      <p className={styles.eventDetails}>{[event.time ? `${event.time} ET` : null,event.host].filter(Boolean).join(' · ')}</p>
+      <p className={styles.eventDetails}>{event.time ? `${event.time} ET · ` : ''}<span className={styles.hostLabel}><i className={styles.clubDot} style={markerStyle(organizer)} aria-hidden="true"/>{organizerIdentity(event.host).name}</span></p>
       {tournament && event.opensOn && event.opensOn>=today && event.registration==='opening' ? <p className={styles.opening}>{stale?'Planned registration opening:':'Registration opens'} {formatDate(event.opensOn,{month:'short',day:'numeric',year:'numeric'})}{event.opensTime ? ` · ${event.opensTime}` : ''}</p> : null}
       {tournament && event.spots && status === 'waitlist' ? <p className={styles.eventDetails}>{event.spots.registered}/{event.spots.capacity} registered at last check</p> : null}
       <div className={styles.eventFooter}>
@@ -54,11 +58,11 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
   const [category,setCategory] = useState('all');
 
   const regions = useMemo(()=>[...new Set([...events.map(event=>event.region),...clubSources.map(club=>club.region)])].sort(),[events]);
-  const hosts = useMemo(()=>[...new Set([...events.map(event=>event.host),...clubSources.map(club=>club.name)])].sort(),[events]);
+  const hosts = useMemo(()=>[...new Map([...events.map(event=>event.host),...clubSources.map(club=>club.name)].map(hostName=>{const group=organizerIdentity(hostName);return [group.id,group] as const;})).values()].sort((a,b)=>a.name.localeCompare(b.name)),[events]);
   const base = useMemo(()=>events.filter(event=>{
     if(region!=='all'&&event.region!==region)return false;
-    if(host!=='all'&&event.host!==host)return false;
-    return !query.trim()||[event.title,event.course,event.host,event.locality,event.region].join(' ').toLowerCase().includes(query.trim().toLowerCase());
+    if(host!=='all'&&organizerIdentity(event.host).id!==host)return false;
+    return !query.trim()||[event.title,event.course,event.host,organizerIdentity(event.host).name,event.locality,event.region].join(' ').toLowerCase().includes(query.trim().toLowerCase());
   }),[events,region,host,query]);
   const calendarEvents = base.filter(event=>category==='all'||event.category===category);
   const tournaments = base.filter(event=>event.category==='tournament'&&isUpcoming(event,today));
@@ -68,7 +72,9 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
 
   const dateEvents = calendarEvents.filter(event=>onDate(event,selected));
   const monthEvents = calendarEvents.filter(event=>event.startDate<=`${shiftMonth(month,1)}-01`&&(event.endDate??event.startDate)>=`${month}-01`&&event.startDate<`${shiftMonth(month,1)}-01`);
-  const displayedClubs = clubSources.filter(club=>(region==='all'||club.region===region)&&(host==='all'||club.name===host)&&(!query.trim()||[club.name,club.details,club.region].join(' ').toLowerCase().includes(query.toLowerCase().trim())));
+  const gridDates=calendarDates(month);
+  const visibleMarkers=markersForEvents(calendarEvents.filter(event=>event.startDate<=gridDates[gridDates.length-1]&&(event.endDate??event.startDate)>=gridDates[0]));
+  const displayedClubs = clubSources.filter(club=>(region==='all'||club.region===region)&&(host==='all'||organizerIdentity(club.name).id===host)&&(!query.trim()||[club.name,club.details,club.region].join(' ').toLowerCase().includes(query.toLowerCase().trim())));
 
   function changeMonth(amount:number){const next=shiftMonth(month,amount);if(next<PILOT_START.slice(0,7)||next>PILOT_END.slice(0,7))return;setMonth(next);setSelected(`${next}-01`);}
   function chooseDate(date:string){if(date<PILOT_START||date>PILOT_END)return;setSelected(date);setMonth(date.slice(0,7));}
@@ -85,7 +91,7 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
     <div className={styles.filters} aria-label="Event filters">
       <label className={styles.search}><span>Find events</span><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search event, club or course"/></label>
       <label><span>Region</span><select value={region} onChange={event=>setRegion(event.target.value)}><option value="all">All regions</option>{regions.map(value=><option key={value}>{value}</option>)}</select></label>
-      <label><span>Host</span><select value={host} onChange={event=>setHost(event.target.value)}><option value="all">All hosts</option>{hosts.map(value=><option key={value}>{value}</option>)}</select></label>
+      <label><span>Club / host</span><select value={host} onChange={event=>setHost(event.target.value)}><option value="all">All clubs &amp; hosts</option>{hosts.map(value=><option key={value.id} value={value.id}>{value.name}</option>)}</select></label>
       {tab==='calendar'&&<label><span>Event type</span><select value={category} onChange={event=>setCategory(event.target.value)}><option value="all">All event types</option>{Object.entries(CATEGORY_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>}
       {(region!=='all'||host!=='all'||query||registration!=='all'||category!=='all')&&<button type="button" className={styles.clear} onClick={clearFilters}>Clear filters</button>}
     </div>
@@ -106,19 +112,20 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
           </div>
           <div className={styles.weekdays} aria-hidden="true">{WEEKDAYS.map(day=><span key={day}>{day}</span>)}</div>
           <div className={styles.calendarGrid}>
-            {calendarDates(month).map(date=>{
+            {gridDates.map(date=>{
               const items=calendarEvents.filter(event=>onDate(event,date));
               const tourneys=items.filter(event=>event.category==='tournament');
               const others=items.filter(event=>event.category!=='tournament');
-              return <button type="button" key={date} className={styles.day} data-outside={date.slice(0,7)!==month} data-today={date===today} data-tournament={tourneys.length>0} aria-pressed={selected===date} aria-label={`${formatDate(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}: ${items.length} events${tourneys.length?`, ${tourneys.length} tournaments`:''}`} disabled={date<PILOT_START||date>PILOT_END} onClick={()=>chooseDate(date)}>
+              const groupMarkers=markersForEvents(others);
+              return <button type="button" key={date} className={styles.day} data-outside={date.slice(0,7)!==month} data-today={date===today} data-tournament={tourneys.length>0} aria-pressed={selected===date} aria-label={`${formatDate(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}: ${items.length} events${tourneys.length?`, ${tourneys.length} tournaments`:''}${groupMarkers.length?', '+groupMarkers.map(marker=>marker.label).join(', '):''}`} disabled={date<PILOT_START||date>PILOT_END} onClick={()=>chooseDate(date)}>
                 <span className={styles.dayNumber}>{Number(date.slice(8))}</span>
                 {tourneys.slice(0,2).map(event=><span className={styles.tournamentBlock} key={event.id} title={event.title} data-continuation={event.startDate!==date}>{event.startDate!==date?'↳ ':''}{event.shortTitle??event.title}</span>)}
                 {tourneys.length>2&&<span className={styles.moreTournaments}>+{tourneys.length-2} tournaments</span>}
-                {others.length>0&&<span className={styles.otherEvents}>{[...new Set(others.map(event=>event.category))].map(value=><i key={value} data-category={value}/>)}<span>{others.length}</span></span>}
+                {others.length>0&&<span className={styles.otherEvents}>{groupMarkers.map(marker=><i key={marker.id} style={markerStyle(marker)} title={marker.label} aria-hidden="true"/>)}<span>{others.length}</span></span>}
               </button>;
             })}
           </div>
-          <div className={styles.legend}>{Object.entries(CATEGORY_LABELS).filter(([key])=>key!=='pro'||events.some(event=>event.category==='pro')).map(([key,label])=><span key={key}><i data-category={key}/>{label}</span>)}</div>
+          <div className={styles.legend} aria-label="Calendar color key">{visibleMarkers.map(marker=><span key={marker.id}><i style={markerStyle(marker)} data-tournament={marker.id==='tournament'} aria-hidden="true"/>{marker.label}</span>)}</div>
         </div>
         <aside className={styles.dayPanel} aria-live="polite">
           <div className={styles.sectionHeading}><h2>{formatDate(selected,{weekday:'long',month:'long',day:'numeric'})}</h2><span className={styles.count}>{dateEvents.length}</span></div>
@@ -135,7 +142,7 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
     </section>}
 
     {changes.length>0&&<section className={styles.listPanel}><h2>Event changes</h2>{renderEvents(changes,'')}</section>}
-    {tab==='calendar'&&<details className={styles.directory}><summary>Regional club sources</summary><p>Follow organizers for future dates and last-minute changes.</p><div className={styles.clubGrid}>{displayedClubs.map(club=><a key={club.name} className={styles.clubCard} href={club.url} target="_blank" rel="noreferrer"><strong>{club.name}</strong><small>{club.region}</small><span>{club.details}</span><span className={styles.sourceLink}>{club.source} ↗</span></a>)}</div></details>}
+    {tab==='calendar'&&<details className={styles.directory}><summary>Regional club sources</summary><p>Follow organizers for future dates and last-minute changes.</p><div className={styles.clubGrid}>{displayedClubs.map(club=><a key={club.name} className={styles.clubCard} href={club.url} target="_blank" rel="noreferrer"><strong className={styles.hostLabel}>{clubForHost(club.name)&&<i className={styles.clubDot} style={markerStyle(clubForHost(club.name)!)} aria-hidden="true"/>}{club.name}</strong><small>{club.region}</small><span>{club.details}</span><span className={styles.sourceLink}>{club.source} ↗</span></a>)}</div></details>}
     <div className={styles.sourcesFooter}><p><strong>One calendar, many organizers.</strong> Event registration, scoring and changes remain with each host.</p><p>External listings are maintained manually. Check the original source before traveling or registering.</p></div>
   </div>;
 }
