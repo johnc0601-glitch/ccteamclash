@@ -253,6 +253,12 @@ export type Database = Omit<LegacyDatabase, 'public'> & {
         Insert: LegacyPublic['Tables']['launch_players']['Insert'] & {pdga_rating_effective_date?: string | null};
         Update: LegacyPublic['Tables']['launch_players']['Update'] & {pdga_rating_effective_date?: string | null};
       };
+      community_calendar_events: {
+        Row: {id:string;event:import('./database').Json;updated_at:string};
+        Insert: {id:string;event:import('./database').Json;updated_at?:string};
+        Update: {id?:string;event?:import('./database').Json;updated_at?:string};
+        Relationships:[];
+      };
       launch_preview_desk_draft_versions: {
         Row: {id: string; season_id: string; round: number; draft: import('./database').Json; created_at: string; created_by: string};
         Insert: {id?: string; season_id: string; round: number; draft: import('./database').Json; created_at?: string; created_by?: string};

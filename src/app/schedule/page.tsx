@@ -1,3 +1,4 @@
+import {ScheduleTabs} from '@/components/ScheduleTabs';
 import {Footer, SiteHeader} from '@/components/SiteHeader';
 import {MatchdayLink} from '@/components/matchday-intro/MatchdayLink';
 import {createPublicScheduleService} from '@/core/createPublicScheduleService';
@@ -47,6 +48,7 @@ export default async function SchedulePage() {
           <p>Away team is listed first. Tap any matchup to open Matchday.</p>
         </header>
 
+        <ScheduleTabs active="clash" />
         {rounds.length ? (
           <>
             <div className={styles.seasonBanner}>

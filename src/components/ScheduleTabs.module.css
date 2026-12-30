@@ -1,0 +1,5 @@
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; padding:5px; border:1px solid var(--cc-panel-border); background:var(--cc-surface); border-radius:10px; }
+.tabs a { flex:1 1 140px; min-height:44px; display:flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:7px; color:var(--cc-text); font-size:13px; font-weight:800; text-decoration:none; text-align:center; }
+.tabs a[aria-current=page] { background:var(--cc-semantic-accent, #18565e); color:var(--cc-semantic-on-accent,#fff); }
+.tabs a:focus-visible { outline:2px solid var(--cc-gold); outline-offset:2px; }
+@media (max-width:480px) { .tabs {flex-wrap:nowrap; gap:3px;} .tabs a {flex:1 1 0; min-width:0; padding:6px 3px; font-size:11px; line-height:1.25;} }

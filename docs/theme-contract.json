@@ -195,13 +195,16 @@
       ],
       "files": [
         "src/app/schedule/page.tsx",
-        "src/app/schedule/schedule.module.css"
+        "src/app/schedule/schedule.module.css",
+        "src/components/ScheduleTabs.tsx",
+        "src/components/ScheduleTabs.module.css"
       ],
       "review": [
         "round labels",
         "full team names and logos",
         "postponed fixtures",
-        "mobile layout and touch targets"
+        "mobile layout and touch targets",
+        "Schedule view links use shared palette, preserve the match schedule and do not preload community event data."
       ]
     },
     {
@@ -510,6 +513,7 @@
     }
   ],
   "classicOnlyRoutes": [
+    "/calendar",
     "/captain/email",
     "/account/check-email",
     "/account/create",
@@ -564,7 +568,9 @@
     "/rewind/first-half",
     "/rules",
     "/stats/ai",
-    "/office/preview-desk"
+    "/office/preview-desk",
+    "/calendar/tournaments",
+    "/office/community-calendar"
   ],
   "policyOnlyPatterns": [
     "/matchday/[id]",
