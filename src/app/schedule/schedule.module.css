@@ -505,3 +505,61 @@ a.courseLink:hover {
 :global(html[data-cc-theme="clash86"]) :is(.roundKicker,.matchMeta){font-family:var(--cc-font-ui);font-size:9px;font-weight:400;line-height:1.6;letter-spacing:0}
 :global(html[data-cc-theme="clash86"]) .teamCopy small{font-family:var(--cc-font-score);font-size:18px;font-weight:400}
 :global(html[data-cc-theme="clash86"]) .matchdayLink{font-family:var(--cc-font-score);font-size:20px;font-weight:400}
+
+/* Chronological round disclosures; compact history without changing the fixture cards. */
+.roundCard { display: block; }
+.roundRail {
+  display: grid;
+  grid-template-columns: max-content minmax(0,1fr) max-content 14px;
+  align-items: center;
+  list-style: none;
+  min-height: 56px;
+  padding: 10px 16px;
+  gap: 12px;
+  cursor: pointer;
+}
+.roundRail::-webkit-details-marker,
+.earlierMatches > summary::-webkit-details-marker { display: none; }
+.roundRail h2 { margin: 0; overflow: visible; font-size: clamp(21px,2vw,27px); white-space: normal; }
+.roundRail small { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 5px 10px; text-align: right; }
+.roundRail::after,
+.earlierMatches > summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  justify-self: center;
+  margin-top: -4px;
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.roundCard[open] > .roundRail::after,
+.earlierMatches[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.roundRail:focus-visible, .earlierMatches > summary:focus-visible { outline: 2px solid var(--cc-gold); outline-offset: -3px; }
+.earlierMatches { border-bottom: 1px solid var(--cc-panel-border); }
+.earlierMatches > summary {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--cc-surface-raised);
+  color: var(--cc-text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 850;
+  list-style: none;
+}
+.matches > .match:first-child { border-left: 0; }
+@media (max-width: 760px) {
+  .roundRail { gap: 8px; min-height: 52px; padding: 9px 13px; }
+  .roundRail h2 { font-size: 21px; }
+  .roundRail small { font-size: 10px; letter-spacing: 0; }
+}
+@media (max-width: 480px) {
+  .roundRail { grid-template-columns: max-content minmax(0,1fr) max-content 12px; gap: 7px; }
+  .roundRail .roundCount { display: none; }
+  .roundRail small { display: flex; }
+  .roundRail h2 { font-size: 19px; }
+}
