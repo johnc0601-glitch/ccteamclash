@@ -20,9 +20,6 @@ export const externalEvents: CalendarEvent[] = [
     id:`udisc-friday-night-lights-${date}`,title:'Friday Night Lights',category:'weekly',host:'Pleasure Island Disc Golf 458',course:'Trinity at Good Hops',locality:'Carolina Beach, NC',region:'Wilmington / Cape Fear',startDate:date,time:'7:00 PM',source:'UDisc',checkedOn,url:`https://udisc.com/events/pleasure-island-disc-golf-458-friday-night-lights-${slug}/about`,
   })),
   // These individual UDisc dates are explicitly published. Never extrapolate indefinitely.
-  ...['2027-01-04','2027-01-11','2027-01-18','2027-01-25','2027-02-01','2027-02-08','2027-02-15','2027-02-22','2027-03-01','2027-03-08','2027-03-15','2027-03-22','2027-03-29','2027-04-05'].map((date): CalendarEvent => ({
-    id:`udisc-splinter-monday-${date}`,title:'Monday League at Splinter City',shortTitle:'Monday League',category:'weekly',host:'Monday League',course:'Splinter City DGC',locality:'Myrtle Beach, SC',region:'Grand Strand',startDate:date,time:'3:00 PM',source:'UDisc',checkedOn,url:'https://udisc.com/leagues/monday-league-47uUc0/schedule',
-  })),
   ...([{date:'2027-01-05',slug:'9xdQTm'},{date:'2027-01-12',slug:'tKxKGw'}]).map(({date,slug}): CalendarEvent => ({
     id:`udisc-bill-smith-${date}`,title:'Tuesday Night Glow Dubs',shortTitle:'Glow Dubs',category:'weekly',host:'Tuesday Night Glow Dubs',course:'Bill Smith Park',locality:'Southport, NC',region:'Brunswick County',startDate:date,time:'6:00 PM',source:'UDisc',checkedOn,url:`https://udisc.com/events/tuesday-night-glow-dubs-${slug}/about`,
   })),
