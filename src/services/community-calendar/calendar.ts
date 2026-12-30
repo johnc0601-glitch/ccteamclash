@@ -73,8 +73,15 @@ export function onDate(event: CalendarEvent, date: string) {
 export function isUpcoming(event: CalendarEvent, today: string) {
   return (event.endDate ?? event.startDate) >= today && !event.status;
 }
+/** Clash matchdays and tournaments are equally prominent in the community calendar. */
+export function isFeaturedCalendarEvent(event:CalendarEvent) {
+  return event.category==='tournament'||event.category==='clash';
+}
+export function partitionDayEvents(events:CalendarEvent[]) {
+  return {tournaments:events.filter(event=>event.category==='tournament'),clash:events.filter(event=>event.category==='clash'),clubEvents:events.filter(event=>!isFeaturedCalendarEvent(event))};
+}
 export function sortEvents(events: CalendarEvent[]) {
-  return [...events].sort((a,b) => a.startDate.localeCompare(b.startDate) || Number(b.category === 'tournament') - Number(a.category === 'tournament') || a.title.localeCompare(b.title));
+  return [...events].sort((a,b) => a.startDate.localeCompare(b.startDate) || Number(isFeaturedCalendarEvent(b)) - Number(isFeaturedCalendarEvent(a)) || a.title.localeCompare(b.title));
 }
 export const PILOT_START = '2027-01-01';
 export const PILOT_END = '2027-03-31';

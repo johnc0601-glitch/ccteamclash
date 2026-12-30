@@ -66,15 +66,17 @@
 .day[data-outside=true] { opacity: .52; }
 .day[data-today=true] .dayNumber { color: #20636c; text-decoration: underline; text-underline-offset: 3px; }
 .day[data-tournament=true] { --day-bg: #fff5ec; border-color: #e5bc9f; }
+.day[data-clash=true][data-tournament=false] { --day-bg:#eef4fc; border-color:#a7bedb; }
 .day[aria-pressed=true] { opacity: 1; outline: 2px solid #27565e; outline-offset: -2px; box-shadow: inset 0 0 0 1px #27565e; }
 .day:focus-visible { outline: 3px solid #27565e; outline-offset: 1px; }
 .dayNumber { display: block; font-size: 13px; font-weight: 850; line-height: 1.2; }
 .tournamentBlock,.moreTournaments { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; background: var(--tournament-dark); color: #fff; border-radius: 3px; font-size: 10px; font-weight: 850; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; padding: 4px 3px; }
+.tournamentBlock[data-clash-block=true] { background:var(--clash); }
 .tournamentBlock[data-continuation=true] { border-radius: 0 3px 3px 0; }
 .moreTournaments { background: #f4dbca; color: #702b11; }
 .otherEvents { display: flex; align-items: center; gap: 3px; margin-top: auto; font-size: 10px; font-weight: 850; color: var(--cc-text-muted); flex-wrap: wrap; }
 .otherEvents i,.legend i,.clubDot { display: inline-block; background: var(--marker-color,#65737a); border-radius: 50%; width: 9px; height: 9px; flex: 0 0 auto; }
-.legend i[data-tournament=true] { border-radius: 2px; width: 12px; }
+.legend i[data-featured=true] { border-radius: 2px; width: 12px; }
 .hostLabel { display: inline-flex; align-items: baseline; gap: 5px; }
 .hostLabel .clubDot { align-self: center; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; }

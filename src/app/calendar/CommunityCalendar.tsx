@@ -2,7 +2,7 @@
 
 import {useMemo, useState, type CSSProperties} from 'react';
 import Link from 'next/link';
-import {calendarDates, CATEGORY_LABELS, needsVerification, withinPilot, PILOT_START, PILOT_END, formatDate, isUpcoming, onDate, registrationState, REGISTRATION_LABELS, shiftMonth, sortEvents, type CalendarEvent, type Registration} from '@/services/community-calendar/calendar';
+import {calendarDates, CATEGORY_LABELS, partitionDayEvents, needsVerification, withinPilot, PILOT_START, PILOT_END, formatDate, isUpcoming, onDate, registrationState, REGISTRATION_LABELS, shiftMonth, sortEvents, type CalendarEvent, type Registration} from '@/services/community-calendar/calendar';
 import {clubSources} from '@/services/community-calendar/catalog';
 import {calendarMarker, clubForHost, markersForEvents, organizerIdentity, organizerMarker, type GroupMarker} from '@/services/community-calendar/groups';
 import styles from './Calendar.module.css';
@@ -70,7 +70,7 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
   const featured = tournaments.slice(0,3);
   const changes=base.filter(event=>(event.endDate??event.startDate)>=today&&(event.status==='cancelled'||event.status==='postponed'||event.status==='rain-delay'||Boolean(event.previousDate))&&(view==='calendar'||event.category==='tournament'));
 
-  const dateEvents = calendarEvents.filter(event=>onDate(event,selected));
+  const dateEvents = sortEvents(calendarEvents.filter(event=>onDate(event,selected)));
   const monthEvents = calendarEvents.filter(event=>event.startDate<=`${shiftMonth(month,1)}-01`&&(event.endDate??event.startDate)>=`${month}-01`&&event.startDate<`${shiftMonth(month,1)}-01`);
   const gridDates=calendarDates(month);
   const visibleMarkers=markersForEvents(calendarEvents.filter(event=>event.startDate<=gridDates[gridDates.length-1]&&(event.endDate??event.startDate)>=gridDates[0]));
@@ -114,18 +114,18 @@ export default function CommunityCalendar({events:allEvents,today,view,clashUnav
           <div className={styles.calendarGrid}>
             {gridDates.map(date=>{
               const items=calendarEvents.filter(event=>onDate(event,date));
-              const tourneys=items.filter(event=>event.category==='tournament');
-              const others=items.filter(event=>event.category!=='tournament');
+              const {tournaments:tourneys,clash,clubEvents:others}=partitionDayEvents(items);
               const groupMarkers=markersForEvents(others);
-              return <button type="button" key={date} className={styles.day} data-outside={date.slice(0,7)!==month} data-today={date===today} data-tournament={tourneys.length>0} aria-pressed={selected===date} aria-label={`${formatDate(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}: ${items.length} events${tourneys.length?`, ${tourneys.length} tournaments`:''}${groupMarkers.length?', '+groupMarkers.map(marker=>marker.label).join(', '):''}`} disabled={date<PILOT_START||date>PILOT_END} onClick={()=>chooseDate(date)}>
+              return <button type="button" key={date} className={styles.day} data-outside={date.slice(0,7)!==month} data-today={date===today} data-tournament={tourneys.length>0} data-clash={clash.length>0} aria-pressed={selected===date} aria-label={`${formatDate(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}: ${items.length} events${tourneys.length?`, ${tourneys.length} tournaments`:''}${clash.length?`, ${clash.length} Team Clash matchup${clash.length===1?'':'s'}`:''}${groupMarkers.length?', '+groupMarkers.map(marker=>marker.label).join(', '):''}`} disabled={date<PILOT_START||date>PILOT_END} onClick={()=>chooseDate(date)}>
                 <span className={styles.dayNumber}>{Number(date.slice(8))}</span>
+                {clash.length>0&&<span className={styles.tournamentBlock} data-clash-block="true" title={`Team Clash: ${clash.length} matchup${clash.length===1?'':'s'}`}>Clash · {clash.length}</span>}
                 {tourneys.slice(0,2).map(event=><span className={styles.tournamentBlock} key={event.id} title={event.title} data-continuation={event.startDate!==date}>{event.startDate!==date?'↳ ':''}{event.shortTitle??event.title}</span>)}
                 {tourneys.length>2&&<span className={styles.moreTournaments}>+{tourneys.length-2} tournaments</span>}
                 {others.length>0&&<span className={styles.otherEvents}>{groupMarkers.map(marker=><i key={marker.id} style={markerStyle(marker)} title={marker.label} aria-hidden="true"/>)}<span>{others.length}</span></span>}
               </button>;
             })}
           </div>
-          <div className={styles.legend} aria-label="Calendar color key">{visibleMarkers.map(marker=><span key={marker.id}><i style={markerStyle(marker)} data-tournament={marker.id==='tournament'} aria-hidden="true"/>{marker.label}</span>)}</div>
+          <div className={styles.legend} aria-label="Calendar color key">{visibleMarkers.map(marker=><span key={marker.id}><i style={markerStyle(marker)} data-featured={marker.id==='tournament'||marker.id==='clash'} aria-hidden="true"/>{marker.label}</span>)}</div>
         </div>
         <aside className={styles.dayPanel} aria-live="polite">
           <div className={styles.sectionHeading}><h2>{formatDate(selected,{weekday:'long',month:'long',day:'numeric'})}</h2><span className={styles.count}>{dateEvents.length}</span></div>

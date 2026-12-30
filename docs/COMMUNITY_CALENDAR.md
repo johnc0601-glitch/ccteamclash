@@ -11,3 +11,5 @@ No newsletter, subscription, automated scraping or new membership system. UDisc/
 
 ## Club colors
 Weekly leagues, doubles, monthlies and other club events use the same stable organizer color. Known UDisc and club-name aliases resolve to the same ID; course location does not imply club ownership. Calendar legend lists only the colors present in the displayed month grid. Tournament blocks remain a distinctive rust rectangle regardless of host; event details show the organizer color. Unassigned organizers are neutral gray until explicitly mapped. Palette and aliases are in groups.ts; selecting a club/host matches all aliases. No changes to source data, scheduling, event maintenance or registration.
+
+Team Clash matchdays share the prominent block treatment with tournaments, using blue rather than rust. Multiple Clash fixtures on a single date are combined in one blue count block; tapping the date lists all individual fixtures. They do not also contribute to club-dot totals and remain separate from the public tournament-registration list.

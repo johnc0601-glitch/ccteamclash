@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarDates, easternDate, onDate, registrationState, shiftMonth, sortEvents, isUpcoming, needsVerification, withinPilot, type CalendarEvent} from './calendar';
+import {calendarDates, easternDate, isFeaturedCalendarEvent, partitionDayEvents, onDate, registrationState, shiftMonth, sortEvents, isUpcoming, needsVerification, withinPilot, type CalendarEvent} from './calendar';
 import {clubSources, externalEvents} from './catalog';
 
 const example: CalendarEvent = {id:'multi',title:'Two-day tournament',category:'tournament',host:'Organizer',course:'Course',locality:'Town',region:'Region',startDate:'2027-02-20',endDate:'2027-02-21',source:'Disc Golf Scene',url:'https://www.discgolfscene.com/tournaments/NC'};
@@ -54,4 +54,15 @@ test('club colors stay consistent across weekly and monthly events and aliases',
  assert.equal(calendarMarker({...monthly,category:'tournament'}).id,'tournament');
  assert.equal(organizerMarker({...monthly,category:'tournament'}).id,'pleasure-island');
  assert.equal(calendarMarker({...monthly,category:'clash',host:'CCTeamClash'}).id,'clash');
+});
+
+test('Clash and tournament events share feature priority without counting Clash as club dots',()=>{
+ const club={...example,id:'weekly',category:'weekly' as const,title:'A clubhouse league'};
+ const clash={...example,id:'clash-1',category:'clash' as const,title:'Team Clash matchup',host:'CCTeamClash'};
+ const clash2={...clash,id:'clash-2'};
+ const groups=partitionDayEvents([club,clash,example,clash2]);
+ assert.equal(groups.clash.length,2);assert.equal(groups.tournaments.length,1);assert.deepEqual(groups.clubEvents,[club]);
+ assert.equal(isFeaturedCalendarEvent(clash),true);assert.equal(isFeaturedCalendarEvent(example),true);
+ assert.equal(sortEvents([club,clash,example,clash2]).at(-1)?.id,club.id);
+ assert.equal(markersForEvents(groups.clubEvents).some(marker=>marker.id==='clash'),false);
 });
