@@ -66,3 +66,15 @@ test('Clash and tournament events share feature priority without counting Clash 
  assert.equal(sortEvents([club,clash,example,clash2]).at(-1)?.id,club.id);
  assert.equal(markersForEvents(groups.clubEvents).some(marker=>marker.id==='clash'),false);
 });
+
+
+test('the four recurring pilot groups have visibly separated marker colors',()=>{
+ const hosts=['Tuesday Night Glow Dubs','Leland Disc Golf Club','Pleasure Island Disc Golf Club','Monday League'];
+ const colors=hosts.map(host=>calendarMarker({...example,category:'weekly',host}).color);
+ const rgb=(color:string)=>[1,3,5].map(i=>Number.parseInt(color.slice(i,i+2),16));
+ for(let i=0;i<colors.length;i++)for(let j=i+1;j<colors.length;j++){
+   const a=rgb(colors[i]),b=rgb(colors[j]);
+   assert.ok(Math.hypot(...a.map((v,k)=>v-b[k]))>=100,
+     `Marker colors for ${hosts[i]} and ${hosts[j]} are too close`);
+ }
+});
