@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {getSpreadCoverOptions, isApprovedCommissioner, isSpreadVoteOpen, roundHomeSpreadLine, spreadLineLabel} from './SpreadVote';
+import {getSpreadCoverOptions, getSpreadCoverOptionsByVenue, isApprovedCommissioner, isSpreadVoteOpen, roundHomeSpreadLine, spreadLineLabel} from './SpreadVote';
 
 test('only approved commissioners may see the pilot', () => {
   assert.equal(isApprovedCommissioner({profileRole: 'Commissioner', profileStatus: 'Approved'}), true);
@@ -39,4 +39,17 @@ test('favorite cover means the old low vote, underdog cover means the old high v
   assert.equal(reversed.underdog.teamName, 'Dark Knights');
   assert.equal(reversed.underdog.choice, 'high');
   assert.throws(() => getSpreadCoverOptions(0, 'Home', 'Away'));
+});
+
+test('Clash Challenge always displays away then home while preserving every cover choice', () => {
+  const homeFavorite = getSpreadCoverOptions(11, 'KB', 'Cougar Country');
+  assert.deepEqual(getSpreadCoverOptionsByVenue(11, 'KB', 'Cougar Country'), [
+    {...homeFavorite.underdog, side: 'away'},
+    {...homeFavorite.favorite, side: 'home'},
+  ]);
+  const awayFavorite = getSpreadCoverOptions(-3, 'Dark Knights', 'Riptide');
+  assert.deepEqual(getSpreadCoverOptionsByVenue(-3, 'Dark Knights', 'Riptide'), [
+    {...awayFavorite.favorite, side: 'away'},
+    {...awayFavorite.underdog, side: 'home'},
+  ]);
 });

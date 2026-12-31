@@ -59,8 +59,8 @@ export function ClashChallengeRoundReview({matches,state,canPlay,heading}:Props)
         const matchWinner=margin==null||margin===0?null:margin>0?match.homeName:match.awayName;
         const grade=canPlay&&state!=='future'?match.outcome:undefined;
         const teams=[
-          {name:match.homeName,logo:match.homeLogo,points:match.homeScore,side:'home'},
           {name:match.awayName,logo:match.awayLogo,points:match.awayScore,side:'away'},
+          {name:match.homeName,logo:match.homeLogo,points:match.homeScore,side:'home'},
         ];
         return <article key={match.matchId} className={styles.reviewCard} data-grade={grade}>
           <div className={styles.reviewTop}>
@@ -79,8 +79,8 @@ export function ClashChallengeRoundReview({matches,state,canPlay,heading}:Props)
                 {team.logo?<img src={team.logo} alt={team.name+' logo'} className={styles.logo}/>
                   :<span className={styles.logoFallback}>{team.name.slice(0,2).toUpperCase()}</span>}
                 <strong>{team.name}</strong>
-                {team.points!=null?<span className={styles.reviewTeamScore}>{score(team.points)}</span>
-                  :<span className={styles.reviewVersus}>{team.side==='home'?'Home':'Away'}</span>}
+                <span className={styles.reviewVersus}>{team.side==='home'?'Home':'Away'}</span>
+                {team.points!=null?<span className={styles.reviewTeamScore}>{score(team.points)}</span>:null}
                 <div className={styles.reviewTeamFlags}>
                   {selected?<span data-flag="pick">YOUR PICK {grade==='correct'?'✓':grade==='incorrect'?'×':''}</span>:null}
                   {outperformer===team.name?<span data-flag="beat">BEAT PROJECTION</span>:null}

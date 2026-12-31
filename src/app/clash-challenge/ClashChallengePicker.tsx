@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {useMemo,useState,type CSSProperties} from 'react';
 import {useFormStatus} from 'react-dom';
 import {saveClashChallengeBallot} from './actions';
-import {getSpreadCoverOptions,type SpreadVoteChoice} from '@/services/teamStrength/SpreadVote';
+import {getSpreadCoverOptionsByVenue,type SpreadVoteChoice} from '@/services/teamStrength/SpreadVote';
 import type {ClashChallengeMatch} from '@/services/teamStrength/ClashChallengeBoard';
 import styles from './ClashChallenge.module.css';
 
@@ -33,18 +33,13 @@ export function ClashChallengePicker({matches,canPlay}:Props) {
     <div className={styles.matchList}>
       {matches.map((match,index)=>{
         const line=match.homeLine;
-        const options=line==null||line===0?null:getSpreadCoverOptions(line,match.homeName,match.awayName);
+        const options=line==null||line===0?null:getSpreadCoverOptionsByVenue(line,match.homeName,match.awayName);
         const selected=chosen[match.matchId];
-        const favoriteSide=line!=null&&line>0?'home':'away';
-        const underdogSide=favoriteSide==='home'?'away':'home';
-        const optionsWithLook=options?[
-          {...options.favorite,side:favoriteSide,
-            logo:favoriteSide==='home'?match.homeLogo:match.awayLogo,
-            color:favoriteSide==='home'?match.homeColor:match.awayColor},
-          {...options.underdog,side:underdogSide,
-            logo:underdogSide==='home'?match.homeLogo:match.awayLogo,
-            color:underdogSide==='home'?match.homeColor:match.awayColor},
-        ]:[];
+        const optionsWithLook=options?.map(option=>({
+          ...option,
+          logo:option.side==='home'?match.homeLogo:match.awayLogo,
+          color:option.side==='home'?match.homeColor:match.awayColor,
+        }))??[];
         const favored=line!=null&&line!==0?(line>0?match.homeName:match.awayName):null;
         return <section key={match.matchId} className={styles.matchCard} data-complete={Boolean(selected)}>
           <div className={styles.matchTop}>
@@ -65,6 +60,7 @@ export function ClashChallengePicker({matches,canPlay}:Props) {
               {selected===option.choice?<span className={styles.selectedCheck} aria-hidden="true">✓</span>:null}
               {option.logo?<img src={option.logo} alt="" className={styles.logo}/>:<span className={styles.logoFallback}>{option.teamName.slice(0,2).toUpperCase()}</span>}
               <strong>{option.teamName}</strong>
+              <span className={styles.reviewVersus}>{option.side==='home'?'Home':'Away'}</span>
               <span className={styles.description}>{option.explanation}</span>
               <span className={styles.tileAction}>{selected===option.choice?'✓ YOUR PICK':'CHOOSE TEAM'}</span>
             </button>)}
@@ -116,8 +112,8 @@ function MatchupInsights({match}:{match:ClashChallengeMatch}){
     </summary>
     <div className={styles.insightsGrid}>
       {([
-        ['HOME',match.homeName,insights.home,insights.homeSeason],
         ['AWAY',match.awayName,insights.away,insights.awaySeason],
+        ['HOME',match.homeName,insights.home,insights.homeSeason],
       ] as const).map(([venue,name,stats,season])=><section key={venue} className={styles.insightTeam}>
         <div className={styles.insightTeamHeading}>
           <strong>{name}</strong>

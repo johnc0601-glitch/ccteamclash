@@ -48,6 +48,17 @@ export function getSpreadCoverOptions(homeLine: number, homeName: string, awayNa
   };
 }
 
+/** Display Away first, Home second without changing favorite/underdog ballot semantics. */
+export function getSpreadCoverOptionsByVenue(homeLine: number, homeName: string, awayName: string) {
+  const {favorite, underdog} = getSpreadCoverOptions(homeLine, homeName, awayName);
+  const home = homeLine > 0 ? favorite : underdog;
+  const away = homeLine > 0 ? underdog : favorite;
+  return [
+    {...away, side: 'away' as const},
+    {...home, side: 'home' as const},
+  ] as const;
+}
+
 /** Local ET clock; the ballot closes at the listed match start, not at midnight UTC. */
 export function isSpreadVoteOpen(match: {date: string | null; time: string | null; status: string}, now = new Date()): boolean {
   if (match.status !== 'Scheduled' || !match.date || !match.time
