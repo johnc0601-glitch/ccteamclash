@@ -83,7 +83,7 @@ test('semantic styling follows the effective appearance and leaves legacy and pr
 
 test('seasonal default follows Eastern midnight boundaries and does not repeat annually', () => {
   const start = Date.parse('2026-12-12T05:00:00Z');
-  const end = Date.parse('2027-01-06T05:00:00Z');
+  const end = Date.parse('2027-01-01T05:00:00Z');
   assert.equal(seasonalAppearance(start - 1), 'classic');
   assert.equal(seasonalAppearance(start), 'christmas');
   assert.equal(seasonalAppearance(end - 1), 'christmas');
@@ -96,7 +96,7 @@ test('seasonal default follows Eastern midnight boundaries and does not repeat a
 
 test('manual choices override the seasonal default before, during and after', () => {
   const start = Date.parse('2026-12-12T05:00:00Z');
-  const end = Date.parse('2027-01-06T05:00:00Z');
+  const end = Date.parse('2027-01-01T05:00:00Z');
   for (const theme of THEME_REGISTRY) {
     for (const now of [start-1,start,end-1,end]) assert.equal(resolveAppearance(theme.id,now),theme.id);
   }
@@ -115,14 +115,14 @@ test('automatic snapshot is distinct from manual selection and protected routes 
   assert.equal(snapshotAppearance(auto),'christmas');
   assert.equal(snapshotPreference(appearanceSnapshot('christmas',now)),'christmas');
   assert.equal(snapshotPreference(appearanceSnapshot('classic',now)),'classic');
-  assert.equal(snapshotAppearance(appearanceSnapshot(null,Date.parse('2027-01-06T05:00:00Z'))),'classic');
+  assert.equal(snapshotAppearance(appearanceSnapshot(null,Date.parse('2027-01-01T05:00:00Z'))),'classic');
   for (const route of ['/office','/account','/clubhouse','/unknown']) assert.equal(effectiveAppearance(route,snapshotAppearance(auto),false),'classic');
   assert.equal(effectiveAppearance('/matches/round-3',snapshotAppearance(auto),true),'classic');
 });
 
 test('holiday launch temporarily supersedes older choices and honors newly selected preferences', () => {
   const start = Date.parse('2026-12-12T05:00:00Z');
-  const end = Date.parse('2027-01-06T05:00:00Z');
+  const end = Date.parse('2027-01-01T05:00:00Z');
   for (const theme of THEME_REGISTRY) {
     assert.equal(deviceAppearanceSnapshot(theme.id, null, start - 1), theme.id);
     assert.equal(deviceAppearanceSnapshot(theme.id, null, start), 'automatic:christmas');
@@ -148,4 +148,16 @@ test('standalone potluck follows every registered appearance but print and devel
    assert.equal(effectiveAppearance(route,theme.id,false),'classic');
   }
  }
+});
+
+
+test('New Year restores the standard appearance for automatic visitors without erasing saved choices', () => {
+  const newYear = Date.parse('2027-01-01T00:00:00-05:00');
+  const later = Date.parse('2027-01-05T12:00:00-05:00');
+  for (const now of [newYear, later]) {
+    assert.equal(deviceAppearanceSnapshot(null, null, now), 'automatic:classic');
+    assert.equal(deviceAppearanceSnapshot('classic', null, now), 'classic');
+    assert.equal(deviceAppearanceSnapshot('clash86', null, now), 'clash86');
+    assert.equal(deviceAppearanceSnapshot('christmas', 'true', now), 'christmas');
+  }
 });
