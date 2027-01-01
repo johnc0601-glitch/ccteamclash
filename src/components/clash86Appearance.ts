@@ -13,7 +13,7 @@ export type AppearancePreference = ClashAppearance | 'automatic';
 export const SEASONAL_APPEARANCE = {
   theme: 'christmas',
   startsAt: '2026-12-12T00:00:00-05:00',
-  endsAt: '2027-01-06T00:00:00-05:00',
+  endsAt: '2027-01-01T00:00:00-05:00',
   overrideKey: 'cc-appearance-holiday-2026-override',
 } as const;
 const SEASON_START = Date.parse(SEASONAL_APPEARANCE.startsAt);
