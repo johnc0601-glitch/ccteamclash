@@ -30,7 +30,8 @@ export default async function Home() {
     appSurface?createPublicStandingsService().getActiveSeasonStandings():Promise.resolve(null),
   ]);
   const {storyData, teams: teamLogos, homeEvents, publishedScores, feedPreviews, roundLabel} = homepageData;
-  const today = easternDate();
+  const now = new Date();
+  const today = easternDate(now);
   const christmasFeature = storyData.lead?.slug === 'christmas-2026-clash-rewind';
   const hasUnpublishedMatchToday = homeEvents.some((match) => match.scheduledDate === today && !publishedScores.has(match.id));
   if (appSurface) {
@@ -45,7 +46,7 @@ export default async function Home() {
         story={lead ? {slug: lead.slug, title: lead.title, preview: getStoryPreview(lead)} : null}
         pulse={clashPulseItems}
         roundLabel={roundLabel}
-        roundMatches={homeEvents.length ? homeEvents.map((match) => <MatchCard key={match.id} match={match} teams={teamLogos} feedPreview={feedPreviews.get(match.id)} today={today} result={publishedScores.get(match.id)} />) : undefined}
+        roundMatches={homeEvents.length ? homeEvents.map((match) => <MatchCard key={match.id} match={match} teams={teamLogos} feedPreview={feedPreviews.get(match.id)} today={today} nowMs={now.getTime()} result={publishedScores.get(match.id)} />) : undefined}
       />
     </main>;
   }
@@ -132,7 +133,7 @@ export default async function Home() {
         <div className="home-matches-heading">
           <h2>{roundLabel}</h2>
         </div>
-        <HomeRoundScoreboard matches={homeEvents} teams={teamLogos} today={today} publishedScores={publishedScores} />
+        <HomeRoundScoreboard matches={homeEvents} teams={teamLogos} today={today} now={now} publishedScores={publishedScores} />
       </section>
 
       <section className="shell story-home-bottom">

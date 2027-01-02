@@ -13,10 +13,11 @@ type Props = {
   matches: PublicScheduleEvent[];
   teams: Team[];
   today: string;
+  now: Date;
   publishedScores: Map<string, HomepagePublishedScore>;
 };
 
-export function HomeRoundScoreboard({matches, teams, today, publishedScores}: Props) {
+export function HomeRoundScoreboard({matches, teams, today, now, publishedScores}: Props) {
   // Group the public schedule, not a hard-coded round. Keep the existing
   // within-date match order, even when a round spans multiple dates.
   const groups = new Map<string, PublicScheduleEvent[]>();
@@ -37,6 +38,7 @@ export function HomeRoundScoreboard({matches, teams, today, publishedScores}: Pr
           match={match}
           teams={teams}
           today={today}
+          now={now}
           result={publishedScores.get(match.id)}
         />
       ))}
@@ -44,10 +46,11 @@ export function HomeRoundScoreboard({matches, teams, today, publishedScores}: Pr
   );
 }
 
-function ScoreboardCard({match, teams, today, result}: {
+function ScoreboardCard({match, teams, today, now, result}: {
   match: PublicScheduleEvent;
   teams: Team[];
   today: string;
+  now: Date;
   result?: HomepagePublishedScore;
 }) {
   const awayTeam = findTeam(teams, match.awayTeamId, match.away);
@@ -56,7 +59,7 @@ function ScoreboardCard({match, teams, today, result}: {
   const isPast = Boolean(match.scheduledDate && match.scheduledDate < today);
   const awayWins = Boolean(result && result.awayScore > result.homeScore);
   const homeWins = Boolean(result && result.homeScore > result.awayScore);
-  const liveHref = getLiveScoringHref(match, {today, hasPublishedResult: Boolean(result)});
+  const liveHref = getLiveScoringHref(match, {now, hasPublishedResult: Boolean(result)});
   const state = result ? 'Final' : isMatchday ? 'Matchday' : isPast ? 'Result pending' : 'Upcoming';
   const name = `${match.away} at ${match.home}`;
   const label = `${name}, ${match.date}, ${match.course}, ${match.time}. ${state}${result ? `: ${result.awayScore} to ${result.homeScore}` : ''}`;

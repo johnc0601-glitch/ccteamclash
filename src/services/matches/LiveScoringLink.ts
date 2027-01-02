@@ -66,30 +66,71 @@ const LIVE_SCORING_FEEDS: Record<string, {
     homeTeamId: 'kb',
     url: 'https://tcwhiteboard.com/l/cctc/matches/z0dhgijnr96ts2evsed4y57a/live',
   },
-  // Round 4, January 2.
+  // Round 4 — verified TC Whiteboard fixtures for January 2–3.
   'cougar-country-vs-dark-knights-fc1e1e6d-13ca-4ce7-93af-eb74471df40b': {
     date: '2027-01-02',
     awayTeamId: 'beast-mode',
     homeTeamId: 'ninjas',
     url: 'https://tcwhiteboard.com/l/cctc/matches/te4eqkfa6p6n35n4un5kxqvj/live',
   },
-  'kb-vs-riptide-fd88ace5-299d-4f45-81f1-22b364feee4f': {
+  'wild-turkey-vs-ninjas-52973c28-2c89-4ffa-a34d-cd1e048bf258': {
     date: '2027-01-02',
+    awayTeamId: 'wild-turkey',
+    homeTeamId: 'hayneous-og-s',
+    url: 'https://tcwhiteboard.com/l/cctc/matches/ubr6fov6687zs4uxakgll1xc/live',
+  },
+  'beast-mode-vs-hayneous-og-s-47f1a323-606f-4094-99d4-aab6cee59788': {
+    date: '2027-01-03',
+    awayTeamId: 'riptide',
+    homeTeamId: 'dark-knights',
+    url: 'https://tcwhiteboard.com/l/cctc/matches/f98pr1fytikgucubo4xt1siq/live',
+  },
+  // Commissioner supplied this feed for the rescheduled CCTC fixture.
+  // Use the official January 9 date, never the former January 2 date.
+  'kb-vs-riptide-fd88ace5-299d-4f45-81f1-22b364feee4f': {
+    date: '2027-01-09',
     awayTeamId: 'cougar-country',
     homeTeamId: 'kb',
     url: 'https://tcwhiteboard.com/l/cctc/matches/uhkb7wvsvsd1qdl8kgigw9q1/live',
   },
 };
+// Public LIVE scoring is available between 9:00 AM and 5:00 PM Eastern.
+const LIVE_START_MINUTES = 9 * 60;
+const LIVE_END_MINUTES = 17 * 60;
+const liveClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+function easternLiveClock(now: Date) {
+  const parts = Object.fromEntries(liveClock.formatToParts(now).map(part => [part.type, part.value]));
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+    seconds: Number(parts.second),
+  };
+}
+
+/** Milliseconds remaining before the LIVE button expires, or zero outside the window. */
+export function liveScoringWindowRemainingMs(now: Date): number {
+  const {minutes, seconds} = easternLiveClock(now);
+  if (minutes < LIVE_START_MINUTES || minutes >= LIVE_END_MINUTES) return 0;
+  return (LIVE_END_MINUTES - minutes) * 60_000 - seconds * 1_000 - now.getUTCMilliseconds();
+}
+
 /**
  * A TC Whiteboard live-feed link tied to the exact scheduled matchup and date.
+ * Available only between 9:00 AM (inclusive) and 5:00 PM (exclusive) ET.
  * Does not attempt to infer a TC Whiteboard link or declare a match live
  * merely because the matchup exists in the schedule.
  */
 export function getLiveScoringHref(
   match: Pick<PublicScheduleEvent, 'id' | 'scheduledDate' | 'awayTeamId' | 'homeTeamId'>,
-  options: {today: string; hasPublishedResult: boolean},
+  options: {now: Date; hasPublishedResult: boolean},
 ): string | undefined {
-  if (options.hasPublishedResult || !match.scheduledDate || (match.scheduledDate !== options.today && LIVE_SCORING_FEEDS[match.id]?.additionalLiveDate !== options.today)) {
+  const {date: today, minutes} = easternLiveClock(options.now);
+  if (options.hasPublishedResult || minutes < LIVE_START_MINUTES || minutes >= LIVE_END_MINUTES
+    || !match.scheduledDate || (match.scheduledDate !== today && LIVE_SCORING_FEEDS[match.id]?.additionalLiveDate !== today)) {
     return undefined;
   }
 

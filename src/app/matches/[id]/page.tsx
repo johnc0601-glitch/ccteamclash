@@ -351,7 +351,7 @@ export default async function MatchdayPage({params, searchParams}: MatchdayPageP
   const printHref = approvedCaptainTeam && lockedControls.rosterExport?.ok && lockedRostersReady
     ? '/captain/scouting?' + new URLSearchParams({team: approvedCaptainTeam === match.homeTeamId ? match.awayTeamId : match.homeTeamId, print:'1', locked:'1', match:matchId}).toString()
     : undefined;
-  const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {today: easternDate(now), hasPublishedResult: Boolean(publishedResult)}) : undefined;
+  const liveScoringHref = match.status === 'Scheduled' ? getLiveScoringHref(matchday, {now, hasPublishedResult: Boolean(publishedResult)}) : undefined;
 
   const preparationHref = preparationContext ? '/matches/'+encodeURIComponent(matchId)+'/preparation' : null;
 

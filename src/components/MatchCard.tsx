@@ -25,10 +25,11 @@ type MatchCardProps = {
   teams: Team[];
   feedPreview?: MatchFeedPreview;
   today: string;
+  nowMs: number;
   result?: HomepagePublishedScore;
 };
 
-export function MatchCard({match, teams, today, result}: MatchCardProps) {
+export function MatchCard({match, teams, today, nowMs, result}: MatchCardProps) {
   const homeTeam = findTeam(teams, match.homeTeamId, match.home);
   const awayTeam = findTeam(teams, match.awayTeamId, match.away);
   const isMatchday = match.scheduledDate === today;
@@ -37,7 +38,7 @@ export function MatchCard({match, teams, today, result}: MatchCardProps) {
   const scoreLabel = result ? 'FINAL' : 'MATCHDAY';
   const awayWins = Boolean(result && result.awayScore > result.homeScore);
   const homeWins = Boolean(result && result.homeScore > result.awayScore);
-  const liveScoringHref = getLiveScoringHref(match, {today, hasPublishedResult: Boolean(result)});
+  const liveScoringHref = getLiveScoringHref(match, {now: new Date(nowMs), hasPublishedResult: Boolean(result)});
 
   return (
     <article className={`dark-panel story-home-card home-match-card ${styles.card}${result ? ` ${styles.finalCard}` : ''}`}>
