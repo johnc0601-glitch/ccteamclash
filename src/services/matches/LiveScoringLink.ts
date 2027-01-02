@@ -85,10 +85,10 @@ const LIVE_SCORING_FEEDS: Record<string, {
     homeTeamId: 'dark-knights',
     url: 'https://tcwhiteboard.com/l/cctc/matches/f98pr1fytikgucubo4xt1siq/live',
   },
-  // TC Whiteboard still lists Cougar Country at KB on January 2; the CCTC
-  // fixture moved to January 9. The date guard prevents a premature link.
+  // Commissioner supplied this feed for the rescheduled CCTC fixture.
+  // Use the official January 9 date, never the former January 2 date.
   'kb-vs-riptide-fd88ace5-299d-4f45-81f1-22b364feee4f': {
-    date: '2027-01-02',
+    date: '2027-01-09',
     awayTeamId: 'cougar-country',
     homeTeamId: 'kb',
     url: 'https://tcwhiteboard.com/l/cctc/matches/uhkb7wvsvsd1qdl8kgigw9q1/live',
