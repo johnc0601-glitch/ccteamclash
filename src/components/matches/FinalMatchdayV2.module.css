@@ -1082,3 +1082,176 @@
 :global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.auditWarning,.upsetBadge) {color:var(--cc-gold);}
 
 .stableResults{display:grid;min-width:0;width:100%;max-width:none;margin:0;scroll-margin-top:100px}
+
+/* Modern scorecard — Option 1. Presentation only: official row order,
+   outcome, CI metadata, adjustments, and all review controls are unchanged. */
+.finalContent {
+  --scorecard-panel: var(--cc-semantic-panel, #151d23);
+  --scorecard-deep: var(--cc-semantic-deep, #10171c);
+  --scorecard-ink: var(--cc-heading, #f4f6f7);
+  --scorecard-muted: var(--cc-muted, #929da5);
+  --scorecard-rule: var(--cc-card-border, rgba(255,255,255,.12));
+  --scorecard-away: color-mix(in srgb, var(--match-away) 54%, var(--scorecard-ink));
+  --scorecard-home: color-mix(in srgb, var(--match-home) 54%, var(--scorecard-ink));
+}
+.finalContent.stableResults {
+  background: var(--scorecard-deep) !important;
+  padding: 14px !important;
+  gap: 10px !important;
+  border-color: var(--scorecard-rule);
+  box-shadow: none;
+}
+.finalContent :is(.desktopBoard,.mobileResultsCard) {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--scorecard-rule);
+  border-radius: 9px;
+  background: var(--scorecard-deep) !important;
+  box-shadow: none !important;
+}
+:global(html[data-cc-semantic-theme="true"] body [data-matchday-root]) .finalContent :is(.desktopScoreboard,.mobileResultsCard,.desktopBoard),
+:global(html[data-cc-theme="clash86"] body [data-matchday-root]) .finalContent :is(.desktopScoreboard,.mobileResultsCard,.desktopBoard) {
+  background: var(--scorecard-deep) !important;
+  box-shadow: none !important;
+}
+.finalContent :is(.desktopBoardHeader,.resultDetails summary) {
+  background: var(--scorecard-panel);
+  border-color: var(--scorecard-rule);
+}
+.finalContent .resultDetails summary {
+  min-height: 42px;
+  padding: 8px 11px;
+  gap: 7px;
+}
+.finalContent .resultSummaryTitle {font-size: 12px; letter-spacing: .015em;}
+.finalContent .resultSummaryScore {gap: 4px; flex-shrink: 0;}
+.finalContent .resultSummaryScore strong {font-style: normal; font-variant-numeric: tabular-nums;}
+.finalContent .resultSummaryScore strong:first-of-type,
+.finalContent .desktopTeamTotal:first-child strong,
+.finalContent .mobileSectionTotals > span:first-child strong {color: var(--scorecard-away) !important;}
+.finalContent .resultSummaryScore strong:last-of-type,
+.finalContent .desktopHomeTotal strong,
+.finalContent .mobileSectionTotals > span:last-child strong {color: var(--scorecard-home) !important;}
+.finalContent :is(.desktopColumnHeader,.mobileColumnHeader) {
+  background: var(--scorecard-panel);
+  color: var(--scorecard-muted);
+  border-color: var(--scorecard-rule);
+  font-size: 10px;
+  letter-spacing: .05em;
+}
+.finalContent :is(.desktopColumnHeader,.mobileColumnHeader) span:first-child {color: var(--scorecard-away);}
+.finalContent :is(.desktopColumnHeader,.mobileColumnHeader) span:last-child {color: var(--scorecard-home);}
+.finalContent :is(.desktopColumnHeader,.mobileColumnHeader,.desktopResultRow,.resultRow) {
+  grid-template-columns: minmax(0,1fr) 48px minmax(0,1fr);
+  gap: 6px;
+}
+.finalContent .resultRows {
+  background: var(--scorecard-deep) !important;
+}
+.finalContent :is(.desktopResultRow,.resultRow) {
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 9px;
+  background: none !important;
+  border-color: var(--scorecard-rule);
+  align-items: center;
+}
+.finalContent .desktopBoard:first-child .desktopResultRow {min-height: 36px;}
+.finalContent .desktopBoard:last-child .desktopResultRow,
+.finalContent .mobileResultsCard .resultRow:has(.doublesPair) {min-height: 55px; padding-block: 5px;}
+.finalContent :is(.playerSide,.desktopPlayerSide) {
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 2px 1px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--scorecard-muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.25;
+}
+.finalContent .playerName {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: pretty;
+}
+.finalContent :is(.playerSide,.desktopPlayerSide).awayWinner {
+  color: var(--scorecard-away) !important;
+  font-weight: 850;
+}
+.finalContent :is(.playerSide,.desktopPlayerSide).homeWinner {
+  color: var(--scorecard-home) !important;
+  font-weight: 850;
+}
+.finalContent :is(.playerSide,.desktopPlayerSide).tiePlayer {
+  color: var(--scorecard-ink) !important;
+  font-weight: 650;
+}
+.finalContent .desktopDoublesPair,
+.finalContent .mobileResultsCard .playerList.doublesPair {
+  height: auto;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 2px;
+}
+.finalContent .desktopDoublesPair .playerName + .playerName {border: 0;}
+.finalContent .mobileResultsCard .playerSide:has(.doublesPair) {
+  align-self: center;
+  padding: 2px 1px;
+  line-height: 1.24;
+}
+.finalContent .desktopVs,
+.finalContent .outcome :is(span,small) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--scorecard-muted);
+  font-family: var(--cc-font-body,Arial,sans-serif);
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.finalContent :is(.desktopBoardTotals,.mobileSectionTotals) {
+  background: var(--scorecard-panel);
+  border-color: var(--scorecard-rule);
+  min-height: 39px;
+  padding: 7px 10px;
+}
+.finalContent .upsetToggleBar {
+  border: 0;
+  background: transparent !important;
+  border-radius: 0;
+  padding: 2px 4px 5px;
+  box-shadow: none;
+}
+.finalContent .upsetToggle {min-height: 30px;}
+.finalContent:has(.upsetToggle input:checked) .resultRow:has(.upsetBadge),
+.finalContent:has(.upsetToggle input:checked) .desktopResultRow:has(.upsetBadge) {min-height: 52px;}
+.finalContent:has(.upsetToggle input:checked) .resultRow:has(.doublesPair):has(.upsetBadge),
+.finalContent:has(.upsetToggle input:checked) .desktopBoard:last-child .desktopResultRow:has(.upsetBadge) {min-height: 68px;}
+@media (max-width: 700px) {
+  .finalContent.stableResults {padding: 9px !important;}
+  .finalContent :is(.resultRow,.mobileColumnHeader) {
+    padding-inline: 7px;
+    grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr);
+    gap: 5px;
+  }
+  .finalContent .resultRow {min-height: 35px; padding-block: 5px;}
+  .finalContent .playerSide {font-size: 12px;}
+  .finalContent .mobileResultsCard .resultRow:has(.doublesPair) {min-height: 53px;}
+  .finalContent .resultSummaryTitle {font-size: 11px;}
+  .finalContent .resultSummaryScore strong {font-size: 19px;}
+  .finalContent .resultSummaryScore .resultSummaryTeam {font-size: 9px;}
+}
