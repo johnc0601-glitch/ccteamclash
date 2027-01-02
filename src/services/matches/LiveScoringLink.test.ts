@@ -41,7 +41,7 @@ const upcomingFeeds = [
   {id: 'cougar-country-vs-dark-knights-fc1e1e6d-13ca-4ce7-93af-eb74471df40b', scheduledDate: '2027-01-02', awayTeamId: 'beast-mode', homeTeamId: 'ninjas', tcId: 'te4eqkfa6p6n35n4un5kxqvj'},
   {id: 'wild-turkey-vs-ninjas-52973c28-2c89-4ffa-a34d-cd1e048bf258', scheduledDate: '2027-01-02', awayTeamId: 'wild-turkey', homeTeamId: 'hayneous-og-s', tcId: 'ubr6fov6687zs4uxakgll1xc'},
   {id: 'beast-mode-vs-hayneous-og-s-47f1a323-606f-4094-99d4-aab6cee59788', scheduledDate: '2027-01-03', awayTeamId: 'riptide', homeTeamId: 'dark-knights', tcId: 'f98pr1fytikgucubo4xt1siq'},
-  {id: 'kb-vs-riptide-fd88ace5-299d-4f45-81f1-22b364feee4f', scheduledDate: '2027-01-02', awayTeamId: 'cougar-country', homeTeamId: 'kb', tcId: 'uhkb7wvsvsd1qdl8kgigw9q1'},
+  {id: 'kb-vs-riptide-fd88ace5-299d-4f45-81f1-22b364feee4f', scheduledDate: '2027-01-09', awayTeamId: 'cougar-country', homeTeamId: 'kb', tcId: 'uhkb7wvsvsd1qdl8kgigw9q1'},
 ] as const;
 
 test('upcoming CCTC matches use their matching TC Whiteboard live-scoring links on their exact dates', () => {
@@ -82,7 +82,7 @@ test('OGs at Beast Mode keeps its exact feed available on December 6 only as an 
 
 
 test('Round 4 weekend live links are available only for their exact day', () => {
-  const roundFour = upcomingFeeds.filter(match => match.scheduledDate === '2027-01-02' || match.scheduledDate === '2027-01-03').filter(match => match.awayTeamId !== 'cougar-country');
+  const roundFour = upcomingFeeds.filter(match => match.scheduledDate === '2027-01-02' || match.scheduledDate === '2027-01-03');
   assert.equal(roundFour.length, 3);
   for (const {tcId, ...match} of roundFour) {
     const otherDay = match.scheduledDate === '2027-01-02' ? '2027-01-03' : '2027-01-02';
@@ -92,8 +92,12 @@ test('Round 4 weekend live links are available only for their exact day', () => 
   }
 });
 
-test('rescheduled Cougar Country at KB remains unlinked until TC Whiteboard date is verified', () => {
-  const match = {...upcomingFeeds.find(feed => feed.tcId === 'uhkb7wvsvsd1qdl8kgigw9q1')!, scheduledDate: '2027-01-09'};
+test('rescheduled Cougar Country at KB activates January 9 only using the commissioner-provided feed', () => {
+  const match = upcomingFeeds.find(feed => feed.tcId === 'uhkb7wvsvsd1qdl8kgigw9q1')!;
   assert.equal(getLiveScoringHref(match, {today: '2027-01-02', hasPublishedResult: false}), undefined);
-  assert.equal(getLiveScoringHref(match, {today: '2027-01-09', hasPublishedResult: false}), undefined);
+  assert.equal(getLiveScoringHref(match, {today: '2027-01-08', hasPublishedResult: false}), undefined);
+  assert.equal(getLiveScoringHref(match, {today: '2027-01-09', hasPublishedResult: false}), 'https://tcwhiteboard.com/l/cctc/matches/uhkb7wvsvsd1qdl8kgigw9q1/live');
+  assert.equal(getLiveScoringHref(match, {today: '2027-01-09', hasPublishedResult: true}), undefined);
+  assert.equal(getLiveScoringHref(match, {today: '2027-01-10', hasPublishedResult: false}), undefined);
+  assert.equal(getLiveScoringHref({...match, scheduledDate: '2027-01-02'}, {today: '2027-01-02', hasPublishedResult: false}), undefined);
 });
