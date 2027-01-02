@@ -66,13 +66,27 @@ const LIVE_SCORING_FEEDS: Record<string, {
     homeTeamId: 'kb',
     url: 'https://tcwhiteboard.com/l/cctc/matches/z0dhgijnr96ts2evsed4y57a/live',
   },
-  // Round 4, January 2.
+  // Round 4 — verified TC Whiteboard fixtures for January 2–3.
   'cougar-country-vs-dark-knights-fc1e1e6d-13ca-4ce7-93af-eb74471df40b': {
     date: '2027-01-02',
     awayTeamId: 'beast-mode',
     homeTeamId: 'ninjas',
     url: 'https://tcwhiteboard.com/l/cctc/matches/te4eqkfa6p6n35n4un5kxqvj/live',
   },
+  'wild-turkey-vs-ninjas-52973c28-2c89-4ffa-a34d-cd1e048bf258': {
+    date: '2027-01-02',
+    awayTeamId: 'wild-turkey',
+    homeTeamId: 'hayneous-og-s',
+    url: 'https://tcwhiteboard.com/l/cctc/matches/ubr6fov6687zs4uxakgll1xc/live',
+  },
+  'beast-mode-vs-hayneous-og-s-47f1a323-606f-4094-99d4-aab6cee59788': {
+    date: '2027-01-03',
+    awayTeamId: 'riptide',
+    homeTeamId: 'dark-knights',
+    url: 'https://tcwhiteboard.com/l/cctc/matches/f98pr1fytikgucubo4xt1siq/live',
+  },
+  // TC Whiteboard still lists Cougar Country at KB on January 2; the CCTC
+  // fixture moved to January 9. The date guard prevents a premature link.
   'kb-vs-riptide-fd88ace5-299d-4f45-81f1-22b364feee4f': {
     date: '2027-01-02',
     awayTeamId: 'cougar-country',
